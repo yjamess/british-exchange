@@ -100,6 +100,9 @@ export default function DesignLabPage() {
           <Link href="/design-lab/energy-inspo" className={styles.back}>
             Visual lab · Energy inspiration board →
           </Link>
+          <Link href="/design-lab/economy-counted" className={styles.back}>
+            Visual lab · Economy, counted not stretched →
+          </Link>
         </div>
       </main>
     </div>

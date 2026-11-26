@@ -14,7 +14,7 @@
       "mark_label": "Incident date",
       "jurisdiction": "Great Britain",
       "summary": "A fire at the IFA UK converter site in Sellindge took the France–England interconnector to 0 MW. Operator notices set a staged return: 1,000 MW from late September 2021 and 2,000 MW from late March 2022.",
-      "alternate_reading": "Quarterly ET 5.6 France–UK flows mix IFA with IFA2 and ElecLink. A drop in the corridor aggregate is not proof that IFA alone caused the whole change.",
+      "alternate_reading": "Quarterly France–UK flows combine IFA with IFA2 and ElecLink. A drop in the corridor total is not proof that IFA alone caused the whole change.",
       "chart": {
         "kind": "interconnector",
         "corridor": "France-UK",
@@ -22,7 +22,7 @@
       },
       "follow": [
         {
-          "label": "Britain's Connectors – France–UK",
+          "label": "Britain's connectors – France–UK",
           "href": "/energy?domain=imports&view=connectors&flow=Net%20imports"
         }
       ],
@@ -47,7 +47,7 @@
       "mark_label": "Commercial operations",
       "jurisdiction": "Great Britain – Norway",
       "summary": "National Grid and Statnett started commercial operations on North Sea Link on 1 October 2021. Trial capacity began at 700 MW toward a 1,400 MW design rating.",
-      "alternate_reading": "ET 5.6 Norway–UK GWh is transferred energy, not nameplate MW. Early quarters can stay low while the link ramps and while market direction flips.",
+      "alternate_reading": "Norway–UK flows are energy transferred (TWh), not the cable's rated capacity (MW). Early quarters can stay low while the link ramps up and while the direction of trade flips.",
       "chart": {
         "kind": "interconnector",
         "corridor": "Norway-UK",
@@ -55,7 +55,7 @@
       },
       "follow": [
         {
-          "label": "Britain's Connectors – Norway–UK",
+          "label": "Britain's connectors – Norway–UK",
           "href": "/energy?domain=imports&view=connectors&flow=Net%20imports"
         }
       ],
@@ -83,17 +83,20 @@
       "alternate_reading": "Higher LNG imports can coincide with higher exports to Europe and with domestic demand changes. Import dependency is a separate published ratio — not the same question as partner mix.",
       "chart": {
         "kind": "gas-partners",
-        "partners": ["russia", "usa"],
+        "partners": [
+          "russia",
+          "usa"
+        ],
         "flow": "Imports",
         "mode": "LNG"
       },
       "follow": [
         {
-          "label": "Lifelines Map – gas – LNG",
+          "label": "Lifelines map – gas – LNG",
           "href": "/energy?domain=imports&view=lifelines&fuel=gas&flow=Imports&mode=LNG"
         },
         {
-          "label": "The Resilience Test",
+          "label": "The resilience test",
           "href": "/energy?domain=imports&view=resilience"
         }
       ],
@@ -118,7 +121,7 @@
       "mark_label": "Commercial operations",
       "jurisdiction": "Great Britain – Denmark",
       "summary": "National Grid announced commercial operations of Viking Link on 29 December 2023. Initial market capacity was 800 MW, rising toward a 1.4 GW design rating over the following year.",
-      "alternate_reading": "Denmark–UK ET 5.6 series only exists once the corridor is published. Commissioning MW is not the same as quarterly GWh transferred.",
+      "alternate_reading": "Denmark–UK flows are published only once the corridor exists. Rated capacity (MW) is not the same as the energy transferred each quarter (TWh).",
       "chart": {
         "kind": "interconnector",
         "corridor": "Denmark-UK",
@@ -126,7 +129,7 @@
       },
       "follow": [
         {
-          "label": "Britain's Connectors – Denmark–UK",
+          "label": "Britain's connectors – Denmark–UK",
           "href": "/energy?domain=imports&view=connectors&flow=Net%20imports"
         }
       ],

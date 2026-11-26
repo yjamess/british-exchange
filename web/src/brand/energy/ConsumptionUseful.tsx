@@ -134,13 +134,13 @@ export function ConsumptionUseful({
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          {scenario ? "User scenario — not a DESNZ statistic – " : ""}
+          {scenario ? "User scenario – not a DESNZ statistic – " : ""}
           Energy used – useful and lost – {scope} – {year} – ktoe
         </h3>
         <SplitFlow
           key={`${sector}-${endUse}-${year}-${scenario}`}
           items={items}
-          label={`${scenario ? "User scenario — not a DESNZ statistic. " : ""}Energy used, useful and lost, ${scope}, ${year}`}
+          label={`${scenario ? "User scenario – not a DESNZ statistic. " : ""}Energy used, useful and lost, ${scope}, ${year}`}
           scaleMax={scaleMax}
           scenario={scenario}
         />
@@ -149,12 +149,12 @@ export function ConsumptionUseful({
       {scenario && year === latest && items.some((i) => i.published) && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Share lost – published estimate and user scenario — not a DESNZ statistic – {scope}
+            Share lost – published estimate and user scenario – not a DESNZ statistic – {scope}
           </h3>
           <CompareRowsSurface
             read={read}
             fromLabel="Published estimate"
-            toLabel="User scenario — not a DESNZ statistic"
+            toLabel="User scenario – not a DESNZ statistic"
             rows={items
               .filter((i) => i.published)
               .map((i) => ({
@@ -168,7 +168,7 @@ export function ConsumptionUseful({
             <ChangeRows
               label={`Share of energy lost, published estimate and user scenario, ${scope}`}
               fromLabel="Published estimate"
-              toLabel="User scenario — not a DESNZ statistic"
+              toLabel="User scenario – not a DESNZ statistic"
               rows={items
                 .filter((i) => i.published)
                 .map((i) => ({
@@ -294,7 +294,7 @@ export function ConsumptionUseful({
       {sens.length > 0 && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Which assumptions matter most – fall in share lost if one efficiency were 10% better – {scope} – our calculation, not a DESNZ figure
+            Which assumptions matter most – fall in share lost if one efficiency were 10% better – {scope}
           </h3>
           <RankSurface
             read={read}

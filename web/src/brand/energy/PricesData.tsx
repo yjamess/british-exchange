@@ -2,8 +2,7 @@
 
 /**
  * Energy Prices & Costs – Data tab.
- * Observation tables for series already drawn on Bill, Map, Shock, Afford and Wholesale.
- * Catalogue links stay in the Stage Notes foot — not as the Data body.
+ * Observation tables for series already drawn on Bill, Map, Events, Afford and Wholesale.
  */
 
 import { EmptyStage, explorerClasses as t } from "../template";
@@ -22,6 +21,7 @@ import {
   domesticBillSeries,
   industrialPriceSeries,
   mppFuelSeries,
+  ofgemPeriodRange,
   ofgemRegionalPeriods,
   ofgemRegionalRanks,
   regionalBillRanks,
@@ -193,11 +193,7 @@ export function PricesData({
         </EmptyStage>
       );
     }
-    const periodLabel = new Date(`${period}T00:00:00Z`).toLocaleDateString("en-GB", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    });
+    const periodLabel = ofgemPeriodRange(ofgemRegional, period);
     return (
       <div className={s.stack}>
         <div className={t.tableGroup}>
@@ -254,7 +250,7 @@ export function PricesData({
       <div className={t.tableGroup}>
         <p className={t.stageTitle}>
           Bill by region – DESNZ – {BILL_FUEL_LABEL[billFuel === "economy7" ? "electricity" : billFuel]} –{" "}
-          {payment} – {y} – £ a year
+          {payment} – {y} – worked out from published rates – {kwh.toLocaleString("en-GB")} kWh – £ a year
         </p>
         <div className={t.tableWrap}>
           <table className={t.table}>

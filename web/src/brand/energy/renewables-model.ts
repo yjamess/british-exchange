@@ -261,11 +261,12 @@ export function generationSeries(
   };
 }
 
+/** Capacity in MW → labelled GW. Always GW: stages already name the unit, so sub-1 GW stays GW. */
 export function fmtGw(mw: number): string {
   const gw = mw / 1000;
   if (gw >= 10) return `${gw.toFixed(1)} GW`;
   if (gw >= 1) return `${gw.toFixed(2)} GW`;
-  return `${mw.toLocaleString("en-GB", { maximumFractionDigits: 0 })} MW`;
+  return `${gw.toFixed(3)} GW`;
 }
 
 export function fmtTwh(v: number): string {
@@ -381,12 +382,9 @@ export const PIPELINE_CLOSED_STAGES: PipelineStage[] = [
     label: "Abandoned",
     statuses: ["Abandoned"],
   },
-  {
-    id: "offline",
-    label: "Decommissioned",
-    statuses: ["Decommissioned"],
-  },
 ];
+// "Decommissioned" plant was built and has closed: it is neither pipeline nor "not proceeding",
+// so it stays out of both lanes (it still lists by status in the Data table).
 
 /** REPD technology labels that belong to a Field Guide tech (nuclear has none). */
 export const PIPELINE_TECHS_BY_FIELD: Record<FieldTechId, string[] | null> = {
@@ -424,14 +422,22 @@ export function parsePipelineRows(rows: Observation[]): PipelineRow[] {
   return out;
 }
 
-export function pipelinePinLabel(rows: Observation[]): string {
+/** Edition quarter, e.g. "Q2 2026"; null when the rows carry no date. */
+export function pipelineEdition(rows: Observation[]): string | null {
+  // The file names its edition (e.g. "REPD_Q2_2026"); period_start is the release date, a quarter later.
+  const ed = /Q([1-4])[_\s-]*(\d{4})/.exec(rows[0]?.source_version ?? "");
+  if (ed) return `Q${ed[1]} ${ed[2]}`;
   const start = rows[0]?.period_start;
-  if (!start) return "Planning database";
+  if (!start) return null;
   const y = Number(start.slice(0, 4));
   const m = Number(start.slice(5, 7));
-  if (!Number.isFinite(y) || !Number.isFinite(m)) return "Planning database";
-  const q = Math.floor((m - 1) / 3) + 1;
-  return `Planning database – Q${q} ${y}`;
+  if (!Number.isFinite(y) || !Number.isFinite(m)) return null;
+  return `Q${Math.floor((m - 1) / 3) + 1} ${y}`;
+}
+
+export function pipelinePinLabel(rows: Observation[]): string {
+  const ed = pipelineEdition(rows);
+  return ed ? `Planning database – ${ed}` : "Planning database";
 }
 
 export function stagesForLane(lane: PipelineLane): PipelineStage[] {
@@ -465,7 +471,7 @@ export function pipelineStageRanks(
 }
 
 /** Planning-register technology names in plain sentence case. */
-const REPD_TECH_LABEL: Record<string, string> = {
+export const REPD_TECH_LABEL: Record<string, string> = {
   "Advanced Conversion Technologies": "Advanced conversion of waste",
   "Air Source Heat Pumps": "Air source heat pumps",
   "Anaerobic Digestion": "Anaerobic digestion",
@@ -486,7 +492,13 @@ const REPD_TECH_LABEL: Record<string, string> = {
   "Tidal Stream": "Tidal stream",
   "Wind Offshore": "Offshore wind",
   "Wind Onshore": "Onshore wind",
+  Unknown: "Not stated",
 };
+
+/** Planning-register technology in plain words (falls back to the publisher label). */
+export function repdTechLabel(technology: string): string {
+  return REPD_TECH_LABEL[technology] ?? technology;
+}
 
 export function pipelineTechRanks(
   rows: PipelineRow[],
@@ -501,7 +513,7 @@ export function pipelineTechRanks(
     byTech.set(r.technology, (byTech.get(r.technology) ?? 0) + r.mw);
   }
   return [...byTech.entries()]
-    .map(([label, v]) => ({ id: label, label: REPD_TECH_LABEL[label] ?? label, v }))
+    .map(([label, v]) => ({ id: label, label: repdTechLabel(label), v }))
     .filter((r) => r.v > 0)
     .sort((a, b) => b.v - a.v)
     .slice(0, limit);

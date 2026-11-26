@@ -36,7 +36,7 @@ import {
 import { EnergyStageFollow } from "../connections";
 import { fmtT } from "../data";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import { energySource, spanLabel } from "./source";
 import { viewReset } from "./reset";
 import { BillReceipt, type BillLine, type Print } from "./BillReceipt";
 import { USAGE_OPTIONS, annualPay, capShares, fmtKwh, fmtPence, payShareSeries, ratesFor, regionsForYear } from "./bill-model";
@@ -75,8 +75,10 @@ import {
   industrialYearAverage,
   latestCpihYear,
   mppFuelSeries,
+  ofgemPeriodRange,
   ofgemRegionalPeriods,
   ofgemRegionalRanks,
+  ofgemTypicalUse,
   realBillSeries,
   regionalBillRanks,
   regionalBillYears,
@@ -423,6 +425,20 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           }))
           .filter((g) => Math.abs(g.value) >= 0.5)
       : null;
+  // Round the parts to whole pounds so the shown parts add up to the shown total (largest remainder).
+  if (dissected && billTotal != null) {
+    const floors = dissected.map((g) => Math.floor(g.value));
+    let short = Math.round(billTotal) - floors.reduce((a, b) => a + b, 0);
+    const order = dissected
+      .map((g, i) => ({ i, rem: g.value - floors[i]! }))
+      .sort((a, b) => b.rem - a.rem);
+    for (const { i } of order) {
+      if (short <= 0) break;
+      floors[i] = floors[i]! + 1;
+      short -= 1;
+    }
+    dissected.forEach((g, i) => (g.value = floors[i]!));
+  }
   const largestPart = dissected ? [...dissected].sort((a, b) => b.value - a.value)[0] ?? null : null;
   const historyRules = [
     { id: "year", t: y, label: String(y), active: true },
@@ -455,15 +471,24 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
   const regionRanks = regionalBillRanks(layersForRegions, regionY, payment, assumedKwh);
   const ofgemPeriods = ofgemRegionalPeriods(ofgemRegionalRows);
   const ofgemPeriod = ofgemPeriods.includes(capPeriod) ? capPeriod : (ofgemPeriods.at(-1) ?? "");
-  const ofgemPeriodLabel = ofgemPeriod
-    ? new Date(`${ofgemPeriod}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
-    : "—";
+  const ofgemPeriodLabel = ofgemPeriodRange(ofgemRegionalRows, ofgemPeriod);
+  // Typical use behind the shown cap, read from the row notes (Ofgem's own, not DESNZ's).
+  const ofgemUse = ofgemPeriod ? ofgemTypicalUse(ofgemRegionalRows, ofgemPeriod, capMeasure) : null;
+  const ofgemUseText = ofgemUse
+    ? [
+        ofgemUse.electricity != null ? `${ofgemUse.electricity.toLocaleString("en-GB")} kWh of electricity` : null,
+        ofgemUse.gas != null ? `${ofgemUse.gas.toLocaleString("en-GB")} kWh of gas` : null,
+      ]
+        .filter(Boolean)
+        .join(" and ")
+    : "";
   const ofgemRanks = ofgemPeriod
     ? ofgemRegionalRanks(ofgemRegionalRows, ofgemPeriod, capMeasure)
     : { rows: [], reference: null };
 
   const shock = costShockSeries(electricityRows, gasRows, industrialRows, payment, tariff, band);
   const wholesaleSeries = mppFuelSeries(wholesaleRows, mppMeasure);
+  const wholesaleSpan = spanLabel(wholesaleSeries.points);
   const annualEarnings = annualPay(earningsRows, y);
   const burden = yearBillCash != null && annualEarnings != null ? (Number(yearBillCash) / annualEarnings) * 100 : null;
   // Share-of-pay lines follow Fuel – Meter: Economy 7 is an electricity meter cut, not a third fuel.
@@ -529,7 +554,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               {
                 label: "Span",
                 value: wholesaleSeries.points.length
-                  ? `${Math.round(wholesaleSeries.points[0]!.t)}–${Math.round(wholesaleSeries.points.at(-1)!.t)}`
+                  ? `${Math.floor(wholesaleSeries.points[0]!.t + 1e-6)}–${Math.floor(wholesaleSeries.points.at(-1)!.t + 1e-6)}`
                   : "—",
                 note: "Quarterly – cash",
               },
@@ -567,9 +592,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
             ? [
                 {
                   label: "Period",
-                  value: ofgemPeriod
-                    ? new Date(`${ofgemPeriod}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })
-                    : "—",
+                  value: ofgemPeriodLabel,
                   note: OFGEM_MEASURE_LABEL[capMeasure],
                 },
                 {
@@ -625,7 +648,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               {
                 label: realLine ? realLine.label : "In today's prices",
                 value: realLine?.value != null ? fmtGbpBill(realLine.value) : "—",
-                note: "Bill for the year, adjusted for inflation",
+                note: realLine?.detail ?? "Inflation index not available",
               },
             ];
 
@@ -671,16 +694,52 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                     ? ENERGY_SOURCE.pricesDomesticGas
                     : ENERGY_SOURCE.pricesDomesticElectricity;
 
+  // Source-line geography and period for what the stage shows now (wins over the static evidence).
+  const regionsAt = (latestCap: boolean) =>
+    regionSource === "ofgem"
+      ? {
+          geography: "Great Britain regions",
+          period: latestCap ? ofgemPeriodRange(ofgemRegionalRows, ofgemPeriods.at(-1) ?? "") : ofgemPeriodLabel,
+        }
+      : { geography: "United Kingdom nations and regions", period: String(regionY) };
+  const footAt: { period?: string | null; geography?: string | null } =
+    view === "shock"
+      ? {
+          geography: "United Kingdom bills, Great Britain industry",
+          period: spanLabel([...shock.series.flatMap((sr) => sr.points), ...industrialSeries.points]),
+        }
+      : view === "afford"
+        ? {
+            geography: "United Kingdom bills, Great Britain pay",
+            period: spanLabel(affordSeries.flatMap((sr) => sr.points)),
+          }
+        : view === "wholesale"
+          ? { geography: "United Kingdom", period: wholesaleSpan ? `Quarterly ${wholesaleSpan}` : null }
+          : view === "data"
+            ? dataSeries === "industrial"
+              ? { geography: "Great Britain", period: spanLabel(industrialSeries.points) }
+              : dataSeries === "wholesale"
+                ? { geography: "United Kingdom", period: wholesaleSpan ? `Quarterly ${wholesaleSpan}` : null }
+                : dataSeries === "regions"
+                  ? regionsAt(true)
+                  : { geography: "United Kingdom", period: spanLabel(billSeries.points) }
+            : view === "regions"
+              ? regionsAt(false)
+              : {
+                  geography: layersReady && billFuel !== "economy7" ? billRegion : "United Kingdom",
+                  period: vsYear != null ? `${Math.min(y, vsYear)} and ${Math.max(y, vsYear)}` : String(y),
+                };
+
   const footDefinition =
     view === "shock"
       ? [
-          "How far prices rose: domestic electricity and gas bills with industrial electricity as multiples of a shared base year (1× = that year), all in cash (nominal) terms — not adjusted for inflation. Legend figures like 1.95× mean nearly twice the base-year level — not pounds, pence or a payment method.",
-          "Cash household bills live on The dissected bill. The second chart here is industry in cash p/kWh (GB manufacturing), one point per quarter: its legend shows the latest quarter, while the figure above it is the selected year’s mean of quarters. Never plotted on the same axis as household £/year.",
+          "How far prices rose: domestic electricity and gas bills with industrial electricity as multiples of a shared base year (1× = that year), all in cash (nominal) terms, not adjusted for inflation. Legend figures are multiples of the base-year level, not pounds, pence or a payment method.",
+          "Cash household bills are on the Bill tab. The second chart here is industry in cash p/kWh (GB manufacturing), one point per quarter: its legend shows the latest quarter, while the figure above it is the selected year’s mean of quarters. Never plotted on the same axis as household £/year.",
         ]
       : view === "data"
         ? [
-            "Observation tables for the series behind Bill, Map, Shock, Afford and Wholesale.",
-            "One table per dataset. Catalogue downloads stay linked below.",
+            "Tables of the figures behind Bill, Map, Events, Afford and Wholesale.",
+            "One table per dataset. Each table links to its full download.",
           ]
         : view === "regions"
         ? [
@@ -706,7 +765,6 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               : [
                   "An illustrative bill: the standing charge plus the unit rate times the energy you choose to use in a year. Both prices are DESNZ averages across suppliers for the chosen region and way of paying, so the bill is a guide, not any supplier's tariff.",
                   "The published typical bill is DESNZ's own UK figure at a fixed use, shown for reference.",
-                  "Hover or focus a line on the receipt to read what it is; with nothing selected the side panel shows the bill for the year.",
                 ];
 
   const footMethod =
@@ -718,13 +776,12 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         ]
       : view === "data"
         ? [
-            "Domestic bills use the payment and tariff cut from the control row. Industrial and wholesale tables are quarterly. Regional tables are a snapshot for the selected year or latest cap period.",
-            "Catalogue links stay in the Notes foot — this tab is observations, not a catalogue dump.",
+            "Domestic bills follow the chosen payment and tariff, every year published. Industrial and wholesale tables are quarterly. Regional tables show one year, or the latest price-cap period.",
           ]
         : view === "regions"
         ? [
             regionSource === "ofgem"
-              ? "Ofgem figures are Annex 9 default-tariff caps by charge-restriction region, including VAT. Great Britain only — not Northern Ireland."
+              ? `Ofgem's price cap for each of its regions, for a household paying by ${ofgemUse?.payment ?? "direct debit"}${ofgemUseText ? ` and using ${ofgemUseText} a year (Ofgem's typical use for this period)` : ""}. Ofgem publishes the regional caps without VAT; we add VAT, including to the dual-fuel figure, using the ratio between Ofgem's own Great Britain averages with and without VAT for that fuel and period. Great Britain only, not Northern Ireland.`
               : "DESNZ rebuild = fixed cost + unit rate × typical kWh for the selected payment and year. The United Kingdom dashed reference uses the same method for the UK cut.",
             "The map draws English regions where publisher labels align. Scotland, Wales, Northern Ireland and cross-border areas stay in the ranked list.",
           ]
@@ -737,12 +794,14 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           : view === "wholesale"
             ? [
                 "DESNZ Quarterly Energy Prices table for fuels purchased by major power producers. Periods and units follow the published table.",
-                "Not a household bill, not the Ofgem price cap, and not a spot wholesale market price.",
+                "Not a household bill, not the Ofgem price cap, and not a spot or day-ahead wholesale power price.",
               ]
             : [
                 "Your bill is the DESNZ average unit rate for your region and way of paying, times the energy you chose, plus the standing charge. It is an average across suppliers, not any one tariff.",
                 "What pays for it is our calculation, not a published split. Ofgem's price cap sets out what each cost group adds to the standing charge and to each kWh, for Great Britain. We split your standing charge and your energy cost in those shares, averaged over the cap periods in the year, so the parts add up to your bill. Northern Ireland has no Ofgem cap, so its bills are split with the Great Britain shares.",
-                `Real cost on the receipt restates cash pounds in ${cpihBase?.year ?? "latest"} prices using the ONS CPIH index (annual average). Calculated from DESNZ and ONS figures — not a DESNZ published bill.`,
+                cpihBase
+                  ? `Real cost on the receipt restates cash pounds in ${cpihBase.year} prices using the ONS CPIH index (the average of the 12 months of ${cpihBase.year}, the latest full year). Calculated from DESNZ and ONS figures, not a DESNZ published bill.`
+                  : "Real cost on the receipt needs a full calendar year of the ONS CPIH index, which is not available right now.",
                 "Typical use has changed: DESNZ's typical bills now assume 3,400 kWh of electricity and 11,200 kWh of gas a year (earlier releases used 3,600 kWh for electricity and are not mixed in here). Ofgem's price cap uses its own, lower typical use, so the two are not the same figure.",
                 "Region names changed: electricity prices are published for city areas to 2012 and for regions from 2013; gas switches in 2018. Each year offers only the regions published for it, and a comparison shows a gap where a region is not published in both years.",
                 "Bills include the Energy Price Guarantee from October 2022. They do not deduct the Energy Bills Support Scheme, which gave UK customers £200 of support in 2022.",
@@ -881,13 +940,13 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         : view === "afford"
           ? "UK bills – GB average pay before tax – cash"
           : view === "wholesale"
-            ? "DESNZ Quarterly Energy Prices – p/kWh – not day-ahead power – not household bills"
+            ? `United Kingdom – ${wholesaleSpan ? `quarterly ${wholesaleSpan}` : "quarterly"} – p/kWh – cash`
             : view === "data"
               ? "Observation tables – United Kingdom, Great Britain and regions"
             : view === "regions"
               ? regionSource === "ofgem"
                 ? "Map + ranked list – Ofgem GB charge-restriction regions"
-                : `Map + ranked list – DESNZ @ ${assumedKwh.toLocaleString("en-GB")} kWh`
+                : `Map + ranked list – DESNZ – ${assumedKwh.toLocaleString("en-GB")} kWh a year`
               : layerRows.length
                 ? `${payment} – ${fmtKwh(billKwh)} a year – published averages – not a supplier tariff`
                 : `Published typical bill – UK – ${fmtKwh(assumedKwh)} a year`;
@@ -1025,11 +1084,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               value={ofgemPeriod}
               options={[...ofgemPeriods].reverse().map((p) => ({
                 value: p,
-                label: new Date(`${p}T00:00:00Z`).toLocaleDateString("en-GB", {
-                  month: "long",
-                  year: "numeric",
-                  timeZone: "UTC",
-                }),
+                label: ofgemPeriodRange(ofgemRegionalRows, p),
               }))}
               onChange={(v) => sync({ capPeriod: v })}
             />
@@ -1038,9 +1093,8 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
             view === "shock" ||
             (view === "regions" && regionSource === "desnz") ||
             (view === "afford" && affordReady) ||
-            (view === "data" &&
-              (dataSeries === "domestic" ||
-                (dataSeries === "regions" && regionSource === "desnz")))) &&
+            // Domestic bill tables list every year, so no Year control there.
+            (view === "data" && dataSeries === "regions" && regionSource === "desnz")) &&
             (billReady || view === "shock" || view === "data") && (
               <MenuControl
                 label="Year"
@@ -1150,7 +1204,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         }
         foot={
           <FigureRecord
-            source={energySource("prices", view, footSource)}
+            source={energySource("prices", view, footSource, footAt)}
             definition={footDefinition}
             method={footMethod}
             dataHref={dataHref}
@@ -1259,7 +1313,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               rankTitle={
                 regionSource === "ofgem"
                   ? `All published regions – Ofgem – ${OFGEM_MEASURE_LABEL[capMeasure]} – ${ofgemPeriodLabel} – £ a year`
-                  : `All published regions – DESNZ – ${billFuelLabel} – ${payment} – ${regionY} – ${assumedKwh.toLocaleString("en-GB")} kWh`
+                  : `All published regions – DESNZ – ${billFuelLabel} – ${payment} – ${regionY} – ${assumedKwh.toLocaleString("en-GB")} kWh – £ a year`
               }
               ranks={mapRanks}
               reference={mapReference}

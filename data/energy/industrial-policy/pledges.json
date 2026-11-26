@@ -42,21 +42,11 @@
         "period_end": null,
         "period_note": "Every calendar quarter from the deadline onward. The press release says the policy only applies to coal used to generate electricity."
       },
-      "match": {
-        "indicator_id": "electricity-generation-by-source",
-        "series": "generation",
-        "geography_code": "K02000001",
-        "unit": "TWh",
-        "aggregation": "per-period",
-        "direction": "at_or_below",
-        "dimensions": {
-          "fuel": "Coal"
-        }
-      },
-      "scorable": true,
+      "match": null,
+      "scorable": false,
       "measure_definition": "Electricity generated from coal in a calendar quarter, all generating companies, Energy Trends table 5.1. The series is United Kingdom, the pledge Great Britain. Generation cannot be negative, so a UK value of zero means Great Britain is also zero; a UK value above zero is an upper bound for Great Britain, not a GB figure. Q4 2024 shows 0.0028 TWh (UK, final); every quarter from Q1 2025 is zero. The Q4 2024 residual is UK-wide and is not attributed to a site here.",
-      "not_scored_reason": null,
-      "status_note": "Britain's last coal plant closed in September 2024. From 2025, official figures show no coal used to make electricity.",
+      "not_scored_reason": "Britain's last coal plant closed in September 2024. Official generation figures are United Kingdom-wide, not Great Britain alone, so this pledge is listed without a score.",
+      "status_note": null,
       "context_indicator_ids": [
         "electricity-generation-by-source",
         "electricity-generation-long-run",
@@ -102,7 +92,7 @@
         "geography_code": "K02000001",
         "period_start": "2019-12-31",
         "period_end": "2030-12-31",
-        "period_note": "Installed capacity at the end of 2030. Years before 2030 are progress, not a verdict. 16,650 MW at end-2025."
+        "period_note": "Installed capacity at the end of 2030. Years before 2030 are progress, not a verdict."
       },
       "match": {
         "indicator_id": "electricity-capacity-by-technology",
@@ -118,7 +108,7 @@
       "scorable": true,
       "measure_definition": "Installed (nameplate) offshore wind capacity at the end of each calendar year, United Kingdom, DUKES 5.12. The manifesto does not define capacity; nameplate is the measure DESNZ reports against.",
       "not_scored_reason": null,
-      "status_note": "Due by 2030. About 16.7 GW was in place by the end of 2025. A later plan raised the aim to 50 GW.",
+      "status_note": "Due by 2030. A later plan raised the aim to 50 GW.",
       "context_indicator_ids": [
         "electricity-capacity-by-technology",
         "renewable-energy-planning-pipeline",
@@ -158,23 +148,13 @@
         "geography_code": "K03000001",
         "period_start": "2022-04-07",
         "period_end": "2030-12-31",
-        "period_note": "'Up to' is a ceiling on the ambition, not a floor; scored against the 50GW figure as the stated ambition. Years before 2030 are progress. 16,650 MW at end-2025. The Clean Power 2030 Action Plan (December 2024) later gave a 43–50 GW range for 2030."
+        "period_note": "'Up to' is a ceiling on the ambition, not a floor. Years before 2030 are progress. The Clean Power 2030 Action Plan (December 2024) later gave a 43–50 GW range for 2030."
       },
-      "match": {
-        "indicator_id": "electricity-capacity-by-technology",
-        "series": "capacity",
-        "geography_code": "K02000001",
-        "unit": "MW",
-        "aggregation": "latest",
-        "direction": "at_or_above",
-        "dimensions": {
-          "fuel": "Wind (offshore)"
-        }
-      },
-      "scorable": true,
+      "match": null,
+      "scorable": false,
       "measure_definition": "Installed offshore wind capacity at the end of each calendar year, DUKES 5.12, United Kingdom. The strategy applies to Great Britain. The Renewable Energy Planning Database (Q2 2026) lists no Northern Ireland offshore wind project at any status, so the UK figure equals Great Britain for this technology. Re-check on each REPD release.",
-      "not_scored_reason": null,
-      "status_note": "Due by 2030. About 16.7 GW was in place by the end of 2025.",
+      "not_scored_reason": "The plan is for Great Britain; published offshore-wind capacity is United Kingdom-wide, so this pledge is listed without a score.",
+      "status_note": null,
       "context_indicator_ids": [
         "electricity-capacity-by-technology",
         "renewable-energy-planning-pipeline",

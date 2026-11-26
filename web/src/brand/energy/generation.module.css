@@ -230,13 +230,6 @@
 }
 
 /* Economy › What Britain Does for Work — change + chart rise under the specimen wall. */
-.industryDetail {
-  display: grid;
-  gap: var(--bo-s5);
-  width: 100%;
-  min-width: 0;
-}
-
 /* Housing-style map + ranks split (Energy Geography). */
 .geoSplit {
   display: grid;

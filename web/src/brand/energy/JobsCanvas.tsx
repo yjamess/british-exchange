@@ -3,7 +3,7 @@
 /**
  * Energy Domain 09 — Jobs & Productivity.
  * Flagship: The Labour Landscape (national).
- * Productivity machine: official per-hour / per-job + hours component.
+ * Productivity: official per-hour / per-job index + hours worked.
  * Regional employee jobs live on Manufacturing › Map (legacy `view=atlas` redirects there —
  * see legacy-views.ts); this domain only keeps the regional table on Data.
  * Never IoP÷jobs; employee jobs ≠ workforce jobs.
@@ -34,7 +34,7 @@ import {
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import { energySource, spanLabel } from "./source";
 import {
   ASHE_EARNINGS_ID,
   EMPLOYMENT_ID,
@@ -42,11 +42,12 @@ import {
   OUTPUT_PER_JOB_ID,
   PAY_MEASURES,
   PAY_SHEETS,
-  PRODUCTIVITY_HOURS_ID,
   PRODUCTIVITY_MEASURES,
   asheDivisionChangeRanks,
   asheDivisionRanks,
+  asheLabel,
   ashePayRows,
+  asheYear,
   asheSectionChange,
   asheSectionMedian,
   bresRankForYear,
@@ -58,6 +59,7 @@ import {
   fmtIndex,
   fmtJobsThousands,
   fmtPctChange,
+  indexBaseYear,
   outputIndexSeries,
   outputIndexYearMean,
   outputPerJobSeries,
@@ -68,7 +70,8 @@ import {
   productivityYearMean,
   completeMonthlyYears,
   completeQuarterlyYears,
-  yearsOf,
+  pctChange,
+  yearMeanRows,
   type JobsPack,
   type PayMeasure,
   type PaySheet,
@@ -95,14 +98,25 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
   const productivityRows = pack.productivity?.observations ?? [];
   const perJobRows = pack.outputPerJob?.observations ?? [];
   const hoursRows = pack.productivityHours?.observations ?? [];
-  const asheRows = pack.asheEarnings?.observations ?? [];
-  const bresRows = pack.bresByRegion?.observations ?? [];
+  const asheRows = useMemo(() => pack.asheEarnings?.observations ?? [], [pack.asheEarnings?.observations]);
+  const bresRows = useMemo(() => pack.bresByRegion?.observations ?? [], [pack.bresByRegion?.observations]);
 
   const jobsLine = employmentSeries(employmentRows);
   const outputSeries = outputIndexSeries(outputRows);
   const prodLine = productivitySeries(productivityRows);
   const perJobLine = outputPerJobSeries(perJobRows);
   const hoursLine = productivityHoursSeries(hoursRows);
+  /** Title span from the plotted (final) points, not every row — provisional and empty rows are not drawn. */
+  const spanOf = (pts: { t: number }[]) =>
+    pts.length ? `${Math.floor(pts[0]!.t + 1e-6)}–${Math.floor(pts.at(-1)!.t + 1e-6)}` : "—";
+
+  const outputBase = indexBaseYear(outputRows, 12);
+  const prodBase = indexBaseYear(productivityRows, 4);
+  const perJobBase = indexBaseYear(perJobRows, 4);
+  const hoursBase = indexBaseYear(hoursRows, 4);
+  const baseText = (b: number | null) => (b != null ? `${b} = 100` : "index");
+  const payYear = useMemo(() => asheYear(asheRows), [asheRows]);
+  const payYearText = payYear != null ? String(payYear) : "—";
 
   const jobYears = completeQuarterlyYears(employmentRows);
   const outputYears = completeMonthlyYears(outputRows);
@@ -173,6 +187,10 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
   const activeYears = activeView === "productivity" ? productivityYears : landscapeYears;
   const latest = activeYears.at(-1) ?? latestNational;
   const y = clampYear(year, activeYears, latest);
+  const bresTableYear = bresYearsAll.includes(y) ? y : (bresYearsAll.at(-1) ?? y);
+  const bresTableRows = bresRows.filter((r) => r.period_start.startsWith(String(bresTableYear)));
+  const bresTableProvisional = bresTableRows.some((r) => r.observation_status === "provisional");
+  const bresTableNoNi = bresTableRows.length > 0 && !bresTableRows.some((r) => r.geography_code?.startsWith("N92"));
 
   const yearJobs = employmentYearMean(employmentRows, y);
   const yearOutput = outputIndexYearMean(outputRows, y);
@@ -180,6 +198,30 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
   const yearPerJob = outputPerJobYearMean(perJobRows, y);
   const yearHours = productivityHoursYearMean(hoursRows, y);
   const activeProd = measure === "job" ? yearPerJob : yearProd;
+  const activeBase = measure === "job" ? perJobBase : prodBase;
+  const prevJobs = employmentYearMean(employmentRows, y - 1);
+  const jobsCh = prevJobs != null && yearJobs != null ? pctChange(prevJobs, yearJobs) : null;
+  const prevProd = measure === "job" ? outputPerJobYearMean(perJobRows, y - 1) : productivityYearMean(productivityRows, y - 1);
+  const prodCh = prevProd != null && activeProd != null ? pctChange(prevProd, activeProd) : null;
+  const activeProdLine = measure === "job" ? perJobLine : prodLine;
+  const sourcePeriod =
+    activeView === "pay"
+      ? payYear != null
+        ? `April ${payYear}`
+        : null
+      : activeView === "productivity"
+        ? spanLabel([...activeProdLine.points, ...hoursLine.points])
+        : activeView === "data"
+          ? spanLabel([
+              ...jobsLine.points,
+              ...outputSeries.points,
+              ...prodLine.points,
+              ...perJobLine.points,
+              ...hoursLine.points,
+              ...bresYearsAll,
+              ...(payYear != null ? [payYear] : []),
+            ])
+          : spanLabel([...jobsLine.points, ...outputSeries.points]);
 
   const jobsReady = Boolean(pack.employment?.observations.length);
   const outputReady = Boolean(pack.output?.observations.length);
@@ -197,6 +239,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
   const paySectionCh = asheSectionChange(payCut);
   const payRanks = useMemo(() => asheDivisionRanks(payCut), [payCut]);
   const payChanges = useMemo(() => asheDivisionChangeRanks(payCut), [payCut]);
+  const sheetText = paySheet === "Full-Time" ? "full-time" : "all employees";
 
   const figures: ExplorerFigure[] =
     activeView === "pay"
@@ -204,12 +247,12 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
           {
             label: payMeasure === "hourly_ex_ot" ? "Manufacturing median hourly" : "Manufacturing median weekly",
             value: paySection != null ? fmtGbp(paySection, payMeasure) : "—",
-            note: `${paySheet === "Full-Time" ? "Full-time" : "All employees"} – all manufacturing – cash – 2025`,
+            note: `${paySheet === "Full-Time" ? "Full-time" : "All employees"} – all manufacturing – cash – ${payYearText}`,
           },
           {
             label: "Year-on-year",
             value: paySectionCh != null ? fmtPctChange(paySectionCh) : "—",
-            note: "Published annual percentage change",
+            note: payYear != null ? `${payYear - 1} to ${payYear} – as published` : "As published",
           },
           {
             label: "Branches shown",
@@ -222,17 +265,17 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
           {
             label: measure === "job" ? `${y} output per job` : `${y} output per hour`,
             value: activeProd != null ? fmtIndex(activeProd) : "—",
-            note: "2023 = 100 – seasonally adjusted – mean of quarters",
+            note: `${baseText(activeBase)} – seasonally adjusted – mean of quarters`,
           },
           {
-            label: `${y} hours index`,
+            label: `${y} hours worked`,
             value: yearHours != null ? fmtIndex(yearHours) : "—",
-            note: "Hours worked – 2023 = 100",
+            note: `Index ${baseText(hoursBase)} – mean of quarters`,
           },
           {
-            label: `${y} workforce jobs`,
-            value: yearJobs != null ? fmtJobsThousands(yearJobs) : "—",
-            note: "Thousands – average of quarters",
+            label: measure === "job" ? "Output per job change" : "Output per hour change",
+            value: prodCh != null ? fmtPctChange(prodCh) : "—",
+            note: `${y - 1} to ${y} – mean of quarters`,
           },
         ]
       : [
@@ -244,12 +287,12 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
           {
             label: `${y} volume index`,
             value: yearOutput != null ? fmtIndex(yearOutput) : "—",
-            note: "Index of Production – mean of months",
+            note: `Index of Production – ${baseText(outputBase)} – mean of months`,
           },
           {
-            label: `${y} output / hour`,
-            value: yearProd != null ? fmtIndex(yearProd) : "—",
-            note: "2023 = 100 – average of quarters",
+            label: "Jobs change",
+            value: jobsCh != null ? fmtPctChange(jobsCh) : "—",
+            note: `${y - 1} to ${y} – mean of quarters`,
           },
         ];
 
@@ -330,25 +373,23 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
       <Stage
         title={
           activeView === "data"
-            ? "Data – Jobs & Productivity"
+            ? "Data – industrial work"
             : activeView === "productivity"
-              ? `Productivity machine – ${y}`
+              ? `${measure === "job" ? "Output per job" : "Output per hour"} and hours worked – ${y}`
               : activeView === "pay"
-                ? `Manufacturing pay – 2025 – ${paySheet === "Full-Time" ? "full-time" : "all employees"}`
+                ? `Manufacturing pay – ${payYearText} – ${paySheet === "Full-Time" ? "full-time" : "all employees"}`
                 : `The labour landscape – ${y}`
         }
         meta={
           activeView === "productivity"
-            ? measure === "job"
-              ? "Official output per job – hours component – not output divided by jobs"
-              : "Official output per hour – hours component – not output divided by jobs"
+            ? `UK – index ${baseText(activeBase)} – seasonally adjusted`
             : activeView === "pay"
               ? payMeasure === "hourly_ex_ot"
                 ? "UK – median hourly pay excluding overtime – cash pounds"
                 : "UK – median weekly gross pay – cash pounds"
               : activeView === "data"
                 ? "Observation tables – ONS"
-                : "UK – manufacturing – jobs – volume – productivity"
+                : "UK – manufacturing – jobs and output volume"
         }
         follow={
           <EnergyStageFollow
@@ -360,20 +401,27 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
         }
         foot={
           <FigureRecord
-            source={energySource("industrial-work", activeView, activeView === "productivity"
+            source={energySource(
+              "industrial-work",
+              activeView,
+              activeView === "productivity"
                 ? ENERGY_SOURCE.jobsProductivity
                 : activeView === "pay"
                   ? ENERGY_SOURCE.jobsPay
-                  : ENERGY_SOURCE.jobsLandscape)}
+                  : activeView === "data"
+                    ? ENERGY_SOURCE.jobsData
+                    : ENERGY_SOURCE.jobsLandscape,
+              { period: sourcePeriod },
+            )}
             definition={
               activeView === "productivity"
                 ? [
-                    "Productivity machine: official manufacturing output-per-hour or output-per-job index, with the published hours component.",
+                    "Official manufacturing output per hour or output per job index, with hours worked.",
                     "Hours worked are not reconstructed from workforce jobs. Whole-economy labour productivity sits in Economy.",
                   ]
                 : activeView === "pay"
                     ? [
-                        "ASHE median earnings for manufacturing as a whole and by two-digit industry — cash pounds for one April pay period.",
+                        "Median earnings for manufacturing as a whole and by industry – cash pounds for one April pay period.",
                         "Median is the preferred average. Full-time and all-employee figures are different populations.",
                       ]
                   : activeView === "data"
@@ -381,29 +429,29 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
                         "Tables for manufacturing workforce jobs, volume, productivity indexes, hours, pay and regional employee jobs.",
                       ]
                     : [
-                        "National manufacturing jobs set beside volume and output per hour — three separate ONS series.",
+                        "National manufacturing jobs set beside output volume – two separate ONS series.",
                         "Place ranks live on Manufacturing › Map. Job losses do not prove output losses.",
                       ]
             }
             method={
               activeView === "productivity"
                 ? [
-                    "ONS PRDY: quarterly indexes (2023 = 100, seasonally adjusted); year figure = mean of quarters.",
-                    "Output per hour is published directly by ONS, not derived as volume ÷ jobs; the hours chart is the official DK3V index, not Workforce Jobs.",
+                    `Quarterly indexes, ${baseText(activeBase)}, seasonally adjusted; the year figure is the mean of four quarters.`,
+                    "Output per hour and per job are published by ONS directly, not worked out as output divided by jobs. Hours worked is the official hours index, not workforce jobs.",
                   ]
                 : activeView === "pay"
                     ? [
-                        "ONS ASHE Table 4 (2025 revised). Weekly = gross; hourly = excluding overtime. Year-on-year is the annual percentage change as ONS publishes it; prior-year pounds are not published in this pin and are not back-calculated.",
-                        "Suppressed industries are omitted. This pin is one year — not a long cash time series. Real pounds would need Economy CPIH and a clear label.",
+                        `Annual Survey of Hours and Earnings, April ${payYearText}. Weekly pay is gross; hourly pay excludes overtime. Year-on-year change is the percentage ONS publishes.`,
+                        "Industries whose figures are withheld are left out. Cash pounds, not adjusted for inflation; one survey year only.",
                       ]
                   : activeView === "data"
                     ? [
-                        "Year figures for quarterly series are means of quarters; volume uses means of months.",
-                        "Regional jobs: Table 4 for all manufacturing; Nomis for division × region. Pay: ASHE Table 4 medians.",
+                        "Year figures for quarterly series are means of quarters; volume uses means of months. Years that include provisional figures are marked.",
+                        "Regional jobs come from the Business Register and Employment Survey; pay is the median from the Annual Survey of Hours and Earnings.",
                       ]
                     : [
                         "Jobs: ONS workforce jobs, quarterly seasonally adjusted thousands; year = mean of quarters. Volume: Index of Production, monthly; year = mean of months.",
-                        "Productivity: official ONS output-per-hour series — never Index of Production divided by jobs.",
+                        "Jobs and output are separate surveys; output is not divided by jobs here.",
                       ]
             }
             dataHref={
@@ -456,7 +504,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
               ) : null}
               {outputReady ? (
                 <div className={t.tableGroup}>
-                  <p className={t.stageTitle}>Volume index – year means</p>
+                  <p className={t.stageTitle}>Volume index – {baseText(outputBase)} – year means</p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
                       <thead>
@@ -482,25 +530,24 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
               ) : null}
               {prodReady ? (
                 <div className={t.tableGroup}>
-                  <p className={t.stageTitle}>Output per hour – 2023 = 100 – year means</p>
+                  <p className={t.stageTitle}>Output per hour – {baseText(prodBase)} – year means</p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
                       <thead>
                         <tr>
                           <th scope="col">Year</th>
                           <th scope="col">Index</th>
+                          <th scope="col">Status</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {yearsOf(productivityRows).map((yy) => {
-                          const v = productivityYearMean(productivityRows, yy);
-                          return (
-                            <tr key={yy}>
-                              <th scope="row">{yy}</th>
-                              <td>{v != null ? fmtIndex(v) : "—"}</td>
-                            </tr>
-                          );
-                        })}
+                        {yearMeanRows(productivityRows, 4).map((r) => (
+                          <tr key={r.year}>
+                            <th scope="row">{r.year}</th>
+                            <td>{r.v != null ? fmtIndex(r.v) : "—"}</td>
+                            <td>{r.provisional ? "Provisional" : "Final"}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
@@ -508,25 +555,24 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
               ) : null}
               {perJobReady ? (
                 <div className={t.tableGroup}>
-                  <p className={t.stageTitle}>Output per job – 2023 = 100 – year means</p>
+                  <p className={t.stageTitle}>Output per job – {baseText(perJobBase)} – year means</p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
                       <thead>
                         <tr>
                           <th scope="col">Year</th>
                           <th scope="col">Index</th>
+                          <th scope="col">Status</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {yearsOf(perJobRows).map((yy) => {
-                          const v = outputPerJobYearMean(perJobRows, yy);
-                          return (
-                            <tr key={yy}>
-                              <th scope="row">{yy}</th>
-                              <td>{v != null ? fmtIndex(v) : "—"}</td>
-                            </tr>
-                          );
-                        })}
+                        {yearMeanRows(perJobRows, 4).map((r) => (
+                          <tr key={r.year}>
+                            <th scope="row">{r.year}</th>
+                            <td>{r.v != null ? fmtIndex(r.v) : "—"}</td>
+                            <td>{r.provisional ? "Provisional" : "Final"}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
@@ -534,25 +580,24 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
               ) : null}
               {hoursReady ? (
                 <div className={t.tableGroup}>
-                  <p className={t.stageTitle}>Productivity hours – 2023 = 100 – year means</p>
+                  <p className={t.stageTitle}>Hours worked – {baseText(hoursBase)} – year means</p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
                       <thead>
                         <tr>
                           <th scope="col">Year</th>
                           <th scope="col">Index</th>
+                          <th scope="col">Status</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {yearsOf(hoursRows).map((yy) => {
-                          const v = productivityHoursYearMean(hoursRows, yy);
-                          return (
-                            <tr key={yy}>
-                              <th scope="row">{yy}</th>
-                              <td>{v != null ? fmtIndex(v) : "—"}</td>
-                            </tr>
-                          );
-                        })}
+                        {yearMeanRows(hoursRows, 4).map((r) => (
+                          <tr key={r.year}>
+                            <th scope="row">{r.year}</th>
+                            <td>{r.v != null ? fmtIndex(r.v) : "—"}</td>
+                            <td>{r.provisional ? "Provisional" : "Final"}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
@@ -562,7 +607,9 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
                 <div className={t.tableGroup}>
                   <p className={t.stageTitle}>
                     Employee jobs by region – thousands –{" "}
-                    {bresYearsAll.includes(y) ? y : (bresYearsAll.at(-1) ?? y)}
+                    {bresTableYear}
+                    {bresTableProvisional ? " – provisional" : ""}
+                    {bresTableNoNi ? " – Great Britain only" : ""}
                   </p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
@@ -573,10 +620,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
                         </tr>
                       </thead>
                       <tbody>
-                        {bresRankForYear(
-                          bresRows,
-                          bresYearsAll.includes(y) ? y : (bresYearsAll.at(-1) ?? y),
-                        ).map((r) => (
+                        {bresRankForYear(bresRows, bresTableYear).map((r) => (
                           <tr key={r.id}>
                             <th scope="row">{r.label}</th>
                             <td>{fmtBresThousands(r.v)}</td>
@@ -590,13 +634,12 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
               {asheReady ? (
                 <div className={t.tableGroup}>
                   <p className={t.stageTitle}>
-                    Median pay – full-time – weekly gross – 2025
+                    Median pay – full-time – weekly gross – {payYearText}
                   </p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
                       <thead>
                         <tr>
-                          <th scope="col">Industry code</th>
                           <th scope="col">Industry</th>
                           <th scope="col">Median £</th>
                           <th scope="col">Year-on-year</th>
@@ -605,8 +648,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
                       <tbody>
                         {ashePayRows(asheRows, "weekly_gross", "Full-Time").map((r) => (
                           <tr key={r.sic}>
-                            <th scope="row">{r.sic}</th>
-                            <td>{r.label}</td>
+                            <th scope="row">{asheLabel(r)}</th>
                             <td>{fmtGbp(r.median, "weekly_gross")}</td>
                             <td>
                               {r.annualPctChange != null ? fmtPctChange(r.annualPctChange) : "—"}
@@ -630,7 +672,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
                   Median pay by manufacturing branch –{" "}
-                  {payMeasure === "hourly_ex_ot" ? "hourly" : "weekly"} – 2025
+                  {payMeasure === "hourly_ex_ot" ? "hourly" : "weekly"} – {payYearText}
                 </h3>
                 {payRanks.length === 0 ? (
                   <EmptyStage label="No branch medians for this cut">
@@ -641,8 +683,8 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
                     <RankBars
                       label={
                         payMeasure === "hourly_ex_ot"
-                          ? `Median hourly pay – ${paySheet} – 2025`
-                          : `Median weekly pay – ${paySheet} – 2025`
+                          ? `Median hourly pay – ${sheetText} – ${payYearText}`
+                          : `Median weekly pay – ${sheetText} – ${payYearText}`
                       }
                       rows={payRanks}
                       format={(v) => fmtGbp(v, payMeasure)}
@@ -652,7 +694,8 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
               </section>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Year-on-year change in the median – published %
+                  Year-on-year change in the median –{" "}
+                  {payYear != null ? `${payYear - 1} to ${payYear}` : "—"}
                 </h3>
                 {payChanges.length === 0 ? (
                   <EmptyStage label="No published annual changes">
@@ -661,7 +704,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
                 ) : (
                   <RankSurface read={read} rows={payChanges} format={fmtPctChange} valueHeader="Change">
                     <RankBars
-                      label={`Median pay – annual change – ${paySheet} – 2025`}
+                      label={`Median pay – annual change – ${sheetText} – ${payYear != null ? `${payYear - 1} to ${payYear}` : "—"}`}
                       rows={payChanges}
                       format={fmtPctChange}
                     />
@@ -675,9 +718,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
                 {measure === "job" ? "Output per job" : "Output per hour"} –{" "}
-                {measure === "job"
-                  ? `${yearsOf(perJobRows)[0] ?? "—"}–${yearsOf(perJobRows).at(-1) ?? "—"}`
-                  : `${yearsOf(productivityRows)[0] ?? "—"}–${yearsOf(productivityRows).at(-1) ?? "—"}`}
+                {measure === "job" ? spanOf(perJobLine.points) : spanOf(prodLine.points)}
               </h3>
               {measure === "job" ? (
                 !perJobReady || perJobLine.points.length === 0 ? (
@@ -717,17 +758,17 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Hours – productivity hours index –{" "}
-                {yearsOf(hoursRows)[0] ?? "—"}–{yearsOf(hoursRows).at(-1) ?? "—"}
+                Hours worked – index {baseText(hoursBase)} –{" "}
+                {spanOf(hoursLine.points)}
               </h3>
               {!hoursReady || hoursLine.points.length === 0 ? (
                 <EmptyStage label="Hours series unavailable">
-                  Manufacturing productivity hours are not available right now.
+                  Manufacturing hours worked are not available right now.
                 </EmptyStage>
               ) : (
                 <SeriesSurface read={read} series={[hoursLine]} cadence="quarterly" format={fmtIndex}>
                   <TimeChart
-                    label="Manufacturing productivity hours"
+                    label="Manufacturing hours worked"
                     series={[hoursLine]}
                     cadence="quarterly"
                     kind="line"
@@ -747,7 +788,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Jobs – thousands – seasonally adjusted – {jobYears[0] ?? "—"}–{jobYears.at(-1) ?? "—"}
+                Jobs – thousands – seasonally adjusted – {spanOf(jobsLine.points)}
               </h3>
               {!jobsReady || jobsLine.points.length === 0 ? (
                 <EmptyStage label="Employment series unavailable">
@@ -770,7 +811,7 @@ export function JobsCanvas({ pack }: { pack: JobsPack }) {
 
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Output – production index – {outputYears[0] ?? "—"}–{outputYears.at(-1) ?? "—"}
+                Output – production index, {baseText(outputBase)} – {spanOf(outputSeries.points)}
               </h3>
               {!outputReady || outputSeries.points.length === 0 ? (
                 <EmptyStage label="Output index unavailable">

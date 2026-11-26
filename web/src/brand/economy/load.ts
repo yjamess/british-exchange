@@ -269,9 +269,6 @@ export async function loadInvestment(): Promise<InvestmentPack> {
     investmentByAsset,
     investmentByIndustry,
     fdi,
-    enterprises,
-    demography,
-    insolvencies,
   ] = await Promise.all([
     loadSeriesPack("uk-trade-mret"),
     loadSeriesPack("uk-trade-ex-precious-metals"),
@@ -288,9 +285,6 @@ export async function loadInvestment(): Promise<InvestmentPack> {
     loadSeriesPack("business-investment-by-asset"),
     loadSeriesPack("business-investment-by-industry"),
     loadSeriesPack("uk-fdi"),
-    loadSeriesPack("uk-business-enterprises"),
-    loadSeriesPack("business-demography"),
-    loadSeriesPack("company-insolvencies"),
   ]);
   return {
     tradeMret,
@@ -307,9 +301,6 @@ export async function loadInvestment(): Promise<InvestmentPack> {
     investmentByAsset,
     investmentByIndustry,
     fdi,
-    enterprises,
-    demography,
-    insolvencies,
   };
 }
 
@@ -340,6 +331,9 @@ export async function loadEmployment(): Promise<EmploymentPack> {
     regionalEmploymentRate,
     regionalUnemploymentRate,
     regionalInactivityRate,
+    enterprises,
+    demography,
+    insolvencies,
   ] = await Promise.all([
     loadSeriesPack("employment-rate"),
     loadSeriesPack("economic-inactivity-rate"),
@@ -367,6 +361,10 @@ export async function loadEmployment(): Promise<EmploymentPack> {
     loadSeriesPack("employment-rate-by-region"),
     loadSeriesPack("unemployment-rate-by-region"),
     loadSeriesPack("economic-inactivity-rate-by-region"),
+    // British firms (moved from Trade Domain 09)
+    loadSeriesPack("uk-business-enterprises"),
+    loadSeriesPack("business-demography"),
+    loadSeriesPack("company-insolvencies"),
   ]);
   return {
     employmentRate,
@@ -394,6 +392,9 @@ export async function loadEmployment(): Promise<EmploymentPack> {
     regionalEmploymentRate,
     regionalUnemploymentRate,
     regionalInactivityRate,
+    enterprises,
+    demography,
+    insolvencies,
   };
 }
 
@@ -540,9 +541,6 @@ const EMPTY_INVESTMENT: InvestmentPack = {
   investmentByAsset: null,
   investmentByIndustry: null,
   fdi: null,
-  enterprises: null,
-  demography: null,
-  insolvencies: null,
 };
 
 const EMPTY_EMPLOYMENT: EmploymentPack = {
@@ -571,6 +569,9 @@ const EMPTY_EMPLOYMENT: EmploymentPack = {
   regionalEmploymentRate: null,
   regionalUnemploymentRate: null,
   regionalInactivityRate: null,
+  enterprises: null,
+  demography: null,
+  insolvencies: null,
 };
 
 const EMPTY_TAX: TaxPack = {

@@ -39,7 +39,7 @@ from britain_exchange.paths import ENERGY_DATA
 UK_GEOGRAPHY_CODE = "K02000001"
 UK_GEOGRAPHY_LABEL = "United Kingdom"
 
-UNIT = "index (chained volume, SA; base year = 100)"
+UNIT = "index (chained volume, SA; 2024 = 100)"
 DATASET_ID = "DIOP"
 PIN_DATE = date(2026, 11, 7)
 

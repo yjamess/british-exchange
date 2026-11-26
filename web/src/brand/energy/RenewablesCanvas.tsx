@@ -32,7 +32,7 @@ import {
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import { energySource, signed, spanLabel } from "./source";
 import type { CapacityPack, GenerationPack } from "./packs";
 import {
   CAPACITY_ID,
@@ -55,6 +55,7 @@ import {
   loadFactorInYear,
   loadFactorSeries,
   parsePipelineRows,
+  pipelineEdition,
   pipelineLaneTotal,
   pipelinePinLabel,
   pipelineStageRanks,
@@ -62,8 +63,8 @@ import {
   pipelineTechRanks,
   plantLoadFactorInYear,
   plantLoadFactorSeries,
+  repdTechLabel,
   stagesForLane,
-  yearsOf,
   type FieldTechId,
   type GuideMeasure,
   type LoadBasis,
@@ -97,6 +98,19 @@ function asPipelineTech(v: string | null): FieldTechId | "all" {
   return asTech(v);
 }
 
+/** Publisher status labels ("Application Submitted") in sentence case. */
+function sentenceCase(v: string): string {
+  return v ? v.charAt(0) + v.slice(1).toLowerCase() : v;
+}
+
+/** "Title – 2010–2025" from the section's own plotted points. */
+function withSpan(title: string, points: readonly { t: number }[]): string {
+  const span = spanLabel(points.map((p) => p.t));
+  return span ? `${title} – ${span}` : title;
+}
+
+const TOTAL_GENERATION = { ...FIELD_TECHS[0]!, generationFuel: "Total all generating companies" };
+
 function PipelineArchiveTable({
   rows,
 }: {
@@ -112,7 +126,7 @@ function PipelineArchiveTable({
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Planning pipeline – by stage and technology – MW
+        Renewables and storage pipeline – by status and technology – MW
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -126,8 +140,8 @@ function PipelineArchiveTable({
           <tbody>
             {sorted.map((r) => (
               <tr key={`${r.status}|${r.technology}`}>
-                <th scope="row">{r.status}</th>
-                <td>{r.technology}</td>
+                <th scope="row">{sentenceCase(r.status)}</th>
+                <td>{repdTechLabel(r.technology)}</td>
                 <td>
                   {r.mw.toLocaleString("en-GB", {
                     maximumFractionDigits: 1,
@@ -143,6 +157,12 @@ function PipelineArchiveTable({
   );
 }
 
+/** Signed GW change with a true minus: "+1.23 GW", "−0.05 GW". Input in MW. */
+function fmtGwChange(mw: number): string {
+  const gw = mw / 1000;
+  return `${signed(gw, Math.abs(gw) >= 10 ? 1 : 2, { plus: true })} GW`;
+}
+
 export function RenewablesCanvas({
   pack,
   generation,
@@ -154,12 +174,15 @@ export function RenewablesCanvas({
 }) {
   const searchParams = useSearchParams();
   const { sync: writeUrl } = useEnergyNavigation("low-carbon");
-  const lfRows = pack.loadFactors?.observations ?? [];
-  const plantLfRows = pack.plantLoadFactors?.observations ?? [];
+  const lfRows = useMemo(() => pack.loadFactors?.observations ?? [], [pack.loadFactors?.observations]);
+  const plantLfRows = useMemo(
+    () => pack.plantLoadFactors?.observations ?? [],
+    [pack.plantLoadFactors?.observations],
+  );
   const pipelineObs = pack.pipeline?.observations ?? [];
   const pipelineRows = parsePipelineRows(pipelineObs);
-  const genRows = generation?.observations ?? [];
-  const capRows = capacity?.observations ?? [];
+  const genRows = useMemo(() => generation?.observations ?? [], [generation?.observations]);
+  const capRows = useMemo(() => capacity?.observations ?? [], [capacity?.observations]);
 
   const [view, setView] = useState(() =>
     VIEWS.some((v) => v.id === searchParams.get("view")) ? searchParams.get("view")! : "guide",
@@ -191,28 +214,33 @@ export function RenewablesCanvas({
   const plantLfSeries = plantLoadFactorSeries(plantLfRows);
   const genSeries = generationSeries(genRows, tech);
   const capSeries = capacitySeries(capRows, tech);
+  /** Buildout: net change in installed capacity from one published year to the next (our calculation). */
+  const addedSeries = {
+    id: `added-${tech.id}`,
+    label: `${tech.label} – capacity added each year`,
+    points: capSeries.points.flatMap((p, i, all) => {
+      const prev = all[i - 1];
+      return prev && Math.round(p.t - prev.t) === 1 ? [{ t: p.t, v: p.v - prev.v }] : [];
+    }),
+  };
+  const addedTop = addedSeries.points.reduce<{ t: number; v: number } | null>(
+    (best, p) => (best == null || p.v > best.v ? p : best),
+    null,
+  );
+  const addedTotal = addedSeries.points.reduce((sum, p) => sum + p.v, 0);
 
   // Prefer years with capacity or load factor — generation can run ahead on part-year quarters.
   const capacityYears = capSeries.points.map((p) => p.t);
   const loadYears = tech.nuclear
     ? plantLfSeries.points.map((p) => p.t)
     : lfSeries.points.map((p) => p.t);
-  // Menu + default from capacity / load factor only — generation can run ahead on part years.
-  const yearPool = [
-    ...new Set([
-      ...capacityYears,
-      ...loadYears,
-    ]),
-  ].sort((a, b) => a - b);
+  // Menu + default from capacity years; load factor only when a technology has no capacity rows.
+  const yearPool = [...new Set(capacityYears.length ? capacityYears : loadYears)].sort((a, b) => a - b);
   const latest =
     [...capacityYears].sort((a, b) => a - b).at(-1) ??
     [...loadYears].sort((a, b) => a - b).at(-1) ??
     yearPool.at(-1) ??
     2025;
-  // Buildout “first capacity” must be a year that has capacity for this tech.
-  // Load-factor years can start earlier (e.g. 2008) while offshore capacity starts later.
-  const earliest =
-    [...capacityYears].sort((a, b) => a - b)[0] ?? yearPool[0] ?? 2008;
 
   const [year, setYear] = useState(() =>
     clampYear(Number(searchParams.get("year") || latest), yearPool.length ? yearPool : [latest], latest),
@@ -345,7 +373,9 @@ export function RenewablesCanvas({
       value: loadY != null ? fmtLoadPct(loadY) : "—",
       note: tech.nuclear
         ? "Nuclear stations"
-        : "Average capacity basis",
+        : basis === "unchanged_configuration"
+          ? "Plants unchanged all year"
+          : "Average capacity over the year",
     },
   ];
 
@@ -367,6 +397,29 @@ export function RenewablesCanvas({
     },
   ];
 
+  // Wall totals for the selected year (no technology open).
+  const wallCap = FIELD_TECHS.reduce(
+    (acc, ft) => {
+      const v = capacityMwInYear(capRows, ft, y);
+      return v == null ? acc : { sum: acc.sum + v, n: acc.n + 1 };
+    },
+    { sum: 0, n: 0 },
+  );
+  const wallGen = FIELD_TECHS.reduce(
+    (acc, ft) => {
+      const g = generationTwhInYear(genRows, ft, y);
+      return g == null
+        ? acc
+        : { sum: acc.sum + g.value, n: acc.n + 1, provisional: acc.provisional || g.provisional };
+    },
+    { sum: 0, n: 0, provisional: false },
+  );
+  const allGen = generationTwhInYear(genRows, TOTAL_GENERATION, y);
+  const wallShare =
+    allGen && allGen.value > 0 && wallGen.n === FIELD_TECHS.length && allGen.quarters === 4
+      ? (wallGen.sum / allGen.value) * 100
+      : null;
+
   const guideFigures: ExplorerFigure[] = techId
     ? [
         {
@@ -387,43 +440,40 @@ export function RenewablesCanvas({
       ]
     : [
         {
-          label: `${y}`,
-          value: String(guideSlices.length),
-          note: "Technologies on the wall",
+          label: `${y} low-carbon capacity`,
+          value: wallCap.n ? fmtGw(wallCap.sum) : "—",
+          note: wallCap.n === FIELD_TECHS.length ? "Six technologies" : `${wallCap.n} of ${FIELD_TECHS.length} technologies`,
         },
         {
-          label: "Measure",
-          value:
-            measure === "built"
-              ? "Built"
-              : measure === "generating"
-                ? "Generating"
-                : "Running",
-          note: "Comparison on every card",
+          label: `${y} low-carbon generation`,
+          value: wallGen.n ? fmtTwh(wallGen.sum) : "—",
+          note: `${
+            wallGen.n === FIELD_TECHS.length ? "Six technologies" : `${wallGen.n} of ${FIELD_TECHS.length} technologies`
+          }${wallGen.provisional ? " – provisional" : ""}`,
         },
         {
-          label: "Open a card",
-          value: "→",
-          note: "Annotated plate and figures",
+          label: `${y} share of generation`,
+          value: wallShare != null ? fmtLoadPct(wallShare) : "—",
+          note: "Of all UK electricity generated",
         },
       ];
 
-  const earlyCap = capacityMwInYear(capRows, tech, earliest);
+  const addedY = addedSeries.points.find((p) => Math.round(p.t) === y) ?? null;
   const buildoutFigures: ExplorerFigure[] = [
     {
-      label: `${earliest} capacity`,
-      value: earlyCap != null ? fmtGw(earlyCap) : "—",
-      note: tech.label,
+      label: `Added in ${y}`,
+      value: addedY ? fmtGwChange(addedY.v) : "—",
+      note: `${tech.label} – change on ${y - 1}`,
     },
     {
-      label: `${y} capacity`,
-      value: capacityMw != null ? fmtGw(capacityMw) : "—",
-      note: "Selected year",
+      label: "Biggest year",
+      value: addedTop ? String(Math.round(addedTop.t)) : "—",
+      note: addedTop ? fmtGwChange(addedTop.v) : tech.label,
     },
     {
-      label: `${y} generation`,
-      value: genY != null ? fmtTwh(genY.value) : "—",
-      note: "Annual",
+      label: "Net added",
+      value: addedSeries.points.length ? fmtGwChange(addedTotal) : "—",
+      note: spanLabel(capSeries.points) ?? tech.label,
     },
   ];
 
@@ -472,6 +522,24 @@ export function RenewablesCanvas({
     if (pipeTech !== asPipelineTech(null)) resetPatch.pipe_tech = asPipelineTech(null);
   }
   const showReset = Object.keys(resetPatch).length > 0 || read === "table";
+  const lfPlotted = dialIsLoad ? dialSeries.points : [];
+  const capacityStageSpan = spanLabel([...capSeries.points, ...genSeries.points, ...lfPlotted]);
+  const edition = pipelineEdition(pipelineObs);
+  const tablePoints = [
+    ...capSeries.points,
+    ...genSeries.points,
+    ...(tech.nuclear ? plantLfSeries.points : lfSeries.points),
+  ];
+  const sourcePeriod =
+    view === "pipeline"
+      ? edition
+      : view === "guide"
+        ? String(y)
+        : view === "buildout"
+          ? spanLabel(capSeries.points)
+          : view === "data"
+            ? [spanLabel(tablePoints), edition].filter(Boolean).join(" and ") || null
+            : capacityStageSpan;
   const stripFigures =
     view === "pipeline"
       ? pipelineFigures
@@ -531,7 +599,7 @@ export function RenewablesCanvas({
             label="Measure"
             value={measure}
             options={[
-              { value: "built", label: "Built – MW" },
+              { value: "built", label: "Built – GW" },
               { value: "generating", label: "Electricity generated" },
               { value: "running", label: "Running – %" },
             ]}
@@ -591,25 +659,23 @@ export function RenewablesCanvas({
           view === "data"
             ? "Data – Renewables and nuclear"
             : view === "pipeline"
-              ? `Project pipeline – ${stage.label} – ${pinLabel}`
+              ? `Renewables and storage pipeline – ${stage.label} – ${pinLabel}`
               : view === "guide"
                 ? `Energy field guide – ${y}`
                 : view === "buildout"
-                  ? `Buildout chronology – ${tech.label} – ${earliest}–${latest}`
+                  ? `Capacity added each year – ${tech.label} – ${spanLabel(addedSeries.points) ?? "—"}`
                   : `Capacity and output – ${tech.label} – ${y}`
         }
         meta={
           view === "data"
             ? `${tech.label} – UK – observation tables`
             : view === "pipeline"
-              ? "Planning capacity – MW – not generation – not nuclear"
+              ? "Planning capacity – GW – not generation – not nuclear"
               : view === "guide"
-                ? "Illustrative plates – measured MW – TWh – % – not to plate scale"
+                ? "UK – illustrative plates – GW – TWh – % – not to plate scale"
                 : view === "buildout"
-                  ? "Installed capacity and generation over time – UK"
-                  : tech.nuclear
-                    ? "Low-carbon – MW – TWh – %"
-                    : `MW – TWh – % – ${earliest}–${latest}`
+                  ? "UK – GW – net change on the year before – our calculation"
+                  : `UK – GW – TWh – %${capacityStageSpan ? ` – ${capacityStageSpan}` : ""}`
         }
         follow={
           view === "data" ? null : (
@@ -623,36 +689,41 @@ export function RenewablesCanvas({
         }
         foot={
           <FigureRecord
-            source={energySource("low-carbon", view, view === "pipeline"
+            source={energySource(
+              "low-carbon",
+              view,
+              view === "pipeline"
                 ? ENERGY_SOURCE.renewablesPipeline
                 : tech.nuclear
                   ? ENERGY_SOURCE.renewablesFieldNuclear
-                  : ENERGY_SOURCE.renewablesField)}
+                  : ENERGY_SOURCE.renewablesField,
+              { period: sourcePeriod },
+            )}
             definition={
               view === "data"
                 ? [
                     `Archive tables for ${tech.label}: installed capacity, annual generation${
                       tech.nuclear ? ", and plant load factor" : ", and load factor"
                     }.`,
-                    "Pipeline archive lists capacity not yet operating in the planning database by status and technology.",
+                    "The planning table lists capacity in the planning database that is not operating, by status and technology.",
                   ]
                 : view === "pipeline"
                   ? [
-                      "Planning capacity still in the Renewable Energy Planning Database, grouped into stages. Operational plant is not in this series.",
-                      "Active pipeline is submitted, consented and building. Not proceeding holds refused, withdrawn, expired, abandoned and decommissioned capacity.",
+                      "Renewables and storage capacity still in the Renewable Energy Planning Database, grouped into stages. Batteries, pumped storage and hydrogen are included; operational plant is not.",
+                      "Active pipeline is submitted, consented and building. Not proceeding holds refused, withdrawn, expired and abandoned capacity. Decommissioned plant was once built, so it is in neither.",
                     ]
                   : view === "guide"
                     ? [
-                        "Specimen plates for each technology with sourced capacity, generation and load factor. Plate drawings are illustrative forms — their area is not a measure.",
-                        "Open a card for the annotated plate. Part labels are form language (what the part does); megawatts, terawatt-hours and load factors are Ready technology measures, not part-level sizes.",
-                        "Nuclear is low-carbon electricity, not a renewable energy source. Built / Generating / Running switch the comparison mark on every card.",
+                        "Specimen plates for each technology with sourced capacity, generation and load factor. Plate drawings are illustrative forms; their area is not a measure.",
+                        "Part labels say what each part does. Capacity, generation and load factor describe the whole technology, not a single part.",
+                        "Nuclear is low-carbon electricity, not a renewable energy source.",
                       ]
                     : view === "buildout"
                       ? [
-                          "How installed capacity and annual generation for one technology have changed over the published years.",
+                          "Capacity added each year: installed capacity at the end of one year minus the year before. A fall means more plant closed than opened.",
                         ]
                       : [
-                          "Field card for one technology: installed capacity (MW), annual generation (TWh), and load factor (%).",
+                          "Field card for one technology: installed capacity (GW), annual generation (TWh), and load factor (%).",
                           "Nuclear is low-carbon electricity, not a renewable energy source. Its load factor comes from the Digest of UK Energy Statistics, not from the renewable table.",
                         ]
             }
@@ -675,17 +746,18 @@ export function RenewablesCanvas({
                   : view === "guide"
                     ? [
                         "Capacity from the Digest of UK Energy Statistics; generation from Energy Trends; renewable load factors from the Digest of UK Energy Statistics; nuclear load factor from the Digest of UK Energy Statistics.",
-                        "Active planning MW sums projects not yet operating in the planning database for mapped technologies. Specimens share one camera; drawing size is never MW.",
-                        "Part glosses on the annotated plate are editorial form notes — not Digest or Trends statistics. Click a numbered tag to read one part; Ready figures stay on the readout.",
+                        "Planned capacity sums projects not yet operating in the planning database for these technologies. Drawing size is never capacity.",
+                        "Share of generation is the six technologies’ generation over all UK electricity generated.",
+                        "Part notes on the plates are editorial descriptions, not official statistics.",
                       ]
                     : view === "buildout"
                       ? [
-                          "Annual capacity from the Digest of UK Energy Statistics (nuclear = sum of reactor-type rows). Annual generation is the calendar-year sum of Energy Trends quarters.",
+                          "Worked out by us from annual installed capacity in the Digest of UK Energy Statistics (nuclear is the sum of its reactor types). It is a net change, so new plant and closures in the same year offset each other.",
                         ]
                       : [
                           "Capacity from the Digest of UK Energy Statistics (nuclear is the sum of its reactor types). Generation is the calendar-year sum of Energy Trends quarters; a year appears once all four quarters are published.",
                           tech.nuclear
-                            ? "Nuclear load factor from the Digest of UK Energy Statistics (nuclear stations, major power producers). Not from the Digest of UK Energy Statistics or the planning database."
+                            ? "Nuclear load factor from the Digest of UK Energy Statistics (nuclear stations, major power producers). Not from the renewable load-factor table or the planning database."
                             : "Load factors from the Digest of UK Energy Statistics, on its two published bases.",
                           "Proposed capacity is not installed capacity, and neither is generation. Place maps stay on Electricity Generation.",
                         ]
@@ -723,7 +795,7 @@ export function RenewablesCanvas({
                 title={`${tech.label} – generation`}
                 unit="TWh"
                 points={genSeries.points}
-                format={(v) => fmtTwh(v).replace(/\s*TWh$/, "")}
+                format={(v) => v.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                 emptyLabel="Generation unavailable"
               />
               {!tech.nuclear ? (
@@ -731,7 +803,7 @@ export function RenewablesCanvas({
                   title={`${tech.label} – load factor`}
                   unit="%"
                   points={lfSeries.points}
-                  format={(v) => v.toFixed(1)}
+                  format={(v) => fmtLoadPct(v).replace(/%$/, "")}
                   emptyLabel="Load factor unavailable"
                 />
               ) : (
@@ -739,7 +811,7 @@ export function RenewablesCanvas({
                   title="Nuclear stations – plant load factor"
                   unit="%"
                   points={plantLfSeries.points}
-                  format={(v) => v.toFixed(1)}
+                  format={(v) => fmtLoadPct(v).replace(/%$/, "")}
                   emptyLabel="Plant load factor unavailable"
                 />
               )}
@@ -755,7 +827,7 @@ export function RenewablesCanvas({
             <div className={s.stack}>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  {lane === "active" ? "Active stages" : "Not proceeding"} – MW – {pinLabel}
+                  {lane === "active" ? "Active stages" : "Not proceeding"} – GW – {pinLabel}
                 </h3>
                 {stageRanks.length === 0 ? (
                   <EmptyStage label="No capacity in this lane">
@@ -807,51 +879,29 @@ export function RenewablesCanvas({
             />
           )
         ) : view === "buildout" ? (
-          !capReady && !genReady ? (
+          !capReady ? (
             <EmptyStage label="Buildout series unavailable">
-              Capacity and generation figures are not available right now.
+              Installed capacity figures are not available right now.
             </EmptyStage>
           ) : (
             <div className={s.stack}>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Installed capacity – GW – {earliest}–{latest}
+                  {withSpan("Capacity added each year – GW", addedSeries.points)}
                 </h3>
-                {capSeries.points.length === 0 ? (
-                  <EmptyStage label="No capacity points">
-                    Try another technology.
+                {addedSeries.points.length === 0 ? (
+                  <EmptyStage label="No year-on-year change">
+                    This technology has fewer than two published years.
                   </EmptyStage>
                 ) : (
-                  <SeriesSurface read={read} series={[capSeries]} cadence="annual" format={(v) => fmtGw(v)}>
+                  <SeriesSurface read={read} series={[addedSeries]} cadence="annual" format={fmtGwChange}>
                     <TimeChart
-                      label={capSeries.label}
-                      series={[capSeries]}
+                      label={addedSeries.label}
+                      series={[addedSeries]}
                       cadence="annual"
-                      kind="line"
+                      kind="bars"
                       showTable={false}
-                      format={(v) => fmtGw(v)}
-                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                    />
-                  </SeriesSurface>
-                )}
-              </section>
-              <section className={s.panel}>
-                <h3 className={t.stageTitle}>
-                  Annual generation – TWh – {earliest}–{latest}
-                </h3>
-                {genSeries.points.length === 0 ? (
-                  <EmptyStage label="No generation points">
-                    Try another technology.
-                  </EmptyStage>
-                ) : (
-                  <SeriesSurface read={read} series={[genSeries]} cadence="annual" format={(v) => fmtTwh(v)}>
-                    <TimeChart
-                      label={genSeries.label}
-                      series={[genSeries]}
-                      cadence="annual"
-                      kind="line"
-                      showTable={false}
-                      format={(v) => fmtTwh(v)}
+                      format={fmtGwChange}
                       rules={[{ id: "year", t: y, label: String(y), active: true }]}
                     />
                   </SeriesSurface>
@@ -868,7 +918,7 @@ export function RenewablesCanvas({
             <div className={s.stack}>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Installed capacity – GW – {earliest}–{latest}
+                  {withSpan("Installed capacity – GW", capSeries.points)}
                 </h3>
                 {capSeries.points.length === 0 ? (
                   <EmptyStage label="No capacity points">
@@ -890,7 +940,7 @@ export function RenewablesCanvas({
               </section>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Annual generation – TWh – {earliest}–{latest}
+                  {withSpan("Annual generation – TWh", genSeries.points)}
                 </h3>
                 {genSeries.points.length === 0 ? (
                   <EmptyStage label="No generation points">
@@ -912,7 +962,7 @@ export function RenewablesCanvas({
               </section>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  {tech.nuclear ? "Plant load factor" : "Load factor"} – % – {earliest}–{latest}
+                  {withSpan(`${tech.nuclear ? "Plant load factor" : "Load factor"} – %`, lfPlotted)}
                 </h3>
                 {dialSeries.points.length === 0 || !dialIsLoad ? (
                   <EmptyStage label="No load-factor points">

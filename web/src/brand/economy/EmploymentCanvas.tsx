@@ -4,14 +4,18 @@
  * Economy Domain 03 — Employment & Labour Market.
  * Flagship: The British Workforce — working-age composition from matched counts.
  * Outside the Workforce uses INAC reason levels. Hours – vacancies – workforce jobs
- * are Ready. Geography links Regions HI00 rates (no Economy fork). Industry uses
+ * are Ready. Geography links Regions HI00 rates (no Economy fork) — map-first wide
+ * choropleth with ranks below (Energy / Wages shape; never geoSplit). Industry uses
  * JOBS02 section levels. Discouraged workers join Outside the Workforce (LFL8).
+ * British firms (enterprises, demography, insolvencies) moved here from Trade.
  */
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EconomyStageFollow } from "../connections";
+import { ReadoutCard } from "../instrument/ReadoutCard";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
+import { SquareStacks } from "../instrument/SquareStacks";
 import { RegionMap, type RegionDatum } from "../map";
 import { fmtT } from "../data";
 import type { PrintOption } from "../PrintSelect";
@@ -32,7 +36,7 @@ import s from "../energy/generation.module.css";
 import { Plate, WORK_PLATES } from "../Plate";
 import { HalftoneMotion, type MotionAtlas } from "../motion";
 import { ECONOMY_SOURCE, economyPeriod, economySource } from "./citations";
-import { IndustryDetailRise } from "./IndustryDetailRise";
+import { SpecimenDetailRise } from "../SpecimenDetailRise";
 import type { EmploymentPack, SeriesPack } from "./types";
 import type { Observation } from "@/lib/api";
 
@@ -79,17 +83,28 @@ import {
   monthlyPoints,
   underemploymentRatePoints,
   windowLabel,
-  peopleRows,
   rateSeries,
   reasonSeries,
   shareChange,
   shareRows,
+  workforceParts,
   workforcePeriods,
   workforceSliceAt,
   type RegionalLabourMeasure,
   type WorkforceShow,
 } from "./workforce-model";
 import { coerceFromYear, fromYearOptions, pointsFrom } from "./series-window";
+import {
+  annualPoints,
+  displayLabel,
+  filterNotes,
+  fmtCount,
+  isInsolvencyHeadline,
+  isUkEnterpriseGeo,
+  latestValue,
+  notePart,
+  pointsFrom as firmObsPoints,
+} from "./investment-model";
 
 const VIEWS: ExplorerView[] = [
   { id: "workforce", label: "The British Workforce" },
@@ -99,6 +114,7 @@ const VIEWS: ExplorerView[] = [
   { id: "hours", label: "The Working Week" },
   { id: "vacancies", label: "The Demand for Labour" },
   { id: "geography", label: "Geography" },
+  { id: "firms", label: "British firms" },
   { id: "data", label: "Data" },
 ];
 
@@ -230,6 +246,43 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
   const industryRanks = useMemo(
     () => latestIndustryJobRanks(pack.workforceJobsByIndustry?.observations ?? []),
     [pack.workforceJobsByIndustry],
+  );
+
+  const enterpriseRows = useMemo(
+    () => (pack.enterprises?.observations ?? []).filter(isUkEnterpriseGeo),
+    [pack.enterprises],
+  );
+  const enterpriseRanks = useMemo(() => {
+    const ranked: { id: string; label: string; v: number }[] = [];
+    for (const r of enterpriseRows) {
+      const cat = notePart(r.notes ?? "", "category");
+      if (!cat || cat === "total") continue;
+      if (r.value == null || !Number.isFinite(r.value)) continue;
+      ranked.push({ id: cat, label: displayLabel(r.notes ?? "", cat), v: r.value });
+    }
+    ranked.sort((a, b) => b.v - a.v);
+    return ranked.slice(0, 12);
+  }, [enterpriseRows]);
+  const enterpriseTotal = useMemo(() => {
+    const total = enterpriseRows.find((r) => notePart(r.notes ?? "", "category") === "total");
+    return total?.value != null && Number.isFinite(total.value) ? (total.value as number) : null;
+  }, [enterpriseRows]);
+  const demogBirths = useMemo(
+    () =>
+      filterNotes(pack.demography?.observations ?? [], (n) => notePart(n, "category") === "births"),
+    [pack.demography],
+  );
+  const demogDeaths = useMemo(
+    () =>
+      filterNotes(pack.demography?.observations ?? [], (n) => notePart(n, "category") === "deaths"),
+    [pack.demography],
+  );
+  const insolvencyPts = useMemo(
+    () =>
+      firmObsPoints(
+        (pack.insolvencies?.observations ?? []).filter(isInsolvencyHeadline),
+      ),
+    [pack.insolvencies],
   );
   const industryOptions = useMemo<PrintOption<string>[]>(
     () => [
@@ -531,6 +584,27 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         },
       ];
     }
+    if (view === "firms") {
+      const births = latestValue(demogBirths);
+      const deaths = latestValue(demogDeaths);
+      return [
+        {
+          label: "Registered enterprises",
+          value: enterpriseTotal != null ? fmtCount(enterpriseTotal) : "—",
+          note: "United Kingdom – VAT / PAYE register",
+        },
+        {
+          label: "Business births",
+          value: births != null ? fmtCount(births) : "—",
+          note: "Latest year – demography",
+        },
+        {
+          label: "Business deaths",
+          value: deaths != null ? fmtCount(deaths) : "—",
+          note: "Latest year – demography",
+        },
+      ];
+    }
     return [];
   }, [
     view,
@@ -544,6 +618,9 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     geoRanks,
     industryRanks,
     selectedIndustry,
+    enterpriseTotal,
+    demogBirths,
+    demogDeaths,
   ]);
 
   let foot: React.ReactNode;
@@ -568,6 +645,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         method={[
           "The chart uses official headcounts for the same age group, geography and seasonally adjusted basis. Employment, inactivity and unemployment rates are not added together to make this picture.",
           "Each month is a rolling three-month average, labelled at the middle month (for example Jun–Aug appears as July).",
+          "The squares share out 100 people across the groups, rounded so they add to exactly 100. Outside the labour force is split by main reason for the same month; temporarily sick and discouraged workers, under one in a hundred together, are counted in Other reasons.",
           "The Labour Force Survey revises. Small month-to-month moves are noisy. Claimant counts are a different measure and are not shown here.",
         ]}
       />
@@ -596,14 +674,39 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Snapshot – {latestLabel} –{" "}
-            {show === "share" ? "% of working age" : "people"}
+            Of every 100 people aged 16 to 64 – {latestLabel}
           </h3>
-          <RankBars
-            key={`workforce-rank-${slice.periodStart}-${show}`}
-            label={`Working-age labour force, ${latestLabel}`}
-            rows={show === "share" ? shareRows(slice) : peopleRows(slice)}
-            format={show === "share" ? fmtSharePct : fmtPeopleThousands}
+          <SquareStacks
+            key={`workforce-stacks-${slice.periodStart}`}
+            replayKey={show}
+            label={`Working-age population by labour-force status, ${latestLabel}`}
+            head={latestLabel ?? ""}
+            unit="1 in 100 people aged 16 to 64"
+            parts={workforceParts(
+              slice,
+              latestReasonSlice({
+                reasonStudents: pack.reasonStudents?.observations ?? [],
+                reasonFamilyHome: pack.reasonFamilyHome?.observations ?? [],
+                reasonTempSick: pack.reasonTempSick?.observations ?? [],
+                reasonLongTermSick: pack.reasonLongTermSick?.observations ?? [],
+                reasonRetired: pack.reasonRetired?.observations ?? [],
+                reasonOther: pack.reasonOther?.observations ?? [],
+                reasonDiscouraged: pack.reasonDiscouraged?.observations ?? [],
+              }),
+            ).map((p) => {
+              const pct = fmtSharePct((100 * p.v) / slice.total);
+              const ppl = fmtPeopleThousands(p.v);
+              return {
+                id: p.id,
+                label: p.label,
+                v: p.v,
+                value: show === "share" ? pct : ppl,
+                readout: [
+                  { label: "Share of people aged 16 to 64", value: pct },
+                  { label: "People", value: ppl },
+                ],
+              };
+            })}
           />
         </section>
         {change.length && compareSlice ? (
@@ -848,7 +951,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           </section>
         ) : null}
         {selectedIndustry ? (
-          <IndustryDetailRise industryId={selectedIndustry.id}>
+          <SpecimenDetailRise replayKey={selectedIndustry.id}>
             {facts ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
@@ -920,7 +1023,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
                 The quarterly series for this industry is not loaded right now.
               </EmptyStage>
             )}
-          </IndustryDetailRise>
+          </SpecimenDetailRise>
         ) : (
           <>
             {jobsPts.length ? (
@@ -1181,19 +1284,60 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     ) : (
       <div className={s.stack}>
         {regionRanks.length ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              English regions – {measureTitle.toLowerCase()} – {geoLabel} – {rateUnit}
-            </h3>
-            <div className={s.geoSplit}>
-              <RegionMap
-                data={geoMapData}
-                selected={selectedRegion}
-                onSelect={toggleRegion}
-                label={`${measureTitle} by English region`}
-                legendFormat={fmtRate}
-                legendUnit="Rate"
-              />
+          <>
+            <div className={`${s.atlasLayout} ${selectedRegion ? "" : s.atlasLayoutMapOnly}`}>
+              <div className={s.atlasMap}>
+                <h3 className={t.stageTitle}>
+                  English regions – {measureTitle.toLowerCase()} – {geoLabel} – {rateUnit}
+                </h3>
+                <RegionMap
+                  size="wide"
+                  data={geoMapData}
+                  selected={selectedRegion}
+                  onSelect={toggleRegion}
+                  label={`${measureTitle} by English region`}
+                  legendFormat={fmtRate}
+                  legendUnit="Rate"
+                />
+              </div>
+              {selectedRegion ? (
+                <aside className={s.geoPanel} aria-label="Region reading">
+                  <div className={s.geoPanelHead}>
+                    <p className="bo-label">Region</p>
+                    <button type="button" className={t.textButton} onClick={() => toggleRegion(selectedRegion)}>
+                      Clear
+                    </button>
+                  </div>
+                  {(() => {
+                    const row =
+                      regionRanks.find((r) => r.id === selectedRegion) ??
+                      nationRanks.find((r) => r.id === selectedRegion);
+                    if (!row) {
+                      return <p className={s.links}>No figure for this place.</p>;
+                    }
+                    const onMap = regionRanks.some((r) => r.id === selectedRegion);
+                    return (
+                      <>
+                        <ReadoutCard
+                          placement="inline"
+                          head={`${row.label} – ${geoLabel}`}
+                          rows={[{ label: measureTitle, value: fmtRate(row.v) }]}
+                        />
+                        {!onMap ? (
+                          <p className={s.links}>
+                            Not drawn on the English map – use the ranked list for nations.
+                          </p>
+                        ) : null}
+                      </>
+                    );
+                  })()}
+                </aside>
+              ) : null}
+            </div>
+            <section className={s.panel}>
+              <h3 className={t.stageTitle}>
+                English regions ranked – {measureTitle.toLowerCase()} – {geoLabel} – {rateUnit}
+              </h3>
               <RankBars
                 key={`regional-${geoMeasure}-${geoRanks.periodStart}`}
                 label={`${measureTitle} by English region`}
@@ -1206,8 +1350,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
                 format={fmtRate}
                 onSelect={toggleRegion}
               />
-            </div>
-          </section>
+            </section>
+          </>
         ) : null}
         {nationRanks.length ? (
           <section className={s.panel}>
@@ -1223,8 +1367,10 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
                   id: r.id,
                   label: r.label,
                   v: r.v,
+                  active: selectedRegion === r.id,
                 }))}
               format={fmtRate}
+              onSelect={toggleRegion}
             />
           </section>
         ) : null}
@@ -1244,6 +1390,83 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             />
           </section>
         ) : null}
+      </div>
+    );
+  } else if (view === "firms") {
+    foot = (
+      <FigureRecord
+        source={economySource(
+          `${ECONOMY_SOURCE.ukBusiness} – ${ECONOMY_SOURCE.businessDemography} – ${ECONOMY_SOURCE.insolvencies}`,
+          "United Kingdom",
+          economyPeriod("annual"),
+        )}
+        definition={[
+          "Registered enterprises on the VAT and PAYE register, business births and deaths from demography, and company insolvencies as a separate legal register.",
+          "Enterprises are firms, not people in work. Firm births are not hiring.",
+        ]}
+        method={[
+          "UK business counts are registered enterprises — not every company filing.",
+          "Company insolvencies are a different register from business births and deaths.",
+          "Industry ranks use the latest UK total geography rows; demography is annual.",
+        ]}
+      />
+    );
+    body = (
+      <div className={s.stack}>
+        <section className={s.panel}>
+          <h3 className={t.stageTitle}>
+            British business landscape – registered enterprises
+          </h3>
+          {enterpriseRanks.length === 0 ? (
+            <EmptyStage label="Enterprise ranks empty">No UK business rows in pack.</EmptyStage>
+          ) : (
+            <RankBars
+              label="Enterprises by industry"
+              format={fmtCount}
+              rows={enterpriseRanks}
+            />
+          )}
+        </section>
+        <section className={s.panel}>
+          <h3 className={t.stageTitle}>Business births and deaths – demography</h3>
+          {annualPoints(demogBirths).length < 2 && annualPoints(demogDeaths).length < 2 ? (
+            <EmptyStage label="Demography empty">No business demography rows in pack.</EmptyStage>
+          ) : (
+            <TimeChart
+              label="Business births and deaths"
+              cadence="annual"
+              format={fmtCount}
+              series={[
+                { id: "births", label: "Births", points: annualPoints(demogBirths) },
+                { id: "deaths", label: "Deaths", points: annualPoints(demogDeaths) },
+              ]}
+              showTable={false}
+            />
+          )}
+        </section>
+        <section className={s.panel}>
+          <h3 className={t.stageTitle}>
+            Company insolvencies – England and Wales – seasonally adjusted – context
+            (not demography deaths)
+          </h3>
+          {insolvencyPts.length < 2 ? (
+            <EmptyStage label="Insolvencies empty">No insolvency series in pack.</EmptyStage>
+          ) : (
+            <TimeChart
+              label="Company insolvencies England and Wales"
+              cadence="monthly"
+              format={fmtCount}
+              series={[
+                {
+                  id: "insolv",
+                  label: "Company insolvencies",
+                  points: insolvencyPts,
+                },
+              ]}
+              showTable={false}
+            />
+          )}
+        </section>
       </div>
     );
   } else {
@@ -1337,6 +1560,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       </ControlRow>
       <Stage
         title={viewLabel(view)}
+        size={view === "geography" ? "wide" : "normal"}
         follow={
           <EconomyStageFollow
             domain="employment"
@@ -1496,6 +1720,44 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
       title: "Inactivity rate by region – % of people aged 16 to 64",
       pack: pack.regionalInactivityRate,
       fmt: fmtRate,
+    },
+    {
+      id: "uk-business-enterprises",
+      title: "UK business enterprises by industry – count",
+      pack: pack.enterprises,
+      fmt: fmtCount,
+      filter: isUkEnterpriseGeo,
+      periodHeader: "Period",
+      period: (r) => r.period_start.slice(0, 4),
+      extra: {
+        header: "Industry",
+        value: (r) => displayLabel(r.notes ?? "", "—"),
+      },
+    },
+    {
+      id: "business-demography",
+      title: "Business demography – births and deaths",
+      pack: pack.demography,
+      fmt: fmtCount,
+      filter: (r) => {
+        const cat = notePart(r.notes ?? "", "category");
+        return cat === "births" || cat === "deaths";
+      },
+      periodHeader: "Year",
+      period: (r) => r.period_start.slice(0, 4),
+      extra: {
+        header: "Series",
+        value: (r) => displayLabel(r.notes ?? "", "Series"),
+      },
+    },
+    {
+      id: "company-insolvencies",
+      title: "Company insolvencies – England and Wales – seasonally adjusted",
+      pack: pack.insolvencies,
+      fmt: fmtCount,
+      filter: isInsolvencyHeadline,
+      periodHeader: "Month",
+      period: (r) => labelMonth(r.period_start),
     },
   ];
 }

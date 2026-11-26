@@ -55,6 +55,11 @@ function fig(v: number | null | undefined, digits = 1): string {
   });
 }
 
+function fieldTypeLabel(type: string): string {
+  const u = type.toUpperCase();
+  return u === "OIL" ? "Oil" : u === "GAS" ? "Gas" : u === "COND" ? "Condensate" : type || "—";
+}
+
 function sentence(text: string): string {
   const l = text.toLowerCase();
   return l.charAt(0).toUpperCase() + l.slice(1);
@@ -87,7 +92,7 @@ function CrudeTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Indigenous crude oil – Total – million tonnes
+        Indigenous crude oil – total – million tonnes
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -157,7 +162,7 @@ function CoalTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Historical coal – Total Output – million tonnes
+        Historical coal – total output – million tonnes
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -194,7 +199,7 @@ function PrimaryTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Primary energy – Coal / Petroleum (crude oil and NGLs) / Natural gas – Mtoe
+        Primary energy – coal, crude oil and NGLs, and natural gas – Mtoe
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -235,7 +240,7 @@ function FieldsTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        UK offshore fields – {rows.length.toLocaleString("en-GB")} – status today
+        UK oil and gas fields – {rows.length.toLocaleString("en-GB")} – status today
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -252,7 +257,7 @@ function FieldsTable({ pack }: { pack: FossilsPack }) {
             {rows.map((f) => (
               <tr key={f.id}>
                 <th scope="row">{sentence(f.name)}</th>
-                <td>{f.fieldType || "—"}</td>
+                <td>{fieldTypeLabel(f.fieldType)}</td>
                 <td>{sentence(f.status)}</td>
                 <td>{fieldStartYear(f, timelines.get(f.name)) ?? "Not published"}</td>
                 <td>{f.operator || "—"}</td>
@@ -299,7 +304,7 @@ function FieldProductionTable({ pack }: { pack: FossilsPack }) {
               const g = gasBy.get(yr);
               return (
                 <tr key={yr}>
-                  <th scope="row">{yr}</th>
+                  <th scope="row">{o?.provisional || g?.provisional ? `${yr} – part year` : yr}</th>
                   <td>{o ? fig(o.v, 2) : "—"}</td>
                   <td>{g ? fig(g.v, 2) : "—"}</td>
                 </tr>

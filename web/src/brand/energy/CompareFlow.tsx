@@ -2,7 +2,7 @@
 
 import { ChangeRows } from "../instrument/TimeChart";
 import { explorerClasses as t, type SurfaceRead } from "../template";
-import { LONG_FUELS, fmtPct, fmtTWh, value, type LongYear, type Measure } from "./long-run";
+import { LONG_FUELS, fmtChange, fmtPct, fmtTWh, value, type LongYear, type Measure } from "./long-run";
 
 /** One comparison, on one scale. No second depiction or nested story navigation. */
 export function CompareFlow({
@@ -47,7 +47,7 @@ export function CompareFlow({
                 <th scope="row">{row.label}</th>
                 <td>{format(row.from)}</td>
                 <td>{format(row.to)}</td>
-                <td>{format(row.to - row.from)}</td>
+                <td>{fmtChange(row.to - row.from, measure)}</td>
               </tr>
             ))}
           </tbody>

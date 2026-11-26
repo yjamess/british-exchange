@@ -12,6 +12,14 @@ import type { ChartSeries } from "../instrument/TimeChart";
 
 export type SpendingMeasure = "absolute" | "share";
 
+/** Which spending on Where spending goes: all of it, or capital only (Table 5.4 splits the two). */
+export type SpendingPart = "all" | "capital";
+
+export const SPENDING_PART_OPTIONS: { value: SpendingPart; label: string }[] = [
+  { value: "all", label: "All spending" },
+  { value: "capital", label: "Capital only" },
+];
+
 /** Published unit of the curated value before chart scaling to £bn. */
 export type SpendingValueUnit = "million" | "billion";
 
@@ -20,16 +28,7 @@ export const SPENDING_MEASURE_OPTIONS: { value: SpendingMeasure; label: string }
   { value: "share", label: "Share" },
 ];
 
-export const REAL_INSTRUMENT_OPTIONS: { value: "delame" | "function"; label: string }[] = [
-  { value: "delame", label: "DEL and AME" },
-  { value: "function", label: "Services by function" },
-];
 
-/** Where spending goes — short Table 5.4 vs long-run Table 4.2. */
-export const FUNCTION_SPAN_OPTIONS: { value: "recent" | "long"; label: string }[] = [
-  { value: "recent", label: "Recent years" },
-  { value: "long", label: "Long run" },
-];
 
 const ESA_ORDER = [
   "esa-gf01-general-public-services",
@@ -125,8 +124,10 @@ function byFySeries(
 
 function functionTotal(
   cell: { current: number; capital: number; total: number } | undefined,
+  part: SpendingPart = "all",
 ): number {
   if (!cell) return 0;
+  if (part === "capital") return cell.capital;
   // Table 5.4 stores current + capital; Table 4.3 stores a single total.
   if (cell.current !== 0 || cell.capital !== 0) return cell.current + cell.capital;
   return cell.total;
@@ -153,16 +154,17 @@ export function tesFunctionRanks(
   fy: string,
   measure: SpendingMeasure,
   unit: SpendingValueUnit = "million",
+  part: SpendingPart = "all",
 ): { ranks: FunctionRank[]; tesM: number; adjustmentsM: number; tableTmeM: number } | null {
   const yearMap = byFySeries(rows).get(fy);
   if (!yearMap) return null;
-  const tesM = functionTotal(yearMap.get("tes-total"));
+  const tesM = functionTotal(yearMap.get("tes-total"), part);
   const adjustmentsM = functionTotal(yearMap.get("accounting-adjustments"));
   const tableTmeM = functionTotal(yearMap.get("table-tme"));
   if (!tesM) return null;
   const ranks: FunctionRank[] = COFOG_ORDER.map((id) => {
     const cell = yearMap.get(id);
-    const raw = functionTotal(cell);
+    const raw = functionTotal(cell, part);
     return {
       id,
       label: cell?.label ?? id,
@@ -177,6 +179,7 @@ export function tesFunctionStack(
   rows: Observation[],
   measure: SpendingMeasure,
   unit: SpendingValueUnit = "million",
+  part: SpendingPart = "all",
 ): ChartSeries[] {
   const byFy = byFySeries(rows);
   const years = [...byFy.keys()].sort();
@@ -185,8 +188,8 @@ export function tesFunctionStack(
     for (const fy of years) {
       const yearMap = byFy.get(fy)!;
       const cell = yearMap.get(id);
-      const raw = functionTotal(cell);
-      const tesM = functionTotal(yearMap.get("tes-total"));
+      const raw = functionTotal(cell, part);
+      const tesM = functionTotal(yearMap.get("tes-total"), part);
       if (!cell || !tesM) continue;
       // Mid financial year for axis (October of start year).
       const startY = Number(fy.slice(0, 4));

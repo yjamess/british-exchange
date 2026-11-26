@@ -109,6 +109,41 @@ export function stationGroup(p: AtlasPoint): StationGroup {
 }
 export function stationTechnology(p: AtlasPoint): string { return p.primaryFuel || p.technology || 'Unspecified'; }
 
+/** Register technology names (planning register and power producers register) in plain sentence case. */
+const TECHNOLOGY_LABEL: Record<string, string> = {
+  "Advanced Conversion Technologies": "Advanced conversion of waste",
+  "Anaerobic Digestion": "Anaerobic digestion",
+  "Battery": "Battery",
+  "Biomass (co-firing)": "Biomass, burned with other fuels",
+  "Biomass (dedicated)": "Biomass",
+  "Diesel/Gas Oil": "Diesel and gas oil",
+  "EfW Incineration": "Energy from waste",
+  "Flywheels": "Flywheels",
+  "Geothermal": "Geothermal",
+  "Hydrogen": "Hydrogen",
+  "Landfill Gas": "Landfill gas",
+  "Large Hydro": "Large hydro",
+  "Liquid Air Energy Storage": "Liquid air storage",
+  "Natural Gas": "Gas",
+  "Nuclear": "Nuclear",
+  "Pumped Storage Hydroelectricity": "Pumped storage hydro",
+  "Sewage Sludge Digestion": "Sewage gas",
+  "Shoreline Wave": "Shoreline wave",
+  "Small Hydro": "Small hydro",
+  "Solar Photovoltaics": "Solar",
+  "Tidal Stream": "Tidal stream",
+  "Wind Offshore": "Offshore wind",
+  "Wind Onshore": "Onshore wind",
+  "Unspecified": "Not stated",
+};
+
+/** Plain label for a register technology value; unknown values fall back to sentence case. */
+export function technologyLabel(raw: string): string {
+  const hit = TECHNOLOGY_LABEL[raw];
+  if (hit) return hit;
+  return raw.charAt(0) + raw.slice(1).toLowerCase();
+}
+
 export function stationRegister(p: AtlasPoint): StationRegister {
   return p.family === "renewable" ? "repd" : "dukes";
 }

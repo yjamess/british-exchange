@@ -205,12 +205,26 @@ export const BASKET_TYPE_PLATES = {
   toiletry: { src: "/brand/plates/b-type-toiletry.png", alt: "Halftone drawing of a pump bottle beside a tube" },
   textile: { src: "/brand/plates/b-type-textile.png", alt: "Halftone drawing of a stack of folded towels" },
   kitchenware: { src: "/brand/plates/b-type-kitchenware.png", alt: "Halftone drawing of a saucepan beside a dinner plate" },
-  appliance: { src: "/brand/plates/b-type-appliance.png", alt: "Halftone drawing of an electric kettle" },
+  appliance: { src: "/brand/plates/b-type-appliance.png", alt: "Halftone drawing of an iron with its flex and plug beside a light bulb" },
   chair: { src: "/brand/plates/b-type-chair.png", alt: "Halftone drawing of a wooden chair" },
-  tools: { src: "/brand/plates/b-type-tools.png", alt: "Halftone drawing of a toolbox with a screwdriver on the lid and a hammer beside it" },
-  ticket: { src: "/brand/plates/b-type-ticket.png", alt: "Halftone drawing of two paper tickets with perforated stubs" },
+  tools: { src: "/brand/plates/b-type-tools.png", alt: "Halftone drawing of a cordless drill beside a paint tin with a brush across the lid" },
+  ticket: { src: "/brand/plates/b-type-ticket.png", alt: "Halftone drawing of a till receipt, a card ticket and a few coins" },
   bike: { src: "/brand/plates/b-type-bike.png", alt: "Halftone drawing of a bicycle side-on" },
   car: { src: "/brand/plates/b-type-car.png", alt: "Halftone drawing of a small hatchback car" },
+  whitegoods: { src: "/brand/plates/b-type-whitegoods.png", alt: "Halftone drawing of a fridge-freezer beside a freestanding cooker" },
+  bed: { src: "/brand/plates/b-type-bed.png", alt: "Halftone drawing of a double bed with a headboard, pillows and a turned-down duvet" },
+  table: { src: "/brand/plates/b-type-table.png", alt: "Halftone drawing of a dining table with a chair drawn up at one end" },
+  cabinet: { src: "/brand/plates/b-type-cabinet.png", alt: "Halftone drawing of a chest of drawers" },
+  sofa: { src: "/brand/plates/b-type-sofa.png", alt: "Halftone drawing of a two-seat settee with rolled arms" },
+  lamp: { src: "/brand/plates/b-type-lamp.png", alt: "Halftone drawing of a table lamp with a drum shade beside a framed picture" },
+  stationery: { src: "/brand/plates/b-type-stationery.png", alt: "Halftone drawing of a ream of paper with a pen across it and a roll of tape" },
+  fuel: { src: "/brand/plates/b-type-fuel.png", alt: "Halftone drawing of an open sack of coal beside a fuel can" },
+  cleaning: { src: "/brand/plates/b-type-cleaning.png", alt: "Halftone drawing of a bucket, a trigger spray bottle and a sponge" },
+  garage: { src: "/brand/plates/b-type-garage.png", alt: "Halftone drawing of a car wheel standing on its tyre with a spanner in front" },
+  salon: { src: "/brand/plates/b-type-salon.png", alt: "Halftone drawing of a pair of hairdressing scissors beside a comb" },
+  blocks: { src: "/brand/plates/b-type-blocks.png", alt: "Halftone drawing of a stack of wooden toy blocks" },
+  helmet: { src: "/brand/plates/b-type-helmet.png", alt: "Halftone drawing of a vented cycle helmet" },
+  suitcase: { src: "/brand/plates/b-type-suitcase.png", alt: "Halftone drawing of a hard-shell suitcase on spinner wheels with its handle up" },
 } as const satisfies Record<string, { src: string; alt: string }>;
 
 export type BasketTypeName = keyof typeof BASKET_TYPE_PLATES;
@@ -327,6 +341,25 @@ export const WORK_PLATES = {
   R: work("recreation", "a football goal with a ball"),
   S: work("services", "a washing machine beside a laundry basket"),
   T: work("household", "a bucket with a mop and a broom"),
+} as const satisfies Record<string, { src: string; alt: string }>;
+
+/**
+ * Trade-section specimens — one per SITC Rev.4 section (0–9), HMRC goods by product group,
+ * keyed by section digit. Five reuse the manufacturing set; five are drawn by trade-sections.py
+ * on the same camera, floor and light. Illustrative only; plate size is never trade value.
+ */
+const trade = (file: string, alt: string) => ({ src: `/brand/plates/x-${file}.png`, alt: `Halftone specimen drawing of ${alt}` });
+export const TRADE_PLATES = {
+  "0": MANUFACTURING_PLATES.CA,
+  "1": trade("beverages", "a cask on its side with three bottles in front"),
+  "2": trade("crude", "a stack of logs beside a heap of ore"),
+  "3": MANUFACTURING_PLATES.CD,
+  "4": trade("oils", "a flagon of oil beside an open sack heaped with seed"),
+  "5": MANUFACTURING_PLATES.CE,
+  "6": MANUFACTURING_PLATES.CH,
+  "7": MANUFACTURING_PLATES.CL,
+  "8": trade("misc", "a dress form on a tripod beside an open shoebox"),
+  "9": trade("gold", "a stack of gold bars on a pallet"),
 } as const satisfies Record<string, { src: string; alt: string }>;
 
 /**

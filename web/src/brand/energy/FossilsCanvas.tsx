@@ -33,7 +33,7 @@ import {
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import { energySource, spanLabel } from "./source";
 import { FossilsData, FOSSILS_DATA_SERIES, type FossilsDataSeries } from "./FossilsData";
 import {
   ATLAS_FUELS,
@@ -153,6 +153,16 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
   const crudeYears = yearsOf(crudeRows);
   const gasYears = gasSeries.points.map((p) => p.t);
   const coalYears = coalSeries.points.map((p) => p.t);
+  /** Longest run of unpublished coal years, e.g. "1942–2010" — named in Notes as a gap, never zero. */
+  const coalGap = (() => {
+    let best: [number, number] | null = null;
+    for (let i = 1; i < coalYears.length; i++) {
+      const a = Math.round(coalYears[i - 1]!) + 1;
+      const b = Math.round(coalYears[i]!) - 1;
+      if (b >= a && (!best || b - a > best[1] - best[0])) best = [a, b];
+    }
+    return best ? `${best[0]}–${best[1]}` : null;
+  })();
   const primaryYears = [
     ...new Set(primaryStack.flatMap((s) => s.points.map((p) => p.t))),
   ].sort((a, b) => a - b);
@@ -190,16 +200,19 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
   const read = asSurfaceRead(searchParams.get("read"));
   const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
   const chartableView = view === "extraction" || view === "gap" || view === "reserves";
+  // Gap compares production with trade and dependency, which start later than crude output.
+  const gapStart = Math.max(yearsOf(dependencyRows)[0] ?? 0, yearsOf(tradeRows)[0] ?? 0, yearsOf(primaryRows)[0] ?? 0);
   const menuYears =
     view === "reserves"
       ? reserveYears
-      : crudeYears.length
+      : view === "gap" && crudeYears.length
+        ? crudeYears.filter((yy) => yy >= gapStart)
+        : crudeYears.length
         ? crudeYears
         : gasYears.length
           ? gasYears
           : primaryYears;
   const latest = menuYears.at(-1) ?? crudeYears.at(-1) ?? gasYears.at(-1) ?? primaryYears.at(-1) ?? 2025;
-  const earliest = crudeYears[0] ?? coalYears[0] ?? 1920;
 
   const [year, setYear] = useState(() =>
     clampYear(Number(searchParams.get("year") || latest), menuYears.length ? menuYears : [latest], latest),
@@ -288,6 +301,8 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
 
   const y = clampYear(year, menuYears.length ? menuYears : [latest], latest);
   const ay = atlasYear ? clampYear(atlasYear, atlasYears, atlasDefault) : atlasDefault;
+  /** Years after the last full twelve-month year are part years; say so wherever the year is named. */
+  const ayLabel = ay > atlasDefault ? `${ay} – part year` : String(ay);
   const crudeY = crudeValueInYear(crudeRows, y);
   const gasY = gasAnnualValue(gasRows, y);
   const coalY = coalValueInYear(coalRows, y);
@@ -363,14 +378,8 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
   const gasCell = (r: { gasToPipelineKsm3: number } & Parameters<typeof isSuppressedGas>[0]) =>
     isSuppressedGas(r) ? "Suppressed" : fmtBcm(ksm3ToBcm(r.gasToPipelineKsm3));
 
-  const ceasedFields = useMemo(
-    () =>
-      pack.fields
-        .filter(isCeasedField)
-        .filter((f) => f.prodYear != null)
-        .sort((a, b) => (b.prodYear ?? 0) - (a.prodYear ?? 0)),
-    [pack.fields],
-  );
+  const ceasedFields = useMemo(() => pack.fields.filter(isCeasedField), [pack.fields]);
+  const ceasedUndated = ceasedFields.filter((f) => f.prodYear == null).length;
 
   const fossilTotalFull = primaryFossilTotalSeries(primaryRows);
   const importsMtoeFull = tradeAnnualMtoe(tradeRows, "Imports");
@@ -434,7 +443,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
             : scale === "fuel"
               ? [
                   {
-                    label: `${ay} oil – offshore fields`,
+                    label: `${ayLabel} oil – offshore fields`,
                     value: (() => {
                       const v = atYear(oilSum.points, ay);
                       return v != null ? fmtMt(v) : "—";
@@ -442,7 +451,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     note: "Sum of fields reporting – not a UK total",
                   },
                   {
-                    label: `${ay} gas – offshore fields`,
+                    label: `${ayLabel} gas – offshore fields`,
                     value: (() => {
                       const v = atYear(gasSum.points, ay);
                       return v != null ? fmtBcm(v) : "—";
@@ -455,7 +464,9 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     {
                       label: "Ceased fields",
                       value: String(ceasedFields.length),
-                      note: "Status today – production ceased",
+                      note: ceasedUndated
+                        ? `Status today – ${ceasedUndated} without a start year`
+                        : "Status today – production ceased",
                     },
                     {
                       label: `On the map in ${ay}`,
@@ -470,7 +481,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                       note: `Plus ${visibleFields.filter((f) => stateOf(f) === "undated").length} without a start date`,
                     },
                     {
-                      label: `Reporting in ${ay}`,
+                      label: `Reporting in ${ayLabel}`,
                       value: archive && ay < archive.first ? "—" : String(reportingFields.length),
                       note:
                         archive && ay < archive.first
@@ -489,19 +500,10 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     ? selectedState
                       ? fieldYearStateLabel(selectedState, ay)
                       : `Not started by ${ay}`
-                    : "Choose a square or a name in the list",
+                    : "None selected",
                 },
               ]
-            : [
-                {
-                  label: "View by",
-                  value: scale === "national" ? "United Kingdom" : "Fuel totals",
-                  note:
-                    scale === "national"
-                      ? "National DESNZ series – not a field sum"
-                      : "Offshore fields reporting – not a UK total",
-                },
-              ]),
+            : []),
         ]
       : view === "gap"
         ? [
@@ -522,7 +524,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
               note: "All fuels – oil-equivalent",
             },
             {
-              label: "Import dependency",
+              label: `${y} import dependency`,
               value: (() => {
                 const pt = depAnnual.points.find((p) => p.t === y);
                 return pt ? fmtDependencyPct(pt.v) : "—";
@@ -613,50 +615,92 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
     return null;
   })();
 
+  const nstaData = dataSeries === "fields" || dataSeries === "field-production" || dataSeries === "reserves";
   const footSource =
     view === "northsea" && scale === "national"
       ? ENERGY_SOURCE.fossilsFuels
       : view === "northsea"
-      ? ENERGY_SOURCE.fossilsNorthSea
-      : view === "reserves"
-        ? ENERGY_SOURCE.fossilsReserves
+        ? ENERGY_SOURCE.fossilsNorthSea
+        : view === "reserves"
+          ? ENERGY_SOURCE.fossilsReserves
+          : view === "gap"
+            ? ENERGY_SOURCE.fossilsGap
+            : view === "data"
+              ? dataSeries === "reserves"
+                ? ENERGY_SOURCE.fossilsReserves
+                : nstaData
+                  ? ENERGY_SOURCE.fossilsNorthSea
+                  : ENERGY_SOURCE.fossilsFuels
+              : ENERGY_SOURCE.fossilsFuels;
+
+  /** Spans of what each stage plots, for the stage meta and the source line. */
+  const archiveSpan = archive ? spanLabel([archive.first, archive.last]) : null;
+  const nationalSpan = spanLabel([...crudeSeries.points, ...gasSeries.points]);
+  const extractionSpan = spanLabel([...crudeYears, ...gasYears, ...coalYears, ...primaryYears]);
+  const gapSpan = spanLabel([
+    ...fossilTotal.points,
+    ...importsMtoe.points,
+    ...exportsMtoe.points,
+    ...crudeGap.points,
+    ...oilImports.points,
+  ]);
+  const reservesSpan = spanLabel([...oil2p.points, ...oilProdBook.points, ...gas2p.points]);
+  const dataSpan =
+    dataSeries === "crude"
+      ? spanLabel(crudeYears)
+      : dataSeries === "gas"
+        ? spanLabel(gasYears)
+        : dataSeries === "coal"
+          ? spanLabel(coalYears)
+          : dataSeries === "primary"
+            ? spanLabel(primaryYears)
+            : dataSeries === "field-production"
+              ? archiveSpan
+              : dataSeries === "reserves"
+                ? spanLabel([...oil2p.points, ...oilProdBook.points, ...gas2p.points])
+                : "Status today";
+  const footAt =
+    view === "northsea"
+      ? scale === "national"
+        ? { period: nationalSpan, geography: "United Kingdom" }
+        : { period: archiveSpan, geography: "UK Continental Shelf" }
+      : view === "extraction"
+        ? { period: extractionSpan, geography: "United Kingdom" }
         : view === "gap"
-          ? ENERGY_SOURCE.fossilsGap
-            : ENERGY_SOURCE.fossilsCrude;
+          ? { period: gapSpan, geography: "United Kingdom" }
+          : view === "reserves"
+            ? { period: reservesSpan, geography: "UK Continental Shelf" }
+            : { period: dataSpan, geography: nstaData ? "UK Continental Shelf" : "United Kingdom" };
 
   const footDefinition =
     view === "northsea"
       ? scale === "national"
         ? [
-            "UK crude oil (million tonnes) and UK natural gas (bcm), as published by DESNZ — gas converted from gigawatt hours for this domain.",
+            "UK crude oil (million tonnes) and UK natural gas (bcm), as published by DESNZ – gas converted from gigawatt hours.",
             "These UK totals are never built by adding up the field records on the Field and Fuel views.",
           ]
         : [
-            "Each square is an offshore oil or gas field on the UK Continental Shelf, placed at the centre of the NSTA field outline. Britain's coast is drawn on the main map and again in the corner locator, so a zoomed field still shows where it sits relative to the UK.",
+            "Each square is an offshore oil or gas field on the UK Continental Shelf, placed at the centre of the NSTA field outline.",
             "The print of each square shows what the production records say for that field in the chosen year. With one fuel chosen, square area is that field's reported production that year, on one fixed scale for every year.",
             "Fuel sums add up the offshore fields that reported that year. They are not UK totals. The full field and production files sit under Data.",
             ...(status === "ceased"
               ? [
-                  "Status today = Production ceased also opens the ceased-field chronology: fields by production-start decade, not closure year. Not a coal-mine register.",
+                  "With status today set to production ceased, a second chart counts those fields by the decade their production started, not the year it stopped.",
                 ]
               : []),
           ]
       : view === "gap"
         ? [
-            "UK fossil fuel production set beside energy imports and exports (oil-equivalent), and crude oil beside oil imports (tonnes).",
-            "The figure strip shows this year's published import-dependency share. The full dependency history lives on Imports › The resilience test — not duplicated here.",
+            "UK fossil fuel production set beside energy imports and exports (Mtoe), and crude oil beside oil imports (million tonnes).",
+            "The figure strip shows this year's published import-dependency share. The full dependency history is on Imports › The resilience test.",
           ]
         : view === "reserves"
             ? [
-                "Still counted as recoverable means remaining oil or gas judged commercial. 2P is proven plus probable; 1P is proven only; 3P adds possible. Not what was extracted in a year.",
-                "Contingent (2C) means discovered volumes not yet ready for commercial development. Undiscovered potential is not plotted here.",
+                "Still counted as recoverable means remaining oil or gas judged commercial: proven plus probable reserves (2P). Not what was extracted in a year.",
                 "Oil extracted that year is on its own chart because remaining estimates dwarf annual extraction.",
               ]
             : view === "data"
-                ? [
-                    "Archive tables for the Domain 04 series behind this explorer. Unit is in the title; cells are figures only.",
-                    "Open the catalogue record for definition, caveats, download and release provenance. The publisher requires attribution.",
-                  ]
+                ? ["One table per dataset. The unit is in the table title; cells are figures only."]
                 : [
                     "UK production of crude oil, natural gas and coal over time, plus fossil fuels as oil-equivalent energy.",
                     "Oil and coal are million tonnes. Gas is billion cubic metres (bcm). The oil-equivalent chart uses a different energy unit and is not the same as tonnes of crude.",
@@ -667,29 +711,26 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
       ? scale === "national"
         ? [
             "Crude oil is the UK total in million tonnes. Gas is the UK total in bcm (converted from published monthly gigawatt hours); years with missing months are marked provisional (dotted).",
-            "Gas figures begin in 1996 on this series; earlier years are shown as not published, not zero.",
+            `Gas figures begin in ${gasYears[0] ?? "a later year"} on this series; earlier years are shown as not published, not zero.`,
           ]
         : [
             "Field start: the NSTA published production start date; if none, the first year with production in the NSTA field production records (PPRS). Fields with neither are shown as start date not published.",
-            `Production records cover ${archive ? `${archive.first}–${archive.last}` : "the published years"}; earlier years cannot show reported production. "After last reported production" means no later year is reported — closure dates are not published on this layer. "Status today" is the current NSTA status, not the status in the chosen year.`,
+            `Production records cover ${archive ? `${archive.first}–${archive.last}` : "the published years"}; earlier years cannot show reported production. "After last reported production" means no later year is reported – closure dates are not published. "Status today" is the current NSTA status, not the status in the chosen year.`,
             "Wytch Farm, the one onshore field in these records, is left out of the offshore map, table and sums.",
             `Gas figures that cannot be real are suppressed, not corrected: a field-year over 5 billion m³ and more than 20 times the gas that field produced (${[...new Set(suppressed.map((r) => `${sentence(r.fieldName)} ${r.year}`))].join(", ") || "none"}). Fuel sums leave those years as gaps rather than adding a wrong figure.`,
-            "Oil: monthly tonnes summed to years (shown as million tonnes). Gas: gas sent to pipeline, monthly thousand m³ summed to years and shown as bcm. Before the mid-1980s few fields report gas sent to pipeline, so early gas sums are low. Part years are dotted. Records are joined to the map by field name; fields whose names do not match show no production. " +
+            "Oil: monthly tonnes summed to years (shown as million tonnes). Gas: gas sent to pipeline, monthly thousand m³ summed to years and shown as bcm. Before the mid-1980s few fields report gas sent to pipeline, so early gas sums are low. On the fuel and single-field line charts, years with fewer than twelve months reported are dotted. Records are joined to the map by field name; fields whose names do not match show no production. " +
               pack.attribution,
-            ...(pack.outlineAttribution
-              ? [pack.outlineAttribution.replace(/\s+/g, " ").trim()]
-              : ["Geographic outline from ONS and Ordnance Survey open data where available."]),
             ...(status === "ceased"
               ? [
-                  "Ceased = NSTA status containing CEASED, or POST-COP. Decade bars count ceased fields by published production-start decade — not closure year. Coalfield geography and employment joins are not in this release.",
+                  "Ceased means the NSTA status says production has ceased, or the field is past cessation of production. The decade chart counts ceased fields by published production-start decade; fields with no start year are left out of it.",
                 ]
               : []),
           ]
       : view === "gap"
         ? [
             "UK fossil fuel production is coal, crude oil and NGLs (natural gas liquids), and gas added as oil-equivalent energy. Imports and exports use the same energy unit. Charts share one start year so they can be read across.",
-            "Crude oil (Mt) beside oil imports (Mt) is a separate oil panel — not the same as the oil-equivalent energy chart above.",
-            "Import dependency (ET 1.3) is one published share in the figure strip; follow Imports › Resilience for the time series and sibling ratios.",
+            "Crude oil (Mt) beside oil imports (Mt) is a separate oil panel, not the same as the oil-equivalent energy chart above. Oil imports are total oil imports, crude and refined products together; production on that chart is crude oil only.",
+            "Import dependency is one published share in the figure strip; Imports › The resilience test has the time series and related ratios.",
           ]
         : view === "reserves"
             ? [
@@ -698,12 +739,11 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
               ]
               : view === "data"
                 ? [
-                    "Series control chooses one archive. Field production sums add reporting offshore fields only — they are not UK totals.",
-                    "UK totals must not be fabricated from incomplete field maps.",
+                    "Field production sums add up the offshore fields that reported each year; they are not UK totals. Years with fewer than twelve months reported are marked part year.",
                   ]
                 : [
                     `Crude oil and coal are million tonnes as published. Gas is shown in bcm, converted from published gigawatt hours at about ${GAS_GWH_PER_BCM} GWh per bcm (roughly 11 kWh per cubic metre).`,
-                    "The oil-equivalent chart (coal, crude oil and NGLs, gas) uses a different energy unit — do not read it as tonnes of crude. Through 1962 crude includes shale oil. Years without production are omitted, not zeroed.",
+                    `The oil-equivalent chart (coal, crude oil and NGLs, gas) uses a different energy unit: do not read it as tonnes of crude. Through 1962 crude includes shale oil.${coalGap ? ` Coal is not published in this series for ${coalGap}; that span is a gap, not zero output.` : ""}`,
                   ];
 
   return (
@@ -780,12 +820,12 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
             ? `Data – ${FOSSILS_DATA_SERIES.find((x) => x.id === dataSeries)?.label ?? "archive"}`
             : view === "northsea"
               ? scale === "national"
-                ? `UK oil and gas production – national totals – ${ay}`
+                ? `UK oil and gas production – national totals – ${ayLabel}`
                 : scale === "fuel"
-                  ? `Offshore fields – reported production by fuel – ${ay}`
+                  ? `Offshore fields – reported production by fuel – ${ayLabel}`
                   : status === "ceased"
-                    ? `Ceased offshore fields – ${ay}`
-                    : `Offshore oil and gas fields – ${ay}`
+                    ? `Ceased offshore fields – ${ayLabel}`
+                    : `Offshore oil and gas fields – ${ayLabel}`
               : view === "gap"
                 ? `The production gap – ${y}`
                 : view === "reserves"
@@ -800,12 +840,12 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                 ? `UK Continental Shelf – status today ceased – not coal mines${archive ? ` – records ${archive.first}–${archive.last}` : ""}`
                 : `UK Continental Shelf – offshore${archive ? ` – production records ${archive.first}–${archive.last}` : ""}`
             : view === "gap"
-              ? "Production beside imports – labelled units"
+              ? `United Kingdom${gapSpan ? ` – ${gapSpan}` : ""} – Mtoe – Mt`
               : view === "reserves"
-                ? "Estimates of what remains – not what was extracted"
+                ? `UK Continental Shelf${reservesSpan ? ` – ${reservesSpan}` : ""} – Mt – bcm – remaining estimates`
                 : view === "data"
                     ? "Archive table – figures only – unit in the title"
-                    : `UK – ${earliest}–${latest} – Mt – bcm – oil-equivalent`
+                    : `United Kingdom${extractionSpan ? ` – ${extractionSpan}` : ""} – Mt – bcm – Mtoe`
         }
         follow={
           <EnergyStageFollow
@@ -817,7 +857,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
         }
         foot={
           <FigureRecord
-            source={energySource("fossil", view, footSource)}
+            source={energySource("fossil", view, footSource, footAt)}
             definition={footDefinition}
             method={footMethod}
             dataHref={
@@ -858,7 +898,6 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                         <FieldPointMap
                           points={visibleFields}
                           label={`UK offshore oil and gas fields, ${ay}`}
-                          outline={pack.outline}
                           selectedId={fieldId || null}
                           onSelect={(id) => sync({ field: id === fieldId ? "" : id })}
                           groups={yearGroups}
@@ -1061,7 +1100,8 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                           series={[oilFieldSeries]}
                           cadence="annual"
                           kind="line"
-                          format={(v) => fmtKt(v)}
+                          // Title is in thousand tonnes: keep every tick in kt, never switch to Mt.
+                          format={(v) => `${v.toLocaleString("en-GB", { maximumFractionDigits: Math.abs(v) >= 10 ? 0 : 1 })} kt`}
                           rules={ayRule}
                           showTable={false}
                         />
@@ -1151,7 +1191,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                UK crude oil beside oil imports – million tonnes
+                UK crude oil beside oil imports (crude and products) – million tonnes
                 {gapOilFrom != null ? ` – from ${gapOilFrom}` : ""}
               </h3>
               {crudeGap.points.length === 0 || oilImports.points.length === 0 ? (

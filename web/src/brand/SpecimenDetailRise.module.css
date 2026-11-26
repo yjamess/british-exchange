@@ -1,0 +1,7 @@
+/* Detail stack under an isolated specimen wall. */
+.root {
+  display: grid;
+  gap: var(--bo-s5);
+  width: 100%;
+  min-width: 0;
+}

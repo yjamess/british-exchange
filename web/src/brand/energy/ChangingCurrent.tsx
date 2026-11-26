@@ -12,6 +12,7 @@ import { SeriesSurface, type SurfaceRead } from "../template";
 import type { YearFuel } from "./generation-model";
 import {
   LONG_FUELS,
+  hasFuelValue,
   fmtPct,
   fmtTWh,
   longFuel,
@@ -60,7 +61,7 @@ export function ChangingCurrent({
       {
         id: fuel.id,
         label: fuel.label,
-        points: mix.map((row) => ({
+        points: mix.filter((row) => hasFuelValue(row, fuel.id)).map((row) => ({
           t: row.year,
           v: value(row, fuel.id, state.measure),
         })),
@@ -91,7 +92,7 @@ export function ChangingCurrent({
   const series: ChartSeries[] = fuels.map((f) => ({
     id: f.id,
     label: f.label,
-    points: mix.map((row) => ({ t: row.year, v: value(row, f.id, state.measure) })),
+    points: mix.filter((row) => hasFuelValue(row, f.id)).map((row) => ({ t: row.year, v: value(row, f.id, state.measure) })),
   }));
 
   return (

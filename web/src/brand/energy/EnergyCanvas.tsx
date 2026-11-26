@@ -33,7 +33,6 @@ import {
 } from "../template";
 import { SectorPage } from "../template/SectorPage";
 import { useHeroSize } from "../template/useHeroSize";
-import c from "../template/sectorCanvas.module.css";
 import { GenerationCanvas } from "./GenerationCanvas";
 import { ConsumptionCanvas } from "./ConsumptionCanvas";
 import { PricesCanvas } from "./PricesCanvas";
@@ -59,12 +58,12 @@ import { EMPTY_SHOCK_EVENTS_PACK, type ShockEventsPack } from "./imports-shock-e
 
 export function EnergyView({
   config,
-  titles,
   data,
   references,
 }: {
   config: SectorConfig;
-  titles: Record<string, string>;
+  /** Accepted for SectorPage callers; domain titles live on the canvases. */
+  titles?: Record<string, string>;
   /** Packed by column on the server (`packTree`). */
   data: Wire<EnergySectorData>;
   /** ReferenceBand content per domain id (`buildReferences`). */
@@ -89,14 +88,13 @@ export function EnergyView({
       plate={{ ...config.plate, treatment: "print" }}
       reference={references?.[urlDomain]}
     >
-      <EnergyCanvas config={config} titles={titles} {...hop.data} hop={hop} />
+      <EnergyCanvas config={config} {...hop.data} hop={hop} />
     </SectorPage>
   );
 }
 
 function EnergyCanvas({
   config,
-  titles,
   generation,
   capacity,
   longRun = null,
@@ -176,7 +174,6 @@ function EnergyCanvas({
   hop,
 }: {
   config: SectorConfig;
-  titles: Record<string, string>;
   hop: { pending: EnergyDomainId | null; go: (next: EnergyDomainId, href: string) => void };
   generation: GenerationPack | null;
   capacity: CapacityPack | null;

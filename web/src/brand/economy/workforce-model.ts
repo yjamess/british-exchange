@@ -455,3 +455,32 @@ export function windowLabel(window: string): string {
   const end = window.split("-").at(-1)?.trim();
   return end ? `twelve months to ${end}` : window;
 }
+
+/**
+ * Parts of the working-age population for one month, largest first: in work, unemployed,
+ * and outside the labour force split by reason when the reason levels exist for that same
+ * month (temporarily sick and discouraged fold into Other reasons). Otherwise three parts.
+ */
+export function workforceParts(
+  slice: WorkforceSlice,
+  reasons: ReasonPackSlice | null,
+): { id: string; label: string; v: number }[] {
+  const head = [
+    { id: "employed", label: "In work", v: slice.employed },
+    { id: "unemployed", label: "Unemployed", v: slice.unemployed },
+  ];
+  const split =
+    reasons && reasons.periodStart === slice.periodStart && reasons.parts.length === INACTIVITY_REASONS.length
+      ? (() => {
+          const v = (id: string) => reasons.parts.find((p) => p.id === id)?.v ?? 0;
+          return [
+            { id: "students", label: "Studying", v: v("students") },
+            { id: "long-term-sick", label: "Long-term sick", v: v("long-term-sick") },
+            { id: "family-home", label: "Looking after family or home", v: v("family-home") },
+            { id: "retired", label: "Retired", v: v("retired") },
+            { id: "other", label: "Other reasons", v: v("other") + v("temp-sick") + v("discouraged") },
+          ];
+        })()
+      : [{ id: "inactive", label: "Outside the labour force", v: slice.inactive }];
+  return [...head, ...split].sort((a, b) => b.v - a.v);
+}

@@ -20,9 +20,9 @@ lettering, no supermarket marks.
   white-bread        sliced tin loaf, slices fallen forward showing white crumb
   wholemeal-bread    the same loaf, darker crust and flecked brown crumb
 
-Scale: objects are modelled in centimetres at real size, then drawn at a display scale
-compressed toward a common size (scale ∝ size^-0.6), so a butter block still reads next to
-a loaf in a grid without looking the same size.
+Scale: objects are modelled in centimetres at real size, then fitted so the ink (object and
+shadow) spans a share of the plate that grows with the log of real size: 46 % for a 12 cm tin,
+93 % for anything bike-sized or larger (see fill_for). Big things read big; small ones stay clear.
 
 Usage:
   uv run basket-items.py OUT_DIR [--only bananas,eggs] [--size 1000x1000] [--preview]
@@ -212,7 +212,19 @@ def scaled(sdf, albedo, s, spec=None):
 
 
 def display_scale(size_cm):
+    """First guess at the drawing scale; build() then fits the item to fill_for(size)."""
     return (REF_SIZE / size_cm) ** 0.6
+
+
+FILL_SMALL, FILL_BIG = 0.46, 0.93  # share of the plate the ink spans (item + shadow), tin → car
+SIZE_SMALL, SIZE_BIG = 12.0, 170.0  # cm
+
+
+def fill_for(size_cm):
+    """Big things read big: the ink's longer side spans 46 % of the plate for a 12 cm tin, rising
+    with the log of real size to 93 % for anything bike-sized or larger (bed, sofa, car)."""
+    t = np.clip(math.log(size_cm / SIZE_SMALL) / math.log(SIZE_BIG / SIZE_SMALL), 0, 1)
+    return FILL_SMALL + (FILL_BIG - FILL_SMALL) * float(t)
 
 
 # ───────────────────────── items ─────────────────────────
@@ -720,6 +732,38 @@ def side_toward_cam(n, cos_min=0.9):
 def glass_spec(level):
     return lambda q, n: np.full(len(q), level)
 
+# ───────────────────────── screen frame (for the newer archetypes) ─────────────────────────
+# x to the right of the picture, z toward the camera, y up. An object modelled with its front
+# at +z faces the viewer; turn it by a (radians, negative = front toward the light) for a
+# three-quarter view.
+_SR = np.array([CAM_DIR[2], 0.0, -CAM_DIR[0]])
+SCR = math.atan2(-_SR[2], _SR[0])
+
+
+def scr(q, cx=0.0, cz=0.0, a=0.0):
+    return roty(roty(q, (0.0, 0.0), SCR), (cx, cz), a)
+
+
+def cap(p, a, b, r):
+    return P.sd_capsule(p, np.asarray(a, float), np.asarray(b, float), r)
+
+
+def chair_parts(q):
+    """Spindle-back kitchen chair in cm, seat front toward −z, back at +z."""
+    seat = box(q, (0, 45, 0), (21, 2.2, 20), 1.2)
+    legs = np.minimum.reduce([seg(q, (sx * 18.5, 0, sz * 17), (sx * 17.5, 44, sz * 16.5), 2.0) for sx in (-1, 1) for sz in (-1, 1)])
+    posts = np.minimum.reduce([seg(q, (sx * 17.5, 45, 16.5), (sx * 18.5, 90, 20.5), 2.1) for sx in (-1, 1)])
+    rail = box(q, (0, 85, 19.8), (19, 4.2, 1.5), 0.8)
+    spindles = np.minimum.reduce([seg(q, (x, 46, 17.2), (x, 81, 19.4), 1.2) for x in (-9.0, 0.0, 9.0)])
+    stretch = np.minimum.reduce([seg(q, (sx * 18.2, 15, -16.5), (sx * 18.2, 15, 16.5), 1.3) for sx in (-1, 1)])
+    stretch = np.minimum(stretch, seg(q, (-18, 13, 0), (18, 13, 0), 1.3))
+    return seat, np.minimum.reduce([legs, posts, rail, spindles, stretch])
+
+
+def grain(q, f=0.5):
+    return 0.08 * (np.mod(q[:, 0] * f + 2 * P.fbm(q[:, 0] * 0.1, q[:, 1] * 0.05, q[:, 2] * 0.1, 2), 1) < 0.3)
+
+
 
 def type_bottle():
     def R(y):
@@ -946,8 +990,12 @@ def type_fruit():
     return sdf, albedo, 16.0, glass_spec(0.6)
 
 
-CARROTS = [((-9.5, 1.4, -1.0), (5.5, 0.4, -4.6), 1.45), ((-9.0, 1.35, 1.6), (6.5, 0.35, -1.0), 1.4), ((-9.4, 3.6, 0.1), (5.0, 2.0, -2.6), 1.3)]
+CARROTS = [((-9.5, 1.75, -1.2), (5.5, 0.4, -4.6), 1.75), ((-9.0, 1.7, 1.9), (6.5, 0.35, -1.0), 1.7), ((-9.4, 4.4, 0.3), (5.0, 2.2, -2.6), 1.55)]
 BROC = np.array([4.5, 0.0, 5.0])
+BROC_FLORETS = [BROC + np.array([0.0, 9.2, 0.0])] + [
+    BROC + np.array([3.9 * math.cos(th), 8.3 - 0.9 * (i % 2), 3.9 * math.sin(th)]) for i, th in enumerate(0.2 + k * TAU / 6 for k in range(6))
+]
+FLORET_BUDS = [np.array([0.0, 0.5, 0.0])] + [np.array([0.8 * math.cos(i * TAU / 5), 0.0, 0.8 * math.sin(i * TAU / 5)]) for i in range(5)]
 
 
 def veg_parts(q):
@@ -965,14 +1013,16 @@ def veg_parts(q):
             end = a + np.array([-5.5 * math.cos(ang), 1.2 + 0.9 * k, 5.5 * math.sin(ang)])
             tops = np.minimum(tops, P.sd_capsule(q, a, end, 0.22))
             tops = np.minimum(tops, ellipsoid(q - end, (1.5, 0.35, 1.0)) - 0.05 * P.fbm(q[:, 0] * 3, q[:, 1] * 3, q[:, 2] * 3, 1))
-    stalk = cone(q, BROC + np.array([0, 0.0, 0]), BROC + np.array([0, 5.5, 0]), 1.5, 1.1)[0]
+    # broccoli: a thick stalk forking into separate stems, each topped by a knobbly floret
+    # cluster, with gaps between the clusters so the branching reads
+    top = BROC + np.array([0, 4.0, 0])
+    stalk = cone(q, BROC, top, 1.7, 1.35)[0]
     head = np.full(len(q), 1e9)
-    for i in range(9):
-        th = i * 2.4
-        rr = 0.0 if i == 0 else 2.6
-        c = BROC + np.array([rr * math.cos(th), 7.8 - 0.25 * rr, rr * math.sin(th)])
-        head = np.minimum(head, P.sd_sphere(q, c, 2.4))
-    head = smin(head, 1e9 * np.ones(len(q)), 0.1) - 0.35 * (P.fbm(q[:, 0] * 1.6, q[:, 1] * 1.6, q[:, 2] * 1.6, 2) - 0.5)
+    for c in BROC_FLORETS:
+        stalk = np.minimum(stalk, cone(q, top - np.array([0, 0.6, 0]), c - np.array([0, 1.3, 0]) + 0.25 * (c - BROC) * np.array([1, 0, 1]) / 4, 0.85, 0.5)[0])
+        for o in FLORET_BUDS:
+            head = np.minimum(head, P.sd_sphere(q, c + o, 0.95))
+    head = head - 0.12 * (np.sin(q[:, 0] * 7.0) * np.sin(q[:, 1] * 7.0) * np.sin(q[:, 2] * 7.0)) - 0.12 * (P.fbm(q[:, 0] * 2.2, q[:, 1] * 2.2, q[:, 2] * 2.2, 2) - 0.5)
     return car, tcar, tops, stalk, head
 
 
@@ -985,7 +1035,7 @@ def type_veg():
         car, tcar, tops, stalk, head = veg_parts(q)
         m = np.argmin(np.stack([car, tops, stalk, head]), 0)
         a = np.full(len(q), 0.55)
-        a = np.where(m == 0, 0.56 - 0.25 * (np.mod(tcar * 16, 1.0) < 0.07), a)  # carrot rings
+        a = np.where(m == 0, 0.46 - 0.25 * (np.mod(tcar * 16, 1.0) < 0.09), a)  # carrot rings
         a = np.where(m == 1, 0.3, a)
         a = np.where(m == 2, 0.66, a)
         a = np.where(m == 3, 0.24 + 0.2 * dots(q, 3.5, 0.35, 0.3), a)  # floret buds
@@ -1198,53 +1248,113 @@ def type_kitchenware():
 
 
 def type_appliance():
-    def R(y):
-        return 5.7 - 0.9 * ss(1.4, 19.0, y)
+    """Small electricals: an iron on its soleplate, its flex running to a three-pin plug lying
+    pins-up, and a pear light bulb on its side."""
+    BULB_C = np.array([-9.5, 3.0, 8.5])
+    BULB_D = P.nrm(np.array([0.8, -0.26, 0.5]))
 
     def parts(q):
-        base = cyl(q, 0, 0, 6.5, 0, 1.4, 0.4)
-        body = lathe(q, 0, 0, R, 1.3, 19.0) - 0.25
-        lid = cyl(q, 0, 0, 3.4, 18.8, 19.9, 0.4)
-        knob = cyl(q, 0, 0, 1.0, 19.6, 20.9, 0.3)
-        hx = -1.0  # handle on the screen-right (−x) side
-        handle = np.minimum.reduce([
-            seg(q, (hx * 8.6, 4.0, 0), (hx * 8.4, 17.6, 0), 1.0),
-            seg(q, (hx * 4.6, 17.8, 0), (hx * 8.6, 17.8, 0), 1.0),
-            seg(q, (hx * 5.3, 4.0, 0), (hx * 8.7, 4.0, 0), 1.0),
-        ]) - 0.1
-        spout = ellipsoid(roty(q, (4.9, 0.0), 0.0) - np.array([0, 17.3, 0]), (2.0, 1.4, 1.5))
-        spout = np.maximum(spout, -(q[:, 0] - 4.0))
-        return base, body, lid, knob, handle, spout
+        l = scr(q, -1.0, -3.0, 0.12)
+        u, y, v = l[:, 0], l[:, 1], l[:, 2]
+        f = np.clip((u + 12.0) / 23.0, 0, 1)
+        w = 5.6 * f ** 0.55 + 0.05
+        d2 = np.maximum(np.abs(v) - w, np.maximum(-12.0 - u, u - 11.0)) * 0.75
+        sole = np.maximum(d2, np.abs(y - 0.6) - 0.6)
+        top = 1.2 + 4.4 * ss(-12.0, -2.0, u) - 1.8 * (v / (w + 0.3)) ** 2
+        shell = np.maximum(d2 + 0.3, (y - top) * 0.7)
+        handle = np.minimum.reduce([cap(l, (-5.5, 4.0, 0), (-2.8, 10.6, 0), 1.25), cap(l, (-2.8, 10.6, 0), (7.8, 11.3, 0), 1.4), cap(l, (7.8, 11.3, 0), (10.0, 4.2, 0), 1.3)])
+        body = smin(shell, handle, 1.0)
+        pts = [(11.0, 3.0, 0.0), (14.5, 0.45, 1.5), (16.5, 0.45, 6.0), (13.8, 0.45, 9.8), (9.0, 0.45, 11.0)]
+        flex = np.minimum.reduce([cap(l, pts[i], pts[i + 1], 0.45) for i in range(len(pts) - 1)])
+        plug = box(l, (5.8, 1.5, 11.0), (3.0, 1.5, 2.5), 0.6)
+        pins = np.minimum.reduce([
+            box(l, (4.3, 3.6, 11.0), (0.3, 0.9, 0.55), 0.05),
+            box(l, (6.9, 3.6, 9.8), (0.55, 0.9, 0.3), 0.05),
+            box(l, (6.9, 3.6, 12.2), (0.55, 0.9, 0.3), 0.05),
+        ])
+        b = l - BULB_C
+        t = b @ BULB_D
+        rho = np.linalg.norm(b - t[:, None] * BULB_D[None, :], axis=-1)
+        globe = np.linalg.norm(b, axis=-1) - 3.0
+        neck = np.maximum((rho - (2.5 - 1.15 * np.clip((t - 1.6) / 3.0, 0, 1))) * 0.9, np.maximum(1.0 - t, t - 4.8))
+        glass = smin(globe, neck, 0.6)
+        screw = np.maximum((rho - 1.38 - 0.08 * np.cos(TAU * t / 0.55)) * 0.9, np.maximum(4.6 - t, t - 6.9))
+        tip = np.linalg.norm(b - BULB_D * 7.0, axis=-1) - 0.6
+        return sole, body, flex, np.minimum(plug, pins), glass, np.minimum(screw, tip), l, t, pins
 
     def sdf(q):
-        base, body, lid, knob, handle, spout = parts(q)
-        return np.minimum.reduce([base, smin(body, spout, 0.6), lid, knob, handle])
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:6]))
 
     def albedo(q, n):
-        base, body, lid, knob, handle, spout = parts(q)
-        y = q[:, 1]
-        a = np.full(len(q), 0.92)
-        a = np.where(base < 0.05, 0.25, a)
-        a = np.where(handle < 0.05, 0.3, a)
-        a = np.where((knob < 0.05) | (lid < 0.05) & (y > 19.4), 0.35, a)
-        win = side_toward_cam(n, 0.985) & (y > 4.0) & (y < 15.5) & (body < 0.05)
-        a = np.where(win, np.where(np.mod(y, 2.0) < 0.15, 0.7, 0.18), a)  # water window, level marks
+        ps = parts(q)
+        i = np.stack(ps[:6]).argmin(0)
+        l, t, pins = ps[6], ps[7], ps[8]
+        a = np.array([0.58, 0.86, 0.22, 0.9, 0.92, 0.5])[i]
+        a = np.where((i == 1) & (l[:, 1] > 8.5), 0.3, a)  # handle grip
+        a = np.where((i == 1) & (np.hypot(l[:, 0] + 1.0, l[:, 2]) < 1.6) & (l[:, 1] > 5.0) & (l[:, 1] < 8.5), 0.35, a)  # dial
+        a = np.where((i == 3) & (pins < 0.05), 0.5, a)
+        a = np.where((i == 5) & (np.mod(t, 0.55) < 0.14), 0.3, a)  # screw threads
+        a = np.where((i == 5) & (t > 6.85), 0.2, a)
         return a
 
-    return sdf, albedo, 22.0, glass_spec(0.7)
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:6]).argmin(0)
+        return np.array([1.2, 0.5, 0.2, 0.3, 1.6, 0.9])[i]
+
+    return sdf, albedo, 30.0, spec
+
+
+def type_whitegoods():
+    """Large appliances: a fridge-freezer beside a freestanding cooker."""
+    FR = (-34.0, -10.0, -0.42)
+    CK = (33.0, 6.0, -0.42)
+
+    def parts(q):
+        lf = scr(q, *FR)
+        fridge = box(lf, (0, 90, 0), (30, 90, 31), 2.5)
+        fh = np.minimum(box(lf, (-24, 140, 32.8), (1.2, 17, 1.4), 0.6), box(lf, (-24, 97, 32.8), (1.2, 13, 1.4), 0.6))
+        lc = scr(q, *CK)
+        cooker = box(lc, (0, 45, 0), (30, 45, 30), 1.5)
+        rings = np.minimum.reduce([cyl(lc, x, z, r, 89.0, 90.7, 0.3) for x, z, r in ((-13.5, -12, 8.0), (13.5, -12, 6.5), (-13.5, 12, 6.5), (13.5, 12, 8.0))])
+        knobs = np.minimum.reduce([seg(lc, (x, 83.0, 29.0), (x, 83.0, 32.4), 1.7) for x in (-21.0, -8.0, 8.0, 21.0)])
+        handle = np.minimum.reduce([seg(lc, (-23, 71.5, 33.4), (23, 71.5, 33.4), 1.0)] + [seg(lc, (x, 71.5, 29.5), (x, 71.5, 33.4), 0.7) for x in (-21, 21)])
+        return fridge, fh, cooker, rings, knobs, handle, lf, lc
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:6]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:6]).argmin(0)
+        lf, lc = ps[6], ps[7]
+        a = np.array([0.9, 0.42, 0.9, 0.16, 0.25, 0.42])[i]
+        ff = (i == 0) & (lf[:, 2] > 30.5)
+        a = np.where(ff & (np.abs(lf[:, 1] - 117) < 0.7), 0.2, a)  # door gap
+        a = np.where((i == 0) & (lf[:, 1] < 6.0), 0.3, a)  # plinth
+        cf = (i == 2) & (lc[:, 2] > 29.5)
+        a = np.where(cf & (lc[:, 1] > 77) & (lc[:, 1] < 89), 0.55, a)  # control strip
+        a = np.where(cf & (np.abs(lc[:, 1] - 76.0) < 0.5), 0.25, a)
+        a = np.where(cf & (lc[:, 1] > 28) & (lc[:, 1] < 64) & (np.abs(lc[:, 0]) < 21), 0.14, a)  # oven window
+        a = np.where(cf & (np.abs(lc[:, 1] - 16.0) < 0.5), 0.25, a)  # drawer line
+        a = np.where(cf & (lc[:, 1] < 4.0), 0.3, a)
+        top = (i == 2) & (lc[:, 1] > 89.5)
+        a = np.where(top, 0.8, a)
+        return a
+
+    def spec(q, n):
+        return np.full(len(q), 0.7)
+
+    return sdf, albedo, 120.0, spec
+
 
 
 def type_chair():
     # modelled in cm at full size; drawn at a fixed scale (see SCALE_OVERRIDE)
     def parts(q):
-        seat = box(q, (0, 45, 0), (21, 2.2, 20), 1.2)
-        legs = np.minimum.reduce([seg(q, (sx * 18.5, 0, sz * 17), (sx * 17.5, 44, sz * 16.5), 2.0) for sx in (-1, 1) for sz in (-1, 1)])
-        posts = np.minimum.reduce([seg(q, (sx * 17.5, 45, 16.5), (sx * 18.5, 90, 20.5), 2.1) for sx in (-1, 1)])
-        rail = box(q, (0, 85, 19.8), (19, 4.2, 1.5), 0.8)
-        spindles = np.minimum.reduce([seg(q, (x, 46, 17.2), (x, 81, 19.4), 1.2) for x in (-9.0, 0.0, 9.0)])
-        stretch = np.minimum.reduce([seg(q, (sx * 18.2, 15, -16.5), (sx * 18.2, 15, 16.5), 1.3) for sx in (-1, 1)])
-        stretch = np.minimum(stretch, seg(q, (-18, 13, 0), (18, 13, 0), 1.3))
-        return seat, np.minimum.reduce([legs, posts, rail, spindles, stretch])
+        return chair_parts(q)
 
     def sdf(q):
         seat, frame = parts(q)
@@ -1260,75 +1370,109 @@ def type_chair():
 
 
 def type_tools():
+    """DIY and trades: a cordless drill on its battery, a paint tin with a brush across the lid."""
+
     def parts(q):
-        tb = box(q, (0, 5.8, 1.5), (13.5, 5.8, 6.2), 0.6)
-        handle = np.minimum.reduce([seg(q, (-6, 11.4, 1.5), (-6, 14.2, 1.5), 0.6), seg(q, (6, 11.4, 1.5), (6, 14.2, 1.5), 0.6), seg(q, (-6, 14.2, 1.5), (6, 14.2, 1.5), 0.75)])
-        # hammer on the table in front, its T-shape square to the camera; screwdriver on the lid
-        h_handle = seg(q, (-4.5, 0.9, -10.6), (9.5, 0.9, -12.0), 0.9)
-        h_head = np.minimum(seg(q, (-5.9, 1.35, -14.4), (-5.5, 1.35, -9.2), 1.35), cone(q, (-5.5, 1.35, -9.2), (-5.1, 0.6, -6.6), 1.1, 0.35)[0])
-        sd_handle = seg(q, (-8.5, 12.9, -1.0), (-3.0, 12.9, -1.6), 1.2) - 0.1
-        sd_shaft = seg(q, (-3.0, 12.9, -1.6), (5.5, 12.9, -2.4), 0.36)
-        return tb, handle, np.minimum(h_handle, 1e9), h_head, sd_handle, sd_shaft
+        d = scr(q, -6.0, -3.0, 0.0)
+        battery = box(d, (2.0, 2.4, 0), (5.2, 2.4, 3.8), 0.8)
+        grip = cap(d, (2.3, 5.0, 0), (0.6, 13.5, 0), 2.0)
+        housing = smin(cap(d, (-4.5, 17.0, 0), (6.5, 17.0, 0), 3.5), grip, 0.8)
+        trigger = box(d, (-1.4, 13.0, 0), (0.7, 1.3, 0.9), 0.4)
+        chuck = cone(d, (-4.8, 17.0, 0), (-9.0, 17.0, 0), 2.3, 1.3)[0]
+        bit = seg(d, (-8.8, 17.0, 0), (-15.0, 17.0, 0), 0.38)
+        drill = np.minimum.reduce([battery, housing, trigger])
+        t = scr(q, 11.0, 6.0, 0.0)
+        tin = cyl(t, 0, 0, 7.5, 0, 10.6, 0.4)
+        rimr = np.hypot(np.hypot(t[:, 0], t[:, 2]) - 7.0, t[:, 1] - 10.6) - 0.45
+        bristles = box(t, (-3.0, 11.6, 0), (2.8, 0.7, 2.6), 0.25)
+        ferrule = box(t, (0.6, 11.6, 0), (1.0, 0.85, 2.7), 0.25)
+        handle = box(t, (7.0, 11.7, 0), (5.6, 0.6, 1.3), 0.55)
+        return drill, chuck, bit, np.minimum(tin, rimr), bristles, ferrule, handle, d, t
 
     def sdf(q):
-        return np.minimum.reduce(list(parts(q)))
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:7]))
 
     def albedo(q, n):
-        ps = np.stack(parts(q))
-        i = ps.argmin(0)
-        a = np.array([0.5, 0.22, 0.48, 0.16, 0.22, 0.72])[i]
-        a = np.where((i == 0) & (np.abs(q[:, 1] - 8.4) < 0.18), 0.15, a)  # lid line
-        a = np.where((i == 0) & side_toward_cam(n, 0.8) & (np.abs(q[:, 1] - 8.4) < 1.0) & (np.abs(q[:, 0]) < 1.4), 0.75, a)  # catch
-        a = np.where((i == 4) & (np.mod(q[:, 0] * 1.3, 1) < 0.3), 0.5, a)  # grip ribs
+        ps = parts(q)
+        i = np.stack(ps[:7]).argmin(0)
+        d, t = ps[7], ps[8]
+        a = np.array([0.32, 0.5, 0.62, 0.62, 0.3, 0.7, 0.55])[i]
+        a = np.where((i == 0) & (d[:, 1] < 4.8), 0.2, a)  # battery pack
+        a = np.where((i == 0) & (d[:, 1] > 6) & (d[:, 1] < 14.5), 0.14, a)  # rubber grip
+        a = np.where((i == 0) & (d[:, 0] > 3.5) & (d[:, 1] > 14.0) & (np.mod(d[:, 0], 0.9) < 0.3), 0.15, a)  # vents
+        a = np.where((i == 1) & (np.mod(d[:, 0], 0.7) < 0.2), 0.3, a)  # chuck ribs
+        a = np.where((i == 2) & (np.mod(d[:, 0] + np.arctan2(d[:, 2], d[:, 1] - 17.0) * 0.25, 0.8) < 0.3), 0.3, a)  # flutes
+        lab = (i == 3) & (t[:, 1] > 1.8) & (t[:, 1] < 8.6)
+        a = np.where(lab, 0.9, a)
+        a = np.where(lab & (t[:, 1] > 3.0) & (t[:, 1] < 6.0) & side_toward_cam(n, 0.6), 0.3, a)  # colour swatch, no lettering
+        a = np.where((i == 3) & (t[:, 1] > 10.4) & (np.hypot(t[:, 0], t[:, 2]) > 6.4), 0.4, a)  # rim
+        a = np.where((i == 4) & (np.mod(t[:, 2] * 3.0, 1) < 0.3), 0.18, a)
         return a
 
     def spec(q, n):
-        ps = np.stack(parts(q))
-        i = ps.argmin(0)
-        return np.where((i == 3) | (i == 5), 1.2, 0.3)
+        ps = parts(q)
+        i = np.stack(ps[:7]).argmin(0)
+        return np.array([0.6, 1.2, 1.4, 1.0, 0.1, 1.2, 0.4])[i]
 
-    return sdf, albedo, 35.0, spec
-
-
-TICKETS = [((-1.2, 0.0, 1.0), 0.18, 0.0), ((1.4, 0.06, -1.4), -0.22, 1.0)]
+    return sdf, albedo, 30.0, spec
 
 
-def ticket_local(q, c, yaw):
-    return roty(q, (c[0], c[2]), yaw) - np.array([0, c[1], 0])
-
-
-def ticket_lift(u):
-    return 0.06 + 0.9 * np.clip((u - 3.8) / 3.4, 0, 1) ** 2  # the stub curls up off the table
+COINS = [(7.6, 4.2, 0.0), (7.6, 4.2, 0.27), (7.7, 4.15, 0.54), (10.4, 2.0, 0.0)]
 
 
 def type_ticket():
-    def one(q, c, yaw):
-        l = ticket_local(q, c, yaw)
-        u, v = l[:, 0], l[:, 2]
-        notch = np.minimum(np.hypot(u - 3.6, v - 3.0), np.hypot(u - 3.6, v + 3.0)) - 0.35
-        d = np.maximum.reduce([np.abs(l[:, 1] - ticket_lift(u)) - 0.05, np.abs(u) - 7.2, np.abs(v) - 3.0, -notch])
-        return d * 0.7
+    """Fares and fees: a till receipt curling off the table, a card ticket and a few plain coins."""
+
+    def receipt_lift(u):
+        return 0.05 + 2.6 * np.clip((u - 2.0) / 9.0, 0, 1) ** 2
+
+    def parts(q):
+        r = scr(q, -2.0, -1.0, 0.3)
+        u, y, v = r[:, 0], r[:, 1], r[:, 2]
+        zig = -11.0 + 0.3 * np.abs(np.mod(v * 1.6, 1.0) - 0.5)
+        receipt = np.maximum.reduce([np.abs(y - receipt_lift(u)) - 0.05, zig - u, u - 11.0, np.abs(v) - 3.4]) * 0.6
+        k = scr(q, 3.0, 4.6, -0.35)
+        ku, kv = k[:, 0], k[:, 2]
+        notch = np.minimum(np.hypot(ku - 2.6, kv - 2.6), np.hypot(ku - 2.6, kv + 2.6)) - 0.3
+        card = np.maximum.reduce([np.abs(k[:, 1] - 0.05) - 0.06, np.abs(ku) - 5.6, np.abs(kv) - 2.6, -notch]) * 0.7
+        c = scr(q, 0.0, 0.0, 0.0)
+        coins = np.minimum.reduce([cyl(c, x, z, 1.7, y0 + 0.12, y0 + 0.4, 0.06) for x, z, y0 in COINS])
+        return receipt, card, coins, r, k, c
 
     def sdf(q):
-        return np.minimum.reduce([one(q, c, yaw) for c, yaw, _ in TICKETS])
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:3]))
 
     def albedo(q, n):
-        ds = np.stack([one(q, c, yaw) for c, yaw, _ in TICKETS])
-        k = ds.argmin(0)
-        a = np.full(len(q), 0.95)
-        for j, (c, yaw, _) in enumerate(TICKETS):
-            l = ticket_local(q, c, yaw)
-            u, v = l[:, 0], l[:, 2]
-            m = k == j
-            band = v < -1.9
-            perf = (np.abs(u - 3.6) < 0.09) & (np.mod(v, 0.5) < 0.25)
-            lines = (u > -6.3) & (u < 2.3) & (v > -1.3) & (v < 2.2) & (np.mod(v + 1.3, 0.85) < 0.32) & (u < np.where(np.mod(v * 1.17, 1.0) < 0.5, 1.6, -0.6))
-            barcode = (u > 4.3) & (u < 6.5) & (np.abs(v) < 1.9) & (P.h3(np.floor(u * 7), 0, 0) > 0.45)
-            t = np.where(band, 0.3, np.where(perf, 0.25, np.where(lines, 0.5, np.where(barcode, 0.15, 0.95))))
-            a = np.where(m, t, a)
-        return a
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        r, k, c = ps[3], ps[4], ps[5]
+        u, v = r[:, 0], r[:, 1] * 0 + r[:, 2]
+        row = np.floor(u / 0.95)
+        end = -2.4 + 3.6 * P.h3(row, row * 0.3, 1.7)
+        lines = (u > -9.6) & (u < 9.6) & (np.mod(u, 0.95) < 0.36) & (v > -2.7) & (v < end)
+        price = (u > -9.6) & (u < 9.6) & (np.mod(u, 0.95) < 0.36) & (v > 1.6) & (v < 2.7) & (P.h3(row, 2.1, 0.4) > 0.35)
+        rule = (np.abs(u - 4.3) < 0.1) & (np.abs(v) < 2.9)
+        total = (u > 4.8) & (u < 5.6) & (np.abs(v) < 2.7)
+        ra = np.where(lines | price, 0.45, 0.96)
+        ra = np.where(rule, 0.3, ra)
+        ra = np.where(total, 0.22, ra)
+        ku, kv = k[:, 0], k[:, 2]
+        band = kv < -0.9
+        perf = (np.abs(ku - 2.6) < 0.09) & (np.mod(kv, 0.5) < 0.25)
+        kl = (ku > -4.8) & (ku < 1.6) & (kv > -1.0) & (kv < 1.9) & (np.mod(kv + 1.0, 0.75) < 0.3)
+        ka = np.where(band, 0.3, np.where(perf, 0.25, np.where(kl, 0.5, 0.94)))
+        ca = np.where(c[:, 1] > 0.3, np.where(n[:, 1] > 0.8, 0.4, 0.25), 0.25)
+        return np.where(i == 0, ra, np.where(i == 1, ka, ca))
 
-    return sdf, albedo, 12.5
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        return np.where(i == 2, 1.4, 0.1)
+
+    return sdf, albedo, 26.0, spec
+
 
 
 def type_bike():
@@ -1434,6 +1578,551 @@ def type_car():
     return sdf, albedo, 40.0, spec
 
 
+
+def type_bed():
+    """A double bed: panelled headboard, two pillows, duvet turned down over the mattress."""
+    T = -0.62
+
+    def parts(q):
+        l = scr(q, 0.0, 0.0, T)
+        frame = box(l, (0, 21, 0), (74, 12, 102), 2.5)
+        legs = np.minimum.reduce([box(l, (sx * 68, 5, sz * 96), (4, 5, 4), 0.6) for sx in (-1, 1) for sz in (-1, 1)])
+        mattress = box(l, (0, 42, 1), (71, 9, 98), 6)
+        wob = 0.5 * (P.fbm(l[:, 0] * 0.06, l[:, 1] * 0.06, l[:, 2] * 0.06, 2) - 0.5)
+        duvet = smin(box(l, (0, 45, 26), (75, 11, 77), 8), seg(l, (-74, 55, -50), (74, 55, -50), 5.5), 2.0) + wob
+        pillows = np.minimum.reduce([ellipsoid(l - np.array([sx * 35, 56, -82]), (31, 7.5, 15)) for sx in (-1, 1)])
+        head = box(l, (0, 64, -104), (76, 44, 4), 3)
+        return np.minimum(frame, legs), mattress, duvet, pillows, head, l
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:5]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:5]).argmin(0)
+        l = ps[5]
+        a = np.array([0.42, 0.8, 0.9, 0.96, 0.42])[i]
+        a = np.where((i == 0) & (l[:, 1] < 9.5), 0.25, a)
+        a = np.where((i == 0) | (i == 4), a - grain(l, 0.12), a)
+        a = np.where((i == 4) & (np.abs(np.mod(l[:, 0] + 76, 30.4) - 15.2) > 14.4), 0.2, a)  # headboard panels
+        a = np.where((i == 2) & (np.abs(l[:, 2] - 40) < 0.6) & (l[:, 1] > 50), 0.7, a)  # duvet stitch line
+        return a
+
+    return sdf, albedo, 200.0
+
+
+def type_table():
+    """A dining table with a chair drawn up at one end."""
+    T = -0.42
+
+    def parts(q):
+        l = scr(q, -8.0, 0.0, T)
+        top = box(l, (0, 74, 0), (78, 2.4, 44), 0.8)
+        apron = box(l, (0, 65.5, 0), (71, 6, 37), 0.4)
+        legs = np.minimum.reduce([box(l, (sx * 71, 36, sz * 37), (3.6, 36, 3.6), 0.5) for sx in (-1, 1) for sz in (-1, 1)])
+        c = roty(l, (96.0, 6.0), math.pi / 2)
+        seat, frame = chair_parts(c)
+        return top, np.minimum(apron, legs), seat, frame, l, c
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:4]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:4]).argmin(0)
+        l, c = ps[4], ps[5]
+        a = np.array([0.6, 0.42, 0.6, 0.48])[i]
+        a = np.where(i == 0, a - grain(l, 0.15), a)
+        a = np.where(i == 2, a - grain(c, 0.5), a)
+        return a
+
+    return sdf, albedo, 180.0
+
+
+def type_cabinet():
+    """Case furniture: a chest of drawers, bar handles, a top that overhangs."""
+    T = -0.5
+
+    def parts(q):
+        l = scr(q, 0.0, 0.0, T)
+        carcass = box(l, (0, 46, 0), (40, 40, 22), 0.8)
+        grooves = np.minimum.reduce([box(l, (0, yy, 22), (38.4, 0.5, 1.2), 0.1) for yy in (6.5, 26, 46, 66)] + [box(l, (0, 76, 22), (0.5, 10, 1.2), 0.1)])
+        carcass = np.maximum(carcass, -grooves)
+        top = box(l, (0, 87.4, 0.6), (42, 1.6, 23.6), 0.6)
+        feet = np.minimum.reduce([box(l, (sx * 35, 3, sz * 17), (3, 3, 3), 0.5) for sx in (-1, 1) for sz in (-1, 1)])
+        handles = np.minimum.reduce([box(l, (0, yy, 23.0), (8, 0.9, 1.0), 0.5) for yy in (16, 36, 56)] + [box(l, (sx * 19, 76, 23.0), (5.5, 0.9, 1.0), 0.5) for sx in (-1, 1)])
+        return np.minimum.reduce([carcass, top, feet]), handles, l, grooves
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum(ps[0], ps[1])
+
+    def albedo(q, n):
+        body, handles, l, grooves = parts(q)
+        a = np.where(handles < body, 0.2, 0.62 - grain(l, 0.25))
+        a = np.where((handles >= body) & (grooves < 0.25), 0.15, a)
+        a = np.where((handles >= body) & (l[:, 1] < 6.2), 0.3, a)
+        return a
+
+    return sdf, albedo, 95.0
+
+
+def type_sofa():
+    """A two-seat settee: rolled arms, two seat and two back cushions, short legs."""
+    T = -0.42
+
+    def parts(q):
+        l = scr(q, 0.0, 0.0, T)
+        base = box(l, (0, 24, 2), (80, 13, 40), 4)
+        legs = np.minimum.reduce([box(l, (sx * 74, 5.5, sz * 35), (2.5, 5.5, 2.5), 0.6) for sx in (-1, 1) for sz in (-1, 1)])
+        seats = np.minimum.reduce([box(l, (sx * 37.5, 43, 9), (36.5, 6.5, 33), 5) for sx in (-1, 1)])
+        back = box(l, (0, 58, -31), (78, 25, 10), 6)
+        backc = np.minimum.reduce([box(l, (sx * 37.5, 60, -18), (36, 17, 7), 6.5) for sx in (-1, 1)])
+        arms = np.minimum.reduce([box(l, (sx * 80, 44, 1), (10, 21, 42), 8) for sx in (-1, 1)])
+        return np.minimum.reduce([base, back, arms]), legs, np.minimum(seats, backc), l
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:3]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        l = ps[3]
+        weave = 0.05 * (np.mod(l[:, 0] * 0.8 + l[:, 1] * 0.8, 1) < 0.5)
+        a = np.array([0.46, 0.2, 0.58])[i] - weave
+        return a
+
+    return sdf, albedo, 170.0
+
+
+def type_lamp():
+    """Homeware: a table lamp with a drum shade and a framed picture on a stand."""
+
+    def parts(q):
+        l = scr(q, -7.0, -5.0, 0.0)
+
+        def jar(y):
+            t = np.clip(y / 27.0, 0, 1)
+            return 3.8 + 5.6 * np.sin(math.pi * t) ** 0.7
+
+        base = lathe(l, 0, 0, jar, 0, 27.0) - 0.2
+        stem = cyl(l, 0, 0, 0.9, 26.0, 37.0, 0.2)
+        rho = np.hypot(l[:, 0], l[:, 2])
+        sr = 16.0 - 5.0 * np.clip((l[:, 1] - 36.0) / 22.0, 0, 1)
+        shade = np.maximum((np.abs(rho - sr) - 0.35) * 0.9, np.maximum(36.0 - l[:, 1], l[:, 1] - 58.0))
+        f = scr(q, 15.0, 9.0, -0.4)
+        pr = rotx(f, 0.26)
+        board = box(pr, (0, 10, 0), (8, 10, 0.8), 0.3)
+        return np.minimum(base, stem), shade, board, l, pr
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:3]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        l, pr = ps[3], ps[4]
+        a = np.array([0.5, 0.82, 0.3])[i]
+        a = np.where((i == 0) & (l[:, 1] < 1.5), 0.25, a)
+        a = np.where((i == 1) & ((np.abs(l[:, 1] - 36.8) < 0.6) | (np.abs(l[:, 1] - 57.2) < 0.6)), 0.4, a)  # shade trims
+        x, y = pr[:, 0], pr[:, 1]
+        front = (i == 2) & (pr[:, 2] > 0.4)
+        mount = front & (np.abs(x) < 6.5) & (y > 2.0) & (y < 18.0)
+        pic = front & (np.abs(x) < 4.6) & (y > 4.2) & (y < 15.8)
+        hill = y < 8.0 + 1.6 * np.sin(x * 0.7 + 1.0)
+        a = np.where(mount, 0.94, a)
+        a = np.where(pic, np.where(hill, 0.3, 0.7), a)
+        return a
+
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        return np.where(i == 0, 1.2, 0.2)
+
+    return sdf, albedo, 50.0, spec
+
+
+def type_stationery():
+    """Stationery: a wrapped ream of printer paper, a ballpoint pen across it, a roll of tape."""
+
+    def parts(q):
+        l = scr(q, -3.0, -1.0, -0.35)
+        ream = box(l, (0, 2.6, 0), (15, 2.6, 10.6), 0.25)
+        a0, a1 = np.array([-10.0, 5.95, -2.5]), np.array([5.0, 5.95, 4.0])
+        pen = cap(l, a0, a1, 0.55)
+        tipc = cone(l, a0, a0 + P.nrm(a0 - a1) * 1.8, 0.5, 0.1)[0]
+        capd = cap(l, a1 - P.nrm(a1 - a0) * 0.2, a1 + P.nrm(a1 - a0) * 4.5, 0.66)
+        clip = box(roty(l, (4.0, 5.0), -math.atan2(a1[2] - a0[2], a1[0] - a0[0])), (2.0, 6.75, 0.0), (2.4, 0.18, 0.3), 0.1)
+        t = scr(q, 13.0, 8.0, 0.0)
+        rho = np.hypot(t[:, 0], t[:, 2])
+        tape = np.maximum(np.abs(rho - 3.7) - 1.0, np.abs(t[:, 1] - 0.95) - 0.95)
+        return ream, np.minimum.reduce([pen, tipc]), np.minimum(capd, clip), tape, l, rho, t
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:4]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:4]).argmin(0)
+        l, rho, t = ps[4], ps[5], ps[6]
+        a = np.array([0.92, 0.62, 0.22, 0.55])[i]
+        side = (i == 0) & (np.abs(n[:, 1]) < 0.5)
+        a = np.where(side & (np.mod(l[:, 1], 0.3) < 0.1), 0.7, a)  # sheet edges
+        top = (i == 0) & (n[:, 1] >= 0.5)
+        a = np.where(top & (np.abs(l[:, 0] + 6.0) < 2.6), 0.4, a)  # wrapper band, no lettering
+        a = np.where((i == 3) & (rho < 3.1), 0.82, a)  # card core
+        a = np.where((i == 3) & (rho >= 3.1) & (n[:, 1] > 0.6) & (np.mod(rho, 0.18) < 0.06), 0.4, a)
+        return a
+
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:4]).argmin(0)
+        return np.array([0.1, 0.8, 0.9, 1.4])[i]
+
+    return sdf, albedo, 32.0, spec
+
+
+COAL = [(-4.0, 36.5, -2.0, 3.0), (2.0, 37.5, 1.0, 3.3), (6.5, 35.8, -3.0, 2.6), (-7.0, 35.5, 3.0, 2.5), (0.5, 39.0, -3.5, 2.6),
+        (-2.0, 36.5, 4.5, 2.5), (8.0, 35.0, 3.5, 2.3), (-9.0, 35.2, -3.5, 2.2), (-1.0, 40.5, 1.5, 2.2), (4.0, 39.0, -1.0, 2.0)]
+SPILT = [(-4.0, 1.3, 15.0, 1.9), (2.5, 1.2, 17.0, 1.7), (-9.5, 1.1, 13.0, 1.5), (7.0, 1.0, 14.0, 1.4), (-0.5, 0.9, 19.5, 1.2)]
+
+
+def type_fuel():
+    """Home fuel: an open sack heaped with coal, lumps spilt in front, a fuel can beside it."""
+
+    def lumps(q, spec_list):
+        """Angular lumps: rounded blocks at random attitudes, so the coal breaks into facets."""
+        d = np.full(len(q), 1e9)
+        for k, (x, y, z, r) in enumerate(spec_list):
+            lq = rotx(roty(q, (x, z), 1.7 * k + 0.4) - np.array([0, y, 0]), 0.9 * k + 0.3)
+            d = np.minimum(d, box(lq, (0, 0, 0), (r, 0.72 * r, 0.86 * r), 0.18 * r))
+        return d
+
+    def parts(q):
+        l = scr(q, -9.0, -3.0, -0.25)
+        wr = 0.6 * (P.fbm(l[:, 0] * 0.18, l[:, 1] * 0.18, l[:, 2] * 0.18, 2) - 0.5)
+        outer = box(l, (0, 18.5, 0), (14, 18.5, 10), 6)
+        sack = np.maximum(outer + wr, l[:, 1] - 35.0)
+        sack = np.maximum(sack, -box(l, (0, 36, 0), (12.6, 4, 8.6), 5.0))
+        lip = box(l, (0, 34.5, 0), (14.6, 1.4, 10.6), 1.4) + wr
+        lip = np.maximum(lip, -box(l, (0, 36, 0), (12.4, 4, 8.4), 5.0))
+        coal = np.minimum(lumps(l, COAL), lumps(l, SPILT))
+        j = scr(q, 17.0, 3.0, -0.55)
+        can = box(j, (0, 23, 0), (17, 23, 8), 2.0)
+        hdl = np.minimum.reduce([cap(j, (x, 45.0, 0), (x, 53.0, 0), 1.5) for x in (-11.0, -4.0, 3.0)] + [cap(j, (-11.0, 53.0, 0), (3.0, 53.0, 0), 1.7)])
+        spout = cyl(j, 11.5, 0.0, 3.2, 44.0, 52.0, 0.5)
+        return np.minimum(sack, lip), coal, np.minimum.reduce([can, hdl, spout]), l, j
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:3]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        l, j = ps[3], ps[4]
+        weave = 0.08 * ((np.mod(l[:, 0] * 2.2, 1) < 0.35) ^ (np.mod(l[:, 1] * 2.2, 1) < 0.35))
+        a = np.array([0.64, 0.1, 0.42])[i]
+        a = np.where(i == 0, a - weave, a)
+        face = (i == 2) & (j[:, 2] > 7.5) & (j[:, 1] > 4) & (j[:, 1] < 42) & (np.abs(j[:, 0]) < 14)
+        cross = (np.abs(np.abs(j[:, 0]) - (j[:, 1] - 23.0) * 0.0 - np.abs(j[:, 1] - 23.0) * 0.72) < 0.9)
+        a = np.where(face & cross, 0.22, a)  # pressed X, no lettering
+        a = np.where((i == 2) & (j[:, 1] > 44.5), 0.25, a)
+        return a
+
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        return np.array([0.1, 1.6, 0.6])[i]
+
+    return sdf, albedo, 55.0, spec
+
+
+def type_cleaning():
+    """Cleaning: a bucket of water with its wire handle, a trigger spray bottle and a sponge."""
+
+    def R(y):
+        return 11.5 + 2.6 * np.clip(y / 24.0, 0, 1)
+
+    def parts(q):
+        b = scr(q, -7.0, -3.0, 0.0)
+        y = b[:, 1]
+        rho = np.hypot(b[:, 0], b[:, 2])
+        outer = lathe(b, 0, 0, R, 0, 24.0)
+        inner = lathe(b, 0, 0, lambda yy: R(yy) - 0.6, 1.0, 40.0)
+        bucket = np.minimum(np.maximum(outer, -inner), np.hypot(rho - R(24.0), y - 24.0) - 0.6)
+        water = np.maximum(rho - (R(14.0) - 0.5), y - 14.0)
+        hx = b[:, 0]
+        handle = np.maximum(np.hypot(np.hypot(hx, y - 22.0) - 14.4, b[:, 2]) - 0.35, 22.0 - y)
+        hh = cap(b, (-3.5, 36.4, 0), (3.5, 36.4, 0), 1.0)
+        s = scr(q, 12.0, 6.0, -0.4)
+        sb = box(s, (0, 9.0, 0), (4.4, 9.0, 2.8), 2.2)
+        neck = cyl(s, 0, 0, 1.3, 17.5, 20.5, 0.2)
+        head = box(s, (0.8, 22.4, 0), (3.4, 2.2, 1.5), 0.9)
+        nozzle = seg(s, (-2.0, 23.0, 0), (-4.3, 23.0, 0), 0.75)
+        trig = box(s, (-1.7, 19.2, 0), (0.55, 1.8, 0.9), 0.45)
+        spray = np.minimum.reduce([sb, neck, head, nozzle, trig])
+        g = scr(q, 1.0, 14.0, 0.35)
+        sponge = box(g, (0, 2.2, 0), (6.0, 2.2, 3.8), 0.9)
+        return bucket, water, np.minimum(handle, hh), spray, sponge, b, s, g
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:5]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:5]).argmin(0)
+        b, s, g = ps[5], ps[6], ps[7]
+        a = np.array([0.58, 0.38, 0.3, 0.86, 0.74])[i]
+        a = np.where((i == 1) & dots(b, 1.2, 0.6, 0.35), 0.85, a)  # suds
+        a = np.where((i == 3) & (s[:, 1] > 17.4), 0.3, a)  # trigger head
+        a = np.where((i == 3) & (s[:, 1] > 6.0) & (s[:, 1] < 12.0) & (s[:, 2] > 2.0), 0.45, a)  # label band
+        a = np.where((i == 4) & (g[:, 1] > 3.0), 0.25 + 0.1 * speck(g, 3.0, 0.5), a)  # scourer
+        a = np.where((i == 4) & (g[:, 1] <= 3.0) & dots(g, 2.4, 0.4, 0.3), 0.5, a)  # pores
+        return a
+
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:5]).argmin(0)
+        return np.array([0.7, 1.4, 0.8, 0.7, 0.0])[i]
+
+    return sdf, albedo, 36.0, spec
+
+
+def type_garage():
+    """Motoring work: a road wheel standing on its tread and a combination spanner in front."""
+
+    def parts(q):
+        t = scr(q, -6.0, -6.0, -0.55)
+        rho = np.hypot(t[:, 0], t[:, 1] - 32.0)
+        ax = t[:, 2]
+        qx, qy = np.abs(rho - 26.0) - 2.0, np.abs(ax) - 6.0
+        tyre = (np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - 4.0) * 0.9
+        rim = np.maximum(rho - 20.6, np.abs(ax) - 6.5)
+        dish = np.maximum(rho - 15.0, ax - 4.2)
+        rim = np.maximum(rim, -np.maximum(rho - 18.0, 3.0 - ax))
+        rim = np.minimum(rim, np.maximum(dish, -ax - 6.5))
+        hub = np.maximum(rho - 4.0, np.abs(ax) - 6.0)
+        s = scr(q, 16.0, 18.0, 0.45) / 1.6  # a 30 cm spanner, modelled at 1/1.6
+        x, y, z = s[:, 0], s[:, 1], s[:, 2]
+        flat = np.abs(y - 0.5) - 0.45
+        shaft = np.maximum(box(s, (0, 0.5, 0), (8.5, 0.45, 1.0), 0.3), flat)
+        ring = np.maximum(np.abs(np.hypot(x + 10.5, z) - 2.0) - 0.8, flat)
+        jaw = np.maximum.reduce([np.hypot(x - 10.5, z) - 2.5, flat, -box(s, (12.6, 0.5, 0), (2.4, 1.0, 1.0), 0.0)])
+        spanner = smin(smin(shaft, ring, 0.6), jaw, 0.6) * 1.6
+        return tyre, np.minimum(rim, hub), spanner, t, rho, s
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:3]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        t, rho = ps[3], ps[4]
+        ang = np.arctan2(t[:, 1] - 32.0, t[:, 0])
+        a = np.array([0.16, 0.68, 0.66])[i]
+        tread = (i == 0) & (rho > 29.0) & (np.abs(t[:, 2]) < 7.0)
+        a = np.where(tread & ((np.mod(ang * 40 / TAU, 1) < 0.3) | (np.abs(np.abs(t[:, 2]) - 2.5) < 0.5)), 0.05, a)
+        a = np.where((i == 0) & (np.abs(rho - 23.4) < 0.35), 0.3, a)  # sidewall bead line
+        bolts = np.zeros(len(q), bool)
+        for k in range(5):
+            th = k * TAU / 5
+            bolts |= np.hypot(t[:, 0] - 6.5 * math.cos(th), t[:, 1] - 32.0 - 6.5 * math.sin(th)) < 0.9
+        a = np.where((i == 1) & bolts, 0.25, a)
+        a = np.where((i == 1) & (rho > 9.0) & (rho < 15.0) & (np.mod(ang * 6 / TAU, 1) < 0.35), 0.3, a)  # vents
+        return a
+
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        return np.array([0.15, 1.3, 1.5])[i]
+
+    return sdf, albedo, 70.0, spec
+
+
+def type_salon():
+    """Personal services: hairdressing scissors lying open beside a comb."""
+    ANG = 0.26
+
+    def parts(q):
+        l = scr(q, -2.0, -2.0, 0.35)
+        x, y, z = l[:, 0], l[:, 1], l[:, 2]
+        blades, rings = [], []
+        for k, sg in enumerate((1, -1)):
+            dx, dz = -math.cos(sg * ANG), math.sin(sg * ANG)
+            s = x * dx + z * dz
+            t = -x * dz + z * dx
+            y0 = 0.25 + 0.36 * k
+            w = 0.95 * np.clip(1 - s / 11.0, 0, 1) + 0.12
+            blade = np.maximum.reduce([np.abs(t + sg * 0.25 * np.clip(s, 0, None) / 11.0) - w, -s - 0.5, s - 11.0, np.abs(y - y0) - 0.17]) * 0.9
+            sh_t = t - sg * np.clip(-s / 5.0, 0, 1) * 1.4
+            shank = np.maximum.reduce([np.abs(sh_t) - 0.55, s, -s - 4.6, np.abs(y - y0) - 0.17])
+            cx, cz = -6.1 * dx - sg * 2.2 * dz, -6.1 * dz + sg * 2.2 * dx  # each ring at the end of its own shank
+            ring = np.maximum(np.abs(np.hypot(x - cx, z - cz) - 1.75) - 0.5, np.abs(y - y0) - 0.32)
+            blades.append(np.minimum(blade, shank))
+            rings.append(ring)
+        pivot = cyl(l, 0, 0, 0.5, 0.0, 1.05, 0.1)
+        c = scr(q, 2.0, 7.0, -0.15)
+        cx_, cz_ = c[:, 0], c[:, 2]
+        spine = box(c, (0, 0.25, -1.1), (9.0, 0.25, 0.9), 0.15)
+        teeth = np.maximum(box(c, (0, 0.22, 1.1), (8.6, 0.22, 1.5), 0.05), (0.1 - np.abs(np.mod(cx_, 0.42) - 0.21)) * 0.9)
+        del cz_
+        return np.minimum.reduce(blades + [pivot]), np.minimum.reduce(rings), np.minimum(spine, teeth), l
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:3]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        return np.array([0.45, 0.18, 0.28])[i]
+
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        return np.array([1.6, 0.6, 0.4])[i]
+
+    return sdf, albedo, 19.0, spec
+
+
+BLOCKS = [((-3.0, 2.5, 0.0), 0.15, 0), ((2.6, 2.5, 0.9), -0.3, 1), ((-0.4, 7.5, 0.3), 0.45, 2)]
+
+
+def type_blocks():
+    """Childcare: a small stack of wooden toy blocks with a roof block on top, plain inset shapes."""
+    H = 2.5
+
+    def locs(q):
+        s = scr(q)
+        out = []
+        for (x, y, z), a, _ in BLOCKS:
+            out.append(roty(s, (x, z), a) - np.array([0, y, 0]))
+        r = roty(s, (-0.4, 0.3), 0.45) - np.array([0, 10.0, 0])
+        return out, r
+
+    def parts(q):
+        ls, r = locs(q)
+        cubes = [box(l, (0, 0, 0), (H, H, H), 0.3) for l in ls]
+        roof = np.maximum(box(r, (0, H * 0.5, 0), (H, H * 0.5, H), 0.15), (np.abs(r[:, 0]) * 0.9 + (r[:, 1]) * 0.9 - H * 0.92) * 0.7)
+        return cubes + [roof], ls, r
+
+    def sdf(q):
+        ds, _, _ = parts(q)
+        return np.minimum.reduce(ds)
+
+    def albedo(q, n):
+        ds, ls, r = parts(q)
+        st = np.stack(ds)
+        i = st.argmin(0)
+        a = np.full(len(q), 0.7)
+        for k, l in enumerate(ls):
+            m = i == k
+            ax = np.abs(l)
+            # face coordinates (u, v) on whichever face the point lies on
+            fx = (ax[:, 0] >= ax[:, 1]) & (ax[:, 0] >= ax[:, 2])
+            fy = (ax[:, 1] > ax[:, 0]) & (ax[:, 1] >= ax[:, 2])
+            u = np.where(fx, l[:, 2], l[:, 0])
+            v = np.where(fx | ~fy, l[:, 1], l[:, 2])
+            border = (np.maximum(np.abs(u), np.abs(v)) > H - 0.45)
+            shape = BLOCKS[k][2]
+            if shape == 0:
+                inner = np.maximum(np.abs(u), np.abs(v)) < 1.1
+            elif shape == 1:
+                inner = (v > -1.0) & (np.abs(u) < (1.2 - v) * 0.6) & (v < 1.2)
+            else:
+                inner = np.abs(u) + np.abs(v) < 1.4
+            t = np.where(border, 0.42, np.where(inner, 0.3, 0.78))
+            a = np.where(m, t, a)
+        a = np.where(i == 3, 0.5, a)
+        return a
+
+    return sdf, albedo, 14.0
+
+
+def type_helmet():
+    """A cycle helmet: a long vented shell swept to a point at the back, straps and buckle on the table."""
+
+    def shell_d(l, grow=0.0):
+        c = l - np.array([0, 1.0, 0])
+        front = ellipsoid(c, (13.0 + grow, 11.0 + grow, 10.5 + grow))
+        tail = ellipsoid(c - np.array([7.5, -1.5, 0]), (10.0 + grow, 7.5 + grow, 7.0 + grow))
+        return smin(front, tail, 3.0)
+
+    def parts(q):
+        l = scr(q, -2.0, 0.0, -0.25)
+        shell = np.maximum(np.maximum(shell_d(l), -shell_d(l, -1.6)), 1.0 - l[:, 1])
+        vents = np.minimum.reduce([box(l, (xv, 12.0, zv), (lv, 9.0, 0.8), 0.75) for xv, lv, zs in ((-5.0, 3.0, (-4.6, -1.6, 1.6, 4.6)), (4.0, 4.2, (-3.2, 0.0, 3.2)), (12.0, 2.4, (-1.6, 1.6))) for zv in zs])
+        shell = np.maximum(shell, -np.maximum(vents, 5.0 - l[:, 1]))
+        straps = np.minimum.reduce([cap(l, (-4.5, 1.4, sz * 9.8), (-1.0, 0.3, sz * 14.0), 0.35) for sz in (-1, 1)] + [cap(l, (-1.0, 0.3, -14.0), (2.5, 0.3, 14.5), 0.35)])
+        buckle = box(l, (0.6, 0.45, 0.0), (1.3, 0.4, 1.0), 0.2)
+        return shell, np.minimum(straps, buckle), l
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum(ps[0], ps[1])
+
+    def albedo(q, n):
+        shell, straps, l = parts(q)
+        a = np.where(straps < shell, 0.2, 0.8)
+        inside = (straps >= shell) & (shell_d(l, -0.8) < 0)
+        a = np.where(inside, 0.18, a)
+        band = (straps >= shell) & (l[:, 1] < 3.6)
+        a = np.where(band, 0.3, a)  # dark rim, no lettering
+        stripe = (straps >= shell) & (np.abs(l[:, 2]) < 0.9) & (n[:, 1] > 0.5)
+        a = np.where(stripe, 0.35, a)  # one plain centre stripe
+        return a
+
+    def spec(q, n):
+        return np.full(len(q), 1.0)
+
+    return sdf, albedo, 30.0, spec
+
+
+def type_suitcase():
+    """Travel: a hard-shell trolley case, ribbed, its handle pulled up, on four spinner wheels."""
+    T = -0.5
+
+    def parts(q):
+        l = scr(q, 0.0, 0.0, T)
+        body = box(l, (0, 38, 0), (22, 32, 12.5), 4.0)
+        ribs = np.minimum.reduce([box(l, (xr, 38, sz * 12.5), (0.45, 27, 0.6), 0.2) for xr in (-12.0, -4.0, 4.0, 12.0) for sz in (-1, 1)])
+        body = np.maximum(body, -ribs)
+        rods = np.minimum.reduce([seg(l, (sx * 8.0, 69.0, -9.0), (sx * 8.0, 98.0, -9.0), 0.75) for sx in (-1, 1)])
+        grip = box(l, (0, 99.0, -9.0), (9.5, 1.7, 1.8), 0.9)
+        hous = box(l, (0, 70.0, -9.0), (10.5, 0.9, 2.4), 0.7)
+        wheels = np.minimum.reduce([seg(l, (sx * 18.0 - 0.9, 2.6, sz * 9.5), (sx * 18.0 + 0.9, 2.6, sz * 9.5), 2.6) for sx in (-1, 1) for sz in (-1, 1)])
+        forks = np.minimum.reduce([box(l, (sx * 18.0, 5.4, sz * 9.5), (2.0, 1.2, 2.2), 0.5) for sx in (-1, 1) for sz in (-1, 1)])
+        return body, np.minimum.reduce([rods, grip, hous]), np.minimum(wheels, forks), l
+
+    def sdf(q):
+        ps = parts(q)
+        return np.minimum.reduce(list(ps[:3]))
+
+    def albedo(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        l = ps[3]
+        a = np.array([0.5, 0.42, 0.14])[i]
+        a = np.where((i == 0) & (np.abs(l[:, 2]) < 0.5), 0.12, a)  # zip line
+        a = np.where((i == 1) & (l[:, 1] > 97), 0.2, a)
+        return a
+
+    def spec(q, n):
+        ps = parts(q)
+        i = np.stack(ps[:3]).argmin(0)
+        return np.array([1.1, 1.3, 0.2])[i]
+
+    return sdf, albedo, 100.0, spec
+
+
 TYPES = {
     "bottle": type_bottle,
     "pint": type_pint,
@@ -1455,10 +2144,26 @@ TYPES = {
     "ticket": type_ticket,
     "bike": type_bike,
     "car": type_car,
+    "whitegoods": type_whitegoods,
+    "bed": type_bed,
+    "table": type_table,
+    "cabinet": type_cabinet,
+    "sofa": type_sofa,
+    "lamp": type_lamp,
+    "stationery": type_stationery,
+    "fuel": type_fuel,
+    "cleaning": type_cleaning,
+    "garage": type_garage,
+    "salon": type_salon,
+    "blocks": type_blocks,
+    "helmet": type_helmet,
+    "suitcase": type_suitcase,
 }
 
-# big things are modelled at real size but drawn at a fixed scale so they fit the same frame
+# first-guess scales for things modelled at full size (build() refits every item to fill_for)
 SCALE_OVERRIDE = {"type-chair": 0.25, "type-bike": 0.155, "type-car": 0.7}
+# real size in cm where an item's model units or nominal size don't say it (the car is in dm)
+REAL_SIZE = {"type-car": 400.0}
 
 
 ITEMS = {
@@ -1491,13 +2196,8 @@ OFFSET = {
 }
 
 
-def build(name, out, seed, res):
-    made = ITEMS[name]()
-    sdf, albedo, size = made[:3]
-    spec = made[3] if len(made) > 3 else None
-    s = SCALE_OVERRIDE.get(name) or display_scale(size)
+def placed(sdf, albedo, spec, s, off):
     sdf_s, alb_s, spec_s = scaled(sdf, albedo, s, spec)
-    off = np.array(OFFSET.get(name, (0, 0, 0)), float)
 
     def sdf_o(p):
         return sdf_s(p - off)
@@ -1506,9 +2206,34 @@ def build(name, out, seed, res):
         return alb_s(p - off, n)
 
     spec_o = None if spec_s is None else (lambda p, n: spec_s(p - off, n))
+    return sdf_o, alb_o, spec_o
+
+
+def ink_extent(sdf, albedo, spec, s, off, px=180, canvas=3.0):
+    """Longer side of the printed region (object + cast shadow) as a share of the plate side,
+    from a quick low-resolution render on a wide canvas."""
+    w = int(px * canvas)
+    sdf_o, alb_o, _ = placed(sdf, albedo, spec, s, off)
+    tone, obj = render(sdf_o, alb_o, w, w, None, canvas)
+    t = np.clip((tone - 0.03) / (0.92 - 0.03), 0, 1) ** 1.15
+    ys, xs = np.nonzero(obj | (t < 0.93))
+    return max(xs.max() - xs.min(), ys.max() - ys.min()) / px
+
+
+def build(name, out, seed, res):
+    made = ITEMS[name]()
+    sdf, albedo, size = made[:3]
+    spec = made[3] if len(made) > 3 else None
+    off = np.array(OFFSET.get(name, (0, 0, 0)), float)
+    target = fill_for(REAL_SIZE.get(name, size))
+    s = SCALE_OVERRIDE.get(name) or display_scale(size)
+    for _ in range(2):  # perspective is gentle, so two refits land within a percent
+        s *= target / ink_extent(sdf, albedo, spec, s, off)
     canvas = 1.4
     w, h = int(P.W * res * canvas), int(P.H * res * canvas)
+    sdf_o, alb_o, spec_o = placed(sdf, albedo, spec, s, off)
     tone, obj = render(sdf_o, alb_o, w, h, spec_o, canvas)
+    print(f"  {name}: scale {s:.3f}, fill {target:.2f}", flush=True)
     compose(tone, obj, out / f"b-{name}.png", seed, canvas)
 
 

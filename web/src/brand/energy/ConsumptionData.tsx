@@ -71,7 +71,7 @@ export function consumptionDataFoot(
       };
     case "cross":
       return {
-        source: ENERGY_SOURCE.consumptionEndUse,
+        source: ENERGY_SOURCE.consumptionCrossEndUse,
         definition: "UK final energy consumption by end use across non-transport sectors (ktoe), as published in ECUK.",
         method: caveats(
           "Transport is not in this cut. Coverage is shorter than the domestic end-use series.",
@@ -86,7 +86,7 @@ export function consumptionDataFoot(
           "Subnational total final energy consumption (ktoe) for UK nations, English regions and local authorities, from DESNZ, 2005 onward.",
         method: caveats(
           "This is not national ECUK Table C1: coverage starts in 2005 and transport scope differs (road and rail only; unallocated rows exist).",
-          "Nation and region totals and local-authority rows are different grains — do not add them together.",
+          "Nation and region totals and local-authority rows are different grains: do not add them together.",
           pack.geography?.note,
           pack.geography?.authoritiesNote,
           pack.geography?.meta?.caveats,
@@ -119,8 +119,11 @@ function fig(v: number | null | undefined, digits = 1): string {
   });
 }
 
+/** Sentence case for published lower-case ids ("space heating" → "Space heating"). */
+const sentence = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+
 const GEO_SECTOR_LABEL: Record<string, string> = {
-  all: "total",
+  all: "all sectors",
   domestic: "domestic",
   transport: "transport",
   "industry-commercial": "industry & commercial",
@@ -287,7 +290,7 @@ function EndUseTable({ pack }: { pack: ConsumptionPack }) {
               <th scope="col">Year</th>
               {endUses.map((eu) => (
                 <th key={eu} scope="col">
-                  {eu}
+                  {sentence(eu)}
                 </th>
               ))}
             </tr>
@@ -332,6 +335,8 @@ function CrossTable({ pack }: { pack: ConsumptionPack }) {
     const n = noteMap(r.notes);
     if (!n.end_use || /^total$/i.test(n.end_use) || typeof r.value !== "number") continue;
     if (n.fuel && n.fuel !== "Total") continue;
+    // Published total row only — adding the sector parts to it double counts.
+    if (n.sector && n.sector.toLowerCase() !== "total") continue;
     const key = `${yearOf(r.period_start)}|${n.end_use}`;
     byKey.set(key, (byKey.get(key) ?? 0) + r.value);
   }
@@ -347,7 +352,7 @@ function CrossTable({ pack }: { pack: ConsumptionPack }) {
               <th scope="col">Year</th>
               {endUses.map((eu) => (
                 <th key={eu} scope="col">
-                  {eu}
+                  {sentence(eu)}
                 </th>
               ))}
             </tr>
@@ -358,7 +363,7 @@ function CrossTable({ pack }: { pack: ConsumptionPack }) {
                 <th scope="row">{yr}</th>
                 {endUses.map((eu) => {
                   const v = byKey.get(`${yr}|${eu}`);
-                  return <td key={eu}>{v == null || v === 0 ? "—" : fig(v, 0)}</td>;
+                  return <td key={eu}>{v == null ? "—" : fig(v, 0)}</td>;
                 })}
               </tr>
             ))}
@@ -413,7 +418,7 @@ function GeographyTable({
               <tr>
                 <th scope="col">Place</th>
                 <th scope="col">Code</th>
-                <th scope="col">Total</th>
+                <th scope="col">{sentence(sectorLabel)}</th>
               </tr>
             </thead>
             <tbody>
@@ -438,7 +443,7 @@ function GeographyTable({
               <tr>
                 <th scope="col">Authority</th>
                 <th scope="col">Code</th>
-                <th scope="col">Total</th>
+                <th scope="col">{sentence(sectorLabel)}</th>
               </tr>
             </thead>
             <tbody>

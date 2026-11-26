@@ -1,5 +1,48 @@
 # British Exchange — Work plan
 
+## Economy Policy shell align · 2026-11-26
+
+- Owner: Orchestrator
+- Status: **done**
+- Output: `/economy?domain=policy` — tabs **Timeline** / **Promise & delivery** / **Data** (Housing–Energy locked labels). ExactRegister off Timeline (tables on Data). PromiseVerdict matches Energy (sources in Notes rows; finding = status only). Changes moved to Data › Changes and reversals (no Source column). Connected records in open Timeline card. Legacy `view=changes` → Data.
+- Notes: Follow connection `changes` → `data`.
+
+## Economy Chart | Table rollout · 2026-11-26
+
+- Owner: Orchestrator
+- Status: **Phase 1 done** (Inflation); domains 02–10 queued chronologically
+- **Rule:** outer `ChartTableControl` + `SeriesSurface` / `RankSurface` (`?read=table`); never `TimeChart showTable`. Kit: `web/src/brand/template/ChartTable.tsx`. Docs: visual-identity + explorer-stage.
+- **Phase 1 — Inflation (`/economy?domain=inflation`):** Chart | Table on Changing price, What £1 buys (path chart), What's driving it. Skipped: Everyday basket, Data.
+- **Queued:** 02 Wages → 03 Employment → 04 Household → 05 Growth → 06 Tax → 07 Spending → 08 Debt → 09 Trade → 10 Policy (skip Data / map / custom walls / policy ledger same as Energy).
+- **Doc nit:** exchange-domain-view skill aligned (exact values = Data or outer Chart|Table, not on the instrument).
+
+## Energy Policy polish (Timeline + Promise) · 2026-11-26
+
+- Owner: Orchestrator
+- Status: **done**
+- Output: Open cards decluttered (no Measured-context outlinks on Timeline; short sources; plain commencement). Related Exchange places + full sources in Notes. Promise `verdict` reading measure capped; single Promised cell no longer full-slab. Dossier caveat only when a chart is present. Identity note updated.
+- Next: Owner click-through `/energy?domain=policy` Timeline + Promise & delivery
+
+## SpecimenDetailRise (shared isolate-wall motion) · 2026-11-26
+
+- Owner: Orchestrator
+- Status: **done**
+- Output: `web/src/brand/SpecimenDetailRise.tsx` — Economy Employment + Energy Field Guide migrated; `IndustryDetailRise` removed. Manufacturing deferred until branch plates exist.
+- Notes: Rise = layout; `HalftoneMotion` = plate loop. Documented in exchange-motion skill.
+
+## Energy – Close-audit pass 1 + nits · 2026-11-26
+
+- Owner: Orchestrator
+- Status: **done** (pass 1 data + eslint/formatting nits)
+- **Data (pushed `--keep-local`):**
+  - `energy.industrial-policy-pledges` — coal + 50 GW offshore marked not scored (GB vs UK); dropped stored “16.7 GW” / end-2025 MW sentences; 40 GW stays scored with “Due by 2030…” only
+  - `energy.industrial-policy-events` — interconnector context links `networks/border` → `imports/connectors`
+  - `energy.imports-shock-events` — follow labels sentence case
+- **UI:** energy eslint **40 → 0**; `fmtMt` thousands separator; useMemo on observation arrays; unused imports; primary-energy strip `—`; low-carbon dead `event` param; mixed-dp helpers on a few strips
+- **Verified:** live `/packs/…` on :8000; eslint clean; no new energy `tsc` errors (HousingExplorer / PopulationCanvas pre-existing)
+- **Follow-up (2026-11-26):** Climate Change Act REPD link → `generation/atlas` (pushed); Low-carbon `fmtGw` keeps sub-1 GW as GW (e.g. `0.350 GW`), not MW
+- **Next:** pass 2 deeper title-case / URL-param sweep if wanted; browser check of Promise & delivery + Imports Events + CCA link
+
 ## Energy Chart | Table rollout · 2026-11-26
 
 - **Orchestrator — done:** Housing Ages pattern (`read=table`) on Energy chart stages — outer `ChartTableControl`, `SeriesSurface` / `RankSurface` / `CompareRowsSurface`. Wired on Generation, Consumption, Prices, Fossils, Imports, Low-carbon, Manufacturing, Jobs, Networks Queue. Skipped: Map tabs, Data tabs, Policy ledger, Field Guide wall.
@@ -281,7 +324,7 @@ No People frontend. No Ready by scoping. Registry remains the indicator-status t
 | VAL-EC-09-OTS | Validation | **done** | PASS → Ready – `data/qa/qa_report_economy_goods_trade_partner_commodity_2026-11-17.md` |
 | EC-09-DOSSIER | Orchestrator | **done** | Trading world dossier uses OTS SITC1 pack; BoP totals kept separate in copy/sources |
 | EC-09-MAPS | Orchestrator | **done** (2026-11-17) | Services lens + FDI partner WorldChoropleth + UK nation RegionMap (ONS Countries BUC) |
-| EC-09-BUSINESS-HOME | Owner | **done** | Keep Landscape / Births & deaths on rail |
+| EC-09-BUSINESS-HOME | Owner | **done** | Moved to Employment › British firms (2026-11-26) |
 | EC-G4-09R | Orchestrator + Validation | **done** | [gate4-audit-economy-09-trade-2026-11-17.md](gate4-audit-economy-09-trade-2026-11-17.md) – QA `data/qa/qa_economy_domain09_gate4_2026-11-17.md` |
 
 ### Review — Domain 09 closeout (2026-11-17)
@@ -312,7 +355,7 @@ No People frontend. No Ready by scoping. Registry remains the indicator-status t
 
 ## Economy – Domain 09 restructure → Trade & Investment – 2026-11-16
 
-Owner decision (2026-11-16): rename to **Trade & Investment**; five experiences — Trade ledger – Trading world – Products – Investment ledger – Capital across borders. Business views (Landscape, Births & deaths) stay in the rail until the owner picks a new home. Route id `investment` and view ids kept for saved links.
+Owner decision (2026-11-16): rename to **Trade & Investment**; five experiences — Trade ledger – Trading world – Products – Investment ledger – Capital across borders. Business views (Landscape, Births & deaths) stayed in the rail until 2026-11-26, then moved to Employment › **British firms** (legacy Trade URLs redirect). Route id `investment` kept for Trade share links.
 
 1. **Orchestrator — done:** partner map pack rebuilt as calendar-year totals (it held December only) with a reproducible builder `src/economy/connectors/goods_trade_partners_annual.py`; partial year flagged; pushed to Storage. Reconciles to ONS world total (2024 and 2025, both flows).
 2. **Orchestrator — done:** Products takes the commodity lens (Goods/Services × Exports/Imports), latest complete calendar year + largest five over time. Investment ledger adds asset and industry lines over time. Capital across borders adds Into/From the UK partner ranks. EU vs rest of world goods trend (`TradeBlocTrend`) under the country map. UK region lens → UK nation, calendar-year totals; source corrected to HMRC. Plain figure-strip notes.
@@ -324,11 +367,11 @@ Owner decision (2026-11-16): rename to **Trade & Investment**; five experiences 
 
 Kickoff: [agent-kickoff-economy-09-trade.md](agent-kickoff-economy-09-trade.md). Notion: [09 – Trade, Investment & Business](https://app.notion.com/p/4146547176858138a339d24221b5bda0).
 
-**Domain 09 question (locked):** What does Britain buy and sell internationally, where does investment come from, and how is British business changing?
+**Domain 09 question (locked):** What does Britain buy and sell internationally, and where does investment come from? (British firms / demography live on Employment › British firms.)
 
 **Status:** **complete** (2026-11-16) — Gates 2–4; no EmptyStage deferrals on the seven experiences + Data. Route `/economy?domain=investment`. NPEL primary home; Growth Follows. Audit: [gate4-audit-economy-09-trade.md](gate4-audit-economy-09-trade.md) – QA `data/qa/qa_economy_domain09_gate4_2026-11-16.md`.
 
-**Views:** trade – world – products – capital – fdi – landscape – births – data
+**Views:** trade – world – products – capital – fdi – data (landscape / births moved to Employment › British firms, 2026-11-26)
 
 ### EC-G2-09-00 — Kickoff + Phase 0 reconcile
 - Owner: Orchestrator
@@ -2177,6 +2220,13 @@ Wave A production rail: Inflation – Wages – Growth – Debt (`sector-pages.t
 
 ---
 
+## Economy – Employment British firms (ex-Trade) · 2026-11-26
+
+- Owner: Orchestrator
+- Status: **done**
+- Output: Trade Landscape + Births & deaths combined into Employment › **British firms** (`view=firms`); pack fields on `EmploymentPack`; Trade figure strip ≤3; legacy `investment&view=landscape|births` → `employment&view=firms`.
+- Notes: Enterprises ≠ jobs honesty kept in Notes + Follow.
+
 ## Economy & Public Finance – Domain 03 Employment & Labour Market – 2026-11-14
 
 Follow [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f). Kickoff: [agent-kickoff-economy-03-employment.md](agent-kickoff-economy-03-employment.md).
@@ -2185,10 +2235,12 @@ Follow [03 – Employment & Labour Market](https://app.notion.com/p/414654717685
 
 **Flagship (Notion-locked):** **The British Workforce** — working-age composition (employed / unemployed / inactive). Signature second: **Outside the Workforce**.
 
+**Views:** workforce – rates – inactive – industry – hours – vacancies – geography – **British firms** – data
+
 **Status:** **complete** (2026-11-15) — Gates 2–4. Gate 4: [gate4-audit-employment.md](gate4-audit-employment.md) – Validation roll-up `data/qa/qa_economy_domain03_gate4_2026-11-15.md`.  
-**Updated:** 2026-11-15  
+**Updated:** 2026-11-26 (British firms tab from Trade)  
 **Orchestrator:** this chat  
-**Rule:** Rates do not compose a population. Flagship uses matched official **counts**. Link Energy Jobs manufacturing — never fork. Underemployment UI deferred; EMP04 occupation labelled gap.
+**Rule:** Rates do not compose a population. Flagship uses matched official **counts**. Link Energy Jobs manufacturing — never fork. Underemployment UI deferred; EMP04 occupation labelled gap. Firms are enterprises, not jobs.
 
 ### EC-G2-03 — Employment Phase 0 evidence gate
 - Owner: Economy → Validation → Orchestrator

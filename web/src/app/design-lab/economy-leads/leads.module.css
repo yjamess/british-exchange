@@ -1,0 +1,75 @@
+/* Economy "Leads" board — lab only; page chrome from ../housing-inspo/inspo.module.css. Tokens only. */
+
+.missing,
+.note {
+  margin: var(--bo-s2) 0 0;
+  font: var(--bo-t-note) / 1.4 var(--bo-f-body);
+  color: var(--bo-text);
+}
+
+/* 01 tile map */
+.tilesWrap { display: grid; gap: var(--bo-s3); width: 100%; min-width: 0; }
+.tilesPlot { position: relative; width: 100%; min-width: 0; }
+.tilesPlot svg { display: block; max-width: 100%; overflow: visible; }
+.tileG { cursor: crosshair; }
+.code { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-text); pointer-events: none; }
+.codeDark { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-paper); pointer-events: none; }
+.toggle { display: inline-flex; border: 1px solid var(--bo-ink); width: max-content; }
+.toggle button {
+  font: var(--bo-t-ui) var(--bo-f-body);
+  padding: var(--bo-s1) var(--bo-s3);
+  border: 0;
+  background: var(--bo-paper);
+  color: var(--bo-ink);
+  cursor: pointer;
+}
+.toggle button + button { border-left: 1px solid var(--bo-ink); }
+.toggle button[aria-pressed="true"],
+.toggle button:hover { background: var(--bo-ink); color: var(--bo-paper); }
+.toggle button:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 2px; }
+
+/* 02 recorder */
+.recorderWrap { display: grid; gap: var(--bo-s3); width: 100%; min-width: 0; }
+.recorder { position: relative; width: 100%; min-width: 0; cursor: crosshair; }
+.recorder svg { display: block; }
+.sprocket { fill: var(--bo-paper); stroke: var(--bo-ink-40); stroke-width: 1; }
+.hair { stroke: var(--bo-ink-10); stroke-width: 1; }
+.rule { stroke: var(--bo-ink-20); stroke-width: 1; }
+.axis { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-text); }
+.pen { fill: none; stroke: var(--bo-ink); stroke-width: 2.2; stroke-linejoin: round; }
+.penThin { fill: none; stroke: var(--bo-ink); stroke-width: 1; stroke-linejoin: round; }
+.guide { stroke: var(--bo-ink); stroke-width: 1; }
+.key {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: var(--bo-s2) var(--bo-s4); align-items: center;
+  font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text);
+}
+.key li { display: inline-flex; align-items: center; gap: var(--bo-s2); }
+.keyPen, .keyThin, .keySqueeze { display: inline-block; width: 1.5rem; }
+.keyPen { height: 0; border-top: 2px solid var(--bo-ink); }
+.keyThin { height: 0; border-top: 1px solid var(--bo-ink); }
+.keySqueeze {
+  height: 0.75rem; border: 1px solid var(--bo-ink-40);
+  background-image: radial-gradient(var(--bo-ink) 0.7px, transparent 0.8px);
+  background-size: 4px 4px;
+}
+.unit { margin-left: auto; }
+
+/* 03 debt in numerals */
+.debt { position: relative; width: 100%; min-width: 0; color: var(--bo-ink); }
+.debtField { display: block; width: 100%; height: 22rem; }
+.debtPanel {
+  position: absolute; left: 0; bottom: 0;
+  padding: var(--bo-s3) var(--bo-s4);
+  background: var(--bo-paper); border: 1px solid var(--bo-ink);
+}
+.debtPanel p { margin: 0; }
+.debtFig { font: 300 var(--bo-t-d2) / 1 var(--bo-f-fig); color: var(--bo-ink); margin: var(--bo-s1) 0 0; }
+
+/* 04 interest in weeks */
+.weeks { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--bo-s5); }
+.weeks svg { display: block; max-width: 100%; height: auto; }
+.week { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 1; }
+.weekOn { fill: var(--bo-ink); }
+.weeksFig { max-width: 22rem; }
+.weeksFig p { margin: 0; }

@@ -16,6 +16,8 @@ import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EconomyStageFollow } from "../connections";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
+import { CalendarSquares } from "../instrument/CalendarSquares";
+import { TileBridge } from "../instrument/TileBridge";
 import { fmtT } from "../data";
 import type { PrintOption } from "../PrintSelect";
 import {
@@ -329,6 +331,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
   const redRows = useMemo(() => pack.redemptions?.observations ?? [], [pack.redemptions]);
   const redTotal = useMemo(() => redemptionPoints(redRows, "total"), [redRows]);
   const redIl = useMemo(() => redemptionPoints(redRows, "index_linked"), [redRows]);
+  const redConv = useMemo(() => redemptionPoints(redRows, "conventional"), [redRows]);
   const redReading = useMemo(() => redemptionReading(redTotal), [redTotal]);
 
   /* Cash to debt — REC3 central government cash requirement → change in net debt. */
@@ -708,7 +711,6 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
     );
   } else if (view === "repayment") {
     const lastFy = redTotal.length ? fyLabel(redTotal[redTotal.length - 1]!.t) : null;
-    const nearTerm = redTotal.slice(0, 10);
     foot = (
       <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
         source={economySource(
@@ -718,7 +720,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         )}
         definition={[
           "How much of the gilts held outside government is due to be repaid in each financial year (1 April to 31 March): conventional gilts, index-linked gilts and the two together.",
-          "Amounts are £ million, shown as £bn. A gilt is repaid on its redemption date; the chart adds those up by year.",
+          "Amounts are £ million, shown as £bn. A gilt is repaid on its redemption date; the calendar adds those up by year and counts each year out in £10bn squares, the last one cut to the exact amount.",
         ]}
         method={[
           "Gilts the government holds itself are left out, so this is the amount due to the market. It starts with 2027–28 and leaves out the rest of 2026–27.",
@@ -733,38 +735,36 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
       </EmptyStage>
     ) : (
       <div className={s.stack}>
-        {nearTerm.length ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              The next {nearTerm.length} financial years – all gilts due – £bn
-            </h3>
-            <RankBars
-              key="debt-repayment-near-term"
-              label="Gilts due to be repaid in each of the next financial years"
-              rows={nearTerm.map((p) => ({ id: String(p.t), label: fyLabel(p.t), v: p.v / 1000 }))}
-              format={fmtBn}
-            />
-          </section>
-        ) : null}
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
             Gilts due to be repaid each financial year – {fyLabel(redTotal[0]!.t)} to {lastFy} – £bn
           </h3>
-          <TimeChart
-            key="debt-repayment-calendar"
-            label="Gilts due to be repaid each financial year: all gilts and index-linked"
-            series={[
-              { id: "total", label: "All gilts", points: redTotal },
-              ...(redIl.length
-                ? [{ id: "index_linked", label: "Index-linked", points: redIl, role: "reference" as const }]
-                : []),
+          <CalendarSquares
+            label="Gilts due to be repaid in each financial year: conventional and index-linked"
+            per={10_000}
+            unit="£10bn due"
+            keyItems={[
+              { print: "solid", label: "Conventional gilts" },
+              { print: "hatch", label: "Index-linked gilts" },
             ]}
-            cadence="annual"
-            kind="line"
-            zero
-            showTable={false}
-            format={fmtMillionAsBn}
-            periodLabel={fyLabel}
+            columns={redTotal.map((p) => {
+              const conv = redConv.find((c) => Math.abs(c.t - p.t) < 0.01)?.v ?? null;
+              const il = redIl.find((c) => Math.abs(c.t - p.t) < 0.01)?.v ?? null;
+              return {
+                id: String(p.t),
+                label: fyLabel(p.t),
+                head: `Financial year ${fyLabel(p.t)}`,
+                parts: [
+                  { id: "conventional", v: conv ?? 0, print: "solid" as const },
+                  { id: "index_linked", v: il ?? 0, print: "hatch" as const },
+                ],
+                readout: [
+                  { label: "Conventional", value: conv != null ? fmtMillionAsBn(conv) : "—", pattern: "solid" as const },
+                  { label: "Index-linked", value: il != null ? fmtMillionAsBn(il) : "—", pattern: "hatch" as const },
+                  { label: "All gilts", value: fmtMillionAsBn(p.v) },
+                ],
+              };
+            })}
           />
         </section>
       </div>
@@ -861,15 +861,21 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
           <h3 className={t.stageTitle}>
             Cash borrowed to change in debt – {bridgePeriod.label} – £bn
           </h3>
-          <RankBars
+          <TileBridge
             key={`debt-bridge-${bridgePeriod.value}`}
             label={`Central government cash borrowed and the adjustments that bring it to the change in debt, ${bridgePeriod.label}`}
+            head={bridgePeriod.label}
+            per={5_000}
+            unit="£5bn"
             rows={[
-              { id: "cash", label: "Cash borrowed", v: bridge.cash, active: true },
-              ...bridge.adjustments,
+              { id: "cash", label: "Cash borrowed", v: bridge.cash, kind: "total" as const },
+              ...bridge.adjustments.map((a) => ({ ...a, kind: "step" as const })),
+              ...(Math.abs(bridge.residual) >= 50
+                ? [{ id: "residual", label: "Not in the named lines", v: bridge.residual, kind: "step" as const }]
+                : []),
+              { id: "change", label: "Change in debt", v: bridge.change, kind: "total" as const },
             ]}
-            reference={{ label: "Change in debt", v: bridge.change }}
-            format={fmtFlowBn}
+            format={(v, kind) => (kind === "step" && v > 0 ? `+${fmtFlowBn(v)}` : fmtFlowBn(v))}
           />
         </section>
         {bridgeCashRoll.length && bridgeChangeRoll.length ? (

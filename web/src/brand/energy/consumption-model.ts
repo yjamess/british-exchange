@@ -280,7 +280,11 @@ export function endUseStack(rows: Observation[]): { id: string; label: string; p
   return DOMESTIC_END_USES.map((id) => ({
     id,
     label: id.replace(/\b\w/g, (c) => c.toUpperCase()),
-    points: sorted.map((y) => ({ t: y, v: by.get(`${id}|${y}`) ?? 0 })),
+    // Missing years are gaps, never zeros (e.g. appliances before 2008).
+    points: sorted.flatMap((y) => {
+      const v = by.get(`${id}|${y}`);
+      return v == null ? [] : [{ t: y, v }];
+    }),
   }));
 }
 
@@ -295,7 +299,8 @@ export function crossEndUseStack(rows: Observation[]): { id: string; label: stri
     if (n.sector !== "total") continue;
     const y = Number(r.period_start.slice(0, 4));
     const end = n.end_use;
-    if (!end) continue;
+    // The published Total is the sum of the parts: never a line beside them.
+    if (!end || /^total$/i.test(end)) continue;
     years.add(y);
     ends.add(end);
     by.set(`${end}|${y}`, r.value as number);
@@ -304,8 +309,50 @@ export function crossEndUseStack(rows: Observation[]): { id: string; label: stri
   return [...ends].sort().map((end) => ({
     id: end,
     label: end,
-    points: sortedY.map((y) => ({ t: y, v: by.get(`${end}|${y}`) ?? 0 })),
+    points: sortedY.flatMap((y) => {
+      const v = by.get(`${end}|${y}`);
+      return v == null ? [] : [{ t: y, v }];
+    }),
   }));
+}
+
+/** Plain names for the U1 sector ids. */
+export const CROSS_SECTOR_LABEL: Record<string, string> = {
+  domestic: "Homes",
+  industrial: "Industry",
+  services: "Services",
+};
+
+/**
+ * One year of end-use figures for the End use strip: the published total and each end use
+ * (fuel=Total for homes; sector=total for cross-sector). Missing cells are left out, never zero.
+ */
+export function endUseYearFigures(
+  rows: Observation[],
+  scope: "domestic" | "cross",
+  year: number,
+): { total: number | null; parts: { id: string; label: string; v: number }[] } {
+  let total: number | null = null;
+  const parts: { id: string; label: string; v: number }[] = [];
+  for (const r of rows) {
+    if (r.value == null || !Number.isFinite(r.value)) continue;
+    if (!r.period_start.startsWith(String(year))) continue;
+    const n = noteMap(r.notes);
+    const end = n.end_use;
+    if (!end) continue;
+    if (scope === "domestic") {
+      if (n.fuel !== "Total") continue;
+      if (end === "total") total = r.value as number;
+      else if (DOMESTIC_END_USES.includes(end as DomesticEndUseId))
+        parts.push({ id: end, label: end.charAt(0).toUpperCase() + end.slice(1), v: r.value as number });
+    } else {
+      if (n.sector !== "total") continue;
+      if (/^total$/i.test(end)) total = r.value as number;
+      else parts.push({ id: end, label: end, v: r.value as number });
+    }
+  }
+  if (total == null && parts.length) total = parts.reduce((a, p) => a + p.v, 0);
+  return { total, parts: parts.sort((a, b) => b.v - a.v) };
 }
 
 /** U1 sector split for one end use × year (exclude total). */
@@ -323,7 +370,7 @@ export function crossEndUseSectorRows(
     })
     .map((r) => {
       const sector = noteMap(r.notes).sector || "unknown";
-      return { id: sector, label: sector, v: r.value as number };
+      return { id: sector, label: CROSS_SECTOR_LABEL[sector] ?? sector, v: r.value as number };
     })
     .sort((a, b) => b.v - a.v);
 }
@@ -350,8 +397,8 @@ export function endUseFuelRows(
 
 /**
  * Resolve mid-year population for a GSS code and energy calendar year.
- * Prefer the matching mid-year; else fall back to mid-2024 (regions) and
- * return which denominator year was used so Notes can say so.
+ * Prefer the matching mid-year; else fall back to the latest mid-year published for that
+ * place and return which denominator year was used so Notes can say so.
  */
 export function populationFor(
   pack: PopulationPack | null | undefined,
@@ -363,9 +410,12 @@ export function populationFor(
   if (!place) return null;
   const exact = place.population[String(year)];
   if (typeof exact === "number" && exact > 0) return { persons: exact, denomYear: year };
-  const fallback = place.population["2024"];
-  if (typeof fallback === "number" && fallback > 0) return { persons: fallback, denomYear: 2024 };
-  return null;
+  const latest = Object.entries(place.population)
+    .filter(([, v]) => typeof v === "number" && v > 0)
+    .map(([k, v]) => [Number(k), v] as const)
+    .filter(([k]) => Number.isFinite(k))
+    .sort((a, b) => b[0] - a[0])[0];
+  return latest ? { persons: latest[1], denomYear: latest[0] } : null;
 }
 
 /** ktoe → toe per resident. */

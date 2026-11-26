@@ -86,16 +86,19 @@ function QueueLargestTable({
   showRegisterId = false,
   pin,
   asPanel = false,
+  heading = "Biggest connection agreements – MW",
 }: {
   lines: TecLine[];
+  /** Register ids belong on Data only. */
   showRegisterId?: boolean;
   pin?: string | null;
   /** When true, wrap as a stage panel (Queue view). Data uses tableGroup only. */
   asPanel?: boolean;
+  heading?: string;
 }) {
   const title = (
     <>
-      Biggest connection agreements – MW
+      {heading}
       {pin ? ` – as of ${fmtDay(pin)}` : ""}
     </>
   );
@@ -192,8 +195,43 @@ function areaLabel(a: SsenArea): string {
 
 function lineClassLabel(c: SsenLineClass): string {
   if (c === "ehv-plus") return "132 kV and above";
-  if (c === "ehv") return "33 kV to 66 kV";
+  if (c === "ehv") return "22 kV to 66 kV";
   return "All high-voltage lines";
+}
+
+/**
+ * Plain row label for an SSEN atlas count: what is counted, then the slice ("Overhead line segments – 33 kV").
+ * Map rows count what the map draws; register rows count every record, including removed and abandoned.
+ */
+function ssenCountLabel(notes: string): { group: "map" | "register"; label: string } | null {
+  const n = Object.fromEntries(
+    notes.split(";").map((p) => p.trim()).filter((p) => p.includes("=")).map((p) => [p.slice(0, p.indexOf("=")), p.slice(p.indexOf("=") + 1)]),
+  );
+  const kv = (v: string | undefined) => (v ? v.replace(/^(\d+)\.0+ kV$/, "$1 kV").replace(/^(\d+\.\d*?)0+ kV$/, "$1 kV") : "");
+  const map = (label: string) => ({ group: "map" as const, label });
+  const reg = (label: string) => ({ group: "register" as const, label });
+  switch (n.kind) {
+    case "atlas_ohl_segments":
+      return map("Overhead line segments (22 kV and above)");
+    case "atlas_substations":
+      return map("Existing primary, grid and switching substations");
+    case "ohl_by_network_type":
+      return reg(`Overhead line segments – ${n.network_type === "EHV" ? "extra high voltage" : n.network_type === "EHV+" ? "132 kV" : n.network_type === "HV" ? "high voltage" : n.network_type}`);
+    case "ohl_by_voltage":
+      return reg(`Overhead line segments – ${kv(n.voltage)}`);
+    case "substations_by_owner":
+      return reg(`Substations – ${n.owner === "SEPD" ? "southern England" : n.owner === "SHEPD" ? "north of Scotland" : n.owner}`);
+    case "substations_by_status":
+      return reg(`Substations – ${(n.status ?? "").toLowerCase()}`);
+    case "substations_by_type":
+      return reg(`Substations – ${(n.type ?? "").toLowerCase()}`);
+    case "total_overhead_line_segments":
+      return reg("All overhead line segments");
+    case "total_substations":
+      return reg("All substations, including removed and abandoned");
+    default:
+      return n.kind ? reg(n.kind.replaceAll("_", " ")) : null;
+  }
 }
 
 export function NetworksCanvas({
@@ -203,7 +241,7 @@ export function NetworksCanvas({
 }) {
   const searchParams = useSearchParams();
   const { sync: writeUrl } = useEnergyNavigation("networks");
-  const tecRows = pack.tec?.observations ?? [];
+  const tecRows = useMemo(() => pack.tec?.observations ?? [], [pack.tec?.observations]);
 
   const [view, setView] = useState(() =>
     VIEWS.some((v) => v.id === searchParams.get("view")) ? searchParams.get("view")! : "queue",
@@ -290,23 +328,40 @@ export function NetworksCanvas({
     [tecLines],
   );
   const tecTop = useMemo(() => tecLargestLines(tecLines, read === "table" ? 25 : 15), [tecLines, read]);
+  const tecRegister = useMemo(() => tecLargestLines(tecLines, tecLines.length), [tecLines]);
+  const ssenCountGroups = useMemo(() => {
+    const rows = (pack.ssenCounts?.observations ?? []).flatMap((row) => {
+      const hit = ssenCountLabel(row.notes ?? "");
+      return hit ? [{ ...hit, value: Number(row.value) }] : [];
+    });
+    return [
+      { id: "map", title: "SSEN network – on the map", rows: rows.filter((r) => r.group === "map") },
+      { id: "register", title: "SSEN network – whole register", rows: rows.filter((r) => r.group === "register") },
+    ].filter((g) => g.rows.length > 0);
+  }, [pack.ssenCounts]);
   const tecPin = tecPinLabel(tecRows);
-  const tecProjects = tecUniqueProjects(tecLines);
-  const tecMw = tecTotalMw(tecLines);
+  // "In the queue" means not yet built: contractual rows already marked Built are left out.
+  const tecQueued = tecLines.filter((l) => l.status !== "Built");
+  const tecProjects = tecUniqueProjects(tecQueued);
+  const tecMw = tecTotalMw(tecQueued);
+  const tecOverdueMw = tecPin ? tecTotalMw(tecQueued.filter((l) => l.period && l.period < tecPin)) : 0;
   const connectedMw = tecTotalMw(tecBuilt);
 
   const figures: ExplorerFigure[] =
     view === "queue"
       ? [
           {
-            label: "Projects",
+            label: "Projects waiting",
             value: tecProjects.toLocaleString("en-GB"),
-            note: "Agreed connection date",
+            note: tecPin ? `As of ${fmtDay(tecPin)}` : "At the register date",
           },
           {
             label: "Capacity in the queue",
-            value: fmtMw(tecMw),
-            note: "Some projects hold more than one connection",
+            value: `${Math.round(tecMw / 1000).toLocaleString("en-GB")} GW`,
+            note:
+              tecOverdueMw > 0
+                ? `Includes ${fmtMw(tecOverdueMw)} with agreed dates already passed`
+                : "Not yet built",
           },
           {
             label: "Already connected",
@@ -322,7 +377,7 @@ export function NetworksCanvas({
               note: areaLabel(area),
             },
             {
-              label: "Overhead lines",
+              label: "Overhead line segments",
               value: gridLines.length.toLocaleString("en-GB"),
               note: lineClassLabel(lineClass),
             },
@@ -344,9 +399,27 @@ export function NetworksCanvas({
       ? "Data – Power networks"
       : view === "grid"
         ? `Invisible grid – SSEN network – ${areaLabel(area)}`
-        : read === "table"
-          ? "Connections queue – table"
-          : "Connections queue";
+        : `Connections queue – Great Britain${tecPin ? ` – as of ${fmtDay(tecPin)}` : ""} – MW`;
+
+  const ssenAsOf = pack.ssenAtlas?.as_of ?? null;
+  const dataPeriod =
+    tecPin && ssenAsOf
+      ? `Registers as of ${fmtDay(tecPin)} and ${fmtDay(ssenAsOf)}`
+      : tecPin || ssenAsOf
+        ? `Register as of ${fmtDay(tecPin ?? ssenAsOf)}`
+        : null;
+  const sourceRow =
+    view === "data"
+      ? energySource("networks", view, `${ENERGY_SOURCE.networksQueue} and ${ENERGY_SOURCE.networksGrid}`, {
+          period: dataPeriod,
+        })
+      : view === "grid"
+        ? energySource("networks", view, ENERGY_SOURCE.networksGrid, {
+            period: ssenAsOf ? `As of ${fmtDay(ssenAsOf)}` : null,
+          })
+        : energySource("networks", view, ENERGY_SOURCE.networksQueue, {
+            period: tecPin ? `As of ${fmtDay(tecPin)}` : null,
+          });
 
   return (
     <>
@@ -405,11 +478,7 @@ export function NetworksCanvas({
         }
         foot={
           <FigureRecord
-            source={energySource(
-              "networks",
-              view,
-              view === "grid" ? ENERGY_SOURCE.networksGrid : ENERGY_SOURCE.networksQueue,
-            )}
+            source={sourceRow}
             definition={
               view === "grid"
                 ? [
@@ -418,8 +487,8 @@ export function NetworksCanvas({
                   ]
                 : view === "data"
                   ? [
-                      "Tables for the connections queue and the SSEN network counts. Cable flows and capacity are on Energy imports › Connectors.",
-                      "Register ids (PRO-…) are NESO’s internal codes — the publisher does not publish public project names on this register.",
+                      "Every connection agreement on the system operator’s register, largest first, and counts of SSEN Distribution substations and overhead line segments.",
+                      "Register ids are the system operator’s own codes; the register does not publish project names.",
                     ]
                   : [
                       "Projects waiting to connect to the high-voltage electricity network in Great Britain, from the system operator’s connections register.",
@@ -436,12 +505,13 @@ export function NetworksCanvas({
                 : view === "data"
                   ? [
                       "The queue and network tables are registers at a date, not time series.",
-                      "Register ids match the NESO Transmission Entry Capacity register. Use them to look a row up in the published spreadsheet.",
+                      "Register ids match the NESO Transmission Entry Capacity register.",
+                      "On the map counts what the Map view draws; Whole register counts every record, including removed and abandoned substations.",
                     ]
                   : [
-                      "Figures use agreed connection dates and megawatts written in each contract. Already connected in the figure strip is MW Connected for built projects at the register pin date — almost all one progress state, so it is not redrawn as a second chart.",
-                      "Megawatt totals add every agreement on the register. One project can hold more than one agreement, so the total is not the same as counting distinct projects.",
-                      "Progress reads left to right, from scoping to built. Kind of plant ranks the same megawatts by technology. Use View › Table for exact rows; Data keeps the wider register extract. Great Britain only.",
+                      "Figures use agreed connection dates and megawatts written in each contract. Already connected is the connected megawatts of built projects at the register date.",
+                      "Capacity in the queue adds the megawatts of every project not yet built; projects already built are counted under Already connected.",
+                      "Progress reads left to right, from scoping to built. Kind of plant ranks the same megawatts by technology. Great Britain only.",
                     ]
             }
             dataHref={view === "grid" ? `/data?record=${SSEN_ATLAS_ID}` : `/data?record=${TEC_REGISTER_ID}`}
@@ -457,13 +527,18 @@ export function NetworksCanvas({
           ) : (
             <div className={s.stack}>
               {tecLines.length > 0 ? (
-                <QueueLargestTable lines={tecLargestLines(tecLines, 25)} showRegisterId pin={tecPin} />
+                <QueueLargestTable
+                  lines={tecRegister}
+                  heading="Every connection agreement – MW"
+                  showRegisterId
+                  pin={tecPin}
+                />
               ) : null}
-              {(pack.ssenCounts?.observations.length ?? 0) > 0 ? (
-                <div className={t.tableGroup}>
+              {ssenCountGroups.map((group) => (
+                <div key={group.id} className={t.tableGroup}>
                   <p className={t.stageTitle}>
-                    SSEN distribution network atlas – feature counts
-                    {pack.ssenAtlas?.as_of ? ` – as of ${fmtDay(pack.ssenAtlas.as_of)}` : ""}
+                    {group.title}
+                    {ssenAsOf ? ` – as of ${fmtDay(ssenAsOf)}` : ""}
                   </p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
@@ -474,24 +549,17 @@ export function NetworksCanvas({
                         </tr>
                       </thead>
                       <tbody>
-                        {pack.ssenCounts!.observations.map((row, i) => {
-                          const kind =
-                            (row.notes ?? "")
-                              .split("; ")
-                              .find((p) => p.startsWith("kind="))
-                              ?.slice(5) ?? `row ${i + 1}`;
-                          return (
-                            <tr key={`${kind}-${i}`}>
-                              <th scope="row">{kind.replaceAll("_", " ")}</th>
-                              <td>{Number(row.value).toLocaleString("en-GB")}</td>
-                            </tr>
-                          );
-                        })}
+                        {group.rows.map((row, i) => (
+                          <tr key={`${row.label}-${i}`}>
+                            <th scope="row">{row.label}</th>
+                            <td>{row.value.toLocaleString("en-GB")}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
                 </div>
-              ) : null}
+              ))}
             </div>
           )
         ) : view === "grid" ? (
@@ -552,16 +620,12 @@ export function NetworksCanvas({
                   </div>
                   <dl className={s.matchingMeta}>
                     <div>
-                      <dt>Overhead lines · {gridLines.length.toLocaleString("en-GB")}</dt>
+                      <dt>Overhead line segments – {gridLines.length.toLocaleString("en-GB")}</dt>
                       <dd>{lineClassLabel(lineClass)}</dd>
                     </div>
                     <div>
                       <dt>Licence area</dt>
                       <dd>{areaLabel(area)}</dd>
-                    </div>
-                    <div>
-                      <dt>Select a square</dt>
-                      <dd>Substation evidence opens here</dd>
                     </div>
                   </dl>
                 </section>
@@ -582,7 +646,7 @@ export function NetworksCanvas({
               <QueueRankTable title="By progress – MW" rows={tecByStatus} />
               <QueueRankTable title="By kind of plant – MW" rows={tecByFamily} />
               {tecTop.length > 0 ? (
-                <QueueLargestTable lines={tecTop} showRegisterId pin={tecPin} asPanel />
+                <QueueLargestTable lines={tecTop} pin={tecPin} asPanel />
               ) : null}
             </div>
           ) : (

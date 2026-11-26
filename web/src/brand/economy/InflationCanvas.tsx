@@ -3,10 +3,10 @@
 /**
  * Economy Domain 01 — Inflation & Prices (brief: The Changing Price of Britain).
  *
- *   01 Changing price   CPI / CPIH annual rate, measure switch, definitions in Notes
- *   02 What £1 buys     year + measure → purchasing power from the all-items index (derived)
- *   03 What's driving it  CPIH COICOP division annual rates (RankBars; not contributions)
- *   04 Everyday basket  official average prices (stats in development; ends Jan 2025)
+ *   01 Changing price   CPI / CPIH annual rate; outer Chart | Table (`read=table`)
+ *   02 What £1 buys     year + measure → purchasing power; Chart | Table on the path chart
+ *   03 What's driving it  CPIH COICOP RankBars / contributions; Chart | Table
+ *   04 Everyday basket  official average prices (stats in development; ends Jan 2025) — no Chart|Table
  *   Data                observation tables
  */
 
@@ -18,19 +18,24 @@ import { fmtT } from "../data";
 import { Term } from "../term";
 import type { PrintOption } from "../PrintSelect";
 import {
+  ChartTableControl,
   ControlRow,
   EmptyStage,
   ExplorerHead,
   FigureRecord,
   FigureStrip,
   MenuControl,
+  RankSurface,
   ResetButton,
   SearchControl,
+  SeriesSurface,
   TextButton,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import s from "../energy/generation.module.css";
 import { ECONOMY_SOURCE, economyPeriod, economySource } from "./citations";
@@ -117,6 +122,9 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
   const [catMonthRaw, setCatMonth] = useState(() => searchParams.get("month") ?? "");
   const [fromRaw, setFrom] = useState(() => searchParams.get("from") ?? "");
   const [dataSeries, setDataSeries] = useState(() => searchParams.get("series") ?? "");
+  const [read, setRead] = useState<SurfaceRead>(() => asSurfaceRead(searchParams.get("read")));
+
+  const chartableView = view === "rate" || view === "index" || view === "categories";
 
   const sync = useCallback(
     (next: {
@@ -127,6 +135,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
       month?: string;
       from?: string;
       series?: string;
+      read?: SurfaceRead;
     }) => {
       const u = new URLSearchParams(window.location.search);
       u.set("domain", "inflation");
@@ -137,6 +146,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
       const month = next.month ?? catMonthRaw;
       const fr = next.from ?? fromRaw;
       const ser = next.series ?? dataSeries;
+      const surface = next.read ?? read;
       u.set("view", v);
       if (v === "rate" || v === "index") u.set("measure", m);
       else u.delete("measure");
@@ -164,6 +174,12 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
       }
       if (v === "data" && ser) u.set("series", ser);
       else u.delete("series");
+      // Chart | Table only on chart stages — drop read on basket / Data.
+      if ((v === "rate" || v === "index" || v === "categories") && surface === "table") {
+        u.set("read", "table");
+      } else {
+        u.delete("read");
+      }
       window.history.replaceState(null, "", `${pathname}?${u}`);
       if (next.view != null) setView(next.view);
       if (next.measure != null) setMeasure(next.measure);
@@ -172,8 +188,12 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
       if (next.month != null) setCatMonth(next.month);
       if (next.from != null) setFrom(next.from);
       if (next.series != null) setDataSeries(next.series);
+      if (next.read != null) setRead(next.read);
+      else if (next.view != null && next.view !== "rate" && next.view !== "index" && next.view !== "categories") {
+        setRead("chart");
+      }
     },
-    [pathname, view, measure, yearRaw, catLens, catMonthRaw, fromRaw, dataSeries],
+    [pathname, view, measure, yearRaw, catLens, catMonthRaw, fromRaw, dataSeries, read],
   );
 
   const measureLabel = measure === "cpih" ? "CPIH" : "CPI";
@@ -434,16 +454,22 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
           <h3 className={t.stageTitle}>
             Cost of £1 of {worth.year} spending – <Term slug={measure}>{measureLabel}</Term> – {worth.year}–{fmtT(worth.latestT)} – £
           </h3>
-          <TimeChart
-            key={`pound-${measure}-${worth.year}`}
-            label={`Cost of £1 of ${worth.year} spending, ${measureLabel}`}
+          <SeriesSurface
+            read={read}
             series={[{ id: `pound-${measure}`, label: `£1 of ${worth.year} spending`, points: worth.path }]}
             cadence="monthly"
-            kind="line"
-            zero
-            showTable={false}
             format={fmtPounds}
-          />
+          >
+            <TimeChart
+              key={`pound-${measure}-${worth.year}`}
+              label={`Cost of £1 of ${worth.year} spending, ${measureLabel}`}
+              series={[{ id: `pound-${measure}`, label: `£1 of ${worth.year} spending`, points: worth.path }]}
+              cadence="monthly"
+              kind="line"
+              zero
+              format={fmtPounds}
+            />
+          </SeriesSurface>
         </section>
       </div>
     );
@@ -497,21 +523,28 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
               ? `CPIH contribution by category – ${coicopLabel} – pp`
               : `CPIH annual rate by category – ${coicopLabel} – %`}
           </h3>
-          <RankBars
-            key={`coicop-${catLens}-${coicopMonth}`}
-            label={
-              isContrib
-                ? `CPIH contribution by category, ${coicopLabel}`
-                : `CPIH annual rate by category, ${coicopLabel}`
-            }
+          <RankSurface
+            read={read}
             rows={coicopRanks}
-            reference={
-              !isContrib && headlineAtCoicop != null
-                ? { label: "CPIH all items", v: headlineAtCoicop }
-                : undefined
-            }
             format={categoryFmt}
-          />
+            valueHeader={isContrib ? "Contribution" : "Annual rate"}
+          >
+            <RankBars
+              key={`coicop-${catLens}-${coicopMonth}`}
+              label={
+                isContrib
+                  ? `CPIH contribution by category, ${coicopLabel}`
+                  : `CPIH annual rate by category, ${coicopLabel}`
+              }
+              rows={coicopRanks}
+              reference={
+                !isContrib && headlineAtCoicop != null
+                  ? { label: "CPIH all items", v: headlineAtCoicop }
+                  : undefined
+              }
+              format={categoryFmt}
+            />
+          </RankSurface>
         </section>
       </div>
     );
@@ -580,16 +613,22 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
             <h3 className={t.stageTitle}>
               <Term slug={measure}>{measureLabel}</Term> annual rate – {fmtT(first.t)}–{fmtT(last.t)} – %
             </h3>
-            <TimeChart
-              key={`rate-${measure}-${rateFromYear}`}
-              label={`${measureLabel} annual rate`}
+            <SeriesSurface
+              read={read}
               series={[{ id: seriesKey, label: `${measureLabel} annual rate`, points: ratePts }]}
               cadence="monthly"
-              kind="line"
-              zero
-              showTable={false}
               format={fmtRate}
-            />
+            >
+              <TimeChart
+                key={`rate-${measure}-${rateFromYear}`}
+                label={`${measureLabel} annual rate`}
+                series={[{ id: seriesKey, label: `${measureLabel} annual rate`, points: ratePts }]}
+                cadence="monthly"
+                kind="line"
+                zero
+                format={fmtRate}
+              />
+            </SeriesSurface>
           </section>
         </div>
       );
@@ -603,6 +642,9 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
       <ExplorerHead views={VIEWS} view={view} onView={(id) => sync({ view: id })} />
       <FigureStrip figures={figures} />
       <ControlRow label="Inflation controls">
+        {chartableView ? (
+          <ChartTableControl value={read} onChange={(next) => sync({ read: next })} />
+        ) : null}
         {view === "index" && yearOptions.length ? (
           <MenuControl
             label="Year"
@@ -680,6 +722,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
               month: "",
               from: "",
               series: "",
+              read: "chart",
             });
           }}
         />

@@ -37,7 +37,7 @@ UK_GEOGRAPHY_LABEL = "United Kingdom"
 
 SERIES_ID = "K22A"
 DATASET_ID = "DIOP"
-UNIT = "index (chained volume, SA; base year = 100)"
+UNIT = "index (chained volume, SA; 2024 = 100)"
 
 SOURCE_LANDING_URL = (
     "https://www.ons.gov.uk/economy/economicoutputandproductivity/output/"

@@ -14,16 +14,13 @@ export const policyViews = {
       params: ["event"],
       evidence: {
         source: ENERGY_SOURCE.policy,
-        definition: [
-          "A chronological list of checked industrial and energy decisions.",
-          "Closed rows are solid electric. Open a row for the catalogue card: the story on the left, the register on the right.",
-        ],
+        definition: "A chronological list of checked industrial and energy decisions.",
         method: [
           "Assent, commencement and programme publication dates stay separate fields.",
-          "Linked indicators are context only — never treated as effects of the decision.",
+          "Linked indicators are context only – never treated as effects of the decision.",
         ],
         geography: "United Kingdom (and named nations on each event)",
-        period: "Royal Assent or start date on each card",
+        period: "1947–2025",
         dataHref: "/data#energy-industry",
       },
     },
@@ -35,13 +32,27 @@ export const policyViews = {
       evidence: {
         source: ENERGY_SOURCE.policyPledges,
         definition:
-          "Promises quoted from government and party documents. Where official figures count the same thing, for the same place and period, they sit beside the promise.",
+          "Promises quoted from government and party documents. Where official figures count the same thing, for the same place and period, they sit beside the promise. Otherwise you see the words alone.",
         method: [
-          "Otherwise you see the words alone. Sources sit in Notes.",
           "Figures that rise or fall with a promise do not prove the promise caused the change.",
         ],
         geography: "United Kingdom, or Great Britain where the pledge says so",
-        period: "Date each pledge was made; figures from the latest release",
+        period: "2019–2024",
+        dataHref: "/data#energy-industry",
+      },
+    },
+    {
+      id: "data",
+      label: "Data",
+      params: ["set"],
+      evidence: {
+        source: ENERGY_SOURCE.policy,
+        definition: "Every checked decision on the timeline, and every pledge, as tables.",
+        method: [
+          "Dates are as published: Royal Assent, start or publication, whichever the record marks.",
+        ],
+        geography: "United Kingdom (and named nations on each record)",
+        period: "1947–2025",
         dataHref: "/data#energy-industry",
       },
     },

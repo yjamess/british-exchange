@@ -39,13 +39,13 @@ import {
 } from "../template";
 import {
   filterStations,
-  isMapped,
   normalizeRegion,
   parseStationKey,
   resolveStationSelection,
   stationGroup,
   stationKey,
   stationTechnology,
+  technologyLabel,
 } from "./station-model";
 import {
   CAPACITY_BUCKETS,
@@ -61,12 +61,10 @@ import {
   EnergyStageFollow,
   FollowStep,
   buildArrivalContext,
-  energyConnectionById,
   followFuelConnection,
-  resolveEnergyConnectionHref,
 } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import { energySource, spanLabel } from "./source";
 import { FUELS, followFuel, fuelById, type FuelId } from "./fuels";
 import {
   annualLabel,
@@ -98,7 +96,10 @@ import { ENERGY_GLYPH_PLATES, type EnergyGlyphId } from "../Plate";
 import {
   LONG_FUELS,
   LONG_RUN_SOURCE,
+  fmtChange,
+  hasFuelValue,
   fmtPct,
+  fmtPctSigned,
   fmtTWh,
   longFuel,
   value as lrValue,
@@ -189,7 +190,6 @@ export function GenerationCanvas({
   const mix = pack?.mix ?? [];
   const years = yearsOf(mix);
   const latest = years.at(-1) ?? 2024;
-  const earliest = years[0] ?? 1998;
 
   // Long run (1920–2025) beside ET 5.1 (1998–): `year` and `compare` clamp to either series.
   const lrMix = longRun?.mix ?? [];
@@ -272,7 +272,7 @@ export function GenerationCanvas({
       return [
         { label: `Total ${lrFrom}`, value: fmtTWh(lrFromRow.total), note: lrFromRow.estimated ? "DESNZ estimate" : "Reported" },
         { label: `Total ${lrYear}`, value: fmtTWh(lrRow.total), note: lrRow.estimated ? "DESNZ estimate" : "Reported" },
-        { label: "Change", value: `${d >= 0 ? "+" : "−"}${fmtTWh(Math.abs(d))}`, note: `${fmtPct((d / lrFromRow.total) * 100)} of the ${lrFrom} total` },
+        { label: "Change", value: `${d >= 0 ? "+" : "−"}${fmtTWh(Math.abs(d))}`, note: `${fmtPctSigned((d / lrFromRow.total) * 100)} of the ${lrFrom} total` },
       ];
     }
     const selected = LONG_FUELS.find(f => f.id === long.group);
@@ -316,8 +316,8 @@ export function GenerationCanvas({
     const total = rows.reduce((a, r) => a + r.v, 0);
     const gen = yearRow(mix, year);
     return [
-      { label: `Installed capacity – ${year}`, value: `${total.toFixed(1)} GW`, note: "All technologies – nameplate" },
-      { label: "Largest technology", value: `${rows[0]!.v.toFixed(1)} GW`, note: rows[0]!.label },
+      { label: `Installed capacity – ${year}`, value: fmtGw(total), note: "All technologies – nameplate" },
+      { label: "Largest technology", value: fmtGw(rows[0]!.v), note: rows[0]!.label },
       {
         label: `Generation – ${year}`,
         value: gen ? `${fmtTwh(gen.total)} TWh` : "—",
@@ -338,23 +338,89 @@ export function GenerationCanvas({
     ];
   })();
 
-  // Source line matches Housing: publisher – series (release and file ids live in Data).
+  // Map figures follow the Map controls (reading, stations, technology, search, region).
+  const atlasTechnology = searchParams.get("technology") ?? "";
+  const atlasSearch = searchParams.get("q") ?? "";
+  const atlasFigures: ExplorerFigure[] = (() => {
+    if (view !== "atlas" || !atlas) return [];
+    if (atlasReading === "openings") {
+      const flows = historyDecadeFlows(atlas.history?.records ?? []);
+      if (flows.length === 0) return [];
+      const span = `${flows[0]!.decade}s–${flows.at(-1)!.decade}s`;
+      const opened = flows.reduce((a, d) => a + d.openedMw, 0) / 1000;
+      const closed = flows.reduce((a, d) => a + d.closedMw, 0) / 1000;
+      const biggest = largestClosures(atlas.history?.records ?? [], 1)[0];
+      return [
+        { label: "Commissioned", value: fmtGw(opened), note: `Nameplate – ${span}` },
+        { label: "Closed or planned to close", value: fmtGw(closed), note: `Nameplate – ${span}` },
+        ...(biggest
+          ? [{
+              label: "Largest closure",
+              value: `${(biggest.capacityMw ?? 0).toLocaleString("en-GB")} MW`,
+              note: `${biggest.name}${biggest.closureOrPlanned ? ` – ${String(biggest.closureOrPlanned).slice(0, 4)}` : ""}`,
+            }]
+          : []),
+      ];
+    }
+    const all: StationPoint[] = [...atlas.renewablePoints, ...(atlas.stations?.points ?? [])];
+    const points =
+      atlasReading === "regions"
+        ? filterStations(all, mapFamily, atlasTechnology, "", "")
+        : filterStations(all, mapFamily, atlasTechnology, atlasSearch, atlasRegion);
+    const buckets = CAPACITY_BUCKETS.map((b) => ({ ...b, ...bucketTotals(points, b.id) })).filter((b) => b.sites > 0);
+    const out: ExplorerFigure[] = [
+      {
+        label: "Matching sites",
+        value: points.length.toLocaleString("en-GB"),
+        note: atlasReading === "stations" && atlasRegion ? normalizeRegion(atlasRegion) : "Mapped register sites",
+      },
+      ...buckets.map((b) => ({
+        label: b.label,
+        value: fmtGw(b.gw),
+        note: `${b.register} – ${b.sites.toLocaleString("en-GB")} sites`,
+      })),
+    ];
+    if (buckets.length === 1) {
+      const groups = new Map<string, number>();
+      points.forEach((p) => groups.set(stationTechnology(p), (groups.get(stationTechnology(p)) ?? 0) + p.mw));
+      const largestTech = [...groups.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (largestTech) out.push({ label: "Largest technology", value: fmtGw(largestTech[1] / 1000), note: technologyLabel(largestTech[0]) });
+    }
+    return out;
+  })();
+
+  // Source line: publisher – series – geography – period, period taken from what the stage shows.
+  const etSpan = spanLabel(years);
+  const atlasPeriod = (() => {
+    if (!atlas) return null;
+    if (atlasReading === "openings") {
+      const flows = historyDecadeFlows(atlas.history?.records ?? []);
+      return flows.length ? `${flows[0]!.decade}s–${flows.at(-1)!.decade}s` : null;
+    }
+    const edition = /Q([1-4])_(\d{4})/.exec(atlas.observations[0]?.source_version ?? atlas.sourceVersion ?? "");
+    return edition ? `Q${edition[1]} ${edition[2]} edition` : null;
+  })();
   const notesFoot = useLong ? (
     <FigureRecord
-      source={energySource("generation", view, ENERGY_SOURCE.generationLongRun)}
+      source={energySource("generation", view, ENERGY_SOURCE.generationLongRun, {
+        period: view === "compare" ? `${lrFrom} and ${lrYear}` : spanLabel(lrYears),
+      })}
       definition={[
-        `Estimated UK electricity generation by fuel, calendar years ${lrEarliest}–${lrLatest}, in TWh. Eight DESNZ fuel groups; coke and breeze is drawn with other fuels.`,
-        "Each fuel is a line on one shared scale; straight segments join observed years and assert nothing between them.",
+        `Estimated UK electricity generation by fuel, calendar years ${lrEarliest}–${lrLatest}, in TWh. Eight DESNZ fuel groups; coke and breeze is counted with other fuels.`,
+        ...(view === "current"
+          ? ["Each fuel is a line on one shared scale; straight segments join observed years and assert nothing between them."]
+          : []),
       ]}
       method={[
         ...(view === "current" && long.group
-          ? [`${LONG_FUELS.find((f) => f.id === long.group)?.label ?? ""}: ${(LONG_FUELS.find((f) => f.id === long.group)?.includes ?? "").replace(/\s*\(DESNZ note \d+\)/g, "").replace(/ The total matches Energy Trends ET 5\.1;/, "")}`]
+          ? [`${LONG_FUELS.find((f) => f.id === long.group)?.label ?? ""}: ${(LONG_FUELS.find((f) => f.id === long.group)?.includes ?? "").replace(/\s*\(DESNZ note \d+\)/g, "").replace(/ The total matches the quarterly Energy Trends series;/, "")}`]
           : []),
-        `The dotted vertical line marks the switch from DESNZ estimates (before ${LONG_RUN_SOURCE.firstReported}) to reported figures. Move across the chart to change the year (drag on touch screens; arrow keys when focused).`,
+        ...(view === "current"
+          ? [`The dotted vertical line marks the switch from DESNZ estimates (before ${LONG_RUN_SOURCE.firstReported}) to reported figures.`]
+          : []),
         `${LONG_RUN_SOURCE.seriesStart}–${LONG_RUN_SOURCE.firstReported - 1} are DESNZ estimates: published supply upscaled to generation and apportioned by fuel used. Before 1987 coverage is major power producers, transport undertakings and industrial hydro and nuclear only; 1987–1989 carry a high degree of estimation.`,
-        `From ${LONG_RUN_SOURCE.unallocatedFrom} the published total exceeds the sum of DESNZ's fuel columns by 5–7 TWh. That gap is drawn as its own dashed band, not allocated to any fuel.`,
+        `From ${LONG_RUN_SOURCE.unallocatedFrom} the published total exceeds the sum of DESNZ's fuel columns by 5–7 TWh. That gap is kept ${view === "current" ? "as its own dashed band" : "separate"}, not allocated to any fuel.`,
         `Wind, wave, solar and hydro are published as one group; bioenergy is counted in other fuels. The quarterly series in Data (from ${LONG_RUN_SOURCE.et51Start}) is a different DESNZ publication: the two are never added together.`,
-        "Historical estimates and modern quarterly observations are separate publications; use the Data view to inspect each series.",
       ]}
       dataHref="/data?record=electricity-generation-long-run"
       terms={energyTerms("generation", view)}
@@ -363,7 +429,7 @@ export function GenerationCanvas({
     <FigureRecord
       source={energySource("generation", view, atlasReading === "openings"
           ? ENERGY_SOURCE.generationOpenings
-          : ENERGY_SOURCE.generationAtlas)}
+          : ENERGY_SOURCE.generationAtlas, { period: atlasPeriod })}
       definition={
         atlasReading === "regions"
           ? "Installed capacity (GW) summed by nation or English region within each bucket separately: renewables, storage, and fossil and nuclear, for the mapped points in the current filter. Regions are labels on the register, not a spatial join to boundaries."
@@ -374,20 +440,17 @@ export function GenerationCanvas({
       method={
         atlasReading === "openings"
           ? [
-              atlas.history?.caveat ??
-                "Experimental register compiled for an Energy Trends feature; DESNZ warns it may contain errors.",
-              "Closure dates include planned closures. This register is not joined to the live station map.",
-              "Openings and closures are decade totals of nameplate megawatts — not generation (TWh).",
-              "The companion sheet sits beside Electricity since 1920 in the catalogue.",
+              "An experimental DESNZ register that may contain errors. Closure dates include planned closures, and the register is not joined to the station map.",
+              "Openings and closures are decade totals of nameplate capacity, not generation (TWh).",
             ]
           : [
               "Two registers, one map. They are not a complete UK licence list and must not be added into a single fleet total — dates and coverage differ.",
-              "Renewables and storage come from the Renewable Energy Planning Database. Fossil and nuclear major power producers come from DUKES table 5.11.",
+              "Renewables and storage come from the Renewable Energy Planning Database. Fossil and nuclear major power producers come from the Digest of UK Energy Statistics list of power stations.",
               "Coordinates are converted from Ordnance Survey grid references to latitude and longitude. Northern Ireland sites are listed in the register but not plotted (different grid).",
               atlasReading === "regions"
                 ? "Region ranks use the publisher’s region or country fields on each point. Offshore renewable capacity is its own row when present. Each ranking and its total covers one bucket only (renewables, storage, or fossil and nuclear) and is mapped register capacity — not a complete UK fleet."
                 : "Renewable projects below 150 kW (1 MW before 2021) are out of scope. Storage is shown separately from primary generation.",
-              "National generation figures beside a selected station are Energy Trends annuals for that technology — not that site’s output. The register measures capacity, not site-level generation.",
+              "UK generation shown beside a selected station is the national annual total for that technology, not that station’s output. The registers record capacity, not generation at each site.",
               "Storage shifts electricity between times; megawatts alone are not stored energy.",
               atlas.outlineAttribution
                 ? atlas.outlineAttribution.replace(/\s+/g, " ").trim()
@@ -403,45 +466,53 @@ export function GenerationCanvas({
     />
   ) : view === "year" && yearMix ? (
     <FigureRecord
-      source={energySource("generation", view, ENERGY_SOURCE.generationYearMix)}
+      source={energySource("generation", view, ENERGY_SOURCE.generationYearMix, {
+        period: String(yearMix.year),
+        geography: "Great Britain",
+      })}
       definition="Great Britain electricity generation by fuel, monthly totals derived from half-hourly average megawatts. Northern Ireland is not included."
       method={[
         "Each half-hour is average megawatts; the Exchange multiplies by half an hour and sums to calendar months (TWh on the chart).",
         "This is Great Britain operational power — not the UK Energy Trends annuals. Do not add the two series together.",
         "Four generation sources and net imports are shown separately. Imports are not electricity generated in Great Britain; these five lines are not the full generation total.",
-        "Fuel groups on the chart collapse the operator’s labels for reading; the catalogue keeps the full taxonomy.",
-        yearMix.meta.caveats,
-      ].filter(Boolean)}
+        "Wind combines metered and embedded wind. Fuel groups on the chart combine the operator’s labels; Data keeps every label.",
+        "A month with no published half-hours for a fuel is left as a gap, not drawn as zero.",
+      ]}
       dataHref={`/data?record=${yearMix.meta.indicator_id}`}
       terms={energyTerms("generation", view)}
     />
   ) : view === "capacity" && capacity ? (
       <FigureRecord
-        source={energySource("generation", view, ENERGY_SOURCE.generationCapacity)}
-        definition="UK plant installed (nameplate) generating capacity in megawatts. Transmission and distribution connections are summed for each generator type."
+        source={energySource("generation", view, ENERGY_SOURCE.generationCapacity, { period: String(year) })}
+        definition="UK plant installed (nameplate) generating capacity in gigawatts. Transmission and distribution connections are summed for each generator type."
         method={[
           "This is installed capacity (GW on the chart), not de-rated capacity and not generation (TWh).",
           "Each machine is 1 GW of installed capacity; a part machine is the remainder, so every technology shows. The machine is a symbol of the technology, not a site. Pumped storage is drawn as hydro plant; other fuels have no machine and show the figure only.",
           "Fuel labels follow the capacity table and are not identical to Energy Trends generation labels — the two charts sit side by side; they are not a matched cohort.",
           pack
-            ? "Generation panel uses calendar-year totals from Energy Trends table 5.1 component fuels (summed by the Exchange)."
+            ? "The generation panel uses calendar-year totals of Energy Trends quarterly generation by fuel, summed by the Exchange."
             : "",
-          capacity.meta.caveats,
         ].filter(Boolean)}
         dataHref={`/data?record=${capacity.meta.indicator_id}`}
         terms={energyTerms("generation", view)}
       />
     ) : pack ? (
       <FigureRecord
-        source={energySource("generation", view, ENERGY_SOURCE.generationEt51)}
+        source={energySource("generation", view, ENERGY_SOURCE.generationEt51, {
+          period:
+            view === "compare"
+              ? `${compare} and ${year}`
+              : view === "current"
+                ? `${from}–${to}`
+                : etSpan ? `Quarterly ${etSpan}` : null,
+        })}
         definition="UK electricity generated by fuel (TWh), all generating companies."
         method={[
-          "Calendar-year totals are summed by the Exchange from the four calendar quarters of component fuels. Aggregate rows are excluded so they are never double-counted.",
-          mix.some((y) => y.provisional)
-            ? "Partial years (fewer than four quarters) and provisional quarters are marked on the charts; they are not interpolated."
-            : "No provisional or partial years in this pin.",
-          pack.meta.caveats,
-        ].filter(Boolean)}
+          "Calendar-year totals are summed by the Exchange from the four calendar quarters of each fuel. Published subtotals are left out so nothing is counted twice.",
+          ...(mix.some((y) => y.provisional || y.partial)
+            ? ["Partial years (fewer than four quarters) and provisional quarters are marked; they are not filled in."]
+            : []),
+        ]}
         dataHref={`/data?record=${pack.meta.indicator_id}`}
         terms={energyTerms("generation", view)}
       />
@@ -472,6 +543,7 @@ export function GenerationCanvas({
       {(view === "current" || view === "compare") && <FigureStrip figures={useLong ? lrFigures : figures} />}
       {view === "capacity" && capacityFigures.length > 0 && <FigureStrip figures={capacityFigures} />}
       {view === "year" && yearFigures.length > 0 && <FigureStrip figures={yearFigures} />}
+      {view === "atlas" && atlasFigures.length > 0 && <FigureStrip figures={atlasFigures} />}
 
       {(view === "current" || view === "compare" || view === "capacity" || view === "year") && (
         <ControlRow label="Generation controls">
@@ -651,8 +723,8 @@ export function GenerationCanvas({
                         .map(stationTechnology),
                     ),
                   )
-                    .sort()
-                    .map((value) => ({ value, label: value })),
+                    .map((value) => ({ value, label: technologyLabel(value) }))
+                    .sort((a, b) => a.label.localeCompare(b.label)),
                 ]}
                 onChange={(technology) => writeUrl({ technology: technology || null, station: null })}
               />
@@ -694,17 +766,17 @@ export function GenerationCanvas({
         title={
           useLong
             ? view === "compare"
-              ? `Compare – ${lrFrom} → ${lrYear} – ${measure === "share" ? "share" : "TWh"}`
-              : view === "data" ? "Historical generation – annual observations" : `${long.group ? LONG_FUELS.find(f => f.id === long.group)?.label : "UK generation mix"} – ${lrEarliest}–${lrLatest} – ${measure === "share" ? "% of generation" : "TWh"}`
+              ? `Generation by fuel – UK – ${lrFrom}–${lrYear} – ${measure === "share" ? "% of generation" : "TWh"}`
+              : view === "data" ? `Historical generation – UK – ${lrEarliest}–${lrLatest} – TWh` : `${long.group ? `${LONG_FUELS.find(f => f.id === long.group)?.label} generation – UK` : "UK generation mix"} – ${lrEarliest}–${lrLatest} – ${measure === "share" ? "% of generation" : "TWh"}`
             : view === "atlas"
               ? atlasReading === "regions"
-                ? `Installed capacity by region${atlasRegion ? ` – ${atlasRegion}` : ""}`
+                ? `UK installed capacity by region${atlasRegion ? ` – ${normalizeRegion(atlasRegion)}` : ""} – GW`
                 : atlasReading === "openings"
-                  ? "Openings and closures – nameplate MW by decade"
+                  ? `Openings and closures – UK${atlasPeriod && atlasReading === "openings" ? ` – ${atlasPeriod}` : ""} – GW by decade`
                   : atlasRegion
                     ? `UK power stations – ${atlasRegion}`
                     : "UK power stations – installed capacity"
-              : stageTitle(view, year, compare, fuel, measure)
+              : stageTitle(view, year, compare, fuel, measure, yearMix?.year ?? null)
         }
         size={view === "atlas" ? "wide" : "normal"}
         follow={(() => {
@@ -765,7 +837,6 @@ export function GenerationCanvas({
         )}
         {view === "current" && !useLong && row && (
           <CurrentStage
-            row={row}
             mix={mix}
             measure={measure}
             fuel={fuel}
@@ -803,7 +874,6 @@ export function GenerationCanvas({
 }
 
 function CurrentStage({
-  row,
   mix,
   measure,
   fuel,
@@ -811,7 +881,6 @@ function CurrentStage({
   to,
   read,
 }: {
-  row: YearFuel;
   mix: YearFuel[];
   measure: Measure;
   fuel: FuelId;
@@ -879,11 +948,6 @@ function AtlasStage({
   // Portable selection (identity – tech – dates – geography honesty) — not Atlas-only state.
   const selection = resolveStationSelection(all, selectedId, mix);
   const shortlist = [...points].sort((a, b) => b.mw - a.mw).slice(0, 8);
-  // Renewables, storage and fossil/nuclear are three separate buckets — never one fleet total.
-  const buckets = CAPACITY_BUCKETS.map((b) => ({ ...b, ...bucketTotals(points, b.id) })).filter((b) => b.sites > 0);
-  const groups = new Map<string, number>();
-  points.forEach((p) => groups.set(stationTechnology(p), (groups.get(stationTechnology(p)) ?? 0) + p.mw));
-  const largestTech = [...groups.entries()].sort((a, b) => b[1] - a[1])[0];
 
   if (reading === "regions") {
     // One ranking per bucket: renewables + storage (REPD) and fossil + nuclear (DUKES)
@@ -1055,7 +1119,7 @@ function AtlasStage({
             placement="inline"
             head={selection.name}
             rows={[
-              { label: "Technology", value: selection.technology },
+              { label: "Technology", value: technologyLabel(selection.technology) },
               {
                 label: selection.group === "storage" ? "Storage capacity" : "Installed capacity",
                 value: `${selection.capacityMw.toLocaleString("en-GB", { maximumFractionDigits: 1 })} MW`,
@@ -1082,19 +1146,16 @@ function AtlasStage({
             ]}
           />
           {national && nationalFuel ? (
-            <>
-              <ReadoutCard
-                placement="inline"
-                head={`National ${nationalFuel} generation – ${national.year}`}
-                rows={[
-                  { label: "Generation", value: `${fmtTwh(national.twh)} TWh` },
-                  ...(national.share != null
-                    ? [{ label: "Share of generation", value: `${national.share.toFixed(1)}%` }]
-                    : []),
-                ]}
-              />
-              <p className="bo-note">UK total for this technology, not this station’s output.</p>
-            </>
+            <ReadoutCard
+              placement="inline"
+              head={`UK ${nationalFuel} generation – ${national.year}`}
+              rows={[
+                { label: "Generation", value: `${fmtTwh(national.twh)} TWh` },
+                ...(national.share != null
+                  ? [{ label: "Share of generation", value: `${national.share.toFixed(1)}%` }]
+                  : []),
+              ]}
+            />
           ) : null}
         </aside>
         {ranks}
@@ -1102,39 +1163,10 @@ function AtlasStage({
     );
   }
 
-  // Map full width (Prices / Consumption Geography idle). Matching sites sit under the map
-  // as a strip — a side rail squeezed the plot and stacked the legend.
+  // Map full width (Prices / Consumption Geography idle). Matching-site figures sit in the outer FigureStrip.
   return (
     <div className={s.stack}>
       {map}
-      <section className={s.matchingStrip} aria-label="Matching sites">
-        <div className={s.matchingCount}>
-          <p className="bo-label">Matching sites</p>
-          <p className={s.stationValue}>
-            <span className="bo-fig">{points.length.toLocaleString("en-GB")}</span>
-          </p>
-        </div>
-        <dl className={s.matchingMeta}>
-          {buckets.map((b) => (
-            <div key={b.id}>
-              <dt>
-                {b.register} – {b.label.toLowerCase()} · {b.sites.toLocaleString("en-GB")} sites
-              </dt>
-              <dd>{b.gw.toLocaleString("en-GB", { maximumFractionDigits: 2 })} GW</dd>
-            </div>
-          ))}
-          {largestTech && (
-            <div>
-              <dt>
-                Largest technology – {largestTech[0].charAt(0) + largestTech[0].slice(1).toLowerCase()}
-              </dt>
-              <dd>
-                {(largestTech[1] / 1000).toLocaleString("en-GB", { maximumFractionDigits: 2 })} GW
-              </dd>
-            </div>
-          )}
-        </dl>
-      </section>
       {ranks}
     </div>
   );
@@ -1212,7 +1244,6 @@ function CapacityStage({
         .sort((a, b) => b.v - a.v)
     : [];
   const capRank = capRows.map((r) => ({ id: r.id, label: r.label, v: r.v }));
-  const fmtCap = (v: number) => `${v.toFixed(v < 1 ? 2 : 1)} GW`;
   const fmtGen = (v: number) => `${fmtTwh(v)} TWh`;
 
   // Stacked full-width panels — side-by-side halves made each RankBars look short of the stage.
@@ -1220,14 +1251,14 @@ function CapacityStage({
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>Installed capacity – {year} – GW (nameplate)</h3>
-        <RankSurface read={read} rows={capRank} format={fmtCap} valueHeader="Capacity">
+        <RankSurface read={read} rows={capRank} format={fmtGw} valueHeader="Capacity">
           <GlyphRows
             label={`UK installed generating capacity by technology, ${year}, one machine per gigawatt`}
             labels="name"
             size={24}
             rows={capRows.map((r) => {
               const g = capacityGlyph(r.label);
-              return { key: r.id, label: r.label, counts: g ? { [g]: r.v } : {}, value: fmtCap(r.v) };
+              return { key: r.id, label: r.label, counts: g ? { [g]: r.v } : {}, value: fmtGw(r.v) };
             })}
             glyphs={CAPACITY_GLYPHS.map((g) => ({ id: g, label: GLYPH_NAME[g], src: ENERGY_GLYPH_PLATES[g].src }))}
             unit="Each machine – 1 GW installed"
@@ -1275,7 +1306,7 @@ function CompareStage({
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          Change by fuel – {a.year} → {b.year} – {unit}
+          Change by fuel – UK – {a.year}–{b.year} – {unit}
         </h3>
         {read === "table" ? (
           <div className={t.tableWrap}>
@@ -1294,7 +1325,7 @@ function CompareStage({
                     <th scope="row">{row.label}</th>
                     <td>{format(row.from)}</td>
                     <td>{format(row.to)}</td>
-                    <td>{format(row.to - row.from)}</td>
+                    <td>{fmtChange(row.to - row.from, measure)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1323,8 +1354,8 @@ function HistoryData({ mix, group }: { mix: LongYear[]; group: LongFuelId | null
   const fuels = LONG_FUELS.filter(f => group ? f.id === group : true);
   return <div className={t.tableWrap}><table className={t.table}>
     <caption>UK annual generation – TWh – DESNZ Electricity since 1920</caption>
-    <thead><tr><th scope="col">Year</th>{fuels.map(f => <th scope="col" key={f.id}>{f.label}</th>)}<th scope="col">Total</th></tr></thead>
-    <tbody>{[...mix].reverse().map(row => <tr key={row.year}><th scope="row">{row.year}</th>{fuels.map(f => <td key={f.id}>{fmtTwh(row.v[f.id])}</td>)}<td>{fmtTwh(row.total)}</td></tr>)}</tbody>
+    <thead><tr><th scope="col">Year</th>{fuels.map(f => <th scope="col" key={f.id}>{f.label}</th>)}<th scope="col">Total</th><th scope="col">Status</th></tr></thead>
+    <tbody>{[...mix].reverse().map(row => <tr key={row.year}><th scope="row">{row.year}</th>{fuels.map(f => <td key={f.id}>{hasFuelValue(row, f.id) ? fmtTwh(row.v[f.id]) : "—"}</td>)}<td>{fmtTwh(row.total)}</td><td>{row.estimated ? "Estimate" : "Reported"}</td></tr>)}</tbody>
   </table></div>;
 }
 
@@ -1353,6 +1384,7 @@ function DataStage({ observations, fuel }: { observations: Observation[]; fuel: 
                 <th scope="col">Period end</th>
                 <th scope="col">Fuel</th>
                 <th scope="col">TWh</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -1362,6 +1394,7 @@ function DataStage({ observations, fuel }: { observations: Observation[]; fuel: 
                   <td>{r.period_end}</td>
                   <td>{(r.notes ?? "").replace(/^fuel=/, "")}</td>
                   <td className="bo-fig">{r.value == null ? "—" : fmtTwh(r.value)}</td>
+                  <td>{r.observation_status === "provisional" ? "Provisional" : "Final"}</td>
                 </tr>
               ))}
             </tbody>
@@ -1377,13 +1410,21 @@ function DataStage({ observations, fuel }: { observations: Observation[]; fuel: 
   );
 }
 
-function stageTitle(view: string, year: number, compare: number, fuel: FuelId, measure: Measure): string {
+function stageTitle(
+  view: string,
+  year: number,
+  compare: number,
+  fuel: FuelId,
+  measure: Measure,
+  monthlyYear: number | null,
+): string {
   const fuelLabel = fuelById(fuel)?.label ?? fuel;
-  if (view === "current") return `The changing current – ${year} – ${measure === "share" ? "share" : "TWh"}`;
-  if (view === "compare") return `Compare – ${compare} → ${year}`;
-  if (view === "data") return `Generation archive – ${fuelLabel}`;
-  if (view === "capacity") return `Capacity and generation – ${year}`;
+  const unit = measure === "share" ? "% of generation" : "TWh";
+  if (view === "current") return `The changing current – UK – ${year} – ${unit}`;
+  if (view === "compare") return `Generation by fuel – UK – ${compare}–${year} – ${unit}`;
+  if (view === "data") return `Generation archive – ${fuelLabel} – UK – quarterly – TWh`;
+  if (view === "capacity") return `Capacity and generation – UK – ${year}`;
   if (view === "atlas") return "UK power stations – installed capacity";
-  if (view === "year") return "A year in power";
+  if (view === "year") return `A year in power – Great Britain${monthlyYear ? ` – ${monthlyYear}` : ""} – TWh`;
   return "Electricity generation";
 }

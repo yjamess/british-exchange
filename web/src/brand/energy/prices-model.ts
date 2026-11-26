@@ -228,6 +228,19 @@ export function industrialYearAverage(rows: Observation[], band: IndustrialBand,
 }
 
 /** Unit (£/kWh) or fixed (£/year) row for one year × payment × region. */
+const LAYER_AREA_ALIAS: Record<string, string> = { "Northern Scotland": "North Scotland", "Southern Scotland": "South Scotland" };
+
+/**
+ * Continuous publisher area for a layer row: PES (electricity) or LDZ (gas), else the region note.
+ * Before 2018 DESNZ labels rows by city (Aberdeen, Leeds…); the PES/LDZ note is the stable key.
+ * Same rule as `areaOf` in bill-model (kept local to avoid a circular import).
+ */
+function layerArea(notes: string | null | undefined): string {
+  const n = noteMap(notes ?? "");
+  const a = n.pes || n.ldz || n.region || "";
+  return LAYER_AREA_ALIAS[a] ?? a;
+}
+
 export function layerValue(
   rows: Observation[],
   year: number,
@@ -238,7 +251,7 @@ export function layerValue(
   const row = rows.find((r) => {
     if (!r.period_start.startsWith(String(year)) || r.value == null) return false;
     const n = noteMap(r.notes ?? "");
-    return n.payment === payment && n.measure === measure && n.region === region;
+    return n.payment === payment && n.measure === measure && layerArea(r.notes) === region;
   });
   return row?.value != null && Number.isFinite(Number(row.value)) ? Number(row.value) : null;
 }
@@ -260,7 +273,7 @@ export function billLayersFor(
 export function layerRegions(rows: Observation[]): string[] {
   const set = new Set<string>();
   for (const r of rows) {
-    const region = noteMap(r.notes ?? "").region;
+    const region = layerArea(r.notes);
     if (region) set.add(region);
   }
   return [...set].sort((a, b) => {
@@ -301,11 +314,15 @@ export function cpihAnnualAverage(rows: Observation[], year: number): number | n
   return vals.reduce((s, v) => s + v, 0) / vals.length;
 }
 
-/** Latest calendar year with a full (or partial) CPIH average — used as the real-terms pound base. */
+/** Latest calendar year with all 12 CPIH months — the real-terms pound base (never a part year). */
 export function latestCpihYear(rows: Observation[]): { year: number; value: number } | null {
   const years = yearsOf(rows);
   for (let i = years.length - 1; i >= 0; i--) {
     const year = years[i]!;
+    const months = rows.filter(
+      (r) => r.period_start.startsWith(String(year)) && r.value != null && Number.isFinite(Number(r.value)),
+    ).length;
+    if (months < 12) continue;
     const value = cpihAnnualAverage(rows, year);
     if (value != null && value > 0) return { year, value };
   }
@@ -375,6 +392,11 @@ export function industrialAnnualPoints(rows: Observation[], band: IndustrialBand
   const years = yearsOf(industrialBandRows(rows, band));
   const out: Pt[] = [];
   for (const year of years) {
+    // Full years only: a part year (e.g. Q1–Q2) is not an annual mean.
+    const quarters = industrialBandRows(rows, band).filter(
+      (r) => r.period_start.startsWith(String(year)) && r.value != null && Number.isFinite(Number(r.value)),
+    ).length;
+    if (quarters < 4) continue;
     const avg = industrialYearAverage(rows, band, year);
     if (avg == null) continue;
     out.push({ t: year, v: avg });
@@ -500,6 +522,50 @@ export function ofgemRegionalRanks(
 
 export function ofgemRegionalPeriods(rows: Observation[]): string[] {
   return [...new Set(rows.map((r) => r.period_start))].sort();
+}
+
+const monthShort = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+
+/** A price-cap period as a range from its rows' start and end dates: "Oct–Dec 2026", "Oct 2026–Mar 2027". */
+export function ofgemPeriodRange(rows: Observation[], periodStart: string): string {
+  if (!periodStart) return "—";
+  const end = rows.find((r) => r.period_start === periodStart && r.period_end)?.period_end ?? "";
+  const y0 = periodStart.slice(0, 4);
+  if (!end) return `${monthShort(periodStart)} ${y0}`;
+  const y1 = end.slice(0, 4);
+  return y0 === y1
+    ? `${monthShort(periodStart)}–${monthShort(end)} ${y1}`
+    : `${monthShort(periodStart)} ${y0}–${monthShort(end)} ${y1}`;
+}
+
+/**
+ * Typical use behind an Ofgem regional cap row, read from its notes ("TDCV 2.7 MWh",
+ * "TDCV elec 2.7 MWh + gas 11.5 MWh") as kWh a year. Null when the notes do not carry it.
+ */
+export function ofgemTypicalUse(
+  rows: Observation[],
+  periodStart: string,
+  measure: OfgemMeasure,
+): { electricity: number | null; gas: number | null; payment: string | null } | null {
+  const row = rows.find(
+    (r) => r.period_start === periodStart && noteMap(r.notes ?? "").measure === measure,
+  );
+  const notes = row?.notes ?? "";
+  if (!notes) return null;
+  const kwh = (m: RegExpMatchArray | null) => (m ? Math.round(Number(m[1]) * 1000) : null);
+  // Ofgem's "Other Payment Method" block is its direct-debit cap.
+  const rawPay = noteMap(notes).payment ?? "";
+  const payment = rawPay === "Other Payment Method" ? "direct debit" : rawPay ? rawPay.toLowerCase() : null;
+  if (measure === "dual_fuel") {
+    return {
+      electricity: kwh(notes.match(/TDCV elec ([\d.]+) MWh/)),
+      gas: kwh(notes.match(/gas ([\d.]+) MWh/)),
+      payment,
+    };
+  }
+  const v = kwh(notes.match(/TDCV ([\d.]+) MWh/));
+  return measure === "gas" ? { electricity: null, gas: v, payment } : { electricity: v, gas: null, payment };
 }
 
 export type PriceRegionRank = { id: string; label: string; v: number; active?: boolean };

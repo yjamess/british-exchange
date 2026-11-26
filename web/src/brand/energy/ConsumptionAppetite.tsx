@@ -3,7 +3,6 @@
 /**
  * Long-run UK final energy demand (ECUK Table C1, 1970–).
  * Same explorer structure as Energy Metabolism: stageTitle panels + TimeChart / ChangeRows.
- * Multi-series lines use TimeChart end leaders (Generation mix pattern).
  */
 
 import { useMemo } from "react";

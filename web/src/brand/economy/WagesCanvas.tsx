@@ -7,12 +7,14 @@
  * 01 Pay cheque vs prices: GB cash AWE against UK CPIH (index from a chosen year,
  *    then 12-month growth against inflation); real pay figures alongside.
  * Pay spread (view id "ladder"): UK ASHE weekly gross percentiles as RankBars — not AWE.
- * Geography: workplace medians by English region (+ nations RankBars).
+ * Geography: map-first (Energy Prices / Manufacturing shape) — wide choropleth, ranks below.
+ * Never geoSplit map+bars side by side (that squashes the plot to ~26rem).
  */
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EconomyStageFollow } from "../connections";
+import { ReadoutCard } from "../instrument/ReadoutCard";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
 import { MapLegend, RegionMap, type RegionDatum } from "../map";
 import { AreaMap } from "../housing/atlas/AreaMap";
@@ -842,47 +844,64 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         </EmptyStage>
       ) : (
         <div className={s.stack}>
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Local authorities – median weekly gross – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
-            </h3>
-            <div className={s.geoSplit}>
-              <div className={s.stack}>
-                {geometry ? (
-                  <AreaMap
-                    shapes={geometry.shapes}
-                    areas={localAreas}
-                    month={0}
-                    measure={LOCAL_MEASURE}
-                    mode="price"
-                    selected={placeRaw}
-                    comparison=""
-                    onSelect={choose}
-                    flow
-                    compact
-                    coverage="Local authorities – Great Britain"
-                    mapLabel="Map of local authorities shaded by median weekly gross pay for jobs located there"
-                  />
-                ) : (
-                  <EmptyStage label={geometryError ? "Map unavailable" : "Loading map"}>
-                    {geometryError || "Fetching local-authority boundaries…"}
-                  </EmptyStage>
-                )}
-                <MapLegend
-                  title="£ a week"
-                  thresholds={thresholds}
-                  format={(v) => formatValue(v, LOCAL_MEASURE, "price", true)}
+          <div className={`${s.atlasLayout} ${placeRaw ? "" : s.atlasLayoutMapOnly}`}>
+            <div className={s.atlasMap}>
+              <h3 className={t.stageTitle}>
+                Local authorities – median weekly gross – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
+              </h3>
+              {geometry ? (
+                <AreaMap
+                  shapes={geometry.shapes}
+                  areas={localAreas}
+                  month={0}
+                  measure={LOCAL_MEASURE}
+                  mode="price"
+                  selected={placeRaw}
+                  comparison=""
+                  onSelect={choose}
+                  flow
+                  coverage="Local authorities – Great Britain"
+                  mapLabel="Map of local authorities shaded by median weekly gross pay for jobs located there"
                 />
-              </div>
-              <RankBars
-                key={`ashe-local-${geoSheet}-${placeRaw}`}
-                label="Highest-paying local authorities by place of work, with the chosen place"
-                rows={rankRows.map((r) => ({ id: r.code, label: r.label, v: r.v, active: r.code === placeRaw }))}
-                reference={ukWorkplaceMedian != null ? { label: "UK median", v: ukWorkplaceMedian } : undefined}
-                format={fmtGbpWeek}
-                onSelect={choose}
+              ) : (
+                <EmptyStage label={geometryError ? "Map unavailable" : "Loading map"}>
+                  {geometryError || "Fetching local-authority boundaries…"}
+                </EmptyStage>
+              )}
+              <MapLegend
+                title="£ a week"
+                thresholds={thresholds}
+                format={(v) => formatValue(v, LOCAL_MEASURE, "price", true)}
               />
             </div>
+            {localPlace ? (
+              <aside className={s.geoPanel} aria-label="Place reading">
+                <div className={s.geoPanelHead}>
+                  <p className="bo-label">Place</p>
+                  <button type="button" className={t.textButton} onClick={() => choose(localPlace.code)}>
+                    Clear
+                  </button>
+                </div>
+                <ReadoutCard
+                  placement="inline"
+                  head={`${localPlace.label} – ${geoLatestLabel}`}
+                  rows={[{ label: "Median weekly gross", value: `${fmtGbpWeek(localPlace.v)} a week` }]}
+                />
+              </aside>
+            ) : null}
+          </div>
+          <section className={s.panel}>
+            <h3 className={t.stageTitle}>
+              Highest-paying local authorities – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
+            </h3>
+            <RankBars
+              key={`ashe-local-${geoSheet}-${placeRaw}`}
+              label="Highest-paying local authorities by place of work, with the chosen place"
+              rows={rankRows.map((r) => ({ id: r.code, label: r.label, v: r.v, active: r.code === placeRaw }))}
+              reference={ukWorkplaceMedian != null ? { label: "UK median", v: ukWorkplaceMedian } : undefined}
+              format={fmtGbpWeek}
+              onSelect={choose}
+            />
           </section>
           {changeRows.length ? (
             <section className={s.panel}>
@@ -935,19 +954,50 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
       ) : (
         <div className={s.stack}>
           {industryPlaces.length ? (
-            <section className={s.panel}>
-              <h3 className={t.stageTitle}>
-                {sicLabel(sic)} – median weekly gross by place of work – {sheetWord} employee jobs – {industryLabel} – £ a week
-              </h3>
-              <div className={s.geoSplit}>
-                <RegionMap
-                  data={geoMapData}
-                  selected={selectedRegion}
-                  onSelect={toggleRegion}
-                  label={`Median weekly gross pay in ${sicLabel(sic)} by English region, place of work`}
-                  legendFormat={fmtGbpWeek}
-                  legendUnit="£ a week"
-                />
+            <>
+              <div className={`${s.atlasLayout} ${selectedRegion ? "" : s.atlasLayoutMapOnly}`}>
+                <div className={s.atlasMap}>
+                  <h3 className={t.stageTitle}>
+                    {sicLabel(sic)} – median weekly gross by place of work – {sheetWord} employee jobs – {industryLabel} – £ a week
+                  </h3>
+                  <RegionMap
+                    size="wide"
+                    data={geoMapData}
+                    selected={selectedRegion}
+                    onSelect={toggleRegion}
+                    label={`Median weekly gross pay in ${sicLabel(sic)} by English region, place of work`}
+                    legendFormat={fmtGbpWeek}
+                    legendUnit="£ a week"
+                  />
+                </div>
+                {selectedRegion ? (
+                  <aside className={s.geoPanel} aria-label="Region reading">
+                    <div className={s.geoPanelHead}>
+                      <p className="bo-label">Region</p>
+                      <button type="button" className={t.textButton} onClick={() => toggleRegion(selectedRegion)}>
+                        Clear
+                      </button>
+                    </div>
+                    {(() => {
+                      const row = industryPlaces.find((r) => r.code === selectedRegion);
+                      if (!row) {
+                        return <p className={s.links}>No figure for this place in {sicLabel(sic)}.</p>;
+                      }
+                      return (
+                        <ReadoutCard
+                          placement="inline"
+                          head={`${row.label} – ${sicLabel(sic)} – ${industryLabel}`}
+                          rows={[{ label: "Median weekly gross", value: `${fmtGbpWeek(row.v)} a week` }]}
+                        />
+                      );
+                    })()}
+                  </aside>
+                ) : null}
+              </div>
+              <section className={s.panel}>
+                <h3 className={t.stageTitle}>
+                  Places ranked – {sicLabel(sic)} – {sheetWord} employee jobs – {industryLabel} – £ a week
+                </h3>
                 <RankBars
                   key={`ashe-industry-places-${geoSheet}-${sic}`}
                   label={`Median weekly gross in ${sicLabel(sic)} by place, workplace`}
@@ -961,8 +1011,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
                   format={fmtGbpWeek}
                   onSelect={toggleRegion}
                 />
-              </div>
-            </section>
+              </section>
+            </>
           ) : null}
           {placeIndustries.length ? (
             <section className={s.panel}>
@@ -1029,19 +1079,60 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         ) : (
           <div className={s.stack}>
             {regionalRegions.length > 0 ? (
-              <section className={s.panel}>
-                <h3 className={t.stageTitle}>
-                  English regions – median weekly gross – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
-                </h3>
-                <div className={s.geoSplit}>
-                  <RegionMap
-                    data={geoMapData}
-                    selected={selectedRegion}
-                    onSelect={toggleRegion}
-                    label="Median weekly gross pay by English region, place of work"
-                    legendFormat={fmtGbpWeek}
-                    legendUnit="£ a week"
-                  />
+              <>
+                <div className={`${s.atlasLayout} ${selectedRegion ? "" : s.atlasLayoutMapOnly}`}>
+                  <div className={s.atlasMap}>
+                    <h3 className={t.stageTitle}>
+                      English regions – median weekly gross – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
+                    </h3>
+                    <RegionMap
+                      size="wide"
+                      data={geoMapData}
+                      selected={selectedRegion}
+                      onSelect={toggleRegion}
+                      label="Median weekly gross pay by English region, place of work"
+                      legendFormat={fmtGbpWeek}
+                      legendUnit="£ a week"
+                    />
+                  </div>
+                  {selectedRegion ? (
+                    <aside className={s.geoPanel} aria-label="Region reading">
+                      <div className={s.geoPanelHead}>
+                        <p className="bo-label">Region</p>
+                        <button type="button" className={t.textButton} onClick={() => toggleRegion(selectedRegion)}>
+                          Clear
+                        </button>
+                      </div>
+                      {(() => {
+                        const row =
+                          regionalRegions.find((r) => r.code === selectedRegion) ??
+                          regionalNations.find((r) => r.code === selectedRegion);
+                        if (!row) {
+                          return <p className={s.links}>No figure for this place.</p>;
+                        }
+                        const onMap = regionalRegions.some((r) => r.code === selectedRegion);
+                        return (
+                          <>
+                            <ReadoutCard
+                              placement="inline"
+                              head={`${row.label} – ${geoLatestLabel}`}
+                              rows={[{ label: "Median weekly gross", value: `${fmtGbpWeek(row.v)} a week` }]}
+                            />
+                            {!onMap ? (
+                              <p className={s.links}>
+                                Not drawn on the English map – use the ranked list for nations.
+                              </p>
+                            ) : null}
+                          </>
+                        );
+                      })()}
+                    </aside>
+                  ) : null}
+                </div>
+                <section className={s.panel}>
+                  <h3 className={t.stageTitle}>
+                    English regions ranked – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
+                  </h3>
                   <RankBars
                     key={`ashe-geo-regions-${geoSheet}`}
                     label="Median weekly gross by English region, workplace"
@@ -1055,8 +1146,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
                     format={fmtGbpWeek}
                     onSelect={toggleRegion}
                   />
-                </div>
-              </section>
+                </section>
+              </>
             ) : null}
             {changeRows.length ? (
               <section className={s.panel}>

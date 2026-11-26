@@ -151,7 +151,12 @@ export function CatalogueDossier({
         </div>
       </dl>
       {children ? <div className={s.dossierInstrument}>{children}</div> : null}
-      <p className={s.caveat}>Related charts are for context. They do not prove the event caused the change.</p>
+      {/* Only when a chart sits under the card — never as a standing footnote on every open record. */}
+      {children ? (
+        <p className={s.caveat}>
+          Charts under a record are context only. They do not prove the decision caused the change.
+        </p>
+      ) : null}
     </div>
   );
 }

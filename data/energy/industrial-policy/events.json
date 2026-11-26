@@ -154,10 +154,10 @@
         {
           "id": "electricity-interconnector-flows",
           "title": "Electricity interconnector flows",
-          "domain": "networks",
-          "view": "border",
+          "domain": "imports",
+          "view": "connectors",
           "relationship": "context",
-          "note": "Border flows sit in a later licensed market; link is contextual."
+          "note": "Interconnector flows sit in a later licensed market; link is contextual."
         }
       ]
     },
@@ -220,8 +220,8 @@
         {
           "id": "electricity-interconnector-flows",
           "title": "Electricity interconnector flows",
-          "domain": "networks",
-          "view": "border",
+          "domain": "imports",
+          "view": "connectors",
           "relationship": "context",
           "note": "Market regulation context for measured border flows — not an Ofgem decision log."
         }
@@ -295,8 +295,8 @@
         {
           "id": "renewable-energy-planning-operational",
           "title": "Operational renewable planning sites",
-          "domain": "low-carbon",
-          "view": "capacity",
+          "domain": "generation",
+          "view": "atlas",
           "relationship": "context",
           "note": "REPD operational sites are a pipeline snapshot, not a statutory target outcome."
         }
@@ -363,8 +363,8 @@
         {
           "id": "electricity-interconnector-flows",
           "title": "Electricity interconnector flows",
-          "domain": "networks",
-          "view": "border",
+          "domain": "imports",
+          "view": "connectors",
           "relationship": "context",
           "note": "System-operator and market reforms are institutional context for measured border flows."
         },

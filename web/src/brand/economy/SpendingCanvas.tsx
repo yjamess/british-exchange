@@ -1,20 +1,19 @@
 "use client";
 
 /**
- * Economy Domain 07 — Public Spending & Services.
- * Flagship: What the state spends — ONS EBFT Total Managed Expenditure.
- * Where spending goes — HMT TES / COFOG (Table 5.4).
- * DEL and AME — HMT Table 1.1 control totals.
- * Real terms — Tables 1.2 / 4.3 at 2025-26 prices (not monthly EBFT).
- * Services — TES vs accounting adjustments vs table TME (nominal bridge).
- * Long run — Table 4.2 £bn span on Where spending goes.
- * ESA — ONS Table 11 general government (calendar year; not TES).
+ * Economy Domain 07 — Public Spending & Services. Four tabs (2026-11-26 consolidation):
+ * What the state spends — ONS EBFT Total Managed Expenditure (monthly).
+ * Where spending goes — Years: recent (HMT Table 5.4, capital split + services→total bridge),
+ *   since 2003–04 (Table 4.2, or 4.3 at 2025–26 prices), since 1995 (ONS ESA Table 11, calendar).
+ * Set budgets and demand — HMT Table 1.1 DEL / AME (Table 1.2 at 2025–26 prices).
+ * Old ?view=real|services|esa links fold into these tabs (fromUrl).
  */
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EconomyStageFollow } from "../connections";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
+import { SquareStacks } from "../instrument/SquareStacks";
 import { fmtT } from "../data";
 import {
   ControlRow,
@@ -44,37 +43,53 @@ import {
   esaLatestYear,
   fmtSpendingBn,
   fmtSpendingShare,
-  FUNCTION_SPAN_OPTIONS,
-  REAL_INSTRUMENT_OPTIONS,
   SPENDING_MEASURE_OPTIONS,
+  SPENDING_PART_OPTIONS,
   tesFinancialYears,
   tesFunctionRanks,
   tesFunctionStack,
   tesLatestFinalYear,
   tesServicesBridge,
   type SpendingMeasure,
+  type SpendingPart,
 } from "./spending-function-model";
 import type { SpendingPack } from "./types";
 
 const VIEWS: ExplorerView[] = [
   { id: "spends", label: "What the state spends" },
   { id: "function", label: "Where spending goes" },
-  { id: "delame", label: "DEL and AME" },
-  { id: "real", label: "Real terms" },
-  { id: "services", label: "Services and the total" },
-  { id: "esa", label: "ESA functions" },
+  { id: "delame", label: "Set budgets and demand" },
   { id: "data", label: "Data" },
 ];
 
-type RealInstrument = "delame" | "function";
-type FunctionSpan = "recent" | "long";
+/** Recent = Table 5.4; long = Table 4.2 (or 4.3 at 2025–26 prices); ons = ESA Table 11, calendar years. */
+type FunctionSpan = "recent" | "long" | "ons";
+type Prices = "cash" | "real";
 
-function asRealInstrument(raw: string | null): RealInstrument {
-  return raw === "function" ? "function" : "delame";
-}
+const SPAN_OPTIONS: { value: FunctionSpan; label: string }[] = [
+  { value: "recent", label: "Recent years" },
+  { value: "long", label: "Since 2003–04" },
+  { value: "ons", label: "Since 1995 – calendar years" },
+];
+
+const PRICE_OPTIONS: { value: Prices; label: string }[] = [
+  { value: "cash", label: "Cash" },
+  { value: "real", label: "2025–26 prices" },
+];
+
+/** Plain names for the Treasury control totals (DEL and AME are explained in the Notes). */
+const DEL_AME_LABEL: Record<string, string> = {
+  "total-del": "Department budgets",
+  "departmental-ame": "Demand-led – departments",
+  "other-ame": "Demand-led – other",
+};
 
 function asFunctionSpan(raw: string | null): FunctionSpan {
-  return raw === "long" ? "long" : "recent";
+  return raw === "long" || raw === "ons" ? raw : "recent";
+}
+
+function asPrices(raw: string | null): Prices {
+  return raw === "real" ? "real" : "cash";
 }
 
 function fyLabel(tt: number): string {
@@ -82,8 +97,23 @@ function fyLabel(tt: number): string {
   return `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 }
 
-function asView(raw: string | null): string {
-  return VIEWS.some((v) => v.id === raw) ? (raw as string) : "spends";
+/**
+ * Read the URL, folding the retired tabs into the ones that now hold their charts so old
+ * links keep working: Real terms → Prices, Services and the total → Where spending goes,
+ * ESA functions → Years "Since 1995".
+ */
+function fromUrl(q: URLSearchParams): { view: string; span: FunctionSpan; prices: Prices } {
+  const raw = q.get("view");
+  const span = asFunctionSpan(q.get("span"));
+  const prices = asPrices(q.get("prices"));
+  if (raw === "real") {
+    return q.get("ri") === "function"
+      ? { view: "function", span: span === "ons" ? "long" : span, prices: "real" }
+      : { view: "delame", span, prices: "real" };
+  }
+  if (raw === "services") return { view: "function", span: "recent", prices: "cash" };
+  if (raw === "esa") return { view: "function", span: "ons", prices: "cash" };
+  return { view: VIEWS.some((v) => v.id === raw) ? (raw as string) : "spends", span, prices };
 }
 
 function viewLabel(id: string): string {
@@ -94,6 +124,10 @@ function labelMonth(iso: string): string {
   return fmtT(Number(iso.slice(0, 4)) + (Number(iso.slice(5, 7)) - 1) / 12, "monthly");
 }
 
+function asPart(raw: string | null): SpendingPart {
+  return raw === "capital" ? "capital" : "all";
+}
+
 function asMeasure(raw: string | null): SpendingMeasure {
   return raw === "share" ? "share" : "absolute";
 }
@@ -101,59 +135,57 @@ function asMeasure(raw: string | null): SpendingMeasure {
 export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [view, setView] = useState(() => asView(searchParams.get("view")));
+  const [init] = useState(() => fromUrl(new URLSearchParams(searchParams.toString())));
+  const [view, setView] = useState(init.view);
   const [measure, setMeasure] = useState<SpendingMeasure>(() => asMeasure(searchParams.get("measure")));
   const [fy, setFy] = useState<string | null>(() => searchParams.get("fy"));
-  const [realInst, setRealInst] = useState<RealInstrument>(() =>
-    asRealInstrument(searchParams.get("ri")),
-  );
-  const [span, setSpan] = useState<FunctionSpan>(() => asFunctionSpan(searchParams.get("span")));
+  const [span, setSpan] = useState<FunctionSpan>(init.span);
+  const [prices, setPrices] = useState<Prices>(init.prices);
+  const [part, setPart] = useState<SpendingPart>(() => asPart(searchParams.get("part")));
 
   const sync = useCallback(
     (next: {
       view?: string;
       measure?: SpendingMeasure;
       fy?: string | null;
-      ri?: RealInstrument;
       span?: FunctionSpan;
+      prices?: Prices;
+      part?: SpendingPart;
     }) => {
       const v = next.view ?? view;
       const m = next.measure ?? measure;
       const year = next.fy !== undefined ? next.fy : fy;
-      const ri = next.ri ?? realInst;
       const sp = next.span ?? span;
+      const pr = next.prices ?? prices;
+      const pt = next.part ?? part;
       const u = new URLSearchParams(window.location.search);
       u.set("domain", "spending");
       u.set("view", v);
-      if (
-        v === "function" ||
-        v === "delame" ||
-        v === "real" ||
-        v === "services" ||
-        v === "esa"
-      ) {
-        if (v !== "services") u.set("measure", m);
-        else u.delete("measure");
+      u.delete("ri");
+      const fn = v === "function";
+      if (fn || v === "delame") {
+        u.set("measure", m);
         if (year) u.set("fy", year);
         else u.delete("fy");
-        if (v === "real") u.set("ri", ri);
-        else u.delete("ri");
-        if (v === "function") u.set("span", sp);
-        else u.delete("span");
       } else {
         u.delete("measure");
         u.delete("fy");
-        u.delete("ri");
-        u.delete("span");
       }
+      if (fn) u.set("span", sp);
+      else u.delete("span");
+      if ((fn && sp !== "ons" && pr === "real") || (v === "delame" && pr === "real")) u.set("prices", pr);
+      else u.delete("prices");
+      if (fn && sp === "recent" && pr === "cash" && pt === "capital") u.set("part", pt);
+      else u.delete("part");
       window.history.replaceState(null, "", `${pathname}?${u}`);
       if (next.view != null) setView(next.view);
       if (next.measure != null) setMeasure(next.measure);
       if (next.fy !== undefined) setFy(next.fy);
-      if (next.ri != null) setRealInst(next.ri);
       if (next.span != null) setSpan(next.span);
+      if (next.prices != null) setPrices(next.prices);
+      if (next.part != null) setPart(next.part);
     },
-    [pathname, view, measure, fy, realInst, span],
+    [pathname, view, measure, fy, span, prices, part],
   );
 
   const rows = pack.totalManagedExpenditure?.observations ?? [];
@@ -179,71 +211,75 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         })()
       : null;
 
-  const functionLong = span === "long" && tesLongRows.length > 0;
-  const functionRows = functionLong ? tesLongRows : tesRows;
-  const functionUnit = functionLong ? "billion" : "million";
+  /* ——— Where spending goes: one of four published tables, picked by Years and Prices ——— */
+  const ons = span === "ons" && esaRows.length > 0;
+  const real = !ons && prices === "real" && tesRealRows.length > 0;
+  const functionLong = !ons && !real && span === "long" && tesLongRows.length > 0;
+  const functionRecent = !ons && !real && !functionLong;
+  const functionRows = ons ? esaRows : real ? tesRealRows : functionLong ? tesLongRows : tesRows;
+  const functionUnit = functionRecent ? "million" : "billion";
+  // Only the recent cash table splits capital from day-to-day spending.
+  const functionPart: SpendingPart = functionRecent ? part : "all";
+  const capital = functionPart === "capital";
 
   const tesYears = useMemo(() => tesFinancialYears(tesRows), [tesRows]);
-  const tesLongYears = useMemo(() => tesFinancialYears(tesLongRows), [tesLongRows]);
-  const functionYears = functionLong ? tesLongYears : tesYears;
-  const delYears = useMemo(() => delAmeFinancialYears(delRows), [delRows]);
-  const tesRealYears = useMemo(() => tesFinancialYears(tesRealRows), [tesRealRows]);
-  const delRealYears = useMemo(() => delAmeFinancialYears(delRealRows), [delRealRows]);
   const esaYears = useMemo(() => esaCalendarYears(esaRows), [esaRows]);
+  // At 2025–26 prices the table runs from 2003–04; Recent years keeps the recent window.
+  const recentFrom = Number(tesYears[0]?.slice(0, 4) ?? 0);
+  const functionYears = useMemo(() => {
+    if (ons) return esaYears;
+    const all = tesFinancialYears(functionRows);
+    return real && span === "recent" ? all.filter((y) => Number(y.slice(0, 4)) >= recentFrom) : all;
+  }, [ons, esaYears, functionRows, real, span, recentFrom]);
   const tesFy =
     fy && functionYears.includes(fy)
       ? fy
-      : (tesLatestFinalYear(functionRows) ?? functionYears.at(-1) ?? null);
-  const servicesFy =
-    fy && tesYears.includes(fy) ? fy : (tesLatestFinalYear(tesRows) ?? tesYears.at(-1) ?? null);
-  const delFy =
-    fy && delYears.includes(fy) ? fy : (delAmeLatestFinalYear(delRows) ?? delYears.at(-1) ?? null);
-  const tesRealFy =
-    fy && tesRealYears.includes(fy)
-      ? fy
-      : (tesLatestFinalYear(tesRealRows) ?? tesRealYears.at(-1) ?? null);
-  const delRealFy =
-    fy && delRealYears.includes(fy)
-      ? fy
-      : (delAmeLatestFinalYear(delRealRows) ?? delRealYears.at(-1) ?? null);
-  const esaYear =
-    fy && esaYears.includes(fy) ? fy : (esaLatestYear(esaRows) ?? esaYears.at(-1) ?? null);
+      : ons
+        ? (esaLatestYear(esaRows) ?? null)
+        : ([tesLatestFinalYear(functionRows)].find((y) => y && functionYears.includes(y)) ??
+          functionYears.at(-1) ??
+          null);
 
-  const tesLatest = useMemo(
-    () => (tesFy ? tesFunctionRanks(functionRows, tesFy, measure, functionUnit) : null),
-    [functionRows, tesFy, measure, functionUnit],
+  const tesLatest = useMemo(() => {
+    if (!tesFy) return null;
+    if (ons) {
+      const e = esaFunctionRanks(esaRows, tesFy, measure);
+      return e ? { ranks: [...e.ranks].sort((a, b) => b.v - a.v), tesM: e.totalM, adjustmentsM: 0, tableTmeM: 0 } : null;
+    }
+    return tesFunctionRanks(functionRows, tesFy, measure, functionUnit, functionPart);
+  }, [ons, esaRows, functionRows, tesFy, measure, functionUnit, functionPart]);
+  const tesAll = useMemo(
+    () => (tesFy && capital ? tesFunctionRanks(functionRows, tesFy, "absolute", functionUnit, "all") : null),
+    [functionRows, tesFy, functionUnit, capital],
   );
-  const tesStack = useMemo(
-    () => tesFunctionStack(functionRows, measure, functionUnit),
-    [functionRows, measure, functionUnit],
-  );
-  const delLatest = useMemo(
-    () => (delFy ? delAmeRanks(delRows, delFy, measure) : null),
-    [delRows, delFy, measure],
-  );
-  const delStack = useMemo(() => delAmeStack(delRows, measure), [delRows, measure]);
-  const tesRealLatest = useMemo(
-    () => (tesRealFy ? tesFunctionRanks(tesRealRows, tesRealFy, measure, "billion") : null),
-    [tesRealRows, tesRealFy, measure],
-  );
-  const tesRealStack = useMemo(
-    () => tesFunctionStack(tesRealRows, measure, "billion"),
-    [tesRealRows, measure],
-  );
-  const delRealLatest = useMemo(
-    () => (delRealFy ? delAmeRanks(delRealRows, delRealFy, measure) : null),
-    [delRealRows, delRealFy, measure],
-  );
-  const delRealStack = useMemo(() => delAmeStack(delRealRows, measure), [delRealRows, measure]);
+  const tesStack = useMemo(() => {
+    if (ons) return esaFunctionStack(esaRows, measure);
+    const st = tesFunctionStack(functionRows, measure, functionUnit, functionPart);
+    return real && span === "recent"
+      ? st.map((sr) => ({ ...sr, points: sr.points.filter((p) => Math.floor(p.t) >= recentFrom) }))
+      : st;
+  }, [ons, esaRows, functionRows, measure, functionUnit, functionPart, real, span, recentFrom]);
   const servicesBridge = useMemo(
-    () => (servicesFy ? tesServicesBridge(tesRows, servicesFy) : null),
-    [tesRows, servicesFy],
+    () => (functionRecent && !capital && tesFy ? tesServicesBridge(tesRows, tesFy) : null),
+    [functionRecent, capital, tesRows, tesFy],
   );
-  const esaLatest = useMemo(
-    () => (esaYear ? esaFunctionRanks(esaRows, esaYear, measure) : null),
-    [esaRows, esaYear, measure],
+
+  /* ——— Set budgets and demand: Table 1.1, or 1.2 at 2025–26 prices ——— */
+  const delReal = prices === "real" && delRealRows.length > 0;
+  const delSrc = delReal ? delRealRows : delRows;
+  const delYears = useMemo(() => delAmeFinancialYears(delSrc), [delSrc]);
+  const delFy =
+    fy && delYears.includes(fy) ? fy : (delAmeLatestFinalYear(delSrc) ?? delYears.at(-1) ?? null);
+  const delLatest = useMemo(() => {
+    const r = delFy ? delAmeRanks(delSrc, delFy, measure) : null;
+    return r ? { ...r, ranks: r.ranks.map((x) => ({ ...x, label: DEL_AME_LABEL[x.id] ?? x.label })) } : null;
+  }, [delSrc, delFy, measure]);
+  const delStack = useMemo(
+    () => delAmeStack(delSrc, measure).map((sr) => ({ ...sr, label: DEL_AME_LABEL[sr.id] ?? sr.label })),
+    [delSrc, measure],
   );
-  const esaStack = useMemo(() => esaFunctionStack(esaRows, measure), [esaRows, measure]);
+
+  const priceWord = real ? "2025–26 prices" : "cash";
 
   const figures: ExplorerFigure[] = useMemo(() => {
     if (view === "spends") {
@@ -268,150 +304,56 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
     }
     if (view === "function" && tesLatest && tesFy) {
       const top = tesLatest.ranks[0];
-      const fmtAbs = (rawPublished: number, chartBn: number) =>
-        functionLong ? fmtSpendingBn(chartBn) : fmtFlowBn(rawPublished);
+      const total = (m: number) => (functionUnit === "million" ? fmtFlowBn(m) : fmtSpendingBn(m));
+      const topValue =
+        measure === "share"
+          ? fmtSpendingShare(top?.v ?? NaN)
+          : top
+            ? fmtSpendingBn(top.v)
+            : "—";
+      if (ons) {
+        return [
+          { label: "Government spending", value: fmtFlowBn(tesLatest.tesM), note: `${tesFy} – central and local government` },
+          { label: top ? top.label : "Largest function", value: topValue, note: measure === "share" ? "Share of the total" : "Largest function that year" },
+          { label: "Years", value: `${esaYears[0]}–${esaYears.at(-1)}`, note: "Calendar years" },
+        ];
+      }
       return [
         {
-          label: "Services total",
-          value: functionLong ? fmtSpendingBn(tesLatest.tesM) : fmtFlowBn(tesLatest.tesM),
-          note: `${tesFy} – ${functionLong ? "Table 4.2 – £ billion" : "total expenditure on services"}`,
+          label: capital ? "Capital on services" : "Services total",
+          value: total(tesLatest.tesM),
+          note: `${tesFy} – ${capital ? "building and equipment" : priceWord}`,
         },
         {
           label: top ? top.label : "Largest function",
-          value:
-            measure === "share"
-              ? fmtSpendingShare(top?.v ?? NaN)
-              : top
-                ? fmtAbs(top.v * (functionLong ? 1 : 1000), top.v)
-                : "—",
+          value: topValue,
           note: measure === "share" ? "Share of services total" : "Largest function that year",
         },
-        {
-          label: "To managed expenditure",
-          value: functionLong
-            ? fmtSpendingBn(tesLatest.adjustmentsM)
-            : fmtFlowBn(tesLatest.adjustmentsM),
-          note: "Accounting adjustments bridge (not a function)",
-        },
+        capital
+          ? {
+              label: "Of all services spending",
+              value: tesAll?.tesM ? fmtSpendingShare((tesLatest.tesM / tesAll.tesM) * 100) : "—",
+              note: `${tesFy} – capital share`,
+            }
+          : {
+              label: "To managed expenditure",
+              value: total(tesLatest.adjustmentsM),
+              note: "Accounting adjustments (not a function)",
+            },
       ];
     }
     if (view === "delame" && delLatest && delFy) {
       const del = delLatest.ranks.find((r) => r.id === "total-del");
+      const demand = delLatest.ranks.filter((r) => r.id !== "total-del").reduce((a, r) => a + r.v, 0);
+      const val = (v: number) => (measure === "share" ? fmtSpendingShare(v) : fmtFlowBn(v * 1000));
       return [
         {
-          label: "This table’s total",
+          label: "Total managed spending",
           value: fmtFlowBn(delLatest.tableTmeM),
-          note: `${delFy} – not the monthly managed-expenditure line`,
+          note: `${delFy} – ${delReal ? "2025–26 prices" : "cash"}`,
         },
-        {
-          label: "Total DEL",
-          value:
-            measure === "share"
-              ? fmtSpendingShare(del?.v ?? NaN)
-              : del
-                ? fmtFlowBn(del.v * 1000)
-                : "—",
-          note: "Published Total DEL row",
-        },
-        {
-          label: "Control totals",
-          value: String(delLatest.ranks.length),
-          note: "Total DEL – departmental AME – other AME",
-        },
-      ];
-    }
-    if (view === "real" && realInst === "delame" && delRealLatest && delRealFy) {
-      const del = delRealLatest.ranks.find((r) => r.id === "total-del");
-      return [
-        {
-          label: "Real table total",
-          value: fmtFlowBn(delRealLatest.tableTmeM),
-          note: `${delRealFy} – 2025-26 prices`,
-        },
-        {
-          label: "Total DEL",
-          value:
-            measure === "share"
-              ? fmtSpendingShare(del?.v ?? NaN)
-              : del
-                ? fmtFlowBn(del.v * 1000)
-                : "—",
-          note: "Real Total DEL",
-        },
-        {
-          label: "Price base",
-          value: "2025-26",
-          note: "ONS GDP deflators – not monthly managed expenditure",
-        },
-      ];
-    }
-    if (view === "real" && realInst === "function" && tesRealLatest && tesRealFy) {
-      const top = tesRealLatest.ranks[0];
-      return [
-        {
-          label: "Real services total",
-          value: fmtSpendingBn(tesRealLatest.tesM),
-          note: `${tesRealFy} – 2025-26 prices – £ billion table`,
-        },
-        {
-          label: top ? top.label : "Largest function",
-          value:
-            measure === "share"
-              ? fmtSpendingShare(top?.v ?? NaN)
-              : top
-                ? fmtSpendingBn(top.v)
-                : "—",
-          note: "Largest function that year",
-        },
-        {
-          label: "Price base",
-          value: "2025-26",
-          note: "ONS GDP deflators – not monthly managed expenditure",
-        },
-      ];
-    }
-    if (view === "services" && servicesBridge && servicesFy) {
-      return [
-        {
-          label: "Services",
-          value: fmtFlowBn(servicesBridge.tesM),
-          note: `${servicesFy} – expenditure on services`,
-        },
-        {
-          label: "Adjustments",
-          value: fmtFlowBn(servicesBridge.adjustmentsM),
-          note: "Bridge to this table’s managed expenditure",
-        },
-        {
-          label: "Table total",
-          value: fmtFlowBn(servicesBridge.tableTmeM),
-          note: "Not the monthly ONS managed-expenditure line",
-        },
-      ];
-    }
-    if (view === "esa" && esaLatest && esaYear) {
-      const top = esaLatest.ranks[0];
-      return [
-        {
-          label: "General government",
-          value: fmtFlowBn(esaLatest.totalM),
-          note: `${esaYear} calendar year – ESA total expenditure`,
-        },
-        {
-          label: top ? top.label : "Largest function",
-          value:
-            measure === "share"
-              ? fmtSpendingShare(top?.v ?? NaN)
-              : top
-                ? fmtFlowBn(top.v * 1000)
-                : "—",
-          note: "Not TES – not public-sector managed expenditure",
-        },
-        {
-          label: "Years",
-          value: String(esaYears.length),
-          note: "Calendar years – United Kingdom general government",
-        },
+        { label: "Department budgets", value: del ? val(del.v) : "—", note: "Set in advance" },
+        { label: "Demand-led", value: val(demand), note: "Benefits, pensions, debt interest and more" },
       ];
     }
     return [];
@@ -422,20 +364,16 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
     yoy,
     tesLatest,
     tesFy,
-    functionLong,
+    functionUnit,
+    ons,
+    esaYears,
+    capital,
+    tesAll,
+    priceWord,
     delLatest,
     delFy,
-    delRealLatest,
-    delRealFy,
-    tesRealLatest,
-    tesRealFy,
-    servicesBridge,
-    servicesFy,
-    esaLatest,
-    esaYear,
-    esaYears.length,
+    delReal,
     measure,
-    realInst,
   ]);
 
   let foot: React.ReactNode;
@@ -458,7 +396,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         method={[
           "Figures are seasonally unadjusted. Months swing with the spending calendar. The 12-month sum is worked out here to show the trend.",
           "These are month levels, not financial-year-to-date totals. The latest month in each release is provisional and is left off the chart.",
-          "Treasury budgeting presents managed expenditure as DEL plus AME — those control totals are on the DEL and AME tab from a separate HMT table.",
+          "Treasury budgeting splits managed expenditure into department budgets and demand-led spending — those totals are on the Set budgets and demand tab, from a separate HMT table.",
           "This total is not the same as services people receive (Treasury TES / COFOG on Where spending goes). Do not treat receipts minus spending as borrowing on this page.",
         ]}
       />
@@ -499,33 +437,53 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       </div>
     );
   } else if (view === "function") {
+    const method = ons
+      ? [
+          "Office for National Statistics ESA Table 11, £ million, calendar year. Charts use the published general-government total as the share denominator.",
+          "General government (central and local) is narrower than the public sector the Treasury years count, and calendar years are not financial years. Do not set these figures against the Treasury ones.",
+        ]
+      : real
+        ? [
+            "HM Treasury Public Spending Statistics Table 4.3, £ billion, 2025-26 prices. Functions are published totals; day-to-day and capital are not split at these prices.",
+            "Price base uses ONS GDP deflators (workbook: released 30 June 2026). In 2025-26, real equals cash. Shares within a year are the same as in cash.",
+          ]
+        : functionLong
+          ? [
+              "HM Treasury Public Spending Statistics Table 4.2, £ billion, financial year from 2003-04. Published function totals (current and capital already summed).",
+              "Rounding can leave gaps of about £0.1–0.2 billion versus the published services total. The published total is used. EU transactions sit outside the ten functions.",
+            ]
+          : [
+              "HM Treasury Public Spending Statistics Table 5.4, £ million, financial year. Each function is current plus capital, or capital alone when Capital only is chosen. Charts use the published services total as the share denominator.",
+              "Level-1 functions can miss the published services total by up to about £2 million; the published total is used. EU transactions sit inside services but outside the ten functions.",
+              "Accounting adjustments take spending on services to this table’s managed-expenditure total — they are not a function. That total is not the same as the monthly ONS series.",
+              "2025-26 is a first outturn estimate. Do not treat receipts minus spending as borrowing on this page.",
+            ];
     foot = (
       <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
         source={economySource(
-          functionLong ? ECONOMY_SOURCE.tesByFunctionLongRun : ECONOMY_SOURCE.tesByFunction,
-          "United Kingdom public sector",
+          ons
+            ? ECONOMY_SOURCE.esaGgByFunction
+            : real
+              ? ECONOMY_SOURCE.tesByFunctionReal
+              : functionLong
+                ? ECONOMY_SOURCE.tesByFunctionLongRun
+                : ECONOMY_SOURCE.tesByFunction,
+          ons ? "United Kingdom general government" : "United Kingdom public sector",
           economyPeriod("annual", tesFy),
         )}
         definition={[
-          "Where public-sector spending on services goes, by United Nations function of government — health, education, social protection and others.",
-          "This is Treasury Total Expenditure on Services (TES / COFOG), not a split of the monthly managed-expenditure line on What the state spends.",
+          ons
+            ? "How central and local government spent, by United Nations function of government — health, education, social protection and others — in calendar years since 1995."
+            : "Where public-sector spending on services goes, by United Nations function of government — health, education, social protection and others.",
+          ons
+            ? "This is the Office for National Statistics count (ESA Table 11), not Treasury Total Expenditure on Services."
+            : "This is Treasury Total Expenditure on Services (TES / COFOG), not a split of the monthly managed-expenditure line on What the state spends.",
+          "The squares share out £100 across the ten functions, rounded so they add to exactly £100. Totals under each column are the published figures.",
         ]}
-        method={
-          functionLong
-            ? [
-                "HM Treasury Public Spending Statistics Table 4.2, £ billion, financial year from 2003-04. Published function totals (current and capital already summed).",
-                "Rounding can leave gaps of about £0.1–0.2 billion versus the published services total. The published total is used. EU transactions sit outside the ten function bars.",
-                "Long run is a companion to the recent £ million table — not a rescaled monthly managed-expenditure series.",
-              ]
-            : [
-                "HM Treasury Public Spending Statistics Table 5.4, £ million, financial year. Each function is current plus capital. Charts use the published services total as the share denominator.",
-                "Level-1 functions can miss the published services total by up to about £2 million; the published total is used. EU transactions sit inside services but outside the ten functions and are not drawn as a bar.",
-                "Accounting adjustments bridge services to this table’s managed-expenditure total — they are not a function. That table total is not the same as the monthly ONS series.",
-                "2025-26 is a first outturn estimate. Do not treat receipts minus spending as borrowing on this page.",
-              ]
-        }
+        method={method}
       />
     );
+    const unitWord = share ? "%" : real ? "£bn, 2025–26 prices" : "£bn";
     body = !tesLatest || !tesStack.length || !tesFy ? (
       <EmptyStage label="Not available">
         Function-of-government series are not loaded from the Exchange API right now.
@@ -534,88 +492,122 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Expenditure on services by function – {tesFy} –{" "}
-            {share ? "share of services total" : "£bn"}
-            {functionLong ? " – long run" : ""}
+            {ons
+              ? "Of every £100 government spent"
+              : capital
+                ? "Of every £100 of capital spending on services"
+                : "Of every £100 spent on services"}{" "}
+            – {tesFy}
           </h3>
-          <RankBars
-            key={`tes-ranks-${span}-${tesFy}-${measure}`}
-            label="TES by COFOG function"
-            rows={tesLatest.ranks.map((r) => ({
+          <SquareStacks
+            key={`tes-stacks-${span}-${prices}-${functionPart}`}
+            replayKey={`${tesFy}-${measure}`}
+            label={`${capital ? "Capital spending" : "Spending"} by function, ${tesFy}`}
+            head={tesFy}
+            unit="£1 of every £100"
+            parts={tesLatest.ranks.map((r) => ({
               id: r.id,
               label: r.label,
               v: r.v,
+              value: fmt(r.v),
+              readout: [
+                {
+                  label: share ? "Share of the total" : capital ? "Capital spending" : real ? "Spending, 2025–26 prices" : "Spending",
+                  value: fmt(r.v),
+                },
+              ],
             }))}
-            format={fmt}
           />
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {share ? "Share of services total – " : "Each function – "}
-            {functionYears[0]}–{functionYears[functionYears.length - 1]} – {share ? "%" : "£bn"}
+            {capital ? "Capital – " : ""}
+            {share ? "Share of the total – " : "Each function – "}
+            {functionYears[0]}–{functionYears[functionYears.length - 1]} – {unitWord}
           </h3>
           <TimeChart
-            key={`tes-stack-${span}-${measure}`}
-            label="TES by function over time"
+            key={`tes-stack-${span}-${prices}-${measure}`}
+            label="Spending by function over time"
             series={tesStack}
             cadence="annual"
             kind={share ? "stack" : "line"}
             zero
             showTable={false}
             format={fmt}
-            periodLabel={fyLabel}
+            periodLabel={ons ? calendarYearLabel : fyLabel}
           />
         </section>
+        {servicesBridge ? (
+          <section className={s.panel}>
+            <h3 className={t.stageTitle}>
+              From spending on services to the full total – {tesFy} – £bn
+            </h3>
+            <RankBars
+              key={`services-bridge-${tesFy}`}
+              label="Spending on services, accounting adjustments and the table total"
+              rows={servicesBridge.ranks.map((r) => ({
+                id: r.id,
+                label:
+                  r.id === "tes-total"
+                    ? "Spending on services"
+                    : r.id === "table-tme"
+                      ? "Total managed spending in this table"
+                      : r.label,
+                v: r.v,
+              }))}
+              format={fmtSpendingBn}
+            />
+          </section>
+        ) : null}
       </div>
     );
   } else if (view === "delame") {
     foot = (
       <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
         source={economySource(
-          ECONOMY_SOURCE.tmeDelAme,
+          delReal ? ECONOMY_SOURCE.tmeDelAmeReal : ECONOMY_SOURCE.tmeDelAme,
           "United Kingdom",
           economyPeriod("annual", delFy),
         )}
         definition={[
-          "How Treasury presents managed expenditure in budgeting — Total DEL, departmental AME, and other AME.",
-          "These three published control totals add to this table’s managed-expenditure total. That total is not the monthly ONS managed-expenditure line.",
+          "How the Treasury controls spending: department budgets set in advance (DEL, departmental expenditure limits), and spending that follows demand, such as benefits, state pensions and debt interest (AME, annually managed expenditure).",
+          "Demand-led spending is published in two parts — inside departments, and other. The three add to this table’s managed-expenditure total, which is not the monthly ONS line.",
         ]}
         method={[
-          "HM Treasury Public Spending Statistics Table 1.1, £ million, financial year. Other AME stays in the chart — a two-bar drawing would drop a large published component.",
-          "Total DEL is the published row. It is not rebuilt from resource DEL plus capital DEL.",
-          "2025-26 is a first outturn estimate. Do not invent a residual identity with tax receipts or monthly managed expenditure on this page.",
+          delReal
+            ? "HM Treasury Public Spending Statistics Table 1.2, £ million, 2025-26 prices (ONS GDP deflators, released 30 June 2026). In 2025-26, real equals cash."
+            : "HM Treasury Public Spending Statistics Table 1.1, £ million, financial year.",
+          "Department budgets are the published Total DEL row, not rebuilt from resource and capital budgets.",
+          "2025-26 is a first outturn estimate. Do not invent a residual with tax receipts or monthly managed expenditure on this page.",
         ]}
       />
     );
+    const unitWord = share ? "share of the total" : delReal ? "£bn, 2025–26 prices" : "£bn";
     body = !delLatest || !delStack.length || !delFy ? (
       <EmptyStage label="Not available">
-        DEL and AME control totals are not loaded from the Exchange API right now.
+        Budget and demand-led spending totals are not loaded from the Exchange API right now.
       </EmptyStage>
     ) : (
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            DEL and AME – {delFy} – {share ? "share of this table’s total" : "£bn"}
+            Set budgets and demand-led spending – {delFy} – {unitWord}
           </h3>
           <RankBars
-            key={`del-ranks-${delFy}-${measure}`}
-            label="DEL and AME control totals"
-            rows={delLatest.ranks.map((r) => ({
-              id: r.id,
-              label: r.label,
-              v: r.v,
-            }))}
+            key={`del-ranks-${delFy}-${measure}-${prices}`}
+            label="Department budgets and demand-led spending"
+            rows={delLatest.ranks.map((r) => ({ id: r.id, label: r.label, v: r.v }))}
             format={fmt}
           />
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {share ? "Share of this table’s total – " : "Control totals – "}
-            {delYears[0]}–{delYears[delYears.length - 1]} – {share ? "%" : "£bn"}
+            {share ? "Share of the total – " : "Each total – "}
+            {delYears[0]}–{delYears[delYears.length - 1]} – {share ? "%" : unitWord}
           </h3>
           <TimeChart
-            key={`del-stack-${measure}`}
-            label="DEL and AME over time"
+            key={`del-stack-${measure}-${prices}`}
+            label="Department budgets and demand-led spending over time"
             series={delStack}
             cadence="annual"
             kind={share ? "stack" : "line"}
@@ -623,181 +615,6 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
             showTable={false}
             format={fmt}
             periodLabel={fyLabel}
-          />
-        </section>
-      </div>
-    );
-  } else if (view === "real") {
-    const realDel = realInst === "delame";
-    const realFy = realDel ? delRealFy : tesRealFy;
-    const realYears = realDel ? delRealYears : tesRealYears;
-    const realLatest = realDel ? delRealLatest : tesRealLatest;
-    const realStack = realDel ? delRealStack : tesRealStack;
-    foot = (
-      <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
-        source={economySource(
-          realDel ? ECONOMY_SOURCE.tmeDelAmeReal : ECONOMY_SOURCE.tesByFunctionReal,
-          realDel ? "United Kingdom" : "United Kingdom public sector",
-          economyPeriod("annual", realFy),
-        )}
-        definition={
-          realDel
-            ? [
-                "DEL and AME control totals in real terms — the same Treasury budgeting presentation, restated at 2025-26 prices.",
-                "These are official HMT real series. They are not a deflated copy of the monthly ONS managed-expenditure line.",
-              ]
-            : [
-                "Expenditure on services by function in real terms — Treasury TES / COFOG restated at 2025-26 prices.",
-                "This is an official HMT real table (£ billion). It is not a deflated copy of the monthly ONS managed-expenditure line.",
-              ]
-        }
-        method={[
-          realDel
-            ? "HM Treasury Public Spending Statistics Table 1.2, £ million, 2025-26 prices. Other AME stays in the chart."
-            : "HM Treasury Public Spending Statistics Table 4.3, £ billion, 2025-26 prices. Functions are published totals.",
-          "Price base uses ONS GDP deflators (workbook: released 30 June 2026). In 2025-26, real equals nominal.",
-          "Do not treat this as monthly real managed expenditure. Do not invent a residual with tax receipts.",
-        ]}
-      />
-    );
-    body = !realLatest || !realStack.length || !realFy ? (
-      <EmptyStage label="Not available">
-        Real-terms spending series are not loaded from the Exchange API right now.
-      </EmptyStage>
-    ) : (
-      <div className={s.stack}>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            {realDel ? "DEL and AME – real terms" : "Services by function – real terms"} –{" "}
-            {realFy} – 2025-26 prices – {share ? "share" : "£bn"}
-          </h3>
-          <RankBars
-            key={`real-ranks-${realInst}-${realFy}-${measure}`}
-            label={realDel ? "Real DEL and AME" : "Real TES by function"}
-            rows={realLatest.ranks.map((r) => ({
-              id: r.id,
-              label: r.label,
-              v: r.v,
-            }))}
-            format={fmt}
-          />
-        </section>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            {share ? "Share – " : "History – "}
-            {realYears[0]}–{realYears[realYears.length - 1]} – 2025-26 prices –{" "}
-            {share ? "%" : "£bn"}
-          </h3>
-          <TimeChart
-            key={`real-stack-${realInst}-${measure}`}
-            label={realDel ? "Real DEL and AME over time" : "Real TES by function over time"}
-            series={realStack}
-            cadence="annual"
-            kind={share ? "stack" : "line"}
-            zero
-            showTable={false}
-            format={fmt}
-            periodLabel={fyLabel}
-          />
-        </section>
-      </div>
-    );
-  } else if (view === "services") {
-    foot = (
-      <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
-        source={economySource(
-          ECONOMY_SOURCE.tesByFunction,
-          "United Kingdom public sector",
-          economyPeriod("annual", servicesFy),
-        )}
-        definition={[
-          "How expenditure on services relates to this table’s managed-expenditure total — services, then the published accounting adjustments, then the table total.",
-          "Services are not the same as “what people receive” in everyday language, and the table total is not the monthly ONS managed-expenditure line.",
-        ]}
-        method={[
-          "HM Treasury Public Spending Statistics Table 5.4 bridge rows. In 2024-25, services plus accounting adjustments equal this table’s managed-expenditure total.",
-          "The ten functions alone are not the services total (EU transactions sit inside services). Do not treat receipts minus spending as borrowing on this page.",
-        ]}
-      />
-    );
-    body = !servicesBridge || !servicesFy ? (
-      <EmptyStage label="Not available">
-        The services-to-total bridge is not loaded from the Exchange API right now.
-      </EmptyStage>
-    ) : (
-      <div className={s.stack}>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            Services, adjustments, and this table’s total – {servicesFy} – £bn
-          </h3>
-          <RankBars
-            key={`services-bridge-${servicesFy}`}
-            label="TES to table TME bridge"
-            rows={servicesBridge.ranks.map((r) => ({
-              id: r.id,
-              label: r.label,
-              v: r.v,
-            }))}
-            format={fmtSpendingBn}
-          />
-        </section>
-      </div>
-    );
-  } else if (view === "esa") {
-    foot = (
-      <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
-        source={economySource(
-          ECONOMY_SOURCE.esaGgByFunction,
-          "United Kingdom general government",
-          economyPeriod("annual", esaYear),
-        )}
-        definition={[
-          "How general government spent, by United Nations function of government — calendar-year ESA Table 11.",
-          "This is not Treasury Total Expenditure on Services, and it is not public-sector managed expenditure on What the state spends.",
-        ]}
-        method={[
-          "Office for National Statistics ESA Table 11, £ million, calendar year. Charts use the published general-government total as the share denominator.",
-          "General government is narrower than the public sector. Do not stack these bars against TES or monthly managed expenditure.",
-        ]}
-      />
-    );
-    body = !esaLatest || !esaStack.length || !esaYear ? (
-      <EmptyStage label="Not available">
-        ESA general-government function series are not loaded from the Exchange API right now.
-      </EmptyStage>
-    ) : (
-      <div className={s.stack}>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            General government by function – {esaYear} –{" "}
-            {share ? "share of ESA total" : "£bn"}
-          </h3>
-          <RankBars
-            key={`esa-ranks-${esaYear}-${measure}`}
-            label="ESA Table 11 by function"
-            rows={esaLatest.ranks.map((r) => ({
-              id: r.id,
-              label: r.label,
-              v: r.v,
-            }))}
-            format={fmt}
-          />
-        </section>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            {share ? "Share of ESA total – " : "Each function – "}
-            {esaYears[0]}–{esaYears[esaYears.length - 1]} – {share ? "%" : "£bn"}
-          </h3>
-          <TimeChart
-            key={`esa-stack-${measure}`}
-            label="ESA Table 11 over time"
-            series={esaStack}
-            cadence="annual"
-            kind={share ? "stack" : "line"}
-            zero
-            showTable={false}
-            format={fmt}
-            periodLabel={calendarYearLabel}
           />
         </section>
       </div>
@@ -811,11 +628,11 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
           economyPeriod("monthly", latest ? labelMonth(latest.period_start) : null),
         )}
         definition={[
-          "Observation tables for monthly managed expenditure, TES by function (recent and long-run), DEL / AME, real-terms companions, and ESA Table 11.",
+          "Observation tables for monthly managed expenditure, spending by function (recent and long-run), department budgets and demand-led spending, the 2025–26 price tables, and the ONS calendar-year count.",
         ]}
         method={[
-          "Latest month on the monthly series is provisional. Function and DEL tables are financial-year outturn; 2025-26 is estimated. ESA is calendar year.",
-          "TES / COFOG, DEL / AME, real-terms HMT tables, and ESA general government are not slices of the monthly managed-expenditure total.",
+          "Latest month on the monthly series is provisional. Function and budget tables are financial-year outturn; 2025-26 is estimated. The ONS count is calendar year.",
+          "Spending by function, budget totals, the price-adjusted tables and the ONS count are not slices of the monthly managed-expenditure total.",
         ]}
       />
     );
@@ -825,69 +642,55 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
   const yearOptions =
     view === "function"
       ? functionYears.map((y) => ({ value: y, label: y }))
-      : view === "services"
-        ? tesYears.map((y) => ({ value: y, label: y }))
-        : view === "delame"
-          ? delYears.map((y) => ({ value: y, label: y }))
-          : view === "real"
-            ? (realInst === "delame" ? delRealYears : tesRealYears).map((y) => ({
-                value: y,
-                label: y,
-              }))
-            : view === "esa"
-              ? esaYears.map((y) => ({ value: y, label: y }))
-              : [];
-  const activeFy =
-    view === "function"
-      ? tesFy
-      : view === "services"
-        ? servicesFy
-        : view === "delame"
-          ? delFy
-          : view === "real"
-            ? realInst === "delame"
-              ? delRealFy
-              : tesRealFy
-            : view === "esa"
-              ? esaYear
-              : null;
-  const yearControlLabel = view === "esa" ? "Calendar year" : "Financial year";
+      : view === "delame"
+        ? delYears.map((y) => ({ value: y, label: y }))
+        : [];
+  const activeFy = view === "function" ? tesFy : view === "delame" ? delFy : null;
+  const yearControlLabel = view === "function" && ons ? "Calendar year" : "Financial year";
 
   return (
     <>
       <ExplorerHead views={VIEWS} view={view} onView={(id) => sync({ view: id })} />
       {figures.length ? <FigureStrip figures={figures} /> : null}
       <ControlRow>
-        {view === "function" ||
-        view === "delame" ||
-        view === "real" ||
-        view === "services" ||
-        view === "esa" ? (
+        {view === "function" || view === "delame" ? (
           <>
-            {view === "function" && tesLongRows.length > 0 ? (
+            {view === "function" ? (
               <MenuControl
-                label="Span"
+                label="Years"
                 value={span}
-                options={FUNCTION_SPAN_OPTIONS}
+                options={SPAN_OPTIONS.filter(
+                  (o) =>
+                    o.value === "recent" ||
+                    (o.value === "long" && (tesLongRows.length > 0 || tesRealRows.length > 0)) ||
+                    (o.value === "ons" && esaRows.length > 0),
+                )}
                 onChange={(v) => sync({ span: asFunctionSpan(v), fy: null })}
               />
             ) : null}
-            {view === "real" ? (
+            {(view === "function" && !ons && tesRealRows.length > 0) ||
+            (view === "delame" && delRealRows.length > 0) ? (
               <MenuControl
-                label="Instrument"
-                value={realInst}
-                options={REAL_INSTRUMENT_OPTIONS}
-                onChange={(v) => sync({ ri: asRealInstrument(v), fy: null })}
+                label="Prices"
+                value={prices}
+                options={PRICE_OPTIONS}
+                onChange={(v) => sync({ prices: asPrices(v), fy: null })}
               />
             ) : null}
-            {view !== "services" ? (
+            {view === "function" && functionRecent ? (
               <MenuControl
-                label="Measure"
-                value={measure}
-                options={SPENDING_MEASURE_OPTIONS}
-                onChange={(v) => sync({ measure: asMeasure(v) })}
+                label="Spending"
+                value={part}
+                options={SPENDING_PART_OPTIONS}
+                onChange={(v) => sync({ part: asPart(v) })}
               />
             ) : null}
+            <MenuControl
+              label="Measure"
+              value={measure}
+              options={SPENDING_MEASURE_OPTIONS}
+              onChange={(v) => sync({ measure: asMeasure(v) })}
+            />
             {yearOptions.length && activeFy ? (
               <MenuControl
                 label={yearControlLabel}
@@ -901,8 +704,9 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
                 sync({
                   measure: "absolute",
                   fy: null,
-                  ri: "delame",
                   span: "recent",
+                  prices: "cash",
+                  part: "all",
                 })
               }
             />

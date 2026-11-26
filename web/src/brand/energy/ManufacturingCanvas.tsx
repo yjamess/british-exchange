@@ -34,7 +34,7 @@ import {
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import { energySource, signed, spanLabel } from "./source";
 import {
   ANATOMY_MEASURES,
   BRES_BY_DIVISION_REGION_ID,
@@ -65,7 +65,6 @@ import {
   iopBranchYearMean,
   iopChangeRanks,
   completeMonthlyYears,
-  completeQuarterlyYears,
   iopYearsOf,
   listIopBranches,
   outputIndexSeries,
@@ -109,6 +108,37 @@ function measureLabel(m: AnatomyMeasure): string {
   return m === "share" ? "Share of manufacturing" : "Volume change";
 }
 
+/**
+ * Reference year of an index ("2024 = 100"): from the unit when it names one, else the
+ * complete final year whose average is 100 (chain-linked ONS indices average 100 there).
+ */
+function indexBaseYear(
+  unit: string | null | undefined,
+  rows: readonly { period_start: string; value: unknown; observation_status?: string | null }[],
+  perYear: number,
+): number | null {
+  const named = unit?.match(/(\d{4})\s*=\s*100/);
+  if (named) return Number(named[1]);
+  const byYear = new Map<number, number[]>();
+  for (const r of rows) {
+    const v = Number(r.value);
+    if (r.observation_status !== "final" || r.value == null || !Number.isFinite(v)) continue;
+    const yy = Number(r.period_start.slice(0, 4));
+    const vs = byYear.get(yy) ?? [];
+    vs.push(v);
+    byYear.set(yy, vs);
+  }
+  for (const [yy, vs] of byYear) {
+    if (vs.length !== perYear) continue;
+    if (Math.abs(vs.reduce((a, b) => a + b, 0) / vs.length - 100) < 0.05) return yy;
+  }
+  return null;
+}
+
+function indexUnit(base: number | null): string {
+  return base != null ? `index, ${base} = 100` : "index";
+}
+
 function fmtPctChange(v: number): string {
   const sign = v > 0 ? "+" : v < 0 ? "−" : "";
   return `${sign}${Math.abs(v).toLocaleString("en-GB", { maximumFractionDigits: 1 })}%`;
@@ -123,15 +153,22 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
   const shareRows = pack.share?.observations ?? [];
   const employmentRows = pack.employment?.observations ?? [];
   const productivityRows = pack.productivity?.observations ?? [];
-  const iopRows = pack.iopByDivision?.observations ?? [];
-  const weightRows = pack.iopWeights?.observations ?? [];
-  const bresRows = pack.bresByRegion?.observations ?? [];
-  const bresDivisionRows = pack.bresByDivisionRegion?.observations ?? [];
+  const iopRows = useMemo(() => pack.iopByDivision?.observations ?? [], [pack.iopByDivision?.observations]);
+  const weightRows = useMemo(() => pack.iopWeights?.observations ?? [], [pack.iopWeights?.observations]);
+  const bresRows = useMemo(() => pack.bresByRegion?.observations ?? [], [pack.bresByRegion?.observations]);
+  const bresDivisionRows = useMemo(
+    () => pack.bresByDivisionRegion?.observations ?? [],
+    [pack.bresByDivisionRegion?.observations],
+  );
 
   const outputSeries = outputIndexSeries(outputRows);
   const shareLine = shareSeries(shareRows);
   const jobsLine = employmentSeries(employmentRows);
   const prodLine = productivitySeries(productivityRows);
+  const outputBase = indexBaseYear(pack.output?.meta.unit, outputRows, 12);
+  const prodBase = indexBaseYear(pack.productivity?.meta.unit, productivityRows, 4);
+  const outputSpan = spanLabel(outputSeries.points);
+  const outputDropsProvisional = outputRows.some((r) => r.observation_status === "provisional");
 
   const outputYears = completeMonthlyYears(outputRows);
   const gvaShareYears = yearsOf(shareRows).filter((y) => shareValueInYear(shareRows, y) != null);
@@ -289,7 +326,16 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
 
   /* ——— Volume index ——— */
   const branchSeries = selectedBranch ? iopBranchSeries(iopRows, selectedBranch) : null;
-  const branchShareLine = selectedBranch && weightsReady ? branchShareSeries(weightRows, selectedBranch) : null;
+  // Weights run ahead of the Year menu (later years carry the last published weights
+  // forward), so the branch line stops where the menu stops.
+  const shareCap = shareYears.at(-1) ?? weightYears.at(-1);
+  const branchShareLine = (() => {
+    if (!selectedBranch || !weightsReady) return null;
+    const line = branchShareSeries(weightRows, selectedBranch);
+    return shareCap != null
+      ? { ...line, points: line.points.filter((p) => Math.floor(p.t + 1e-6) <= shareCap) }
+      : line;
+  })();
   const branchYear = selectedBranch ? iopBranchYearMean(iopRows, selectedBranch.id, y) : null;
   const branchChange = selectedBranch ? iopBranchPctChange(iopRows, selectedBranch.id, fromY, y) : null;
   const changeRanks = useMemo(() => iopChangeRanks(iopRows, level, fromY, y), [iopRows, level, fromY, y]);
@@ -303,6 +349,28 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
   const bresChanges = useMemo(() => bresChangeRanks(placesRows, fromY, y), [placesRows, fromY, y]);
   const bresSum = bresUkSum(placesRows, y);
   const bresRegions = bresRegionCount(placesRows, y);
+  const inYear = (rows: typeof placesRows, yy: number) =>
+    rows.filter((r) => r.period_start.startsWith(String(yy)) && r.value != null);
+  const bresProvisional = (rows: typeof placesRows, yy: number) =>
+    inYear(rows, yy).some((r) => r.observation_status === "provisional");
+  const bresHasNi = (rows: typeof placesRows, yy: number) =>
+    inYear(rows, yy).some((r) => r.geography_code?.startsWith("N92"));
+  const placesProvisional = bresProvisional(placesRows, y);
+  const placesNoNi = !placesBranchMode && !bresHasNi(placesRows, y);
+  const bresJobsChange = bresChanges.length
+    ? bresChanges.reduce((sum, r) => sum + (r.to - r.from), 0)
+    : null;
+  const placesCaveat = (() => {
+    const provYears = bresYears.filter((yy) => bresProvisional(placesRows, yy));
+    const noNiYears = placesBranchMode ? [] : bresYears.filter((yy) => !bresHasNi(placesRows, yy));
+    const list = (ys: number[]) => ys.join(", ");
+    return [
+      provYears.length ? `${list(provYears)} ${provYears.length > 1 ? "are" : "is"} provisional.` : null,
+      noNiYears.length ? `${list(noNiYears)} ${noNiYears.length > 1 ? "have" : "has"} no Northern Ireland figure.` : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  })();
 
   const shortName = (label: string) => label.replace(/^Manufacture of /, "");
   const shareOf = (id: string, yy: number) => branchShare(weightRows, id, yy);
@@ -314,24 +382,30 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
             label: `${y} employee jobs`,
             value: bresSum != null ? fmtBresThousands(bresSum) : "—",
             note: placesBranchMode
-              ? `${shortName(selectedBranch!.label)} – sum of published GB regions`
-              : "Thousands – sum of published regions",
+              ? `${shortName(selectedBranch!.label)} – sum of published GB regions${placesProvisional ? " – provisional" : ""}`
+              : `Thousands – sum of published regions${placesProvisional ? " – provisional" : ""}`,
           },
           {
             label: "Regions",
             value: String(bresRegions),
             note: placesBranchMode
-              ? "Great Britain – no Northern Ireland in Nomis open access"
-              : y >= 2024
-                ? "2024 provisional – no Northern Ireland"
-                : "UK countries and English regions",
+              ? placesProvisional
+                ? "Provisional – Great Britain only"
+                : "Great Britain only"
+              : placesNoNi
+                ? placesProvisional
+                  ? "Provisional – no Northern Ireland"
+                  : "No Northern Ireland"
+                : placesProvisional
+                  ? "Provisional – UK countries and English regions"
+                  : "UK countries and English regions",
           },
           {
-            label: "Compared",
-            value: `${fromY}→${y}`,
+            label: `Change – ${fromY}→${y}`,
+            value: bresJobsChange != null ? signed(bresJobsChange, 1, { plus: true }) : "—",
             note: placesBranchMode
-              ? `${shortName(selectedBranch!.label)} – employee jobs in both years`
-              : "Employee jobs in both years",
+              ? `${shortName(selectedBranch!.label)} – thousands – regions in both years`
+              : "Thousands – regions in both years",
           },
         ]
       : activeView === "output-jobs"
@@ -339,7 +413,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
             {
               label: `${y} volume index`,
               value: yearOutput != null ? fmtIndex(yearOutput) : "—",
-              note: "Average of months",
+              note: `${indexUnit(outputBase).replace(/^i/, "I")} – average of months`,
             },
             {
               label: `${y} workforce jobs`,
@@ -563,7 +637,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
         }
         meta={
           activeView === "output-jobs"
-            ? "UK – volume index – thousands of jobs – % of the economy"
+            ? `UK – volume ${indexUnit(outputBase)} – thousands of jobs – % of the economy`
             : activeView === "places"
               ? placesBranchMode
                 ? "Great Britain regions – thousands of employee jobs – one branch"
@@ -584,7 +658,10 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
         }
         foot={
           <FigureRecord
-            source={energySource("manufacturing", view, activeView === "output-jobs"
+            source={energySource(
+              "manufacturing",
+              activeView,
+              activeView === "output-jobs"
                 ? ENERGY_SOURCE.manufacturingLandscape
                 : activeView === "places"
                   ? placesBranchMode
@@ -592,7 +669,30 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                     : ENERGY_SOURCE.manufacturingBres
                   : activeView === "anatomy"
                     ? ENERGY_SOURCE.manufacturingIopBranches
-                    : ENERGY_SOURCE.manufacturingIop)}
+                    : ENERGY_SOURCE.manufacturingIop,
+              activeView === "output-jobs"
+                ? { period: spanLabel([...outputSeries.points, ...jobsLine.points, ...shareLine.points]) }
+                : activeView === "places"
+                  ? {
+                      period: spanLabel([fromY, y]),
+                      geography: placesBranchMode ? "Great Britain regions" : "UK countries and English regions",
+                    }
+                  : activeView === "anatomy"
+                    ? {
+                        period: selectedBranch
+                          ? spanLabel([...(branchShareLine?.points ?? []), ...(branchSeries?.points ?? [])])
+                          : spanLabel([fromY, y]),
+                      }
+                    : {
+                        period: spanLabel([
+                          ...outputSeries.points,
+                          ...shareLine.points,
+                          ...jobsLine.points,
+                          ...prodLine.points,
+                          ...bresYearsAll,
+                        ]),
+                      },
+            )}
             definition={
               activeView === "output-jobs"
                 ? [
@@ -606,7 +706,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                         "The map draws English regions; Scotland and Wales stay in the ranked list. Counts workplaces for that branch, not plants. Broad branches sum their detailed divisions.",
                       ]
                     : [
-                        "Manufacturing employee jobs by UK region from BRES Table 4, for one year and between two years.",
+                        "Manufacturing employee jobs by UK region, from the ONS Business Register and Employment Survey, for one year and between two years.",
                         "The map draws English regions; nations stay in the ranked list. Counts where people are employed, not where factories are. Pick an industry to see one branch.",
                       ]
                   : activeView === "data"
@@ -628,21 +728,24 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 ? [
                     "Volume: monthly Index of Production; year figure = average of months. Jobs: quarterly, seasonally adjusted; year figure = average of quarters.",
                     "Share of the economy: manufacturing's ONS weight in gross value added, annual.",
+                    ...(outputDropsProvisional
+                      ? ["The volume chart shows final figures only; provisional months are left out."]
+                      : []),
                   ]
                 : activeView === "places"
                   ? placesBranchMode
                     ? [
-                        "Nomis NM_189_1 Employees – SIC divisions × GB regions. Values stored as thousands of employee jobs.",
-                        "Great Britain only — Northern Ireland is not in the open-access extract. Rounded counts.",
+                        "Thousands of employee jobs by industry division and Great Britain region, rounded.",
+                        `Great Britain only – Northern Ireland is not in the open-access figures.${placesCaveat ? ` ${placesCaveat}` : ""}`,
                       ]
                     : [
-                        "Thousands of employee jobs as published in BRES Table 4 (Manufacturing – Total employees).",
-                        "2024 is provisional and has no Northern Ireland figure. Branch cuts use Nomis open access.",
+                        "Thousands of employee jobs in all manufacturing, as published.",
+                        ...(placesCaveat ? [placesCaveat] : []),
                       ]
                   : activeView === "data"
                     ? [
                         "Branch tables show annual averages of the monthly index, and ONS weights in parts per thousand of all production.",
-                        "Regional jobs: Table 4 for all manufacturing; Nomis for division × region.",
+                        "Regional jobs: employee jobs in all manufacturing by UK country and English region, in thousands.",
                       ]
                     : shareMode
                       ? [
@@ -781,8 +884,12 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               {bresReady ? (
                 <div className={t.tableGroup}>
                   <p className={t.stageTitle}>
-                    Manufacturing employee jobs by region – thousands –{" "}
-                    {bresYearsAll.includes(y) ? y : (bresYearsAll.at(-1) ?? y)}
+                    {(() => {
+                      const ty = bresYearsAll.includes(y) ? y : (bresYearsAll.at(-1) ?? y);
+                      return `Manufacturing employee jobs by region – thousands – ${ty}${
+                        bresProvisional(bresRows, ty) ? " – provisional" : ""
+                      }${bresHasNi(bresRows, ty) ? "" : " – no Northern Ireland"}`;
+                    })()}
                   </p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
@@ -821,7 +928,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               ) : null}
               <AnnualSeriesTable
                 title="Manufacturing volume index – all manufacturing"
-                unit="index"
+                unit={indexUnit(outputBase)}
                 points={outputSeries.points}
                 format={(v) => fmtIndex(v)}
                 emptyLabel="Volume index unavailable"
@@ -845,7 +952,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               />
               <AnnualSeriesTable
                 title="Manufacturing output per hour"
-                unit="index – 2023 = 100"
+                unit={indexUnit(prodBase)}
                 points={prodLine.points}
                 format={(v) => fmtIndex(v)}
                 emptyLabel="Productivity unavailable"
@@ -872,6 +979,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 <div className={s.atlasMap}>
                   <h3 className={t.stageTitle}>
                     Employee jobs – English regions – thousands – {y}
+                    {placesProvisional ? " – provisional" : ""}
                     {placesBranchMode ? ` – ${shortName(selectedBranch!.label)}` : ""}
                   </h3>
                   <RegionMap
@@ -935,7 +1043,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                     })()}
                     {!region.startsWith("E12") ? (
                       <p className={s.links}>
-                        Not drawn on the English map — use the ranked list for nations.
+                        Not drawn on the English map – use the ranked list for nations.
                       </p>
                     ) : null}
                   </aside>
@@ -945,9 +1053,10 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
                   All published regions – thousands – {y}
+                  {placesProvisional ? " – provisional" : ""}
                   {placesBranchMode
                     ? ` – ${shortName(selectedBranch!.label)}`
-                    : y >= 2024
+                    : placesNoNi
                       ? " – Northern Ireland not published"
                       : ""}
                 </h3>
@@ -973,7 +1082,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 {bresChanges.length === 0 ? (
                   <EmptyStage label="No overlapping region years">
                     Try another From year
-                    {placesBranchMode ? "." : " — 2024 has no Northern Ireland row."}
+                    {placesNoNi ? ` – ${y} has no Northern Ireland figure.` : "."}
                   </EmptyStage>
                 ) : (
                   <ChangeRows
@@ -996,7 +1105,8 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Volume index – {outputYears[0] ?? "—"}–{outputYears.at(-1) ?? "—"}
+                Volume index – {outputBase != null ? `${outputBase} = 100 – ` : ""}
+                {outputSpan ?? "—"}
               </h3>
               {!outputReady || outputSeries.points.length === 0 ? (
                 <EmptyStage label="Output index unavailable">
@@ -1090,7 +1200,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                               className={s.specimen}
                               data-selected={on ? "true" : undefined}
                               aria-pressed={on}
-                              aria-label={`${c.sic} ${c.label}: ${fmtShareOfMfg(c.share)} of manufacturing in ${y}${
+                              aria-label={`${c.label}: ${fmtShareOfMfg(c.share)} of manufacturing in ${y}${
                                 before != null ? `, ${fmtShareOfMfg(before)} in ${fromY}` : ""
                               }`}
                               onClick={() => sync({ industry: on ? "all" : c.id })}
@@ -1145,7 +1255,8 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               <>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Share of manufacturing – {shortName(selectedBranch.label)} – {weightYears[0]}–{weightYears.at(-1)}
+                    Share of manufacturing – {shortName(selectedBranch.label)} –{" "}
+                    {branchShareLine ? (spanLabel(branchShareLine.points) ?? "—") : "—"}
                   </h3>
                   {!branchShareLine || branchShareLine.points.length === 0 ? (
                     <EmptyStage label="No weights for this branch">Try another industry.</EmptyStage>
@@ -1169,7 +1280,8 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 </section>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Volume index – {shortName(selectedBranch.label)} – {iopFirst}–{iopLast}
+                    Volume index – {shortName(selectedBranch.label)} –{" "}
+                    {branchSeries ? (spanLabel(branchSeries.points) ?? `${iopFirst}–${iopLast}`) : `${iopFirst}–${iopLast}`}
                   </h3>
                   {!branchSeries || branchSeries.points.length === 0 ? (
                     <EmptyStage label="No volume figures for this branch">Try another industry.</EmptyStage>
@@ -1223,7 +1335,8 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
             {selectedBranch ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Volume index – {shortName(selectedBranch.label)} – {iopFirst}–{iopLast}
+                  Volume index – {shortName(selectedBranch.label)} –{" "}
+                    {branchSeries ? (spanLabel(branchSeries.points) ?? `${iopFirst}–${iopLast}`) : `${iopFirst}–${iopLast}`}
                 </h3>
                 {!branchSeries || branchSeries.points.length === 0 ? (
                   <EmptyStage label="No volume figures for this branch">Try another industry.</EmptyStage>

@@ -11,6 +11,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { Observation } from "@/lib/api";
 import { EconomyStageFollow } from "../connections";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
+import { SquareStacks, type StackPart } from "../instrument/SquareStacks";
 import { fmtT } from "../data";
 import type { PrintOption } from "../PrintSelect";
 import { Term } from "../term";
@@ -78,7 +79,10 @@ import {
   spendTotal,
   wasAnyFormal,
   wasBandRanks,
-  wasCoverageRanks,
+  FIFTH_OPTIONS,
+  quintileLabel,
+  asFifth,
+  spendPartsForBand,
   wasDecileMedianRanks,
   wasHighBandShare,
   wasPercentile,
@@ -146,6 +150,20 @@ function labelMonth(iso: string): string {
 /** Stable empty list so `?? []` does not rebuild memo deps every render. */
 const EMPTY_OBS: Observation[] = [];
 
+/** Waffle parts for a week's spending: the instrument shares out 100; values stay published £. */
+function spendStackParts(parts: { id: string; label: string; v: number }[], total: number | null): StackPart[] {
+  return parts.map((p) => ({
+    id: p.id,
+    label: p.label,
+    v: p.v,
+    value: fmtWeekGbp(p.v),
+    readout: [
+      { label: "A week", value: fmtWeekGbp(p.v) },
+      ...(total ? [{ label: "Share of spending", value: fmtShare1((100 * p.v) / total) }] : []),
+    ],
+  }));
+}
+
 export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -164,6 +182,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
   );
   const [fromRaw, setFrom] = useState(() => searchParams.get("start") ?? "");
   const [categoryRaw, setCategory] = useState(() => searchParams.get("category") ?? "");
+  const [fifth, setFifth] = useState(() => asFifth(searchParams.get("fifth")));
   const [dataSeries, setDataSeries] = useState(() => searchParams.get("series") ?? "");
 
   const sync = useCallback(
@@ -175,6 +194,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       creditMeasure?: CreditMeasure;
       start?: string;
       category?: string;
+      fifth?: string;
       series?: string;
     }) => {
       const v = next.view ?? view;
@@ -184,6 +204,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       const dm = next.creditMeasure ?? creditMeasure;
       const st = next.start ?? fromRaw;
       const cat = next.category ?? categoryRaw;
+      const fi = next.fifth ?? fifth;
       const ser = next.series ?? dataSeries;
       const u = new URLSearchParams(window.location.search);
       u.set("domain", "household");
@@ -196,8 +217,10 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       if ((v === "better-off" || v === "saving" || v === "cost" || v === "debt") && st) {
         u.set("start", st);
       } else u.delete("start");
-      if ((v === "cost" || v === "ledger") && cat) u.set("category", cat);
+      if (v === "cost" && cat) u.set("category", cat);
       else u.delete("category");
+      if (v === "ledger" && lm === "quintile" && fi !== "all") u.set("fifth", fi);
+      else u.delete("fifth");
       if (v === "data" && ser) u.set("series", ser);
       else u.delete("series");
       window.history.replaceState(null, "", `${pathname}?${u}`);
@@ -208,6 +231,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       if (next.creditMeasure != null) setCreditMeasure(next.creditMeasure);
       if (next.start != null) setFrom(next.start);
       if (next.category != null) setCategory(next.category);
+      if (next.fifth != null) setFifth(asFifth(next.fifth));
       if (next.series != null) setDataSeries(next.series);
     },
     [
@@ -219,6 +243,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       creditMeasure,
       fromRaw,
       categoryRaw,
+      fifth,
       dataSeries,
     ],
   );
@@ -249,8 +274,6 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
   }, [incRows]);
   const categoryChoices = costMeasure === "share" ? essentialOpts : categoryOpts;
   const activeCategory = asSpendCategory(categoryRaw, categoryChoices);
-  const ledgerCategoryOpts = categoryOpts;
-  const activeLedgerCategory = asSpendCategory(categoryRaw, ledgerCategoryOpts);
 
   const spendRanks = useMemo(
     () => (spendPeriod ? spendCategoryRanks(catRows, spendPeriod) : []),
@@ -266,13 +289,9 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     [incRows, activeCategory],
   );
   const quintileTotals = useMemo(() => incomeTotalByQuintile(incRows), [incRows]);
-  const quintileGroup = useMemo(
-    () => incomeQuintileRanks(incRows, activeLedgerCategory, "weekly_gbp"),
-    [incRows, activeLedgerCategory],
-  );
   const burdenSlice = useMemo(() => burdenRanks(etbRows, "all_gross"), [etbRows]);
+  const fifthSpend = useMemo(() => spendPartsForBand(incRows, fifth), [incRows, fifth]);
   const bandRanks = useMemo(() => wasBandRanks(wealthRows), [wealthRows]);
-  const coverageRanks = useMemo(() => wasCoverageRanks(wealthRows), [wealthRows]);
   const decileRanks = useMemo(() => wasDecileMedianRanks(wealthRows), [wealthRows]);
 
   const creditPtsAll = useMemo(() => {
@@ -709,75 +728,46 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
           "United Kingdom",
           economyPeriod("annual", "Year to March 2025"),
         )}
-        definition="Average weekly spending from the Living Costs and Food Survey, shown beside taxes on a different survey — not a household budget you can add up."
+        definition="Average weekly spending from the Living Costs and Food Survey, split into its published groups, which add up to total spending. Taxes beside it come from a different survey and do not add to it — this is not a household budget."
         method={[
           "Spending is year to March 2025, private households, two-adult ranking. Taxes are Effects of taxes and benefits, year to March 2024. Different years, different groups, different pounds.",
           "Do not add these figures to household disposable income or to the national saving ratio. They are adjacent statistics, not one ledger.",
         ]}
       />
     );
-    const spendBody =
+    const whole =
       ledgerMeasure === "quintile"
-        ? quintileTotals
+        ? fifthSpend
+          ? { parts: fifthSpend.parts, total: fifthSpend.total, who: quintileLabel(fifth), period: labelSpendPeriod(fifthSpend.periodStart) }
+          : null
         : spendRanks.length
-          ? { ranks: spendRanks, all: spendAll }
+          ? {
+              parts: spendRanks,
+              total: spendAll,
+              who: "All households",
+              period: spendPeriod ? labelSpendPeriod(spendPeriod) : "",
+            }
           : null;
-    body = !spendBody ? (
+    body = !whole ? (
       <EmptyStage label="Not available">
         Family spending figures are not loaded from the Exchange API right now.
       </EmptyStage>
     ) : (
       <div className={s.stack}>
-        {ledgerMeasure === "category" ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Spending by group – all households – {spendPeriod ? labelSpendPeriod(spendPeriod) : ""}{" "}
-              – £ a week
-            </h3>
-            <RankBars
-              key="ledger-category"
-              label="Spending by group"
-              rows={spendRanks}
-              format={fmtWeekGbp}
-            />
-          </section>
-        ) : (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Total spending by income <Term slug="income-fifths">fifth</Term> – year to March 2025 –
-              £ a week
-            </h3>
-            <RankBars
-              key="ledger-quintile"
-              label="Total spending by income group"
-              rows={quintileTotals!.ranks}
-              reference={
-                quintileTotals!.all != null
-                  ? { label: "All households", v: quintileTotals!.all }
-                  : undefined
-              }
-              format={fmtWeekGbp}
-            />
-          </section>
-        )}
-        {ledgerMeasure === "quintile" && quintileGroup ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              {quintileGroup.label} by income fifth – year to March 2025 – £ a week
-            </h3>
-            <RankBars
-              key={`ledger-group-${activeLedgerCategory}`}
-              label={`${quintileGroup.label} by income group`}
-              rows={quintileGroup.ranks}
-              reference={
-                quintileGroup.all != null
-                  ? { label: "All households", v: quintileGroup.all }
-                  : undefined
-              }
-              format={fmtWeekGbp}
-            />
-          </section>
-        ) : null}
+        <section className={s.panel}>
+          <h3 className={t.stageTitle}>
+            Of every £100 spent a week – {whole.who} – {whole.period}
+            {whole.total != null ? ` – ${fmtWeekGbp(whole.total)} a week in all` : ""}
+          </h3>
+          <SquareStacks
+            key={`ledger-stacks-${ledgerMeasure}-${fifth}`}
+            replayKey={`${ledgerMeasure}-${fifth}`}
+            label={`Weekly spending by group, ${whole.who}, ${whole.period}`}
+            head={`${whole.who} – ${whole.period}`}
+            unit="£1 of every £100 spent"
+            parts={spendStackParts(whole.parts, whole.total)}
+          />
+        </section>
         {burdenSlice ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
@@ -811,35 +801,29 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         ]}
       />
     );
-    body = !bandRanks.length && !coverageRanks.length ? (
+    body = !bandRanks.length && !decileRanks.length ? (
       <EmptyStage label="Not available">
         Household financial wealth is not loaded from the Exchange API right now.
       </EmptyStage>
     ) : (
       <div className={s.stack}>
-        {coverageRanks.length ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Households with formal financial assets – Great Britain – {WAS_ROUND8_LABEL} – %
-            </h3>
-            <RankBars
-              key="buffer-coverage"
-              label="Share of households with formal financial assets"
-              rows={coverageRanks}
-              format={fmtShare1}
-            />
-          </section>
-        ) : null}
         {bandRanks.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Share of households by net financial wealth – Great Britain – {WAS_ROUND8_LABEL} – %
+              Of every 100 households – net financial wealth – Great Britain – {WAS_ROUND8_LABEL}
             </h3>
-            <RankBars
-              key="buffer-bands"
-              label="Share of households by net financial wealth"
-              rows={bandRanks}
-              format={fmtShare1}
+            <SquareStacks
+              key="buffer-stacks"
+              label={`Households by net financial wealth, Great Britain, ${WAS_ROUND8_LABEL}`}
+              head={WAS_ROUND8_LABEL}
+              unit="1 in 100 households"
+              parts={bandRanks.map((b) => ({
+                id: b.id,
+                label: b.label,
+                v: b.v,
+                value: fmtShare1(b.v),
+                readout: [{ label: "Share of households", value: fmtShare1(b.v) }],
+              }))}
             />
           </section>
         ) : null}
@@ -962,8 +946,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     fromOpts.length &&
     (view !== "cost" || costMeasure === "weekly");
   const showCategory =
-    (view === "cost" && categoryChoices.length && (costMeasure === "weekly" || costMeasure === "share")) ||
-    (view === "ledger" && ledgerMeasure === "quintile" && ledgerCategoryOpts.length);
+    view === "cost" && categoryChoices.length && (costMeasure === "weekly" || costMeasure === "share");
 
   return (
     <>
@@ -1005,9 +988,17 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         {showCategory ? (
           <MenuControl
             label="Group"
-            value={view === "ledger" ? activeLedgerCategory : activeCategory}
-            options={view === "ledger" ? ledgerCategoryOpts : categoryChoices}
+            value={activeCategory}
+            options={categoryChoices}
             onChange={(id) => sync({ category: id })}
+          />
+        ) : null}
+        {view === "ledger" && ledgerMeasure === "quintile" ? (
+          <MenuControl
+            label="Income group"
+            value={fifth}
+            options={FIFTH_OPTIONS}
+            onChange={(id) => sync({ fifth: id })}
           />
         ) : null}
         {showFrom ? (
@@ -1035,6 +1026,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
               creditMeasure: "total",
               start: "",
               category: "",
+              fifth: "all",
               series: "",
             })
           }

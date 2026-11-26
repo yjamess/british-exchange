@@ -361,6 +361,46 @@ export function incomeQuintileRanks(
   return { ranks, all, label, periodStart };
 }
 
+/** Income fifths for the Ledger menu, lowest first, then all households. */
+export const FIFTH_OPTIONS: { value: string; label: string }[] = [...QUINTILE_ORDER, "all"].map((b) => ({
+  value: b,
+  label: QUINTILE_LABEL[b] ?? b,
+}));
+
+export function asFifth(raw: string | null): string {
+  return FIFTH_OPTIONS.some((o) => o.value === raw) ? raw! : "all";
+}
+
+/**
+ * One income fifth's weekly spending split into the published groups (1–12 plus other items),
+ * largest first, with the published total. The groups add to the total, so they make a whole.
+ */
+export function spendPartsForBand(
+  rows: Observation[],
+  band: string,
+): { parts: RankRow[]; total: number | null; periodStart: string } | null {
+  const byId = new Map<string, RankRow>();
+  let total: number | null = null;
+  let periodStart = "";
+  for (const r of incomeRows(rows, "weekly_gbp")) {
+    const n = note(r);
+    if (n.band !== band) continue;
+    periodStart = r.period_start;
+    if (n.classification === "total") {
+      total = r.value as number;
+      continue;
+    }
+    if (!(SPEND_GROUPS as readonly string[]).includes(n.classification)) continue;
+    byId.set(n.classification, {
+      id: n.classification,
+      label: groupLabel(n.classification, n.classification_label),
+      v: r.value as number,
+    });
+  }
+  const parts = [...byId.values()].sort((a, b) => b.v - a.v);
+  return parts.length ? { parts, total, periodStart } : null;
+}
+
 export function incomeTotalByQuintile(rows: Observation[]): {
   ranks: RankRow[];
   all: number | null;

@@ -24,8 +24,8 @@ const SHEPD_LAT_MIN = 54;
  * Anchored just off the densest substation clusters so the deck overlay does not bury them.
  */
 const LICENCE_LABELS: Record<"SEPD" | "SHEPD", { label: string; lon: number; lat: number }> = {
-  SEPD: { label: "Southern England · SEPD", lon: 1.1, lat: 50.55 },
-  SHEPD: { label: "North of Scotland · SHEPD", lon: -6.8, lat: 58.55 },
+  SEPD: { label: "Southern England", lon: 1.1, lat: 50.55 },
+  SHEPD: { label: "North of Scotland", lon: -6.8, lat: 58.55 },
 };
 
 type Bounds = [[number, number], [number, number]];
@@ -197,7 +197,6 @@ export function NetworkTopologyMap({
       paint: {
         "line-color": ink.mix(0.4),
         "line-width": 1.1,
-        "line-opacity": 0.95,
       },
     });
     map.addLayer({

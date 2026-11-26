@@ -150,13 +150,82 @@ export function asheSectionChange(rows: AshePayRow[]): number | null {
 /** "repair and installation…" → "Repair and installation…". */
 const sentenceLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
+/** Plain sentence-case industry name: "MANUFACTURING" → "All manufacturing"; drops "Manufacture of". */
+export function asheLabel(r: Pick<AshePayRow, "label" | "classification">): string {
+  if (r.classification === "section") return "All manufacturing";
+  return sentenceLabel(r.label.replace(/^Manufacture of /i, ""));
+}
+
+/** Latest ASHE pay year, from the observations' `period_start`. */
+export function asheYear(rows: Observation[]): number | null {
+  const ys = rows
+    .map((r) => Number(r.period_start.slice(0, 4)))
+    .filter((y) => Number.isFinite(y));
+  return ys.length ? Math.max(...ys) : null;
+}
+
+/**
+ * Index base year: read from the unit ("Index 2023=100"); when the unit only says
+ * "base year = 100", the complete final year whose mean rounds to 100.0.
+ */
+export function indexBaseYear(rows: Observation[], perYear: number): number | null {
+  const m = rows.find((r) => r.unit)?.unit.match(/(\d{4})\s*=\s*100/);
+  if (m) return Number(m[1]);
+  const by = new Map<number, number[]>();
+  for (const r of rows) {
+    if (r.observation_status !== "final" || r.value == null || !Number.isFinite(Number(r.value))) continue;
+    const y = Number(r.period_start.slice(0, 4));
+    by.set(y, [...(by.get(y) ?? []), Number(r.value)]);
+  }
+  const hits = [...by.entries()]
+    .filter(([, vs]) => vs.length >= perYear)
+    .filter(([, vs]) => Math.round((vs.reduce((a, b) => a + b, 0) / vs.length) * 10) === 1000)
+    .map(([y]) => y);
+  return hits.length ? Math.max(...hits) : null;
+}
+
+export type YearMeanRow = { year: number; v: number | null; provisional: boolean };
+
+/**
+ * Year means for a table: from the first year with a final value to the last year with a
+ * full set of published periods. Years that include provisional periods are marked.
+ */
+export function yearMeanRows(rows: Observation[], perYear: number): YearMeanRow[] {
+  const valued = rows.filter((r) => r.value != null && Number.isFinite(Number(r.value)));
+  const firstFinal = valued
+    .filter((r) => r.observation_status === "final")
+    .reduce<number | null>((m, r) => {
+      const y = Number(r.period_start.slice(0, 4));
+      return m == null || y < m ? y : m;
+    }, null);
+  if (firstFinal == null) return [];
+  const by = new Map<number, Observation[]>();
+  for (const r of valued) {
+    const y = Number(r.period_start.slice(0, 4));
+    if (y >= firstFinal) by.set(y, [...(by.get(y) ?? []), r]);
+  }
+  const complete = [...by.entries()].filter(([, rs]) => rs.length >= perYear).map(([y]) => y);
+  if (!complete.length) return [];
+  const last = Math.max(...complete);
+  const out: YearMeanRow[] = [];
+  for (let y = firstFinal; y <= last; y++) {
+    const rs = by.get(y) ?? [];
+    out.push({
+      year: y,
+      v: rs.length >= perYear ? rs.reduce((s, r) => s + Number(r.value), 0) / rs.length : null,
+      provisional: rs.some((r) => r.observation_status !== "final"),
+    });
+  }
+  return out;
+}
+
 /** Division ranks by median pay (section C excluded from the bars). */
 export function asheDivisionRanks(rows: AshePayRow[]): { id: string; label: string; v: number }[] {
   return rows
     .filter((r) => r.classification === "division")
     .map((r) => ({
       id: r.sic,
-      label: sentenceLabel(r.label.replace(/^Manufacture of /i, "").replace(/^MANUFACTURING$/i, "Manufacturing")),
+      label: asheLabel(r),
       v: r.median,
     }))
     .sort((a, b) => b.v - a.v);
@@ -174,7 +243,7 @@ export function asheDivisionChangeRanks(
     .filter((r) => r.classification === "division" && r.annualPctChange != null)
     .map((r) => ({
       id: r.sic,
-      label: sentenceLabel(r.label.replace(/^Manufacture of /i, "")),
+      label: asheLabel(r),
       v: r.annualPctChange!,
     }))
     .sort((a, b) => b.v - a.v);

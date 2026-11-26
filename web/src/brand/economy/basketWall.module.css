@@ -19,7 +19,11 @@
 .tag {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  /* picture / name / price / stepper share the wall's rows, so each part lines up across a row */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  row-gap: 0;
   min-width: 0;
   border: var(--bo-rule);
   background: var(--bo-paper);
@@ -49,6 +53,7 @@
 }
 .name {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--bo-t-small);
   line-height: 1.25;
 }
@@ -58,11 +63,13 @@
 
 .band {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: var(--bo-s1) var(--bo-s3);
   padding: var(--bo-s3);
   border-top: var(--bo-rule);
+  /* the price is sized by the tag (a container on the tag itself would switch off its subgrid) */
+  container-type: inline-size;
   transition: background var(--bo-fast) var(--bo-ease), color var(--bo-fast) var(--bo-ease);
 }
 .tag[data-in="true"] .band {
@@ -73,8 +80,10 @@
   margin: 0;
 }
 .now {
-  font-size: var(--bo-t-d2);
+  /* sized by the tag, not the window, so £886.70 still fits beside its change */
+  font-size: min(var(--bo-t-d2), 17cqi);
   line-height: 1;
+  white-space: nowrap;
 }
 .change {
   font-size: var(--bo-t-small);
@@ -149,9 +158,6 @@
   .wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--bo-s3);
-  }
-  .now {
-    font-size: var(--bo-t-d3);
   }
   .till {
     grid-template-columns: repeat(2, minmax(0, 1fr));

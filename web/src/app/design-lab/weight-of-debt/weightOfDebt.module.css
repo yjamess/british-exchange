@@ -1,0 +1,246 @@
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--bo-s7) var(--bo-s5) var(--bo-s9);
+  color: var(--bo-text);
+  background: var(--bo-paper);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bo-s3) var(--bo-s5);
+  font-size: var(--bo-t-note);
+}
+.nav a {
+  color: var(--bo-ink);
+  text-underline-offset: 3px;
+}
+
+.header {
+  padding: var(--bo-s7) 0 var(--bo-s5);
+  max-width: 62ch;
+}
+.eyebrow {
+  margin: 0;
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-label);
+  letter-spacing: var(--bo-track-label);
+  text-transform: uppercase;
+  color: var(--bo-ink);
+}
+.header h1 {
+  margin: var(--bo-s3) 0;
+  font-family: var(--bo-f-head);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--bo-ink);
+}
+.header p {
+  margin: 0;
+  font-size: var(--bo-t-body);
+}
+
+.panel {
+  border-top: 1px solid var(--bo-ink);
+  padding-top: var(--bo-s4);
+}
+.stageTitle {
+  margin: 0 0 var(--bo-s4);
+  font-family: var(--bo-f-body);
+  font-size: var(--bo-t-ui);
+  font-weight: 500;
+  color: var(--bo-ink);
+}
+
+.readouts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bo-s4) var(--bo-s7);
+}
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bo-s1);
+}
+.big {
+  font-size: var(--bo-t-stat);
+  line-height: 1;
+  color: var(--bo-ink);
+}
+.small {
+  font-size: var(--bo-t-fig-s);
+  color: var(--bo-ink);
+}
+.note {
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  color: var(--bo-ink);
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bo-s2);
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-label);
+  letter-spacing: var(--bo-track-label);
+  text-transform: uppercase;
+  color: var(--bo-ink);
+}
+.key i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--bo-ink);
+}
+.key i[data-print="solid"] {
+  background: var(--bo-ink);
+}
+.key i[data-print="hatch"] {
+  background-color: var(--bo-paper);
+  background-image: repeating-linear-gradient(-45deg, var(--bo-ink) 0 1px, var(--bo-paper) 1px 3px);
+}
+
+/* ---- The scale ---- */
+.scale {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: var(--bo-s5) auto 0;
+  overflow: hidden;
+}
+
+.sq {
+  transform-box: view-box;
+  stroke: var(--bo-ink);
+  stroke-width: 0.8;
+}
+.solid {
+  fill: var(--bo-ink);
+}
+.hatch {
+  fill: var(--hatch);
+}
+/* Falling: gravity (ease-in). Lifting: measured brand ease, a touch quicker. */
+.landed {
+  transition: transform 560ms cubic-bezier(0.55, 0, 1, 0.45);
+}
+.aloft {
+  transition: transform 420ms var(--bo-ease);
+}
+
+.patPaper {
+  fill: var(--bo-paper);
+}
+.patLine {
+  stroke: var(--bo-ink);
+  stroke-width: 1;
+}
+
+.sinker {
+  transform-box: view-box;
+  transition: transform var(--bo-slow) var(--bo-ease) 240ms;
+}
+.platform,
+.stem,
+.housing,
+.feet {
+  fill: var(--bo-paper);
+  stroke: var(--bo-ink);
+  stroke-width: 1.2;
+}
+.feet {
+  fill: var(--bo-ink);
+}
+.window {
+  fill: var(--bo-paper);
+  stroke: var(--bo-ink);
+  stroke-width: 1;
+}
+.tape {
+  transform-box: view-box;
+  transition: transform var(--bo-slow) var(--bo-ease) 240ms;
+}
+.tick {
+  stroke: var(--bo-ink);
+  stroke-width: 1;
+}
+.tapeLabel {
+  font-family: var(--bo-f-data);
+  font-size: 10px;
+  fill: var(--bo-ink);
+}
+/* The reading point is the one live mark: Signal. */
+.hair {
+  stroke: var(--bo-signal);
+  stroke-width: 1.5;
+}
+
+/* ---- Controls ---- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bo-s4) var(--bo-s5);
+  margin-top: var(--bo-s5);
+}
+.play {
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-label);
+  letter-spacing: var(--bo-track-label);
+  text-transform: uppercase;
+  color: var(--bo-paper);
+  background: var(--bo-ink);
+  border: 1px solid var(--bo-ink);
+  border-radius: 0;
+  padding: var(--bo-s2) var(--bo-s4);
+  cursor: pointer;
+}
+.play[aria-pressed="true"] {
+  color: var(--bo-ink);
+  background: var(--bo-paper);
+}
+.play:focus-visible {
+  outline: 2px solid var(--bo-signal);
+  outline-offset: 2px;
+}
+.slider {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bo-s1);
+}
+.slider input {
+  width: 100%;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  color: var(--bo-ink);
+}
+.year {
+  font-size: var(--bo-t-fig);
+  color: var(--bo-ink);
+  min-width: 4ch;
+}
+
+.source {
+  margin: var(--bo-s5) 0 0;
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  color: var(--bo-text);
+  max-width: 90ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landed,
+  .aloft,
+  .sinker,
+  .tape {
+    transition: none;
+  }
+}

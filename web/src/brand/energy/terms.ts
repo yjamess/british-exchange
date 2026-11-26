@@ -5,33 +5,33 @@
  */
 export const ENERGY_TERMS: Record<string, Record<string, string[]>> = {
   generation: {
-    current: ["twh", "ccgt", "chp"],
+    current: ["twh"],
     compare: ["twh", "percentage-point"],
-    capacity: ["installed-capacity", "gw", "load-factor"],
+    capacity: ["installed-capacity", "gw", "pumped-storage"],
     atlas: ["installed-capacity", "mw", "pumped-storage"],
-    year: ["twh", "ccgt", "pumped-storage"],
-    data: ["twh", "installed-capacity", "load-factor"],
+    year: ["twh", "mw"],
+    data: ["twh"],
   },
   consumption: {
     metabolism: ["final-consumption", "mtoe", "primary-energy"],
     appetite: ["primary-energy", "final-consumption", "mtoe"],
     "end-use": ["final-consumption", "mtoe"],
     geography: ["energy-intensity", "mtoe", "final-consumption"],
-    useful: ["useful-energy", "final-consumption", "mtoe"],
+    useful: ["useful-energy", "final-consumption", "mtoe", "ktoe"],
     data: ["primary-energy", "final-consumption", "mtoe"],
   },
   prices: {
     bill: ["kwh", "unit-rate", "standing-charge"],
     regions: ["energy-price-cap", "unit-rate", "standing-charge"],
     afford: ["kwh", "economy-7", "gross-pay"],
-    shock: ["kwh", "nominal", "economy-7"],
+    shock: ["kwh", "nominal"],
     wholesale: ["kwh", "nominal"],
     data: ["kwh", "unit-rate", "standing-charge"],
   },
   fossil: {
     northsea: ["ukcs", "bcm", "ngl"],
     extraction: ["bcm", "ngl", "mtoe"],
-    gap: ["net-imports", "primary-energy", "mtoe"],
+    gap: ["primary-energy", "mtoe"],
     reserves: ["proven-reserves", "probable-reserves", "bcm"],
     data: ["ukcs", "bcm", "proven-reserves"],
   },
@@ -47,18 +47,18 @@ export const ENERGY_TERMS: Record<string, Record<string, string[]>> = {
     guide: ["installed-capacity", "load-factor", "twh"],
     capacity: ["installed-capacity", "gw", "twh"],
     pipeline: ["repd", "planning-pipeline", "mw"],
-    buildout: ["installed-capacity", "load-factor", "gw"],
+    buildout: ["installed-capacity", "gw"],
     data: ["repd", "installed-capacity", "load-factor"],
   },
   networks: {
     queue: ["tec", "connection-queue", "mw"],
-    grid: ["dno", "kw", "mw"],
+    grid: ["dno", "mw"],
     data: ["tec", "connection-queue", "dno"],
   },
   manufacturing: {
     anatomy: ["sic", "iop", "gva"],
     "output-jobs": ["iop", "workforce-jobs", "gva"],
-    places: ["bres", "sic", "median"],
+    places: ["bres"],
     data: ["sic", "iop", "bres"],
   },
   "industrial-work": {
@@ -68,8 +68,8 @@ export const ENERGY_TERMS: Record<string, Record<string, string[]>> = {
     data: ["workforce-jobs", "ashe", "productivity"],
   },
   policy: {
-    ledger: ["cfd", "net-zero"],
-    promise: ["net-zero", "installed-capacity", "cfd"],
+    ledger: [],
+    promise: ["net-zero", "installed-capacity"],
   },
 };
 

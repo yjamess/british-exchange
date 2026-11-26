@@ -50,6 +50,22 @@ export const INTERCONNECTOR_CORRIDORS = [
 ] as const;
 export type InterconnectorCorridor = (typeof INTERCONNECTOR_CORRIDORS)[number];
 
+/** Reading labels for corridor ids: en dash, places spelled out ("Ireland–Northern Ireland"). */
+const CORRIDOR_LABEL: Record<InterconnectorCorridor, string> = {
+  "UK-total": "UK total",
+  "France-UK": "France–UK",
+  "Netherlands-UK": "Netherlands–UK",
+  "Belgium-UK": "Belgium–UK",
+  "Norway-UK": "Norway–UK",
+  "Denmark-UK": "Denmark–UK",
+  "Ireland-NI": "Ireland–Northern Ireland",
+  "Ireland-Wales": "Ireland–Wales",
+};
+
+export function corridorLabel(corridor: string): string {
+  return CORRIDOR_LABEL[corridor as InterconnectorCorridor] ?? corridor.replace(/-/g, "–");
+}
+
 export const INTERCONNECTOR_FLOWS = ["Imports", "Exports", "Net imports"] as const;
 export type InterconnectorFlow = (typeof INTERCONNECTOR_FLOWS)[number];
 
@@ -252,17 +268,11 @@ export function fmtKtoe(v: number): string {
 }
 
 export function fmtGWh(v: number): string {
-  const abs = Math.abs(v);
-  if (abs >= 1000) {
-    const twh = abs / 1000;
-    const body =
-      twh >= 10
-        ? twh.toLocaleString("en-GB", { maximumFractionDigits: 1 })
-        : twh.toLocaleString("en-GB", { maximumFractionDigits: 2 });
-    return v < 0 ? `−${body} TWh` : `${body} TWh`;
-  }
-  const body = abs.toLocaleString("en-GB", { maximumFractionDigits: 0 });
-  return v < 0 ? `−${body} GWh` : `${body} GWh`;
+  // Published in GWh; always shown in TWh so the value and every unit label agree.
+  const twh = Math.abs(v) / 1000;
+  const digits = twh >= 10 ? 1 : twh >= 0.1 ? 2 : 3;
+  const body = twh.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return v < 0 ? `−${body} TWh` : `${body} TWh`;
 }
 
 export function fmtMw(v: number): string {
@@ -292,7 +302,8 @@ export function interconnectorBuiltCapacityRanks(
         : null;
     out.push({
       id: slugLabel(label),
-      label,
+      // Register circuit tags ("(interconnector CCT)") are not part of the cable's name.
+      label: label.replace(/\s*\(interconnector CCT\)\s*/i, "").trim() || label,
       value: Number(r.value),
       exportMw,
       site: n.connection_site?.trim() || null,

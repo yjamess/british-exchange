@@ -276,10 +276,12 @@
 /* ——— Promise verdict (open panel via DecisionLedger renderPanel) ——— */
 
 .verdict {
+  /* Reading measure — do not stretch a short pledge across the full slab. */
   padding: 0 1.15rem 1.35rem;
   display: grid;
-  gap: 1.15rem;
+  gap: 1rem;
   min-width: 0;
+  max-width: 42rem;
 }
 
 .verdictQuote {
@@ -287,7 +289,7 @@
   padding: 0;
   border: 0;
   width: 100%;
-  max-width: none;
+  max-width: 40rem;
   min-width: 0;
 }
 
@@ -295,11 +297,10 @@
   margin: 0;
   font-family: var(--bo-f-head);
   font-weight: 400;
-  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
-  line-height: 1.25;
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  line-height: 1.28;
   letter-spacing: -0.015em;
   color: var(--bo-electric);
-  /* Fill the open slab edge to edge — no pretty/balance narrowing the measure. */
   text-wrap: wrap;
   overflow-wrap: break-word;
   hanging-punctuation: first last;
@@ -328,7 +329,13 @@
 }
 
 .verdictGrid[data-cols="1"] {
+  /* One Promised cell must not span the whole slab. */
   grid-template-columns: minmax(0, 1fr);
+  max-width: 18rem;
+}
+
+.verdict .dossierInstrument {
+  max-width: 42rem;
 }
 
 .verdictCell {

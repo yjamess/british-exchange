@@ -3,7 +3,7 @@
 /**
  * Energy Domain 05 — Energy Imports & Security.
  * Flagship Study D: The lifelines map = country choropleth (Oil/Gas) + measured ranks
- * (no invented routes). LNG stays RankBars until terminal coordinates are pinned.
+ * (no invented routes). LNG: one line per terminal over time (four terminals, two at Milford Haven — a map would not read).
  * Supporting: Resilience Test – Shock and response – Britain's connectors – Gross trade.
  * Net ≠ gross. GWh ≠ ktoe ≠ thousand tonnes. Never one fabricated security score.
  * Dependency Dial retired. Gross trade is the home for ktoe imports/exports.
@@ -16,10 +16,10 @@ import { useEnergyNavigation } from "./navigation";
 import { WorldChoropleth } from "../map";
 import { Busbar } from "../instrument/Busbar";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
+import { toT } from "../data";
 import { DecisionLedger, type LedgerEvent } from "../policy";
 import {
   ChartTableControl,
-  CompareRowsSurface,
   ControlRow,
   EmptyStage,
   ExplorerHead,
@@ -40,13 +40,16 @@ import {
   EnergyStageFollow,
 } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import type { Observation } from "@/lib/api";
+import { energySource, prov, signed, spanLabel } from "./source";
 import { viewReset } from "./reset";
 import { ImportsData } from "./ImportsData";
 import { IMPORTS_VIEWS } from "./views";
 import {
   BASES,
   GAS_MODES,
+  corridorLabel,
+  noteMap,
   GAS_TRADE_BY_PARTNER_ID,
   IMPORT_DEPENDENCY_ID,
   IMPORTS_EXPORTS_ID,
@@ -59,7 +62,6 @@ import {
   OIL_IMPORTS_BY_COUNTRY_ID,
   dependencySeries,
   gasStorageSeries,
-  dependencyValueInYear,
   flowsForFuel,
   fmtDependencyPct,
   fmtGWh,
@@ -76,10 +78,10 @@ import {
   lifelineYears,
   lngTerminalRanks,
   lngTerminalSeries,
+  slugLabel,
   oilPartnerRanks,
   oilPartnerSeries,
   ratioSeries,
-  ratioValueInYear,
   tradeAnnualSum,
   tradeGrossSeries,
   yearsOf,
@@ -105,7 +107,26 @@ import {
 import s from "./generation.module.css";
 
 /** One unit per cable panel: TWh, two decimals (a small corridor reads 0.44 TWh, not 441 GWh). */
-const fmtTWhFixed = (gwh: number) => `${gwh < 0 ? "−" : ""}${(Math.abs(gwh) / 1000).toFixed(2)} TWh`;
+const fmtTWhFixed = (gwh: number) => `${signed(gwh / 1000, 2)} TWh`;
+/** Whole ktoe with a true minus – the Trade stage unit. */
+const fmtKtoeWhole = (v: number) => `${signed(v, 0)} ktoe`;
+/** Quarter start t → "Q2 2026". */
+const fmtQuarter = (t: number) => {
+  const yr = Math.floor(t + 1e-6);
+  return `Q${Math.round((t - yr) * 4) + 1} ${yr}`;
+};
+/** Menu labels for how gas arrives; section titles reuse them. */
+const GAS_MODE_LABEL: Record<GasMode, string> = {
+  Pipeline: "Pipeline",
+  LNG: "By ship",
+  Combined: "Pipeline and ship",
+};
+/** Event readings carry publisher table codes; strip them for plain Notes. */
+const plainReading = (text: string) =>
+  text
+    .replace(/\b(?:Quarterly\s+)?ET\s*\d+(?:\.\d+)?\s*/g, "Quarterly ")
+    .replace(/Quarterly Quarterly /g, "Quarterly ")
+    .replace(/\bGWh\b/g, "TWh");
 /** ISO date → "5 November 2026". */
 const fmtDay = (iso: string | null | undefined) =>
   iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
@@ -118,7 +139,7 @@ function shockToLedgerEvent(event: ShockEvent): LedgerEvent {
     title: event.title,
     typeLabel: SHOCK_KIND_LABEL[event.kind],
     summary: event.summary,
-    extent: `${event.jurisdiction}. ${event.alternate_reading.replace(/\b(?:Quarterly\s+)?ET\s*\d+(?:\.\d+)?\s*/g, "Quarterly ").replace(/Quarterly Quarterly /g, "Quarterly ")}`,
+    extent: `${event.jurisdiction}. ${plainReading(event.alternate_reading)}`,
     citation: primary?.label ?? event.title,
     markLabel: event.mark_label,
     markValue: formatMarkDate(event.mark_date),
@@ -190,13 +211,16 @@ export function ImportsCanvas({
   const { sync: writeUrl } = useEnergyNavigation("imports");
   const events = shockEvents.events;
   const shockRetrieved = shockEvents.retrieved_at;
-  const depRows = pack.dependency?.observations ?? [];
+  const depRows = useMemo(() => pack.dependency?.observations ?? [], [pack.dependency?.observations]);
   const tradeRows = pack.trade?.observations ?? [];
-  const icRows = pack.interconnectors?.observations ?? [];
-  const icCapRows = pack.interconnectorCapacity?.observations ?? [];
-  const oilRows = pack.oilPartners?.observations ?? [];
-  const gasRows = pack.gasPartners?.observations ?? [];
-  const lngRows = pack.lngTerminals?.observations ?? [];
+  const icRows = useMemo(() => pack.interconnectors?.observations ?? [], [pack.interconnectors?.observations]);
+  const icCapRows = useMemo(
+    () => pack.interconnectorCapacity?.observations ?? [],
+    [pack.interconnectorCapacity?.observations],
+  );
+  const oilRows = useMemo(() => pack.oilPartners?.observations ?? [], [pack.oilPartners?.observations]);
+  const gasRows = useMemo(() => pack.gasPartners?.observations ?? [], [pack.gasPartners?.observations]);
+  const lngRows = useMemo(() => pack.lngTerminals?.observations ?? [], [pack.lngTerminals?.observations]);
   const fossilRows = pack.fossilDependency?.observations ?? [];
   const lowCarbonRows = pack.lowCarbonShare?.observations ?? [];
   const gasStorageRows = pack.gasStorage?.observations ?? [];
@@ -354,9 +378,35 @@ export function ImportsCanvas({
           : view === "trade" ? tradeYears : [];
   const y = clampYear(year, yearPool, latest);
 
+  // "By ship" only where DESNZ publishes LNG partner rows for this year and direction.
+  const shipAvailable = useMemo(
+    () =>
+      gasRows.some((r) => {
+        if (r.value == null || !r.period_start.startsWith(String(y))) return false;
+        const n = noteMap(r.notes ?? "");
+        return n.kind === "partner" && n.mode === "LNG" && n.flow === flow;
+      }),
+    [gasRows, y, flow],
+  );
+  const gasMode: GasMode = mode === "LNG" && !shipAvailable ? "Combined" : mode;
+
   const oilRank = useMemo(() => oilPartnerRanks(oilRows, y), [oilRows, y]);
-  const gasRank = useMemo(() => gasPartnerRanks(gasRows, y, flow, mode), [gasRows, y, flow, mode]);
+  const gasRank = useMemo(() => gasPartnerRanks(gasRows, y, flow, gasMode), [gasRows, y, flow, gasMode]);
   const lngRank = useMemo(() => lngTerminalRanks(lngRows, y), [lngRows, y]);
+  /** One line per named terminal, 2000 onward — which terminals carry Britain's LNG, and how that shifted. */
+  const lngTerminalLines = useMemo(() => {
+    const names = new Set<string>();
+    for (const r of lngRows) {
+      const n = r.notes ?? "";
+      if (!/kind=terminal/.test(n)) continue;
+      const m = /terminal=([^;]+)/.exec(n);
+      if (m) names.add(m[1]!.trim());
+    }
+    return [...names]
+      .map((name) => lngTerminalSeries(lngRows, slugLabel(name)))
+      .filter((sr): sr is NonNullable<typeof sr> => sr != null && sr.points.length > 0)
+      .sort((a, b) => (b.points.at(-1)?.v ?? 0) - (a.points.at(-1)?.v ?? 0));
+  }, [lngRows]);
 
   const rankList =
     fuel === "oil" ? oilRank.partners : fuel === "gas" ? gasRank.partners : lngRank.terminals;
@@ -372,9 +422,9 @@ export function ImportsCanvas({
 
   const history = useMemo(() => {
     if (fuel === "oil") return oilPartnerSeries(oilRows, activePartner || "total");
-    if (fuel === "gas") return gasPartnerSeries(gasRows, activePartner || "total", flow, mode);
+    if (fuel === "gas") return gasPartnerSeries(gasRows, activePartner || "total", flow, gasMode);
     return lngTerminalSeries(lngRows, activePartner || "total");
-  }, [fuel, oilRows, gasRows, lngRows, activePartner, flow, mode]);
+  }, [fuel, oilRows, gasRows, lngRows, activePartner, flow, gasMode]);
 
   const valuedRanks = rankList.filter((r) => r.value !== 0 || fuel === "lng");
   const topRanks = valuedRanks.slice(0, LIFELINE_RANK_TOP);
@@ -409,7 +459,6 @@ export function ImportsCanvas({
     return m;
   }, [mapRows]);
 
-  const depY = dependencyValueInYear(depRows, y, "annual");
   const importsY = tradeAnnualSum(tradeRows, "Imports", y);
   const exportsY = tradeAnnualSum(tradeRows, "Exports", y);
   const icUkNet = interconnectorYearSum(icRows, y, "UK-total", icFlow);
@@ -445,8 +494,6 @@ export function ImportsCanvas({
   const lifelinesReady =
     (fuel === "oil" && oilReady) || (fuel === "gas" && gasReady) || (fuel === "lng" && lngReady);
 
-  const fossilY = ratioValueInYear(fossilRows, y, "annual");
-  const lowCarbonY = ratioValueInYear(lowCarbonRows, y, "annual");
   const fossilSeries = ratioSeries(fossilRows, basis, "fossil", "Fossil fuel dependency");
   const lowCarbonSeries = ratioSeries(lowCarbonRows, basis, "low-carbon", "Low carbon share");
   const resilienceLines = [
@@ -461,7 +508,8 @@ export function ImportsCanvas({
     const chart = shockEvent.chart;
     if (chart.kind === "interconnector") {
       const series = interconnectorSeries(icRows, chart.corridor, chart.flow);
-      return series.points.length ? [series] : [];
+      const label = `${corridorLabel(chart.corridor)} – ${chart.flow.toLowerCase()}`;
+      return series.points.length ? [{ ...series, label }] : [];
     }
     if (chart.kind === "gas-partners") {
       return chart.partners
@@ -484,13 +532,13 @@ export function ImportsCanvas({
     shockEvent?.chart.kind === "interconnector" ? ("quarterly" as const) : ("annual" as const);
   const shockUnitNote =
     shockEvent?.chart.kind === "interconnector"
-      ? "Electricity – GWh"
+      ? "Electricity – TWh"
       : shockEvent?.chart.kind === "gas-partners"
-        ? "Gas – GWh"
+        ? "Gas – TWh"
         : shockEvent?.chart.kind === "oil-partner"
           ? "Oil – thousand tonnes"
           : shockEvent?.chart.kind === "lng-total"
-            ? "LNG – GWh"
+            ? "LNG – TWh"
             : "Share of UK energy from abroad";
   const shockFmt =
     shockEvent?.chart.kind === "interconnector" ||
@@ -501,6 +549,39 @@ export function ImportsCanvas({
         ? (v: number) => fmtLifeline("oil", v)
         : fmtDependencyPct;
   const shockReady = shockSeries.length > 0;
+
+  /** Resilience strip follows Period: the chosen year, or the latest published quarter. */
+  const resilienceFigure = (rows: Observation[], name: string, note: string): ExplorerFigure => {
+    if (basis === "quarterly") {
+      const pt = ratioSeries(rows, "quarterly", name, name).points.at(-1);
+      return {
+        label: pt ? `${fmtQuarter(pt.t)} ${name}` : name,
+        value: pt ? fmtDependencyPct(pt.v) : "—",
+        note: pt ? `Latest quarter available${prov(pt)}` : note,
+      };
+    }
+    const pt = ratioSeries(rows, "annual", name, name).points.find((p) => p.t === y);
+    return {
+      label: `${y} ${name}`,
+      value: pt ? fmtDependencyPct(pt.v) : "—",
+      note: `${pt && pt.v < 0 && name === "import dependency" ? "Below zero – Britain exported more than it imported" : note}${prov(pt)}`,
+    };
+  };
+  const partYear = (sum: { quarters: number } | null) =>
+    sum && sum.quarters < 4 ? `${sum.quarters} of 4 quarters so far` : null;
+  const tradeBalance =
+    importsY != null && exportsY != null ? importsY.value - Math.abs(exportsY.value) : null;
+  const shockChartLabel = !shockEvent
+    ? ""
+    : shockEvent.chart.kind === "interconnector"
+      ? corridorLabel(shockEvent.chart.corridor)
+      : shockEvent.chart.kind === "gas-partners" || shockEvent.chart.kind === "oil-partner"
+        ? shockSeries.length
+          ? shockSeries.map((sr) => sr.label).join(" and ")
+          : "—"
+        : shockEvent.chart.kind === "lng-total"
+          ? "Total LNG"
+          : "Import dependency";
 
   const figures: ExplorerFigure[] =
     view === "shock"
@@ -513,16 +594,7 @@ export function ImportsCanvas({
             },
             {
               label: "Chart shows",
-              value:
-                shockEvent.chart.kind === "interconnector"
-                  ? shockEvent.chart.corridor
-                  : shockEvent.chart.kind === "gas-partners"
-                    ? shockEvent.chart.partners.map((p) => p.toUpperCase()).join(" – ")
-                    : shockEvent.chart.kind === "oil-partner"
-                      ? shockEvent.chart.partner
-                      : shockEvent.chart.kind === "lng-total"
-                        ? "Total LNG"
-                        : "Import dependency",
+              value: shockChartLabel,
               note: shockUnitNote,
             },
             {
@@ -550,21 +622,9 @@ export function ImportsCanvas({
           ]
       : view === "resilience"
       ? [
-          {
-            label: `${y} import dependency`,
-            value: depY != null ? fmtDependencyPct(depY) : "—",
-            note: depY != null && depY < 0 ? "Below zero – Britain exported more than it imported" : "Share of UK energy from abroad",
-          },
-          {
-            label: `${y} fossil fuel dependency`,
-            value: fossilY != null ? fmtDependencyPct(fossilY) : "—",
-            note: "Share of UK energy from coal, oil and gas",
-          },
-          {
-            label: `${y} low carbon share`,
-            value: lowCarbonY != null ? fmtDependencyPct(lowCarbonY) : "—",
-            note: "Of total energy consumption",
-          },
+          resilienceFigure(depRows, "import dependency", "Share of UK energy from abroad"),
+          resilienceFigure(fossilRows, "fossil fuel dependency", "Share of UK energy from coal, oil and gas"),
+          resilienceFigure(lowCarbonRows, "low carbon share", "Of total energy consumption"),
         ]
       : view === "lifelines"
       ? [
@@ -589,18 +649,20 @@ export function ImportsCanvas({
             note:
               fuel === "oil"
                 ? "Thousand tonnes"
-                : fuel === "lng"
-                  ? "GWh"
-                  : "GWh",
+                : "TWh",
           },
           {
             label: fuel === "lng" ? "Terminals" : "Partners shown",
-            value: netOnly
+            value: fuel === "lng"
+              ? String(valuedRanks.filter((r) => r.value !== 0).length)
+              : netOnly
               ? "UK total"
               : listMode === "all"
                 ? String(valuedRanks.length)
                 : String(Math.min(LIFELINE_RANK_TOP, valuedRanks.length)),
-            note: netOnly
+            note: fuel === "lng"
+              ? `Receiving liquefied gas in ${y}`
+              : netOnly
               ? "Net is aggregate only"
               : listMode === "all"
                 ? `All ${valuedRanks.length} ranked`
@@ -613,31 +675,24 @@ export function ImportsCanvas({
         ? [
             {
               label: `${y} imports`,
-              value: importsY != null ? `${(importsY.value / 1000).toFixed(1)} Mtoe` : "—",
-              note: importsY
-                ? importsY.quarters < 4
-                  ? `${importsY.quarters} of 4 quarters so far`
-                  : "Energy coming into the UK"
-                : "Million tonnes of oil equivalent",
+              value: importsY != null ? fmtKtoeWhole(importsY.value) : "—",
+              note: partYear(importsY) ?? `Energy coming into the UK${prov(importsY)}`,
             },
             {
               label: `${y} exports`,
-              value: exportsY != null ? `${(Math.abs(exportsY.value) / 1000).toFixed(1)} Mtoe` : "—",
-              note: "Energy leaving the UK",
+              value: exportsY != null ? fmtKtoeWhole(Math.abs(exportsY.value)) : "—",
+              note: partYear(exportsY) ?? `Energy leaving the UK${prov(exportsY)}`,
             },
             {
               label: `${y} balance`,
-              value:
-                importsY != null && exportsY != null
-                  ? `${((importsY.value - Math.abs(exportsY.value)) / 1000).toFixed(1)} Mtoe`
-                  : "—",
-              note: "Imports minus exports – same year",
+              value: tradeBalance != null ? fmtKtoeWhole(tradeBalance) : "—",
+              note: `Imports minus exports${partYear(importsY) ?? partYear(exportsY) ? ` – ${partYear(importsY) ?? partYear(exportsY)}` : ""}`,
             },
           ]
         : [
             {
               label: `${y} UK – ${icFlow.toLowerCase()}`,
-              value: icUkNet != null ? fmtGWh(icUkNet.value) : "—",
+              value: icUkNet != null ? fmtTWhFixed(icUkNet.value) : "—",
               note: icUkNet
                 ? icUkNet.quarters < 4 ? `${icUkNet.quarters} of 4 quarters so far` : "Electricity through undersea cables"
                 : "Electricity corridors only",
@@ -651,8 +706,10 @@ export function ImportsCanvas({
             },
             {
               label: "Top corridor",
-              value: icTable[0] ? icTable[0].corridor : "—",
-              note: icTable[0] ? fmtGWh(icTable[0].value) : "By absolute flow this year",
+              value: icTable[0] ? corridorLabel(icTable[0].corridor) : "—",
+              note: icTable[0]
+                ? `${fmtTWhFixed(icTable[0].value)}${icTable[0].quarters < 4 ? " – part year" : ""}`
+                : "By absolute flow this year",
             },
           ];
 
@@ -678,28 +735,54 @@ export function ImportsCanvas({
             ? ENERGY_SOURCE.importsConnectors
             : view === "trade"
               ? ENERGY_SOURCE.importsTrade
-              : ENERGY_SOURCE.importsResilience;
+              : ENERGY_SOURCE.importsDependency;
+
+  const withSpan = (lead: string, span: string | null) => (span ? `${lead} ${span}` : null);
+  const storageSpan = spanLabel(storageLines.flatMap((sr) => sr.points));
+  const footPeriod =
+    view === "lifelines"
+      ? withSpan("Annual", spanLabel(lineYears))
+      : view === "resilience"
+        ? [
+            withSpan(basis === "quarterly" ? "Quarterly" : "Annual", spanLabel(resilienceLines.flatMap((sr) => sr.points))),
+            gasStorageReady ? withSpan("gas storage annual", storageSpan) : null,
+          ]
+            .filter(Boolean)
+            .join(", ") || null
+        : view === "shock"
+          ? shockEvent
+            ? fmtDay(shockEvent.mark_date)
+            : withSpan("Events", spanLabel(events.map(shockMarkYear)))
+          : view === "connectors"
+            ? [withSpan("Quarterly", spanLabel(icYears)), icCapPin ? `capacity as of ${fmtDay(icCapPin)}` : null]
+                .filter(Boolean)
+                .join(", ") || null
+            : view === "trade"
+              ? withSpan("Quarterly", spanLabel(tradeYears))
+              : withSpan("Annual and quarterly", spanLabel([...depYears, ...tradeYears]));
 
   const footDefinition =
     view === "lifelines"
       ? [
-          "Countries are shaded by how much oil or gas the UK took from them that year. The map shows where fuel came from, not shipping routes.",
+          fuel === "lng"
+            ? "Each line is one UK terminal: how much liquefied gas it received each year. It shows where ships landed, not where the gas came from."
+            : "Countries are shaded by how much oil or gas the UK took from them that year. The map shows where fuel came from, not shipping routes.",
           fuel === "oil"
             ? "Oil: imports by country of origin, in thousand tonnes (DESNZ, Digest of UK Energy Statistics)."
             : fuel === "lng"
-              ? "LNG: liquefied gas arriving by ship, by UK terminal, in GWh (DESNZ, Digest of UK Energy Statistics)."
-              : "Gas: imports and exports by country, by pipeline or as LNG by ship, in GWh (DESNZ, Digest of UK Energy Statistics).",
+              ? "LNG: liquefied gas arriving by ship, by UK terminal, in TWh (DESNZ, Digest of UK Energy Statistics)."
+              : "Gas: imports and exports by country, by pipeline or as LNG by ship, in TWh (DESNZ, Digest of UK Energy Statistics).",
         ]
       : view === "resilience"
         ? [
             "Import dependency: the share of UK energy that came from abroad. Below zero means Britain exported more energy than it imported.",
             "Fossil fuel dependency: the share of UK energy from coal, oil and gas. Low carbon share: the share from nuclear and renewables.",
-            "Gas in storage and storage capacity are shown separately, in GWh. Totals for all fuels imported and exported are on Imports and exports (ktoe). None of these are combined into a single security score.",
+            "Gas in storage and storage capacity are shown separately, in TWh. Totals for all fuels imported and exported are on Trade (ktoe). None of these are combined into a single security score.",
           ]
         : view === "shock"
           ? [
               "Each event has a date, a short account and its sources, with a chart of the fuel flow it affected.",
-              shockEvent?.alternate_reading ??
+              shockEvent ? plainReading(shockEvent.alternate_reading) :
                 "The chart is context for the dated event — not proof that the event caused the movement.",
             ]
           : view === "trade"
@@ -709,11 +792,11 @@ export function ImportsCanvas({
               ]
             : view === "connectors"
               ? [
-                  "Electricity flowing through the undersea cables that link Britain to other countries, by country, in GWh. DESNZ, Energy Trends.",
+                  "Electricity flowing through the undersea cables that link Britain to other countries, by country, in TWh. DESNZ, Energy Trends.",
                   "Cable capacity is how much electricity each cable can carry into Britain at once, in MW, from the National Energy System Operator register. It is not how much flowed.",
                 ]
               : [
-                  "Tables of the figures used in this section.",
+                  "Tables of the figures used in this section. Exports are shown as positive amounts leaving the UK; DESNZ publishes them as negative numbers.",
                   "Country, cable and ratio charts are on the other tabs.",
                 ];
 
@@ -729,28 +812,30 @@ export function ImportsCanvas({
         ? [
             "All three shares are as published by DESNZ (Energy Trends), shown as percentages.",
             "From 2016 the gas in storage includes LNG held at terminals, so figures before and after 2016 are not directly comparable.",
-            "Gas on this page is in GWh (as published for storage). Oil and gas production elsewhere on Energy may use tonnes or cubic metres — the units stay labelled on each chart.",
+            "Gas on this page is shown in TWh (published in GWh). Oil and gas production elsewhere on Energy may use tonnes or cubic metres — the units stay labelled on each chart.",
           ]
         : view === "shock"
           ? [
               "Event dates and wording come from the sources listed with each event. The line on the chart marks the year of the event.",
               "Each chart keeps its own unit as published.",
-              `Events chosen by British Exchange; sources checked ${shockRetrieved}.`,
+              `Events chosen by British Exchange; sources checked ${fmtDay(shockRetrieved)}.`,
             ]
           : view === "trade"
             ? [
                 "Quarterly figures as published. Yearly figures add up the quarters in that year; a year with fewer than four quarters is marked.",
-                "These are totals in each direction, not the difference between them. Imports by country are on The lifelines map.",
+                "These are totals in each direction, not the difference between them. Imports by country are on Lifelines.",
               ]
             : view === "connectors"
               ? [
                   "Yearly figures add up the quarters in that year; a year with fewer than four quarters is marked as part year.",
-                  "Bars show the size of the flow whichever way it went.",
+                  icFlow === "Net imports"
+                    ? "Net imports are imports minus exports. A bar below zero means more electricity left the UK than arrived."
+                    : "Exports are shown as positive amounts leaving the UK.",
                   "Capacity covers Great Britain; flows cover the UK. Moyle (to Northern Ireland) cannot always run at its full 500 MW. Flows to and from France are published as one total for three cables.",
                 ]
               : [
                   "Tables for import dependency, fossil fuel and low carbon shares, imports and exports, gas storage, and cable capacity.",
-                  "Figures by country and by cable are on The lifelines map and Britain's connectors.",
+                  "Figures by country and by cable are on Lifelines and Connectors.",
                 ];
 
   const dataHref =
@@ -783,9 +868,9 @@ export function ImportsCanvas({
       ? "Oil"
       : fuel === "lng"
         ? "LNG terminals"
-        : mode === "Pipeline"
+        : gasMode === "Pipeline"
           ? "Gas – pipeline"
-          : mode === "LNG"
+          : gasMode === "LNG"
             ? "Gas – by ship"
             : "Gas – pipeline and ship";
 
@@ -849,16 +934,15 @@ export function ImportsCanvas({
               {fuel === "gas" && flow !== "Net imports" && (
                 <MenuControl
                   label="How it arrives"
-                  value={mode}
-                  options={[
-                    { value: "Pipeline", label: "Pipeline" },
-                    { value: "LNG", label: "By ship" },
-                    { value: "Combined", label: "Pipeline and ship" },
-                  ]}
+                  value={gasMode}
+                  options={GAS_MODES.filter((m) => m !== "LNG" || shipAvailable).map((m) => ({
+                    value: m,
+                    label: GAS_MODE_LABEL[m],
+                  }))}
                   onChange={(v) => sync({ mode: v as GasMode })}
                 />
               )}
-              {!netOnly && (
+              {!netOnly && fuel !== "lng" && (
                 <MenuControl
                   label="List"
                   value={listMode}
@@ -927,8 +1011,8 @@ export function ImportsCanvas({
             ? fuel === "oil"
               ? "United Kingdom – thousand tonnes"
               : fuel === "lng"
-                ? "United Kingdom – GWh – terminals"
-                : "United Kingdom – GWh"
+                ? "United Kingdom – TWh – terminals"
+                : "United Kingdom – TWh"
             : view === "resilience"
               ? "United Kingdom – shares of energy – gas in storage"
               : view === "shock"
@@ -936,7 +1020,7 @@ export function ImportsCanvas({
                 : view === "trade"
                   ? "United Kingdom – thousand tonnes of oil equivalent"
                   : view === "connectors"
-                    ? "United Kingdom – electricity flows and cable capacity"
+                    ? "United Kingdom flows and Great Britain cable capacity – TWh and MW"
                     : "Archive tables"
         }
         follow={
@@ -949,7 +1033,7 @@ export function ImportsCanvas({
         }
         foot={
           <FigureRecord
-            source={energySource("imports", view, footSource)}
+            source={energySource("imports", view, footSource, { period: footPeriod })}
             definition={footDefinition}
             method={footMethod}
             dataHref={dataHref}
@@ -1003,7 +1087,7 @@ export function ImportsCanvas({
 
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Gas in storage and storage capacity – GWh –{" "}
+                    Gas in storage and storage capacity – TWh –{" "}
                     {stockSeries.points[0] ? Math.trunc(stockSeries.points[0].t) : "—"}–
                     {stockSeries.points.at(-1)
                       ? Math.trunc(stockSeries.points.at(-1)!.t)
@@ -1073,7 +1157,8 @@ export function ImportsCanvas({
                               rules={[
                                 {
                                   id: "shock-mark",
-                                  t: openYear,
+                                  // Quarterly charts place the rule at the event month, not Q1.
+                                  t: shockCadence === "quarterly" ? toT(open.mark_date) : openYear,
                                   label: String(openYear),
                                   active: true,
                                 },
@@ -1097,7 +1182,7 @@ export function ImportsCanvas({
             ) : netOnly ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  UK net imports – GWh – {gasYears[0] ?? "—"}–{gasYears.at(-1) ?? "—"}
+                  UK net imports – TWh – {gasYears[0] ?? "—"}–{gasYears.at(-1) ?? "—"}
                 </h3>
                 {history && history.points.length > 0 ? (
                   <SeriesSurface read={read} series={[history]} cadence="annual" format={fmtLine}>
@@ -1124,8 +1209,8 @@ export function ImportsCanvas({
                     <section className={s.panel}>
                       <h3 className={t.stageTitle}>
                         Partner countries – {flow}
-                        {fuel === "gas" ? ` – ${mode}` : ""} – {y}
-                        {fuel === "oil" ? " – thousand tonnes" : " – GWh"}
+                        {fuel === "gas" ? ` – ${GAS_MODE_LABEL[gasMode].toLowerCase()}` : ""} – {y}
+                        {fuel === "oil" ? " – thousand tonnes" : " – TWh"}
                       </h3>
                       {mapRows.length === 0 ? (
                         <EmptyStage label="No mappable partners this year">
@@ -1134,7 +1219,7 @@ export function ImportsCanvas({
                         </EmptyStage>
                       ) : (
                         <WorldChoropleth
-                          key={`lifelines-map-${fuel}-${flow}-${mode}-${y}`}
+                          key={`lifelines-map-${fuel}-${flow}-${gasMode}-${y}`}
                           label={`${fuelLabel} – ${flow} – ${y}`}
                           data={mapRows.map(({ id, value, display }) => ({
                             id,
@@ -1147,7 +1232,7 @@ export function ImportsCanvas({
                             if (id) sync({ partner: id });
                           }}
                           legendFormat={fmtLine}
-                          legendUnit={fuel === "oil" ? "Thousand tonnes" : "GWh"}
+                          legendUnit={fuel === "oil" ? "Thousand tonnes" : "TWh"}
                           size="wide"
                           emptyCaption="Select a partner country"
                         />
@@ -1157,7 +1242,7 @@ export function ImportsCanvas({
                     <section className={s.panel}>
                       <h3 className={t.stageTitle}>
                         Partners – {flow}
-                        {fuel === "gas" ? ` – ${mode}` : ""} – {y}
+                        {fuel === "gas" ? ` – ${GAS_MODE_LABEL[gasMode].toLowerCase()}` : ""} – {y}
                         {listMode === "all"
                           ? valuedRanks.length
                             ? ` – all ${valuedRanks.length}`
@@ -1181,7 +1266,7 @@ export function ImportsCanvas({
                           format={fmtLine}
                         >
                           <RankBars
-                            key={`lifelines-${fuel}-${flow}-${mode}-${y}-${listMode}`}
+                            key={`lifelines-${fuel}-${flow}-${gasMode}-${y}-${listMode}`}
                             label={`${fuelLabel} – ${flow} – ${y}`}
                             rows={shownRanks.map((r) => ({
                               id: r.id,
@@ -1204,47 +1289,26 @@ export function ImportsCanvas({
                 ) : (
                   <section className={s.panel}>
                     <h3 className={t.stageTitle}>
-                      Terminals – {flow} – {y}
-                      {listMode === "all"
-                        ? valuedRanks.length
-                          ? ` – all ${valuedRanks.length}`
-                          : ""
-                        : valuedRanks.length > LIFELINE_RANK_TOP
-                          ? ` – top ${LIFELINE_RANK_TOP} of ${valuedRanks.length}`
-                          : ""}
+                      LNG arriving by terminal – TWh – {spanLabel(lngTerminalLines.flatMap((sr) => sr.points)) ?? "—"}
                     </h3>
-                    {shownRanks.length === 0 ? (
-                      <EmptyStage label="No valued terminals this year">
-                        Try another year.
+                    {lngTerminalLines.length === 0 ? (
+                      <EmptyStage label="No terminal figures">
+                        LNG terminal figures are not available right now.
                       </EmptyStage>
                     ) : (
-                      <RankSurface
-                        read={read}
-                        rows={shownRanks.map((r) => ({
-                          id: r.id,
-                          label: r.label,
-                          v: Math.abs(r.value),
-                        }))}
-                        format={fmtLine}
-                      >
-                        <RankBars
-                          key={`lifelines-lng-${y}-${listMode}`}
-                          label={`${fuelLabel} – ${flow} – ${y}`}
-                          rows={shownRanks.map((r) => ({
-                            id: r.id,
-                            label: r.label,
-                            v: Math.abs(r.value),
-                            active: r.id === activePartner,
-                          }))}
-                          reference={
-                            rankTotal
-                              ? { label: rankTotal.label, v: Math.abs(rankTotal.value) }
-                              : undefined
-                          }
+                      <SeriesSurface read={read} series={lngTerminalLines} cadence="annual" format={fmtLine}>
+                        <TimeChart
+                          key="lifelines-lng-terminals"
+                          label="LNG arriving in the UK by terminal, each year"
+                          series={lngTerminalLines}
+                          cadence="annual"
+                          kind="line"
+                          zero
+                          showTable={false}
                           format={fmtLine}
-                          onSelect={(id) => sync({ partner: id })}
+                          rules={[{ id: "year", t: y, label: String(y), active: true }]}
                         />
-                      </RankSurface>
+                      </SeriesSurface>
                     )}
                   </section>
                 )}
@@ -1252,12 +1316,12 @@ export function ImportsCanvas({
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
                     {history?.label ?? (fuel === "lng" ? "Terminal" : "Partner")} over time
-                    {fuel === "oil" ? " – thousand tonnes" : " – GWh"} – {lineYears[0] ?? "—"}–
+                    {fuel === "oil" ? " – thousand tonnes" : " – TWh"} – {lineYears[0] ?? "—"}–
                     {lineYears.at(-1) ?? "—"}
                   </h3>
                   {!history || history.points.length === 0 ? (
                     <EmptyStage label="No history for this selection">
-                      Choose another country or terminal on the map or in the list.
+                      No figures are published for this selection.
                     </EmptyStage>
                   ) : (
                     <SeriesSurface read={read} series={[history]} cadence="annual" format={fmtLine}>
@@ -1327,7 +1391,7 @@ export function ImportsCanvas({
                         read={read}
                         rows={icTable.map((row) => ({
                           id: row.corridor,
-                          label: row.corridor,
+                          label: corridorLabel(row.corridor),
                           v: icFlow === "Net imports" ? row.value : Math.abs(row.value),
                         }))}
                         format={fmtTWhFixed}
@@ -1337,7 +1401,7 @@ export function ImportsCanvas({
                           label={`By country – ${icFlow} – ${y}`}
                           rows={icTable.map((row) => ({
                             id: row.corridor,
-                            label: row.corridor,
+                            label: corridorLabel(row.corridor),
                             v: icFlow === "Net imports" ? row.value : Math.abs(row.value),
                             active: false,
                           }))}

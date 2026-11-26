@@ -7,12 +7,12 @@
  * plate slides up. Part tags open a function gloss — not invented blade lengths or MW.
  */
 
-import { useEffect, useMemo, useRef } from "react";
-import gsap from "gsap";
+import { useMemo } from "react";
 import { ReadoutCard } from "../instrument/ReadoutCard";
 import { AnnotatedPlate, type PlatePart } from "../AnnotatedPlate";
 import { ENERGY_TECH_ANCHORS, ENERGY_TECH_PLATES, Plate } from "../Plate";
 import { HalftoneMotion, type MotionAtlas } from "../motion";
+import { SpecimenDetailRise } from "../SpecimenDetailRise";
 import {
   FIELD_TECHS,
   fmtGw,
@@ -289,7 +289,6 @@ export function RenewablesFieldGuide({
   slices: GuideSlice[];
   onSelect: (id: FieldTechId | null) => void;
 }) {
-  const panelRef = useRef<HTMLElement>(null);
   const focused = techId && slices.some((x) => x.id === techId) ? techId : null;
   const selected = focused ? slices.find((x) => x.id === focused)! : null;
 
@@ -304,32 +303,6 @@ export function RenewablesFieldGuide({
     () => (focused ? slices.filter((x) => x.id === focused) : slices),
     [focused, slices],
   );
-
-  // Housing Types-style slide when the annotated panel mounts / tech changes.
-  useEffect(() => {
-    const el = panelRef.current;
-    if (!el || !focused) return;
-    const mm = gsap.matchMedia();
-    mm.add(
-      {
-        reduce: "(prefers-reduced-motion: reduce)",
-        motion: "(prefers-reduced-motion: no-preference)",
-      },
-      (ctx) => {
-        const { reduce } = ctx.conditions as { reduce: boolean };
-        if (reduce) {
-          gsap.set(el, { autoAlpha: 1, y: 0 });
-          return;
-        }
-        gsap.fromTo(
-          el,
-          { autoAlpha: 0, y: 40 },
-          { autoAlpha: 1, y: 0, duration: 0.55, ease: "power2.out" },
-        );
-      },
-    );
-    return () => mm.revert();
-  }, [focused]);
 
   return (
     <div className={s.stack}>
@@ -395,48 +368,50 @@ export function RenewablesFieldGuide({
       </section>
 
       {selected ? (
-        <section ref={panelRef} className={s.panel} aria-label={`${selected.label} – annotated plate`}>
-          <button type="button" className={s.clearFocus} onClick={() => onSelect(null)}>
-            Show every technology
-          </button>
-          <AnnotatedPlate
-            src={ENERGY_TECH_PLATES[selected.id]?.src ?? ""}
-            anchors={ENERGY_TECH_ANCHORS[selected.id]}
-            alt={ENERGY_TECH_PLATES[selected.id]?.alt ?? selected.label}
-            parts={TECH_PARTS[selected.id] ?? []}
-            aside={
-              <ReadoutCard
-                placement="inline"
-                head={`${selected.label}${selected.nuclear ? " – low-carbon" : ""} – ${year}`}
-                rows={[
-                  {
-                    label: "Installed capacity",
-                    value: selected.capacityMw != null ? fmtGw(selected.capacityMw) : "—",
-                  },
-                  {
-                    label: "Annual generation",
-                    value:
-                      selected.generationTwh != null ? fmtTwh(selected.generationTwh) : "—",
-                  },
-                  {
-                    label: selected.nuclear
-                      ? "Load factor – nuclear stations"
-                      : "Load factor",
-                    value: selected.loadPct != null ? fmtLoadPct(selected.loadPct) : "—",
-                  },
-                  {
-                    label: "Active planning – not yet operating",
-                    value: selected.nuclear
-                      ? "Not in planning data"
-                      : selected.plannedMw != null
-                        ? fmtGw(selected.plannedMw)
-                        : "—",
-                  },
-                ]}
-              />
-            }
-          />
-        </section>
+        <SpecimenDetailRise replayKey={selected.id}>
+          <section className={s.panel} aria-label={`${selected.label} – annotated plate`}>
+            <button type="button" className={s.clearFocus} onClick={() => onSelect(null)}>
+              Show every technology
+            </button>
+            <AnnotatedPlate
+              src={ENERGY_TECH_PLATES[selected.id]?.src ?? ""}
+              anchors={ENERGY_TECH_ANCHORS[selected.id]}
+              alt={ENERGY_TECH_PLATES[selected.id]?.alt ?? selected.label}
+              parts={TECH_PARTS[selected.id] ?? []}
+              aside={
+                <ReadoutCard
+                  placement="inline"
+                  head={`${selected.label}${selected.nuclear ? " – low-carbon" : ""} – ${year}`}
+                  rows={[
+                    {
+                      label: "Installed capacity",
+                      value: selected.capacityMw != null ? fmtGw(selected.capacityMw) : "—",
+                    },
+                    {
+                      label: "Annual generation",
+                      value:
+                        selected.generationTwh != null ? fmtTwh(selected.generationTwh) : "—",
+                    },
+                    {
+                      label: selected.nuclear
+                        ? "Load factor – nuclear stations"
+                        : "Load factor",
+                      value: selected.loadPct != null ? fmtLoadPct(selected.loadPct) : "—",
+                    },
+                    {
+                      label: "Active planning – not yet operating",
+                      value: selected.nuclear
+                        ? "Not in planning data"
+                        : selected.plannedMw != null
+                          ? fmtGw(selected.plannedMw)
+                          : "—",
+                    },
+                  ]}
+                />
+              }
+            />
+          </section>
+        </SpecimenDetailRise>
       ) : null}
     </div>
   );

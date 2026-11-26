@@ -325,7 +325,7 @@ export function tradeAnnualMtoe(
   };
 }
 
-/** DUKES 3.7 Total oil imports (thousand tonnes) → Mt. */
+/** Total oil imports, crude and refined products together (thousand tonnes) → Mt. */
 export function oilImportsMtSeries(rows: Observation[]): { id: string; label: string; points: Pt[] } {
   const points: Pt[] = [];
   for (const r of rows) {
@@ -339,7 +339,7 @@ export function oilImportsMtSeries(rows: Observation[]): { id: string; label: st
     });
   }
   points.sort((a, b) => a.t - b.t);
-  return { id: "oil-imports-total-mt", label: "Oil imports", points };
+  return { id: "oil-imports-total-mt", label: "Oil imports (crude and products)", points };
 }
 
 export function reservesMeasureSeries(
@@ -661,9 +661,13 @@ export function closureDecadeCounts(fields: FieldPoint[]): { id: string; label: 
 }
 
 export function fmtMt(v: number): string {
-  if (Math.abs(v) >= 100) return `${v.toFixed(0)} Mt`;
-  if (Math.abs(v) >= 10) return `${v.toFixed(1)} Mt`;
-  return `${v.toFixed(2)} Mt`;
+  // Thousands separator for large Mt (e.g. peak crude ~2,030 Mt, not "2030 Mt").
+  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toLocaleString
+  const sign = v < 0 ? "−" : "";
+  const a = Math.abs(v);
+  if (a >= 100) return `${sign}${Math.round(a).toLocaleString("en-GB")} Mt`;
+  if (a >= 10) return `${sign}${a.toFixed(1)} Mt`;
+  return `${sign}${a.toFixed(2)} Mt`;
 }
 
 export function fmtGWh(v: number): string {

@@ -36,7 +36,7 @@ import {
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
-import { energySource } from "./source";
+import { energySource, spanLabel } from "./source";
 import { viewReset } from "./reset";
 import { ConsumptionAppetite } from "./ConsumptionAppetite";
 import type { AppetiteLens } from "./appetite-model";
@@ -63,6 +63,7 @@ import {
 } from "./ConsumptionData";
 import {
   DOMESTIC_END_USES,
+  CROSS_SECTOR_END_USE_ID,
   DOMESTIC_END_USE_ID,
   FINAL_CONSUMPTION_ID,
   FLOW_STAGES,
@@ -75,6 +76,7 @@ import {
   crossEndUseStack,
   endUseFuelRows,
   endUseStack,
+  endUseYearFigures,
   flowRowsFor,
   regionCodeForAuthorityLabel,
   fmtKtoe,
@@ -97,6 +99,18 @@ const VIEWS: ExplorerView[] = [...CONSUMPTION_VIEWS];
 
 type GeoSector = "all" | "domestic" | "transport" | "industry-commercial";
 type GeoMeasure = "total" | "intensity";
+
+/** Plain words for the subnational sector ids (menus, titles, notes). */
+const GEO_SECTOR_LABEL: Record<GeoSector, string> = {
+  all: "All sectors",
+  domestic: "Domestic",
+  transport: "Transport",
+  "industry-commercial": "Industry & commercial",
+};
+const GEO_SECTOR_OPTIONS = (Object.keys(GEO_SECTOR_LABEL) as GeoSector[]).map((id) => ({
+  value: id,
+  label: GEO_SECTOR_LABEL[id],
+}));
 
 const W1_FROM = 1998;
 const INDEX_BASE_DEFAULT = 1970;
@@ -435,7 +449,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
     typeof selectedKtoe === "number" && typeof regionKtoe === "number" && regionKtoe > 0
       ? (selectedKtoe / regionKtoe) * 100
       : null;
-  const ukAll = geoPlaces.find((p) => p.code === "K02000001")?.sectors.all?.[String(y)];
+  const ukAll = geoPlaces.find((p) => p.code === "K02000001")?.sectors[geoSector]?.[String(y)];
   const openPlace = (code: string) => {
     const auth = geoAuthorities.find((p) => p.code === code);
     const parent = auth ? regionCodeForAuthorityLabel(auth.label, geoPlaces) : "";
@@ -448,11 +462,16 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
         .filter((d): d is number => typeof d === "number"),
     ),
   ];
+  const popYears = popPack?.years ?? [];
+  const popLatest = popYears.length ? Math.max(...popYears) : null;
+  const popSpan = spanLabel(popYears);
+  const geoSpan = spanLabel(geoYears);
+  const geoSectorLabel = GEO_SECTOR_LABEL[geoSector];
   const intensityDenomNote =
     intensityOn && denomYears.length
       ? denomYears.every((d) => d === y)
-        ? `Denominator: mid-${y} usually resident population (ONS MYE/MYEB).`
-        : `Denominator: mid-year usually resident population (ONS). Where a mid-${y} figure is missing (English regions outside 2024), mid-2024 is used and labelled in Notes.`
+        ? `Residents are the ONS mid-${y} usually resident population.`
+        : `Residents are the ONS mid-year usually resident population. Where a mid-${y} figure is missing, the latest published mid-year${popLatest != null ? ` (mid-${popLatest})` : ""} is used instead.`
       : null;
   const allTotal = finalRows.find((r) => {
     const n = r.notes ?? "";
@@ -470,8 +489,9 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
           (r.notes ?? "").includes(`sector=${x.id}`) &&
           (r.notes ?? "").includes("fuel=Total"),
       );
-      return { label: x.label, v: (row?.value as number) ?? 0 };
+      return { label: x.label, v: typeof row?.value === "number" ? row.value : null };
     })
+    .filter((x): x is { label: string; v: number } => x.v != null)
     .sort((p, q) => q.v - p.v)[0];
   const topShare = topSector && typeof totalKtoe === "number" && totalKtoe > 0 ? (topSector.v / totalKtoe) * 100 : null;
   const figures: ExplorerFigure[] = [
@@ -486,10 +506,71 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
       note: topShare != null ? `${topShare.toFixed(0)}% of final consumption – ${y}` : String(y),
     },
     {
-      label: "Primary energy",
-      value: y >= W1_FROM && flow.length ? fmtKtoe(flow.find((f) => f.id === "Primary energy")?.v ?? 0) : "—",
+      label: `Primary energy – ${y}`,
+      value: (() => {
+        if (y < W1_FROM || !flow.length) return "—";
+        const v = flow.find((f) => f.id === "Primary energy")?.v;
+        return v != null && Number.isFinite(v) ? fmtKtoe(v) : "—";
+      })(),
       note: y >= W1_FROM ? "Official statistics in development" : `Starts ${W1_FROM}`,
     },
+  ];
+
+  /** Real span of what the stage shows, for the source line. */
+  const dataSpan: Record<ConsumptionDataSeries, string | null> = {
+    c1: spanLabel(years),
+    w1: spanLabel(yearsOf(flowRows)),
+    u3: spanLabel(endUseYears),
+    cross: spanLabel(crossYears),
+    geography: String(y),
+  };
+  const stagePeriod =
+    view === "data"
+      ? dataSpan[dataSeries]
+      : view === "geography"
+        ? String(y)
+        : view === "end-use"
+          ? spanLabel(endScope === "cross" ? crossYears : endUseYears)
+          : view === "useful"
+            ? spanLabel(usefulYears)
+            : spanLabel(years);
+
+  /** End use strip: the end-use data on stage, following Where, End use and Year. */
+  const endFig = endUseYearFigures(endScope === "cross" ? crossRows : endUseRows, endScope, y);
+  const endScopeName = endScope === "cross" ? "Across sectors" : "Homes";
+  const endPicked =
+    endScope === "cross"
+      ? crossEndActive === "all" ? null : endFig.parts.find((p) => p.id === crossEndActive) ?? null
+      : endUse === "all" ? null : endFig.parts.find((p) => p.id === endUse) ?? null;
+  const endPickedLabel =
+    endScope === "cross"
+      ? crossEndActive
+      : endUse.charAt(0).toUpperCase() + endUse.slice(1);
+  const endTop = endFig.parts[0] ?? null;
+  const shareOf = (v: number | null | undefined) =>
+    v != null && endFig.total != null && endFig.total > 0 ? `${((v / endFig.total) * 100).toFixed(0)}%` : "—";
+  const endFigures: ExplorerFigure[] = [
+    {
+      label: `${endScopeName} – ${y}`,
+      value: endFig.total != null ? fmtKtoe(endFig.total) : "—",
+      note: "All end uses",
+    },
+    {
+      label: `Largest end use – ${y}`,
+      value: endTop?.label ?? "—",
+      note: endTop ? fmtKtoe(endTop.v) : String(y),
+    },
+    (endScope === "cross" ? crossEndActive !== "all" : endUse !== "all")
+      ? {
+          label: `${endPickedLabel} – share – ${y}`,
+          value: shareOf(endPicked?.v),
+          note: endPicked ? fmtKtoe(endPicked.v) : "Not published this year",
+        }
+      : {
+          label: `Largest end use – share – ${y}`,
+          value: shareOf(endTop?.v),
+          note: `Of all end uses – ${endScopeName.toLowerCase()}`,
+        },
   ];
 
   return (
@@ -505,7 +586,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
             view === "useful"
               ? (() => {
                   const it = totals(flowItems(usefulPack, ambientByYear, useSector, usefulEndUse, y, assume, overrides));
-                  const tag = assume === "scenario" ? "User scenario — not a DESNZ statistic" : "Published estimate";
+                  const tag = assume === "scenario" ? "User scenario – not a DESNZ statistic" : "Published estimate";
                   const scopeName = usefulEndUse !== "all" ? `${usefulSectorLabel(useSector)} – ${usefulEndUse}` : usefulSectorLabel(useSector);
                   return [
                     { label: `Useful energy – ${y}`, value: fmtKtoe(it.useful), note: `${scopeName} – ${tag}` },
@@ -522,19 +603,21 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                   {
                     label: `${y} UK subnational total`,
                     value: typeof ukAll === "number" ? fmtKtoe(ukAll) : "—",
-                    note: "All fuels – DESNZ subnational",
+                    note: `${geoSectorLabel} – all fuels`,
                   },
                   {
                     label: "Largest English region",
                     value: geoMapRanks[0]?.label ?? "—",
-                    note: geoMapRanks[0] ? fmtKtoe(geoMapRanks[0].v) : String(y),
+                    note: geoMapRanks[0] ? (intensityOn ? fmtToePerResident : fmtKtoe)(geoMapRanks[0].v) : String(y),
                   },
                   {
                     label: "Smallest English region",
                     value: geoMapRanks.at(-1)?.label ?? "—",
-                    note: geoMapRanks.at(-1) ? fmtKtoe(geoMapRanks.at(-1)!.v) : String(y),
+                    note: geoMapRanks.at(-1) ? (intensityOn ? fmtToePerResident : fmtKtoe)(geoMapRanks.at(-1)!.v) : String(y),
                   },
                 ]
+              : view === "end-use"
+              ? endFigures
               : figures
           }
         />
@@ -699,12 +782,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
           <MenuControl
             label="Sector"
             value={geoSector}
-            options={[
-              { value: "all", label: "Total" },
-              { value: "domestic", label: "Domestic" },
-              { value: "transport", label: "Transport" },
-              { value: "industry-commercial", label: "Industry & commercial" },
-            ]}
+            options={GEO_SECTOR_OPTIONS}
             onChange={(v) => sync({ geoSector: v })}
           />
         )}
@@ -713,12 +791,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
             <MenuControl
               label="Sector"
               value={geoSector}
-              options={[
-                { value: "all", label: "Total" },
-                { value: "domestic", label: "Domestic" },
-                { value: "transport", label: "Transport" },
-                { value: "industry-commercial", label: "Industry & commercial" },
-              ]}
+              options={GEO_SECTOR_OPTIONS}
               onChange={(v) => sync({ geoSector: v })}
             />
             <MenuControl
@@ -804,13 +877,13 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
             : view === "appetite"
               ? `Long-run demand – ${earliest}–${latest}`
               : view === "useful"
-                ? `Useful energy experiment – ${assume === "scenario" ? "user scenario — not a DESNZ statistic" : "published estimate"} – ${y}`
+                ? `Useful energy experiment – ${assume === "scenario" ? "user scenario – not a DESNZ statistic" : "published estimate"} – ${y}`
                 : view === "end-use"
                   ? endScope === "cross"
                     ? `Energy use across sectors – ${crossEndActive === "all" ? "all end uses" : crossEndActive}`
                     : `Energy use in homes – ${endUse === "all" ? "all end uses" : endUse}`
                   : view === "geography"
-                    ? `Map – subnational consumption – ${geoYears[0] ?? 2005}–${geoYears.at(-1) ?? 2024}`
+                    ? `Map – subnational consumption – ${y} – ${intensityOn ? "tonnes of oil equivalent per resident" : "Mtoe"}`
                     : `Energy metabolism – ${earliest}–${latest} – ${measure === "share" ? "share of all final users" : "Mtoe"}`
         }
         meta={
@@ -819,10 +892,10 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
               ? "UK – by end use across sectors – transport excluded"
               : "UK – how homes use energy"
             : view === "geography"
-              ? "English regions and local authorities – DESNZ subnational final consumption"
+              ? `English regions and local authorities – ${geoSectorLabel.toLowerCase()} – ${y} – ${intensityOn ? "per resident" : "Mtoe"}`
               : view === "useful"
                 ? assume === "scenario"
-                  ? "Energy used → useful and lost – user scenario — not a DESNZ statistic"
+                  ? "Energy used → useful and lost – user scenario – not a DESNZ statistic"
                   : "Energy used → useful and lost – DESNZ modelled estimates"
                 : "UK – calendar year – final consumption"
         }
@@ -836,28 +909,37 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
         }
         foot={
           <FigureRecord
-            source={energySource("consumption", view, dataFoot
+            source={energySource(
+              "consumption",
+              view,
+              dataFoot
                 ? dataFoot.source
                 : view === "geography"
-                ? ENERGY_SOURCE.consumptionGeography
-                : view === "end-use"
-                  ? ENERGY_SOURCE.consumptionEndUse
-                  : view === "useful"
-                    ? ENERGY_SOURCE.consumptionUseful
-                    : ENERGY_SOURCE.consumptionFinal)}
+                  ? ENERGY_SOURCE.consumptionGeography
+                  : view === "end-use"
+                    ? endScope === "cross"
+                      ? ENERGY_SOURCE.consumptionCrossEndUse
+                      : ENERGY_SOURCE.consumptionEndUse
+                    : view === "useful"
+                      ? ENERGY_SOURCE.consumptionUseful
+                      : ENERGY_SOURCE.consumptionFinal,
+              { period: stagePeriod },
+            )}
             definition={
               dataFoot
                 ? dataFoot.definition
                 : view === "geography"
                 ? intensityOn
-                  ? `Subnational final energy intensity: DESNZ ktoe ÷ ONS mid-year usually resident population (toe per person), ${geoSector}, ${y}.`
-                  : "Subnational total final energy consumption (ktoe) from DESNZ, 2005–2024. The map draws the nine English regions and local authorities sit beside it; Scotland, Wales and Northern Ireland totals are in Data, not drawn here."
+                  ? `Subnational final energy consumption per resident: DESNZ consumption divided by the ONS mid-year usually resident population (tonnes of oil equivalent per person), ${geoSectorLabel.toLowerCase()}, ${y}.`
+                  : `Subnational total final energy consumption from DESNZ${geoSpan ? `, ${geoSpan}` : ""}. The map draws the nine English regions and local authorities sit beside it; Scotland, Wales and Northern Ireland totals are in Data, not drawn here.`
                 : view === "end-use"
-                  ? "UK domestic final energy consumption by end use and fuel (ktoe) from DESNZ ECUK Table U3."
+                  ? endScope === "cross"
+                    ? "UK final energy consumption by end use across homes, industry and services, all fuels, from DESNZ Energy Consumption in the UK. Transport is not included."
+                    : "UK domestic final energy consumption by end use and fuel from DESNZ Energy Consumption in the UK."
                   : view === "useful"
                     ? "Modelled useful and lost energy from ECUK Table W1, with published Assumed Efficiencies for domestic end uses."
                     : view === "appetite"
-                      ? "Long-run UK final energy demand by sector, or by fuel within a sector (ECUK Table C1) — absolute, share of the scope total, and index on a stated base year."
+                      ? "Long-run UK final energy demand by sector, or by fuel within a sector, from DESNZ Energy Consumption in the UK: energy consumed, share of the total, or an index on a stated base year."
                       : "UK final energy consumption by sector and fuel (ktoe) from DESNZ Energy Consumption in the UK (ECUK) Table C1."
             }
             method={
@@ -865,10 +947,10 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                 ? dataFoot.method
                 : view === "geography"
                 ? ([
-                    "This is not national ECUK Table C1. Coverage starts in 2005; methods and transport scope differ (road and rail only; unallocated rows exist).",
+                    `This is not the national final consumption series. Coverage starts in ${geoYears[0] ?? "2005"}; methods and transport scope differ (road and rail only; unallocated rows exist).`,
                     intensityOn
-                      ? "Intensity = All-fuels sector ktoe × 1000 ÷ mid-year usually resident population (toe per person). Population is the People pack subnational-population-estimate (ONS MYE2 mid-2024 + MYEB1 LA series 2011–2025)."
-                      : "Nation/region bars and LA ranks are totals (ktoe). Switch Measure to Per resident when the population pack is linked.",
+                      ? `Per resident = all-fuels consumption for the sector, in tonnes of oil equivalent, divided by the usually resident population. Population is from the ONS mid-year population estimates${popSpan ? ` (${popSpan})` : ""}.`
+                      : "Region and local-authority figures are all-fuels totals.",
                     intensityOn
                       ? "Resident intensity is not household intensity: places with large workplace or visitor demand (e.g. City of London) rank high because the denominator is usually resident population."
                       : null,
@@ -880,12 +962,18 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                   ].filter(Boolean) as string[])
                 : view === "end-use"
                   ? ([
-                      "Homes covers how UK households use energy: space heating, water heating, cooking, lighting and appliances — only where the statistics publish them.",
-                      "Cross-sector compares the same end use across industry, commercial and other non-transport sectors. Transport is not in this cut. Coverage is shorter than the homes series.",
-                      "Choose Where and End use above. All shows every published function in that place; a named end use drills into its history and breakdown. This is national aggregate use — not any particular building.",
-                      "Fuel totals must not be summed with their fuel splits. Some early years leave appliances or fuel cells unpublished.",
-                      pack.endUse?.meta.caveats,
-                      pack.crossEndUse?.meta.caveats,
+                      ...(endScope === "cross"
+                        ? [
+                            "Across sectors compares the same end use in homes, industry and services. Transport is not included. Coverage is shorter than the homes series.",
+                            "These are national totals, not any particular building.",
+                            pack.crossEndUse?.meta.caveats,
+                          ]
+                        : [
+                            "Homes covers how UK households use energy: space heating, water heating, cooking, lighting and appliances, where the statistics publish them.",
+                            "These are national totals, not any particular building.",
+                            "Fuel totals must not be summed with their fuel splits. Some early years leave appliances or fuel cells unpublished.",
+                            pack.endUse?.meta.caveats,
+                          ]),
                     ].filter(Boolean) as string[])
                   : view === "useful"
                     ? ([
@@ -903,15 +991,15 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                       ? ([
                           "Same ECUK Table C1 values as Energy metabolism: absolute ktoe, share of the published Total for the chosen scope, or index on an explicit base year.",
                           "Break down by sector (Industry, Transport, Domestic, Services & other) or by fuel within a chosen sector / all final users.",
-                          "Then / Now and Change use two stated years (Then year / Now year). Open markers are the Then year and solid markers the Now year. A fall beside a rise is shown, not labelled as substitution or cause.",
+                          "Then and now compares two years: the Compare to year and the With year. Open markers are the Compare to year and solid markers the With year. A fall beside a rise is shown, not labelled as substitution or cause.",
                           "Table C1 is not temperature corrected: unusually cold or warm years move heating demand.",
                           pack.final.meta.caveats,
                         ].filter(Boolean) as string[])
                       : ([
                           "Fuel sector filters the history chart and the fuel breakdown. All final users shows Industry, Transport, Domestic and Services & other stacked together.",
-                          "All final users is the published total — not stacked as a fifth band.",
-                          `Primary allocation (Table W1) appears from ${W1_FROM} and is Official Statistics in Development. It is national — Fuel sector does not filter W1.`,
-                          `Modelled useful and lost energy lives under Useful energy experiment (from ${USEFUL_FROM}) — not on this metabolism strip.`,
+                          "All final users is the published total, not stacked as a fifth band.",
+                          `Primary energy to final use appears from ${W1_FROM} and is Official Statistics in Development. It is national: Fuel sector does not filter it.`,
+                          `Modelled useful and lost energy is under Useful energy (from ${USEFUL_FROM}), not on this tab.`,
                           `The steps follow the published order (${FLOW_STAGES.join(" – ")}). Each step is taken off the bar above it, so primary energy steps down to final consumption; the published destinations add up to primary energy. A step that is negative in the source is drawn adding back.`,
                           "The all-fuels total for each sector is published separately; the fuel rows are not added to it.",
                           pack.final.meta.caveats,
@@ -924,7 +1012,9 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                 : view === "geography"
                 ? SUBNATIONAL_ID
                 : view === "end-use"
-                  ? DOMESTIC_END_USE_ID
+                  ? endScope === "cross"
+                    ? CROSS_SECTOR_END_USE_ID
+                    : DOMESTIC_END_USE_ID
                   : view === "useful"
                     ? PRIMARY_FLOW_ID
                     : FINAL_CONSUMPTION_ID
@@ -984,11 +1074,11 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                       setPlaceQ("");
                       sync({ region: region === code ? "" : code, place: "" });
                     }}
-                    label={`Subnational final consumption by English region, ${geoSector}, ${y}${
+                    label={`Subnational final consumption by English region, ${geoSectorLabel.toLowerCase()}, ${y}${
                       intensityOn ? ", per resident" : ""
                     }`}
                     legendFormat={(v) => (intensityOn ? fmtToePerResident(v) : fmtKtoe(v))}
-                    legendUnit={intensityOn ? "Tonnes of oil equivalent per person" : "Total consumption"}
+                    legendUnit={intensityOn ? "Tonnes of oil equivalent per person" : "Mtoe"}
                   />
                 </div>
 
@@ -1096,7 +1186,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                                 return intensityOn
                                   ? row.v.toLocaleString("en-GB", { maximumFractionDigits: 2 })
                                   : (row.v / 1000).toLocaleString("en-GB", {
-                                      maximumFractionDigits: 1,
+                                      maximumFractionDigits: 2,
                                     });
                               })(),
                             },
@@ -1263,7 +1353,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                     ) : (
                       <p className={s.links}>
                         No fuel split for this end use in {y}. Some early years leave appliances or fuels
-                        unpublished — try a later year.
+                        unpublished.
                       </p>
                     )}
                   </section>
@@ -1320,7 +1410,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                   />
                 </RankSurface>
               ) : (
-                <p className={t.stageTitle}>No positive fuel rows for this sector and year.</p>
+                <p className={s.links}>No fuel figures for this sector in {y}.</p>
               )}
             </section>
 

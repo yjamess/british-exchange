@@ -147,6 +147,10 @@ export type EmploymentPack = {
   regionalEmploymentRate: SeriesPack | null;
   regionalUnemploymentRate: SeriesPack | null;
   regionalInactivityRate: SeriesPack | null;
+  /** British firms — registered enterprises, demography, insolvencies (ex-Trade rails). */
+  enterprises: SeriesPack | null;
+  demography: SeriesPack | null;
+  insolvencies: SeriesPack | null;
 };
 
 /**
@@ -305,9 +309,6 @@ export type InvestmentPack = {
   investmentByAsset: SeriesPack | null;
   investmentByIndustry: SeriesPack | null;
   fdi: SeriesPack | null;
-  enterprises: SeriesPack | null;
-  demography: SeriesPack | null;
-  insolvencies: SeriesPack | null;
 };
 
 /** Domain 07 — TME flagship + TES/COFOG + DEL/AME (+ real-terms). */

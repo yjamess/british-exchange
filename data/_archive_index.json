@@ -1,6 +1,6 @@
 {
   "bucket": "bx-data-archive",
-  "updated_at": "2026-11-26T01:51:42.697917+00:00",
+  "updated_at": "2026-11-26T20:19:22.667843+00:00",
   "entries": [
     {
       "path": "data/_archive_smoke/hello.txt",
@@ -950,14 +950,14 @@
     },
     {
       "path": "data/energy/energy-imports-security/shock-events.json",
-      "size": 6254,
-      "checksum_sha256": "be4c2e1931870b61c26a51c58e6d2b1d43881787e937f88f816feb36e688def4",
+      "size": 6326,
+      "checksum_sha256": "3311d72a2444e6e6084df3d887d14ca23db3c0bb9bf184880352757ed5262db6",
       "storage_key": "energy/energy-imports-security/shock-events.json",
-      "uploaded_at": "2026-11-10T02:57:53.425794+00:00",
+      "uploaded_at": "2026-11-26T20:19:22.667775+00:00",
       "local_deleted": false,
       "compression": null,
-      "stored_size": 6254,
-      "stored_checksum_sha256": "be4c2e1931870b61c26a51c58e6d2b1d43881787e937f88f816feb36e688def4"
+      "stored_size": 6326,
+      "stored_checksum_sha256": "3311d72a2444e6e6084df3d887d14ca23db3c0bb9bf184880352757ed5262db6"
     },
     {
       "path": "data/energy/gb-half-hourly/curated/half_hourly.json",
@@ -994,25 +994,25 @@
     },
     {
       "path": "data/energy/industrial-policy/events.json",
-      "size": 20304,
-      "checksum_sha256": "5e0ab4318a796d6628029a8e9951447a2e16b768ef46ec3a3cb609346028a2ae",
+      "size": 20318,
+      "checksum_sha256": "5339fc65c0f01e56181d687d176c4483037fd10f946230b2af6d34dcb2e4208d",
       "storage_key": "energy/industrial-policy/events.json",
-      "uploaded_at": "2026-11-10T02:57:46.004721+00:00",
+      "uploaded_at": "2026-11-26T19:44:37.773034+00:00",
       "local_deleted": false,
       "compression": null,
-      "stored_size": 20304,
-      "stored_checksum_sha256": "5e0ab4318a796d6628029a8e9951447a2e16b768ef46ec3a3cb609346028a2ae"
+      "stored_size": 20318,
+      "stored_checksum_sha256": "5339fc65c0f01e56181d687d176c4483037fd10f946230b2af6d34dcb2e4208d"
     },
     {
       "path": "data/energy/industrial-policy/pledges.json",
-      "size": 20676,
-      "checksum_sha256": "115c506465b2f64c47995ecf3d17c64b02ba29a031c5f834ca9cdb768d9e10ea",
+      "size": 20065,
+      "checksum_sha256": "e458db0699f7965a9b3c83e2166811317563f7239f47eced8fa2daa6ad8854b7",
       "storage_key": "energy/industrial-policy/pledges.json",
-      "uploaded_at": "2026-11-26T01:51:42.697795+00:00",
+      "uploaded_at": "2026-11-26T19:22:51.019948+00:00",
       "local_deleted": false,
       "compression": null,
-      "stored_size": 20676,
-      "stored_checksum_sha256": "115c506465b2f64c47995ecf3d17c64b02ba29a031c5f834ca9cdb768d9e10ea"
+      "stored_size": 20065,
+      "stored_checksum_sha256": "e458db0699f7965a9b3c83e2166811317563f7239f47eced8fa2daa6ad8854b7"
     },
     {
       "path": "data/energy/manufacturing-iop-by-division/.DS_Store",
@@ -1027,25 +1027,25 @@
     },
     {
       "path": "data/energy/manufacturing-iop-by-division/curated/annual_means.json",
-      "size": 975527,
-      "checksum_sha256": "3fe8d3d2569c3b592b68f2b69735097f6beef0faabcd424df0946277fc3a2dc9",
+      "size": 966527,
+      "checksum_sha256": "1f4080e8ded3616806340dbece1b211053066607168e2eb21f70eb5375b0f13c",
       "storage_key": "energy/manufacturing-iop-by-division/curated/annual_means.json",
-      "uploaded_at": "2026-11-10T21:15:12.394559+00:00",
+      "uploaded_at": "2026-11-26T20:18:21.943416+00:00",
       "local_deleted": true,
       "compression": null,
-      "stored_size": 975527,
-      "stored_checksum_sha256": "3fe8d3d2569c3b592b68f2b69735097f6beef0faabcd424df0946277fc3a2dc9"
+      "stored_size": 966527,
+      "stored_checksum_sha256": "1f4080e8ded3616806340dbece1b211053066607168e2eb21f70eb5375b0f13c"
     },
     {
       "path": "data/energy/manufacturing-iop-by-division/curated/observations.csv",
-      "size": 11180747,
-      "checksum_sha256": "98f5904750d68a9bd6ea177f61f8308beb45cdb960bff64cd35a99e91e2ddb93",
+      "size": 11010827,
+      "checksum_sha256": "0473661d3c25f3402eb177c81f52a0169672f94a4d07bea01b3fb0c21a6ab7a3",
       "storage_key": "energy/manufacturing-iop-by-division/curated/observations.csv",
-      "uploaded_at": "2026-11-10T21:15:21.068901+00:00",
+      "uploaded_at": "2026-11-26T20:19:06.976598+00:00",
       "local_deleted": true,
       "compression": null,
-      "stored_size": 11180747,
-      "stored_checksum_sha256": "98f5904750d68a9bd6ea177f61f8308beb45cdb960bff64cd35a99e91e2ddb93"
+      "stored_size": 11010827,
+      "stored_checksum_sha256": "0473661d3c25f3402eb177c81f52a0169672f94a4d07bea01b3fb0c21a6ab7a3"
     },
     {
       "path": "data/energy/manufacturing-iop-by-division/curated/weights.json",
@@ -1064,7 +1064,7 @@
       "checksum_sha256": "9ccd31271f98f97340a62f6ac207c8fbf2ef83f5c0a2c11d054e612b7a76e7a0",
       "storage_key": "energy/manufacturing-iop-by-division/raw/2026-11-07/diop.csv",
       "uploaded_at": "2026-11-10T21:15:26.102690+00:00",
-      "local_deleted": true,
+      "local_deleted": false,
       "compression": null,
       "stored_size": 6642833,
       "stored_checksum_sha256": "9ccd31271f98f97340a62f6ac207c8fbf2ef83f5c0a2c11d054e612b7a76e7a0"
@@ -1101,6 +1101,28 @@
       "compression": null,
       "stored_size": 6642833,
       "stored_checksum_sha256": "9ccd31271f98f97340a62f6ac207c8fbf2ef83f5c0a2c11d054e612b7a76e7a0"
+    },
+    {
+      "path": "data/energy/manufacturing-output-index/curated/observations.csv",
+      "size": 188075,
+      "checksum_sha256": "7d51d7e3ec0013f642885389d02c6904d496fdd0e26ddc2b6561b884eda414be",
+      "storage_key": "energy/manufacturing-output-index/curated/observations.csv",
+      "uploaded_at": "2026-11-26T20:18:26.290834+00:00",
+      "local_deleted": true,
+      "compression": null,
+      "stored_size": 188075,
+      "stored_checksum_sha256": "7d51d7e3ec0013f642885389d02c6904d496fdd0e26ddc2b6561b884eda414be"
+    },
+    {
+      "path": "data/energy/manufacturing-output-index/raw/2026-11-03/k22a_diop.json",
+      "size": 237675,
+      "checksum_sha256": "09bad65a53ca3b1e057af434a4173f60bbc691ee76487d0c44e790b6542e924b",
+      "storage_key": "energy/manufacturing-output-index/raw/2026-11-03/k22a_diop.json",
+      "uploaded_at": "2026-11-26T20:18:27.016708+00:00",
+      "local_deleted": true,
+      "compression": null,
+      "stored_size": 237675,
+      "stored_checksum_sha256": "09bad65a53ca3b1e057af434a4173f60bbc691ee76487d0c44e790b6542e924b"
     },
     {
       "path": "data/energy/nsta-field-production/curated/annual_by_field.csv",

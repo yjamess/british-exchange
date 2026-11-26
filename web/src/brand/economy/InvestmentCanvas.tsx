@@ -2,14 +2,15 @@
 
 /**
  * Economy Domain 09 — Trade & Investment.
- * Views: trade ledger – trading world – products – investment ledger – capital across borders
- * (+ landscape – births on rail) – data. Route ids kept for saved links.
+ * Views: trade ledger – trading world – products – investment ledger – capital across borders – data.
+ * Legacy landscape / births URLs redirect to Employment › British firms (EconomyCanvas).
  * Shell matches Employment / Household: ExplorerHead → FigureStrip → ControlRow → Stage.
  */
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EconomyStageFollow } from "../connections";
+import { Plate, TRADE_PLATES } from "../Plate";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
 import { ReadoutCard } from "../instrument/ReadoutCard";
 import { RegionMap, UK_NATION_SHAPES, WorldChoropleth } from "../map";
@@ -35,14 +36,11 @@ import {
   annualPoints,
   displayLabel,
   filterNotes,
-  fmtCount,
   fmtGbpM,
   formatPeriod,
   isAssetDetail,
   isIndustryDetail,
-  isInsolvencyHeadline,
   isTopLevelService,
-  isUkEnterpriseGeo,
   iso2ToA3,
   fdiPartnerToA3,
   latestPeriod,
@@ -76,8 +74,6 @@ const VIEWS: ExplorerView[] = [
   { id: "products", label: "Products" },
   { id: "capital", label: "Investment ledger" },
   { id: "fdi", label: "Capital across borders" },
-  { id: "landscape", label: "Landscape" },
-  { id: "births", label: "Births & deaths" },
   { id: "data", label: "Data" },
 ];
 
@@ -412,6 +408,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       .filter((r) => Number.isFinite(r.value) && r.value > 0)
       .map((r) => ({
         id: `sitc1-${r.sitc1}`,
+        plate: TRADE_PLATES[String(r.sitc1) as keyof typeof TRADE_PLATES],
         label:
           r.label ||
           pack.partnerCommodity?.sitc1_labels?.[r.sitc1] ||
@@ -636,37 +633,10 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
     [fdiPartnerRanks],
   );
 
-  const enterpriseRanks = useMemo(() => {
-    const rows = obs(pack.enterprises).filter(isUkEnterpriseGeo);
-    const ranked: { id: string; label: string; v: number }[] = [];
-    for (const r of rows) {
-      const cat = notePart(r.notes ?? "", "category");
-      if (!cat || cat === "total") continue;
-      if (r.value == null || !Number.isFinite(r.value)) continue;
-      ranked.push({ id: cat, label: displayLabel(r.notes ?? "", cat), v: r.value });
-    }
-    ranked.sort((a, b) => b.v - a.v);
-    return ranked.slice(0, 12);
-  }, [pack.enterprises]);
-
-  const demogBirths = useMemo(
-    () => filterNotes(obs(pack.demography), (n) => dim(n, "category", "births")),
-    [pack.demography],
-  );
-  const demogDeaths = useMemo(
-    () => filterNotes(obs(pack.demography), (n) => dim(n, "category", "deaths")),
-    [pack.demography],
-  );
-  const insolvencyPts = useMemo(
-    () => pointsFrom(obs(pack.insolvencies).filter(isInsolvencyHeadline)),
-    [pack.insolvencies],
-  );
-
   const figures: ExplorerFigure[] = useMemo(() => {
     const bal = latestValue(tradeTotal);
     const exp = latestValue(tradeExports);
     const imp = latestValue(tradeImports);
-    const inv = latestValue(obs(pack.businessInvestment));
     return [
       {
         label: "Trade balance",
@@ -683,13 +653,8 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         value: imp != null ? fmtGbpM(imp) : "—",
         note: "Latest month – goods and services",
       },
-      {
-        label: "Business investment",
-        value: inv != null ? fmtGbpM(inv) : "—",
-        note: "Latest quarter – adjusted for inflation",
-      },
     ];
-  }, [tradeTotal, tradeExports, tradeImports, pack.businessInvestment, basis]);
+  }, [tradeTotal, tradeExports, tradeImports, basis]);
 
   const yearOptions: PrintOption<string>[] = worldYearOptions.map((y) => {
     // Partner totals are calendar-year sums; the year still being published is year to date.
@@ -726,34 +691,8 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         seriesLabel: (r: Observation) =>
           `${notePart(r.notes ?? "", "direction") || "—"} – ${notePart(r.notes ?? "", "measure") || "—"}`,
       },
-      {
-        id: "company-insolvencies",
-        title: "Company insolvencies – England and Wales – seasonally adjusted",
-        rows: obs(pack.insolvencies).filter(isInsolvencyHeadline).slice(-48),
-        cadence: "monthly" as const,
-        fmt: fmtCount,
-        seriesLabel: () => "Company insolvencies",
-      },
-      {
-        id: "business-demography",
-        title: "Business demography – births and deaths",
-        rows: [...demogBirths, ...demogDeaths].sort((a, b) =>
-          a.period_start.localeCompare(b.period_start),
-        ),
-        cadence: "annual" as const,
-        fmt: fmtCount,
-        seriesLabel: (r: Observation) => displayLabel(r.notes ?? "", "Series"),
-      },
     ],
-    [
-      tradeTotal,
-      pack.businessInvestment,
-      fdiInward,
-      fdiOutward,
-      pack.insolvencies,
-      demogBirths,
-      demogDeaths,
-    ],
+    [tradeTotal, pack.businessInvestment, fdiInward, fdiOutward],
   );
   const dataSeriesOptions: PrintOption<string>[] = dataTables.map((d) => ({
     value: d.id,
@@ -781,11 +720,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
             ? ECONOMY_SOURCE.businessInvestment
             : view === "fdi"
               ? ECONOMY_SOURCE.fdi
-              : view === "landscape"
-                ? ECONOMY_SOURCE.ukBusiness
-                : view === "births"
-                  ? `${ECONOMY_SOURCE.businessDemography} – ${ECONOMY_SOURCE.insolvencies}`
-                  : ECONOMY_SOURCE.tradeMret;
+              : ECONOMY_SOURCE.tradeMret;
   const source = economySource(sourceLine, "United Kingdom", economyPeriod("monthly"));
 
   const method = [
@@ -796,8 +731,6 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
     "Foreign investment flows can be negative when investors withdraw more than they put in.",
     "Goods trade by UK nation is assigned by where a company's staff work — not where goods were shipped from — and does not match the national trade totals.",
     "Foreign investment measures ownership links, not new plant or jobs.",
-    "UK business counts are registered enterprises — not every company filing.",
-    "Company insolvencies are a different register from business births and deaths.",
     "Precious metals can swing the headline goods balance; the companion line without them sits beside the ledger.",
   ];
 
@@ -967,12 +900,11 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
                             className={s.specimen}
                             data-selected={i === 0 ? "true" : undefined}
                           >
-                            {/* Empty plate frame — fill later via observatory-imprint. */}
-                            <span
-                              className={s.specimenPlate}
-                              aria-hidden="true"
-                              data-plate-frame={row.id}
-                            />
+                            {row.plate ? (
+                              <Plate src={row.plate.src} fit="contain" className={s.specimenPlate} />
+                            ) : (
+                              <span className={s.specimenPlate} aria-hidden="true" />
+                            )}
                             <span className={`bo-label ${s.specimenName}`}>{row.label}</span>
                             <span className={`bo-fig ${s.specimenShare}`}>
                               {fmtGbpM(row.v)}
@@ -1350,66 +1282,6 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
             ) : null}
           </>
         ) : null}
-      </div>
-    );
-  } else if (view === "landscape") {
-    body = (
-      <div className={s.stack}>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            British business landscape – registered enterprises
-          </h3>
-          {enterpriseRanks.length === 0 ? (
-            <EmptyStage label="Enterprise ranks empty">No UK business rows in pack.</EmptyStage>
-          ) : (
-            <RankBars
-              label="Enterprises by industry"
-              format={fmtCount}
-              rows={enterpriseRanks}
-            />
-          )}
-        </section>
-      </div>
-    );
-  } else if (view === "births") {
-    body = (
-      <div className={s.stack}>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>Business births and deaths – demography</h3>
-          <TimeChart
-            label="Business births and deaths"
-            cadence="annual"
-            format={fmtCount}
-            series={[
-              { id: "births", label: "Births", points: annualPoints(demogBirths) },
-              { id: "deaths", label: "Deaths", points: annualPoints(demogDeaths) },
-            ]}
-            showTable={false}
-          />
-        </section>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            Company insolvencies – England and Wales – seasonally adjusted – context
-            (not demography deaths)
-          </h3>
-          {insolvencyPts.length < 2 ? (
-            <EmptyStage label="Insolvencies empty">No insolvency series in pack.</EmptyStage>
-          ) : (
-            <TimeChart
-              label="Company insolvencies England and Wales"
-              cadence="monthly"
-              format={fmtCount}
-              series={[
-                {
-                  id: "insolv",
-                  label: "Company insolvencies",
-                  points: insolvencyPts,
-                },
-              ]}
-              showTable={false}
-            />
-          )}
-        </section>
       </div>
     );
   } else {

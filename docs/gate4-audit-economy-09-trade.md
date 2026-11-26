@@ -7,13 +7,13 @@
 
 ## Verdict
 
-**Ready.** Eight views live under the locked Economy shell. Cloud Postgres holds the Ready series; Trading World partners load from Storage pack `economy.goods-trade-partners-annual`. No EmptyStage deferrals on the seven experiences when packs hydrate. Phone layout measured at **390px** (rail + tabs + figure strip wrap; stage charts remain usable).
+**Ready.** Six Trade views under the locked Economy shell (firm rails moved to Employment › British firms, 2026-11-26). Cloud Postgres holds the Ready series; Trading World partners load from Storage pack `economy.goods-trade-partners-annual`. No EmptyStage deferrals on the trade/investment experiences when packs hydrate. Phone layout measured at **390px** (rail + tabs + figure strip wrap; stage charts remain usable).
 
 ## Mode & coverage
 
 | Item | Covered |
 |------|---------|
-| Views | Trade ledger – Trading world – Products – Capital – FDI – Landscape – Births & deaths – Data |
+| Views | Trade ledger – Trading world – Products – Capital – FDI – Data (Landscape / Births → Employment › British firms) |
 | Controls | Price basis – Lens/Flow/Period – Composition – Split – Measure – Series |
 | States | EmptyStage when a slice is empty; live API packs |
 | Cross-check | Growth NPEL Follow – Energy Imports lifelines – Employment industry/workforce |
@@ -35,7 +35,7 @@
 | S9 URL / Reset | **Pass** | `view` – `basis` – `lens` – `flow` – `year` – `kind` – `split` – `measure` – `series` via `sync` |
 | S10 Docs lock | **Pass** | Shell matches Employment / Growth |
 | S11 Energy frame | **Pass** | ControlRow – one Notes – EmptyStage – Data tables |
-| S12 Follow | **Pass** | Primary Follow on trade – world – products – capital – fdi – landscape – births – data (+ Growth→capital) |
+| S12 Follow | **Pass** | Primary Follow on trade – world – products – capital – fdi – data (+ Growth→capital); firm rails Follow from Employment › firms |
 | S13 Labelled gaps | **Pass** | Country×commodity matrix not invented; commodity lens is SITC WW |
 | S14 Stocks ≠ flows | **Pass** | FDI flows/positions/earnings labelled; NPEL ≠ GDP |
 | S15 Atlas chrome | **Pass** | Trading World choropleth + ranks |
@@ -72,7 +72,7 @@
 | ID | Issue | Priority | Status |
 |----|-------|----------|--------|
 | T-1 | Full CN8×country intersections not published (HMRC OTS rate-limited) | Honesty | Documented — SITC WW + partner totals; no invented cells |
-| T-2 | FigureStrip shows four figures (Growth audit preferred ≤3) | P2 | Accepted for trade strip (balance/exports/imports/investment) |
+| T-2 | FigureStrip shows four figures (Growth audit preferred ≤3) | P2 | **Fixed 2026-11-26** — strip is three (balance / exports / imports); business investment stays on Investment ledger |
 
 ## Validation roll-up
 

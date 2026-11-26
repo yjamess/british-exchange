@@ -161,7 +161,10 @@ export function iopBranchYearMean(rows: Observation[], branchId: string, year: n
     r.period_start.startsWith(String(year)),
   );
   // Complete calendar year only — part years are not charted or compared.
-  if (ms.length < 12) return null;
+  // The branch pack publishes one annual mean per year (period_end = 31 Dec);
+  // monthly input needs all 12 months.
+  const annual = ms.length === 1 && ms[0].period_end?.endsWith("-12-31") && ms[0].period_start.endsWith("-01-01");
+  if (!annual && ms.length < 12) return null;
   return ms.reduce((s, r) => s + Number(r.value), 0) / ms.length;
 }
 
@@ -192,7 +195,7 @@ export function iopChangeRanks(
     if (change == null || from == null || to == null) continue;
     out.push({
       id: b.id,
-      label: `${b.sic} – ${b.label}`,
+      label: b.label,
       v: change,
       from,
       to,
@@ -348,7 +351,7 @@ export function fmtJobsThousands(v: number): string {
 
 /** BRES employee-jobs values are already in thousands. */
 export function fmtBresThousands(v: number): string {
-  return v.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+  return v.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 export function pctChange(from: number, to: number): number | null {

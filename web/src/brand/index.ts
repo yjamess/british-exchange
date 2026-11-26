@@ -3,10 +3,10 @@
  * Identity: docs/visual-identity.md – Tokens: brand.css (under .bo, applied by BrandRoot).
  *
  *   Root & type   BrandRoot, brandFonts
- *   Imagery       Plate + PLATES / DWELLING_PLATES / TENURE_PLATES / ENERGY_TECH_PLATES / MANUFACTURING_PLATES / WORK_PLATES / REF_ICON_PLATES / ICON_PLATES / SCENE_ICON_PLATES
+ *   Imagery       Plate + PLATES / DWELLING_PLATES / TENURE_PLATES / ENERGY_TECH_PLATES / MANUFACTURING_PLATES / WORK_PLATES / TRADE_PLATES / REF_ICON_PLATES / ICON_PLATES / SCENE_ICON_PLATES
  *   Template      SectorPage, Explorer (+ head, figures, controls, stage, source, table, coverage), PlateBand, FieldBand
  *   Menus         PrintSelect (Base UI) — via MenuControl / PeriodControl in the template
- *   Motion        DualScramble, ScrambleGroup, HalftoneMotion, DitherField (+ fields), DensityStrip, groundField
+ *   Motion        DualScramble, ScrambleGroup, HalftoneMotion, SpecimenDetailRise, DitherField (+ fields), DensityStrip, groundField
  *   Charts        TimeChart, RankBars, SeriesLegend, EventRail
  *   Policy        DecisionLedger, CatalogueDossier, ExactRegister, PromiseVerdict (Housing pattern)
  *   Maps          RegionMap, WorldChoropleth, MapLegend, BandScreenDefs, LegendBandDefs
@@ -30,6 +30,7 @@ export {
   type EnergyGlyphId,
   MANUFACTURING_PLATES,
   WORK_PLATES,
+  TRADE_PLATES,
   REF_ICON_PLATES,
   ICON_PLATES,
   SCENE_ICON_PLATES,
@@ -127,6 +128,9 @@ export { PlainPage, PageInPreparation } from "./template/PlainPage";
 
 export { ReadoutCard, type ReadoutRow } from "./instrument/ReadoutCard";
 export { BlockSquares, type SquareBlock, type SquarePrint } from "./instrument/BlockSquares";
+export { CalendarSquares, type CalendarColumn, type CalendarPrint } from "./instrument/CalendarSquares";
+export { TileBridge, type BridgeRow } from "./instrument/TileBridge";
+export { SquareStacks, shareOut, type StackPart, type StackPrint } from "./instrument/SquareStacks";
 export { ToneGrid, type ToneGridProps, type ToneCell, type ToneReadout } from "./instrument/ToneGrid";
 export { StepRows, type StepRow } from "./instrument/StepRows";
 export { Busbar, type BusbarRow } from "./instrument/Busbar";
@@ -135,4 +139,8 @@ export { ChartRecorder, type ChartRecorderProps } from "./instrument/ChartRecord
 export { DurationCurve, type DurationCurveProps } from "./instrument/DurationCurve";
 export { GlyphRows, type GlyphRow, type GlyphKey } from "./instrument/GlyphRows";
 export { AnnotatedPlate, type PlatePart } from "./AnnotatedPlate";
+export {
+  SpecimenDetailRise,
+  type SpecimenDetailRiseProps,
+} from "./SpecimenDetailRise";
 export { ReferenceBand, type ReferenceBandProps } from "./reference/ReferenceBand";

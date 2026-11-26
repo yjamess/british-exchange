@@ -1,0 +1,85 @@
+/* SquareStacks — one ink; square grid SVG, HTML labels under each column. Tokens only. */
+
+.root { margin: 0; width: 100%; min-width: 0; display: grid; gap: var(--bo-s3); }
+.wrap { width: 100%; min-width: 0; display: grid; gap: var(--bo-s3); }
+.plot { position: relative; width: 100%; min-width: 0; }
+.svg { display: block; max-width: 100%; overflow: visible; }
+
+.solid { fill: var(--bo-ink); }
+/* fill url set inline (unique pattern id per chart); the stroke keeps the square edge. */
+.hatch, .stipple { stroke: var(--bo-ink); stroke-width: 0.8; }
+.paper { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 0.9; }
+.outline { fill: none; stroke: var(--bo-ink); stroke-width: 2; pointer-events: none; }
+.hit { fill: transparent; cursor: crosshair; }
+
+.labels {
+  list-style: none;
+  margin: 0;
+  padding: var(--bo-s2) 0 0;
+  border-top: 1px solid var(--bo-ink);
+  display: grid;
+  visibility: hidden;
+}
+/* Column labels are set as the squares leave the waffle (its leader labels go then); no fade. */
+.labels[data-done] { visibility: visible; }
+.labels li {
+  display: grid;
+  align-content: start;
+  gap: var(--bo-s1);
+  min-width: 0;
+  padding-right: var(--bo-s2);
+  cursor: crosshair;
+  outline: none;
+}
+.labels li:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 2px; }
+
+.fig {
+  font: 300 var(--bo-t-fig-s) / 1 var(--bo-f-fig);
+  color: var(--bo-ink);
+  font-variant-numeric: tabular-nums;
+}
+.labels li[data-on] .fig { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.name {
+  font: var(--bo-t-note) / 1.3 var(--bo-f-body);
+  color: var(--bo-text);
+  overflow-wrap: anywhere;
+}
+.labels li[data-on] .name { color: var(--bo-ink); }
+.value {
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  letter-spacing: 0.04em;
+  color: var(--bo-text);
+}
+.no {
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  color: var(--bo-text);
+}
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+/* Desktop with many parts: the numbered names run in two columns under the stacks. */
+.list[data-wide] { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--bo-s6); }
+.list li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: var(--bo-s2);
+  align-items: baseline;
+  padding: var(--bo-s1) 0;
+  border-bottom: var(--bo-hair);
+}
+
+.unit {
+  margin: 0;
+  text-align: right;
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bo-text);
+}
+
+/* Waffle labels (before the restack): figure and name on a leader, as the lab board. */
+.leader { fill: none; stroke: var(--bo-ink); stroke-width: 1; }
+.wFig { font: 300 var(--bo-t-ui) var(--bo-f-fig); fill: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.wName { font-family: var(--bo-f-data); font-size: var(--bo-t-micro); letter-spacing: 0.04em; fill: var(--bo-text); }

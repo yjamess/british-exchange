@@ -212,10 +212,11 @@ export function yearMonthlyLines(
   return lines.map((g) => ({
     id: g.id,
     label: g.label,
-    points: months.map((ym) => {
-      let mwh = 0;
-      for (const fuel of g.fuels) mwh += byMonthFuel.get(`${ym}|${fuel}`) ?? 0;
-      return { t: monthT(ym), v: mwh / 1e6 };
+    // A month with no published value for any of the line's fuels is a gap, not zero.
+    points: months.flatMap((ym) => {
+      const vals = g.fuels.map((fuel) => byMonthFuel.get(`${ym}|${fuel}`)).filter((v): v is number => v != null);
+      if (vals.length === 0) return [];
+      return [{ t: monthT(ym), v: vals.reduce((a, v) => a + v, 0) / 1e6 }];
     }),
   }));
 }

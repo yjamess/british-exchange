@@ -7,7 +7,7 @@
  */
 
 import type { ReferenceBandProps } from "../reference/ReferenceBand";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrivalFrom, readArrival } from "../connections";
 import { REF_ICON_PLATES } from "../Plate";
@@ -144,6 +144,10 @@ function EconomyCanvas({
   const params = useSearchParams();
   // URL is the source of truth (Energy / Housing pattern): the bare address opens Inflation.
   const active = resolveActive(params.get("domain"));
+  const viewParam = params.get("view");
+  /** Old Trade firm rails → Employment › British firms (share links keep working). */
+  const legacyFirmRail =
+    active === "investment" && (viewParam === "landscape" || viewParam === "births");
 
   // Domain hops fetch that domain's packs (loadEconomy is scoped) through `useDomainData`,
   // then push the URL. A plain replaceState would leave empty packs — blank stages.
@@ -157,6 +161,14 @@ function EconomyCanvas({
     },
     [pathname, hop, active],
   );
+
+  useEffect(() => {
+    if (!legacyFirmRail) return;
+    const u = new URLSearchParams();
+    u.set("domain", "employment");
+    u.set("view", "firms");
+    hop.go("employment", `${pathname}?${u}`);
+  }, [legacyFirmRail, pathname, hop]);
 
   const domains: ExplorerDomain[] = config.domains.map((d) => ({
     id: d.id,
@@ -221,9 +233,9 @@ function EconomyCanvas({
         <SpendingCanvas pack={spending} />
       ) : active === "debt" ? (
         <DebtCanvas pack={debt} />
-      ) : active === "investment" ? (
+      ) : active === "investment" && !legacyFirmRail ? (
         <InvestmentCanvas pack={investment} />
-      ) : active === "policy" ? (
+      ) : legacyFirmRail ? null : active === "policy" ? (
         <PolicyCanvas pack={policy} />
       ) : (
         <GrowthCanvas pack={growth} />

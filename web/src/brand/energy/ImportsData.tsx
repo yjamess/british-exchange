@@ -17,6 +17,7 @@ import {
   tradeGrossSeries,
   type ImportsPack,
 } from "./imports-model";
+import { signed } from "./source";
 import s from "./generation.module.css";
 
 function quarterLabel(t: number): string {
@@ -72,7 +73,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
           title="Energy import dependency"
           unit="% – annual"
           points={annualDep.points.map((p) => ({ t: p.t, v: p.v * 100 }))}
-          format={(v) => v.toFixed(1)}
+          format={(v) => signed(v, 1)}
         />
       ) : null}
       {fossil.points.length > 0 ? (
@@ -80,7 +81,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
           title="Fossil fuel dependency"
           unit="% – annual"
           points={fossil.points.map((p) => ({ t: p.t, v: p.v * 100 }))}
-          format={(v) => v.toFixed(1)}
+          format={(v) => signed(v, 1)}
         />
       ) : null}
       {lowCarbon.points.length > 0 ? (
@@ -88,7 +89,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
           title="Low carbon share"
           unit="% – annual"
           points={lowCarbon.points.map((p) => ({ t: p.t, v: p.v * 100 }))}
-          format={(v) => v.toFixed(1)}
+          format={(v) => signed(v, 1)}
         />
       ) : null}
 
@@ -130,7 +131,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
           unit="GWh"
           points={stock.points}
           format={(v) => v.toLocaleString("en-GB", { maximumFractionDigits: 0 })}
-          cadence="monthly"
+          cadence="annual"
         />
       ) : null}
       {capacity.points.length > 0 ? (

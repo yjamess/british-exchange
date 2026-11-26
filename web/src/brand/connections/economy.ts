@@ -747,7 +747,7 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     primary: true,
   },
 
-  // —— Spending – Function / DEL·AME / real / services / ESA → Tax raises ——
+  // —— Spending – Where spending goes / Set budgets and demand → Tax raises ——
   {
     id: "economy.spending.function→tax.raises",
     kind: "contextual",
@@ -777,64 +777,10 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
       retain: [],
     },
     label: "What Britain raises",
-    why: "DEL and AME split how spending is controlled — Tax holds what is raised.",
+    why: "Department budgets and demand-led spending split how spending is controlled — Tax holds what is raised.",
     learn: "Open Tax › What Britain Raises.",
     readiness: "ready",
     honesty: "Control totals and tax receipts are separate public-finance measures.",
-    destinationLabel: "Tax – What Britain Raises",
-    primary: true,
-  },
-  {
-    id: "economy.spending.real→tax.raises",
-    kind: "contextual",
-    from: { sector: "economy", domain: "spending", view: "real" },
-    to: {
-      pathname: ECONOMY,
-      domain: "tax",
-      view: "raises",
-      retain: [],
-    },
-    label: "What Britain raises",
-    why: "Real-terms spending is the expenditure side in constant prices — Tax holds cash receipts.",
-    learn: "Open Tax › What Britain Raises. Real spending and nominal receipts are not the same price base.",
-    readiness: "ready",
-    honesty: "Do not subtract real spending from cash receipts.",
-    destinationLabel: "Tax – What Britain Raises",
-    primary: true,
-  },
-  {
-    id: "economy.spending.services→tax.raises",
-    kind: "contextual",
-    from: { sector: "economy", domain: "spending", view: "services" },
-    to: {
-      pathname: ECONOMY,
-      domain: "tax",
-      view: "raises",
-      retain: [],
-    },
-    label: "What Britain raises",
-    why: "The services bridge explains how TES relates to TME — Tax holds the receipts companion.",
-    learn: "Open Tax › What Britain Raises.",
-    readiness: "ready",
-    honesty: "Bridge adjustments are spending-side accounting, not tax.",
-    destinationLabel: "Tax – What Britain Raises",
-    primary: true,
-  },
-  {
-    id: "economy.spending.esa→tax.raises",
-    kind: "contextual",
-    from: { sector: "economy", domain: "spending", view: "esa" },
-    to: {
-      pathname: ECONOMY,
-      domain: "tax",
-      view: "raises",
-      retain: [],
-    },
-    label: "What Britain raises",
-    why: "ESA function tables are a COFOG cut of spending — Tax holds public-sector receipts.",
-    learn: "Open Tax › What Britain Raises. ESA calendar years and PSF months are different frames.",
-    readiness: "ready",
-    honesty: "Spending by function and tax receipts are different publications.",
     destinationLabel: "Tax – What Britain Raises",
     primary: true,
   },
@@ -879,11 +825,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     primary: true,
   },
 
-  // —— Policy – Changes and reversals → Debt borrowing ——
+  // —— Policy – Data (changes table) → Debt borrowing ——
   {
-    id: "economy.policy.changes→debt.borrowing",
+    id: "economy.policy.data→debt.borrowing",
     kind: "contextual",
-    from: { sector: "economy", domain: "policy", view: "changes" },
+    from: { sector: "economy", domain: "policy", view: "data" },
     to: {
       pathname: ECONOMY,
       domain: "debt",
@@ -1319,11 +1265,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     primary: true,
   },
 
-  // —— Trade – Landscape → Employment industry ——
+  // —— Employment – British firms → Industry (jobs ≠ enterprises) ——
   {
-    id: "economy.investment.landscape→employment.industry",
+    id: "economy.employment.firms→employment.industry",
     kind: "contextual",
-    from: { sector: "economy", domain: "investment", view: "landscape" },
+    from: { sector: "economy", domain: "employment", view: "firms" },
     to: {
       pathname: ECONOMY,
       domain: "employment",
@@ -1331,32 +1277,32 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
       retain: [],
     },
     label: "What Britain does for work",
-    why: "Enterprise counts are VAT/PAYE registered businesses — Employment holds workforce jobs by industry.",
-    learn: "Open Employment › What Britain Does for Work.",
+    why: "Enterprise counts are VAT/PAYE registered businesses — workforce jobs by industry answer a different question.",
+    learn: "Open Employment › What Britain Does for Work. Compare shapes, never treat firm counts as jobs.",
     readiness: "ready",
     honesty: "Enterprises are not jobs. Do not equate firm counts with people in work.",
     destinationLabel: "Employment – Industry",
     primary: true,
   },
 
-  // —— Trade – Births & deaths → Employment workforce ——
+  // —— Employment – British firms → Trade investment ledger ——
   {
-    id: "economy.investment.births→employment.workforce",
+    id: "economy.employment.firms→investment.capital",
     kind: "contextual",
-    from: { sector: "economy", domain: "investment", view: "births" },
+    from: { sector: "economy", domain: "employment", view: "firms" },
     to: {
       pathname: ECONOMY,
-      domain: "employment",
-      view: "workforce",
+      domain: "investment",
+      view: "capital",
       retain: [],
     },
-    label: "The British workforce",
-    why: "Business demography tracks firm births and deaths — Employment tracks people of working age.",
-    learn: "Open Employment › The British Workforce.",
+    label: "Investment ledger",
+    why: "Firm stock and demography sit beside labour; capital formation lives on Trade › Investment ledger.",
+    learn: "Open Trade › Investment ledger for business investment (NPEL).",
     readiness: "ready",
-    honesty: "Firm births are not hiring, and demography deaths are not the same as insolvencies.",
-    destinationLabel: "Employment – Workforce",
-    primary: true,
+    honesty: "Registered enterprises and business investment are different publications. Firm births are not hiring.",
+    destinationLabel: "Trade – Investment ledger",
+    primary: false,
   },
 
   // —— Trade – FDI → Growth produce ——

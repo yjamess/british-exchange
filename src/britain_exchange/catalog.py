@@ -60,6 +60,16 @@ def _manifest_stamp(root: Path) -> tuple[tuple[str, int, int], ...]:
     return tuple(items)
 
 
+def _is_pack_manifest(path: Path) -> bool:
+    """True for Storage pack manifests: top-level ``pack_id`` and no top-level ``indicator_id``."""
+    keys = {
+        line.split(":", 1)[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line and not line[0].isspace() and ":" in line and not line.startswith("#")
+    }
+    return "pack_id" in keys and "indicator_id" not in keys
+
+
 def _scan_packages(root: Path) -> list[IndicatorPackage]:
     found: list[IndicatorPackage] = []
     for sector in SECTOR_DIRS:
@@ -69,6 +79,9 @@ def _scan_packages(root: Path) -> list[IndicatorPackage]:
         for child in sorted(sector_path.iterdir()):
             manifest_path = child / "manifest.yaml"
             if not manifest_path.is_file():
+                continue
+            if _is_pack_manifest(manifest_path):
+                # Storage pack (pack_id, served by /packs/{id}) — not a Postgres indicator package.
                 continue
             manifest = load_manifest(manifest_path)
             curated = child / manifest.curated_path

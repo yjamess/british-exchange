@@ -130,7 +130,7 @@ export const LONG_FUELS: LongFuel[] = [
     short: "Not allocated",
     sourceLabels: [],
     fill: { kind: "outline" },
-    includes: `From ${LONG_RUN_SOURCE.unallocatedFrom} DESNZ's published total exceeds the sum of its fuel columns by 5–7 TWh. The total matches Energy Trends ET 5.1; the gap is not assigned to any fuel here.`,
+    includes: `From ${LONG_RUN_SOURCE.unallocatedFrom} DESNZ's published total exceeds the sum of its fuel columns by 5–7 TWh. The total matches the quarterly Energy Trends series; the gap is not assigned to any fuel here.`,
     selectable: false,
   },
 ];
@@ -218,6 +218,17 @@ export type DataPoint = { id: string; year: number; text: string };
 const twh = (v: number) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
 export const fmtTWh = (v: number) => `${twh(v)} TWh`;
 export const fmtPct = (v: number) => `${v.toFixed(1)}%`;
+/** "Not allocated" only exists from `unallocatedFrom`; earlier years are gaps, not zeros. */
+export const hasFuelValue = (row: LongYear, id: LongFuelId) =>
+  id !== "unallocated" || row.year >= LONG_RUN_SOURCE.unallocatedFrom;
+/** Signed change: true minus, explicit plus; share changes are percentage points. */
+export function fmtChange(v: number, measure: Measure): string {
+  const sign = v > 0 ? "+" : v < 0 ? "−" : "";
+  const a = Math.abs(v);
+  return measure === "share" ? `${sign}${a.toFixed(1)} pp` : `${sign}${twh(a)} TWh`;
+}
+/** Signed percent with true minus. */
+export const fmtPctSigned = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`;
 
 function peak(mix: LongYear[], f: (y: LongYear) => number) {
   return mix.reduce((best, y) => (f(y) > f(best) ? y : best), mix[0]!);

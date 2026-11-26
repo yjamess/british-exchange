@@ -12,7 +12,7 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { SeriesLegend } from "../instrument/SeriesLegend";
 import { useWidth } from "../useWidth";
-import { LONG_FUELS, LONG_RUN_SOURCE, fmtPct, fmtTWh, value, type LongFuel, type LongFuelId, type LongYear, type Measure } from "./long-run";
+import { LONG_FUELS, LONG_RUN_SOURCE, hasFuelValue, fmtPct, fmtTWh, value, type LongFuel, type LongFuelId, type LongYear, type Measure } from "./long-run";
 import s from "./changing.module.css";
 
 type Props = {
@@ -111,7 +111,8 @@ export function MixLines({ mix, measure, year, onYear }: Props) {
   const { max, unit } = axisTop(peakFuel, measure);
   const x = (yr: number) => m.l + ((yr - scrub.y0) / (scrub.y1 - scrub.y0)) * pw;
   const y = (v: number) => m.t + ph * (1 - v / max);
-  const path = (f: (r: LongYear) => number) => mix.map((r, i) => `${i ? "L" : "M"}${x(r.year).toFixed(1)},${y(f(r)).toFixed(1)}`).join("");
+  const path = (f: (r: LongYear) => number, id: LongFuelId) =>
+    mix.filter((r) => hasFuelValue(r, id)).map((r, i) => `${i ? "L" : "M"}${x(r.year).toFixed(1)},${y(f(r)).toFixed(1)}`).join("");
   const row = mix.find((r) => r.year === year)!;
   const eraX = x(LONG_RUN_SOURCE.firstReported - 0.5);
 
@@ -121,7 +122,7 @@ export function MixLines({ mix, measure, year, onYear }: Props) {
       id: f.id,
       label: f.short,
       tone: stroke(f),
-      value: fmtV(measure)(value(row, f.id, measure)),
+      value: hasFuelValue(row, f.id) ? fmtV(measure)(value(row, f.id, measure)) : "—",
     })),
     ...(measure === "absolute"
       ? [{ id: "all", label: "All generation", tone: "transparent", value: fmtTWh(row.total) }]
@@ -158,7 +159,7 @@ export function MixLines({ mix, measure, year, onYear }: Props) {
           {fuels.map((f) => (
             <path
               key={f.id}
-              d={path((r) => value(r, f.id, measure))}
+              d={path((r) => value(r, f.id, measure), f.id)}
               fill="none"
               stroke={stroke(f)}
               strokeWidth={f.fill.kind === "outline" ? 1.5 : 2.25}
@@ -168,8 +169,8 @@ export function MixLines({ mix, measure, year, onYear }: Props) {
           ))}
 
           <line x1={x(year)} x2={x(year)} y1={m.t - 6} y2={m.t + ph} className={s.carriage} />
-          {fuels.map((f) => (
-            <circle key={f.id} cx={x(year)} cy={y(value(row, f.id, measure))} r={3} className={s.ring} stroke={stroke(f)} />
+          {fuels.filter((f) => hasFuelValue(row, f.id)).map((f) => (
+            <rect key={f.id} x={x(year) - 3} y={y(value(row, f.id, measure)) - 3} width={6} height={6} className={s.ring} stroke={stroke(f)} />
           ))}
           <g transform={`translate(${Math.min(Math.max(x(year), m.l + 26), m.l + pw - 26)},${m.t - 12})`}>
             <rect x={-26} y={-14} width={52} height={20} className={s.carriageTag} />
