@@ -8,6 +8,8 @@ import { priceCatalogue } from "./PricesData";
 import { INSECURITY_RECORDS } from "./insecurity/InsecurityData";
 import { qKey, stockLabel } from "./insecurity/periods";
 import { Term } from "../../term";
+import gen from "../../energy/generation.module.css";
+import { PlateLadder, SalesCalendar, plateLadderWhen } from "./prices/PriceForms";
 
 /**
  * Housing explorer — model. One structure for every research domain:
@@ -108,12 +110,18 @@ export const clip = (p: Pt[], a: number, b: number) => p.filter((x) => yearOf(x.
 
 /** Year-on-year % change on a monthly series (exact month match; gaps stay gaps). */
 function annualChange(p: Pt[]): Pt[] {
-  const by = new Map(p.map((x) => [Math.round(x.t * 12), x.v]));
+  const by = new Map(p.map((x) => [Math.round(x.t * 12), x]));
   return p.flatMap((x) => {
     const prev = by.get(Math.round(x.t * 12) - 12);
-    return prev ? [{ t: x.t, v: (x.v / prev - 1) * 100 }] : [];
+    if (!prev) return [];
+    // A change built on a provisional month (either end) is provisional too.
+    const provisional = Boolean(x.provisional || prev.provisional);
+    return [{ t: x.t, v: (x.v / prev.v - 1) * 100, ...(provisional ? { provisional } : {}) }];
   });
 }
+
+/** " – provisional" when the point is provisional (figure notes say so; charts draw it dotted). */
+const prov = (pt: Pt | null | undefined) => (pt?.provisional ? " – provisional" : "");
 
 function yearAgo(p: Pt[], cadenceSteps: number): Pt | undefined {
   return p.length > cadenceSteps ? p[p.length - 1 - cadenceSteps] : undefined;
@@ -145,60 +153,60 @@ export type Stage = {
 export type View = { id: string; label: string };
 
 export const VIEWS: Partial<Record<DomainId, View[]>> = {
-  // Sentence case; the data view is always "Data" and always last. Map sits second in the cost domains.
+  // Sentence case; Data always last. Place views are labelled "Map" (never "Geography").
+  // Cost domains put Map second. Ids stay stable so share links keep working.
   prices: [
     { id: "history", label: "History" },
     { id: "map", label: "Map" },
     { id: "types", label: "Property types" },
-    { id: "segments", label: "Segments" },
+    { id: "segments", label: "Buyers & sales" },
     { id: "transactions", label: "Transactions" },
     { id: "table", label: "Data" },
   ],
   renting: [
-    { id: "monthly", label: "Monthly rent" },
+    { id: "monthly", label: "Over time" },
     { id: "map", label: "Map" },
-    { id: "change", label: "Annual change" },
-    { id: "index", label: "Index" },
-    { id: "bedrooms", label: "By size" },
+    { id: "bedrooms", label: "Bedrooms" },
+    { id: "regions", label: "Regional change" },
     { id: "tenancies", label: "Social rent" },
     { id: "table", label: "Data" },
   ],
   affordability: [
     { id: "experiment", label: "Budget" },
     { id: "map", label: "Map" },
-    { id: "ratio", label: "Ratio" },
+    { id: "ratio", label: "Years of pay" },
     { id: "rent", label: "Rent burden" },
     { id: "ages", label: "Ages" },
-    { id: "households", label: "Households" },
+    { id: "households", label: "Who can buy" },
     { id: "table", label: "Data" },
   ],
   stock: [
-    { id: "composition", label: "Composition" },
-    { id: "tenure", label: "Tenure over time" },
+    { id: "composition", label: "Tenure" },
+    { id: "tenure", label: "Over time" },
     { id: "types", label: "Dwelling types" },
-    { id: "geography", label: "Geography" },
+    { id: "geography", label: "Map" },
     { id: "vacancy", label: "Vacancy" },
     { id: "table", label: "Data" },
   ],
   supply: [
-    { id: "machine", label: "Supply machine" },
+    { id: "machine", label: "How stock changes" },
     { id: "pipeline", label: "Pipeline" },
-    { id: "geography", label: "Geography" },
+    { id: "geography", label: "Map" },
     { id: "who-builds", label: "Who builds" },
     { id: "table", label: "Data" },
   ],
   land: [
-    { id: "explorer", label: "Land explorer" },
+    { id: "explorer", label: "Land use" },
     { id: "sites", label: "Development sites" },
     { id: "decisions", label: "Planning decisions" },
-    { id: "history", label: "Historical change" },
+    { id: "history", label: "Green Belt" },
     { id: "table", label: "Data" },
   ],
   quality: [
     { id: "inside", label: "Inside the home" },
     { id: "condition", label: "Condition" },
     { id: "energy", label: "Energy" },
-    { id: "geography", label: "Geography" },
+    { id: "geography", label: "Map" },
     { id: "table", label: "Data" },
   ],
   insecurity: [
@@ -206,7 +214,7 @@ export const VIEWS: Partial<Record<DomainId, View[]>> = {
     { id: "temporary", label: "Temporary housing" },
     { id: "displacement", label: "Displacement" },
     { id: "need", label: "Housing need" },
-    { id: "cost", label: "Cost" },
+    { id: "cost", label: "Public cost" },
     { id: "table", label: "Data" },
   ],
   ownership: [
@@ -217,7 +225,7 @@ export const VIEWS: Partial<Record<DomainId, View[]>> = {
   ],
   policy: [
     { id: "time", label: "Timeline" },
-    { id: "promise", label: "Promise vs delivery" },
+    { id: "promise", label: "Promise & delivery" },
     { id: "archive", label: "Archive" },
     { id: "table", label: "Data" },
   ],
@@ -362,7 +370,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       const real = c.measure === "real";
       if (view === "map") {
         return {
-          title: `${levels ? "Average house price, nominal" : "Annual change in nominal average price"} · local authorities`,
+          title: `${levels ? "Average house price, nominal" : "Annual change in nominal average price"} – local authorities`,
           series: line(levels ? d.price : annualChange(d.price), "United Kingdom"),
           cadence: "monthly",
           format: levels ? fmt.gbp : fmt.pctSigned,
@@ -397,7 +405,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
           return {
             title: (
               <>
-                Average house price · <Term slug="real-terms">real terms</Term> · United Kingdom
+                Average house price – <Term slug="real-terms">real terms</Term> – United Kingdom
               </>
             ),
             series: line(pts, "United Kingdom (real)"),
@@ -439,8 +447,8 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
         const hasUk = layers.some((layer) => layer.id === "uk");
         const title =
           layers.length <= 1
-            ? `${levels ? "Average house price, nominal" : "Annual change in nominal average price"} · ${layers[0]?.label ?? "United Kingdom"}`
-            : `${levels ? "Average house price, nominal" : "Annual change in nominal average price"} · ${layers.length} places`;
+            ? `${levels ? "Average house price, nominal" : "Annual change in nominal average price"} – ${layers[0]?.label ?? "United Kingdom"}`
+            : `${levels ? "Average house price, nominal" : "Annual change in nominal average price"} – ${layers.length} places`;
         const sourceIds = [
           ...(hasUk || layers.length === 0 ? ["uk-average-house-price"] : []),
           ...(layers.some((layer) => layer.id !== "uk") ? ["house-prices-by-region"] : []),
@@ -466,7 +474,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
                     const ch = byChange.get(layer.id)?.get(t);
                     if (ch) {
                       rows.push({
-                        label: layers.length > 1 ? `${layer.label} · YoY` : "On a year earlier",
+                        label: layers.length > 1 ? `${layer.label} – YoY` : "On a year earlier",
                         value: fmt.pctSigned(ch.v),
                       });
                     }
@@ -474,7 +482,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
                     const level = byLevel.get(layer.id)?.get(t);
                     if (level) {
                       rows.push({
-                        label: layers.length > 1 ? `${layer.label} · price` : "Average price",
+                        label: layers.length > 1 ? `${layer.label} – price` : "Average price",
                         value: fmt.gbp(level.v),
                       });
                     }
@@ -499,36 +507,46 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
         return {
           title: (
             <>
-              Average price by property type, <Term slug="nominal">nominal</Term> · United Kingdom
+              Average price by property type, <Term slug="nominal">nominal</Term> – United Kingdom
             </>
           ),
           series: d.types,
           cadence: "monthly",
           format: fmt.gbp,
           plot: (sr, cad) => (
-            <TimeChart
-              series={sr}
-              cadence={cad}
-              format={fmt.gbp}
-              axisFormat={fmt.gbpCompact}
-              height={380}
-              label="Nominal average house price by property type, United Kingdom"
-            />
+            <div className={gen.stack}>
+              <section className={gen.panel}>
+                <h3 className={t.stageTitle}>Latest month – United Kingdom{plateLadderWhen(sr) ? ` – ${plateLadderWhen(sr)}` : ""}</h3>
+                <PlateLadder series={sr} />
+              </section>
+              <section className={gen.panel}>
+                <h3 className={t.stageTitle}>Over time – United Kingdom</h3>
+                <TimeChart
+                  series={sr}
+                  cadence={cad}
+                  format={fmt.gbp}
+                  axisFormat={fmt.gbpCompact}
+                  height={300}
+                  label="Nominal average house price by property type, United Kingdom"
+                />
+              </section>
+            </div>
           ),
           sourceIds: ["uk-hpi-measures"],
           reading: [
             `${NOMINAL} Each line is a different kind of home, so the gap between them is not a quality-adjusted premium.`,
             "The History tab can restate the UK average in CPI pounds. These type series stay nominal.",
+            "Each drawing stands at its average price for the last month in the period, on one scale. The drawing shows the kind of home, not its size.",
           ],
         };
       }
       if (view === "segments") {
         const family =
           c.segment === "ftb"
-            ? { title: "First-time buyer average price, nominal · England", series: line(d.firstTimeBuyer, "First-time buyer", "ftb") }
+            ? { title: "First-time buyer average price, nominal – England", series: line(d.firstTimeBuyer, "First-time buyer", "ftb") }
             : c.segment === "finance"
-              ? { title: "Cash vs mortgage average price, nominal · England", series: d.cashMortgage }
-              : { title: "New build vs existing homes, nominal · United Kingdom", series: d.newExisting };
+              ? { title: "Cash vs mortgage average price, nominal – England", series: d.cashMortgage }
+              : { title: "New build vs existing homes, nominal – United Kingdom", series: d.newExisting };
         return {
           title: family.title,
           series: family.series,
@@ -547,17 +565,8 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
           series: line(d.sales, "Sales recorded (UK House Price Index)"),
           cadence: "monthly",
           format: fmt.count,
-          plot: (sr, cad) => (
-            <TimeChart
-              series={sr}
-              kind="bars"
-              cadence={cad}
-              format={fmt.count}
-              axisFormat={fmt.countCompact}
-              height={280}
-              label="UK House Price Index monthly sales volume, United Kingdom"
-            />
-          ),
+          // Calendar: years × months; year totals use a data-derived square unit.
+          plot: (sr) => <SalesCalendar points={sr[0]?.points ?? []} />,
           sourceIds: ["uk-hpi-measures"],
         };
       }
@@ -571,7 +580,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       if (view === "map") {
         const levels = c.measure === "level";
         return {
-          title: `${levels ? "Average monthly private rent" : "Annual change in private rents"} · local authorities`,
+          title: `${levels ? "Average monthly private rent" : "Annual change in private rents"} – local authorities`,
           series: line(levels ? (d.rentAverage.length ? d.rentAverage : d.rentIndex) : d.rentChange, "United Kingdom"),
           cadence: "monthly",
           format: levels ? (d.rentAverage.length ? fmt.gbp : (v) => v.toFixed(1)) : fmt.pctSigned,
@@ -582,7 +591,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       }
       if (view === "bedrooms")
         return {
-          title: "Average monthly rent by bedroom count · United Kingdom",
+          title: "Average monthly rent by bedroom count – United Kingdom",
           series: d.rentBedrooms.filter((x) => x.points.length > 0),
           cadence: "monthly",
           format: fmt.gbp,
@@ -600,7 +609,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
         };
       if (view === "index")
         return {
-          title: "Private rental price index · United Kingdom",
+          title: "Private rental price index – United Kingdom",
           series: line(d.rentIndex, "Index"),
           cadence: "monthly",
           format: (v) => v.toFixed(1),
@@ -611,7 +620,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
         };
       if (view === "change")
         return {
-          title: "Annual change in private rents · United Kingdom",
+          title: "Annual change in private rents – United Kingdom",
           series: line(d.rentChange, "Annual change"),
           cadence: "monthly",
           format: fmt.pctSigned,
@@ -633,7 +642,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
         };
       // Default: monthly £ rent (Notion primary measure).
       return {
-        title: "Average monthly private rent · United Kingdom",
+        title: "Average monthly private rent – United Kingdom",
         series: line(d.rentAverage.length ? d.rentAverage : d.rentIndex, d.rentAverage.length ? "Average rent" : "Index (fallback)"),
         cadence: "monthly",
         format: d.rentAverage.length ? fmt.gbp : (v) => v.toFixed(1),
@@ -657,7 +666,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
     case "affordability": {
       if (view === "experiment") {
         return {
-          title: "Affordability · your budget beside official years of pay",
+          title: "Affordability – your budget beside official years of pay",
           series: line(d.afford, "England"),
           cadence: "annual",
           format: (v) => `${v.toFixed(2)}×`,
@@ -671,7 +680,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       }
       if (view === "map") {
         return {
-          title: "Median house price to workplace earnings · local authorities",
+          title: "Median house price to workplace earnings – local authorities",
           series: line(d.afford, "England"),
           cadence: "annual",
           format: (v) => `${v.toFixed(2)}×`,
@@ -681,7 +690,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       }
       if (view === "ages") {
         return {
-          title: "Housing costs by age · England",
+          title: "Housing costs by age – England",
           series: [],
           cadence: "annual",
           format: (v) => `${v.toFixed(1)}%`,
@@ -693,7 +702,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
         // Show as % of annual earnings (ratio × 100).
         const burden = d.rentToEarnings.map((p) => ({ t: p.t, v: p.v * 100 }));
         return {
-          title: "Private rent as a share of workplace earnings · England",
+          title: "Private rent as a share of workplace earnings – England",
           series: line(burden, "Annual rent ÷ median earnings"),
           cadence: "annual",
           format: (v) => `${v.toFixed(1)}%`,
@@ -722,7 +731,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       if (view === "households") {
         const eng = d.purchaseAffordRegions.find((r) => r.id === "E92000001");
         return {
-          title: "Who can afford Britain · household income versus house prices",
+          title: "Who can afford Britain – household income versus house prices",
           series: eng ? line(eng.points, "England median/median") : line(d.afford, "England (price to earnings)"),
           cadence: "annual",
           format: (v) => `${v.toFixed(2)}×`,
@@ -752,8 +761,8 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       const spread = d.affordSpread;
       return {
         title: spread
-          ? "House price to workplace earnings · England, within the spread of local authorities"
-          : "House price to workplace-based earnings ratio",
+          ? "Years of pay – England, and how far local authorities spread"
+          : "Years of pay – England",
         series: line(d.afford, "England"),
         cadence: "annual",
         format: (v) => `${v.toFixed(2)}×`,
@@ -775,18 +784,23 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
                   ? {
                       lo: spread.lo.filter(inRange),
                       hi: spread.hi.filter(inRange),
-                      hiLabel: "Least affordable 10%",
-                      loLabel: "Most affordable 10%",
+                      hiLabel: "Least affordable tenth of areas",
+                      loLabel: "Most affordable tenth of areas",
                     }
                   : undefined
               }
-              label="House price to workplace-based earnings ratio, England, with the 10th to 90th percentile across English local authorities"
+              label="Years of pay – England median house price to workplace earnings, with the spread across English local authorities"
             />
           );
         },
         sourceIds: ["house-price-to-earnings-ratio"],
+        reading: spread
+          ? [
+              "The solid line is England. The dotted band is the spread of English local authorities that year — from the most affordable tenth to the least affordable tenth.",
+            ]
+          : undefined,
         derived: spread
-          ? `Band: 10th to 90th percentile of ${spread.areas} English local authorities each year, computed by the Exchange from AFF1 Table 5c. Line: England (Table 1c).`
+          ? `Band edges are the 10th and 90th percentiles of ${spread.areas} English local authorities each year, computed by the Exchange from AFF1 Table 5c. Line: England (Table 1c).`
           : undefined,
       };
     }
@@ -799,7 +813,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       ];
       if (view === "composition") {
         return {
-          title: "Changing Housing Fabric · England dwelling tenure",
+          title: "Changing Housing Fabric – England dwelling tenure",
           series: tenure,
           cadence: "annual",
           format: fmt.count,
@@ -811,7 +825,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       }
       if (view === "types") {
         return {
-          title: "Accommodation type · Census 2021 households",
+          title: "Accommodation type – Census 2021 households",
           series: [],
           cadence: "annual",
           format: fmt.count,
@@ -823,7 +837,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       }
       if (view === "geography") {
         return {
-          title: "Dwelling stock by English region · 31 March",
+          title: "Dwelling stock by English region – 31 March",
           series: line(d.allDwellings, "All dwellings"),
           cadence: "annual",
           format: fmt.count,
@@ -833,7 +847,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       }
       if (view === "vacancy") {
         return {
-          title: "Vacant dwellings · England",
+          title: "Vacant dwellings – England",
           series: [
             { id: "all", label: "All vacants", points: d.vacancy.all },
             { id: "long", label: "Long-term vacants", points: d.vacancy.longTerm },
@@ -916,11 +930,11 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
           plot: (sr, cad) => (
             <div style={{ display: "grid", gap: 32 }}>
               <section>
-                <h3 className={t.stageTitle}>Planning decisions granted · applications per quarter</h3>
+                <h3 className={t.stageTitle}>Planning decisions granted – applications per quarter</h3>
                 <TimeChart series={sr.slice(0, 1)} cadence={cad} kind="bars" format={fmt.count} axisFormat={fmt.countCompact} height={260} label="England planning decisions granted, applications per quarter" />
               </section>
               <section>
-                <h3 className={t.stageTitle}>Starts and completions · dwellings per quarter</h3>
+                <h3 className={t.stageTitle}>Starts and completions – dwellings per quarter</h3>
                 <TimeChart series={sr.slice(1)} cadence={cad} format={fmt.count} axisFormat={fmt.countCompact} zero height={300} label="England dwelling starts and completions, not a matched cohort" />
               </section>
             </div>
@@ -937,7 +951,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
               ? "Where England is adding homes"
               : view === "who-builds"
                 ? "Who builds new homes in England"
-                : "The housing supply machine — how the dwelling stock changed",
+                : "How the dwelling stock changed",
           series: line(d.completionsYear, "Rolling year completions"),
           cadence: "quarterly",
           format: fmt.count,
@@ -965,10 +979,6 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
                   "affordable-housing-supply",
                 ]
           ).filter((id) => d.sources[id]),
-          derived:
-            view === "machine"
-              ? "Datum stock from Live Table 109c (31 March); shares of the net are computed by the Exchange"
-              : undefined,
         };
       }
       return {
@@ -1301,7 +1311,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
       }
       if (view === "mortgages") {
         return {
-          title: "The mortgage machine",
+          title: "Residential mortgages – UK",
           series: [],
           cadence: "quarterly",
           format: fmt.count,
@@ -1310,7 +1320,7 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
         };
       }
       return {
-        title: "Titles held by companies · England and Wales",
+        title: "Titles held by companies – England and Wales",
         series: [],
         cadence: "annual",
         format: fmt.count,
@@ -1321,14 +1331,14 @@ export function stageFor(domain: DomainId, view: string, c: Controls, d: Housing
     case "policy": {
       const titles: Record<string, string> = {
         time: "Housing policy timeline",
-        promise: "The promise ledger",
-        archive: "From the archives",
+        promise: "Promises and what was published against them",
+        archive: "Documents and photographs from other archives",
         table: "Policy data",
       };
       const derived: Record<string, string> = {
-        time: "Royal Assent places the mark; commencement is a separate date. Eras are ranges for reading the register, not claims that a reform began or ended in those years. A connection between records is shown only when a source states it. Context series are optional — pick them under Context series; two things in the same years are not evidence that one caused the other.",
-        promise: "Open a pledge for the verdict. A promise is set beside a result only when both count the same thing, for the same place and the same period. Listed pledges stay in the register — they are not scored down.",
-        archive: "Open a piece to read what it is and where it lives. We link to the archive's own page; we do not host the file here unless the licence allows it. Related laws are context only.",
+        time: "Laws, programmes and other decisions by date. Royal Assent places the mark; commencement is a separate date. Eras are for reading, not a claim that reform began or ended in those years. Context series are optional.",
+        promise: "A pledge is set beside a published series only when both count the same thing, for the same place and period. Otherwise you see the words of the pledge alone. Sources sit in Notes.",
+        archive: "Original papers, plans and photographs kept by libraries and museums. We link out; we do not host the file. This is not the same list as Timeline (laws and programmes) or Promise & delivery (pledges).",
         table: "One row per record, in date order. A date the source did not record says so. Nothing is estimated.",
       };
       return {
@@ -1353,6 +1363,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
       const p = last(d.price);
       const ch = last(annualChange(d.price));
       const real = last(d.priceReal);
+      const realPounds = d.priceRealBase != null ? `In ${fmtT(d.priceRealBase)} pounds` : "After inflation (CPI)";
       const top = d.regions[0];
       const topLast = top ? last(top.points) : undefined;
       const ftb = last(d.firstTimeBuyer);
@@ -1369,64 +1380,80 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
       const measure = c?.measure ?? "level";
 
       if (view === "types") {
-        return d.types
-          .map((line) => {
-            const pt = last(line.points);
-            return pt ? { label: line.label, value: fmt.gbp(pt.v), note: `Nominal · ${fmtT(pt.t)}` } : null;
-          })
-          .filter(Boolean) as Figure[];
+        // Three figures: dearest type, cheapest type, and how many times dearer.
+        const latest = d.types
+          .map((line) => ({ label: line.label, pt: last(line.points) }))
+          .filter((x): x is { label: string; pt: Pt } => Boolean(x.pt))
+          .sort((x, y) => y.pt.v - x.pt.v);
+        const hi = latest[0];
+        const lo = latest.length > 1 ? latest[latest.length - 1] : undefined;
+        return [
+          hi && { label: `Highest – ${hi.label}`, value: fmt.gbp(hi.pt.v), note: `Nominal – ${fmtT(hi.pt.t)}${prov(hi.pt)}` },
+          lo && { label: `Lowest – ${lo.label}`, value: fmt.gbp(lo.pt.v), note: `Nominal – ${fmtT(lo.pt.t)}${prov(lo.pt)}` },
+          hi && lo && lo.pt.v > 0
+            ? { label: "Highest to lowest", value: fmt.ratio(hi.pt.v / lo.pt.v), note: `Same month – ${fmtT(hi.pt.t)}` }
+            : null,
+        ].filter(Boolean) as Figure[];
       }
       if (view === "segments") {
         if (segment === "ftb") {
           return [
-            ftb && { label: "First-time buyer · England", value: fmt.gbp(ftb.v), note: `Nominal · ${fmtT(ftb.t)}` },
-            ftbCh && { label: "On a year earlier", value: fmt.pctSigned(ftbCh.v), note: `Nominal · ${fmtT(ftbCh.t)}` },
-            p && { label: "All buyers · UK", value: fmt.gbp(p.v), note: `Nominal · ${fmtT(p.t)}` },
+            ftb && { label: "First-time buyer – England", value: fmt.gbp(ftb.v), note: `Nominal – ${fmtT(ftb.t)}${prov(ftb)}` },
+            ftbCh && { label: "On a year earlier", value: fmt.pctSigned(ftbCh.v), note: `Nominal – ${fmtT(ftbCh.t)}${prov(ftbCh)}` },
+            p && { label: "All buyers – UK", value: fmt.gbp(p.v), note: `Nominal – ${fmtT(p.t)}${prov(p)}` },
           ].filter(Boolean) as Figure[];
         }
         if (segment === "finance") {
           return [
-            cash && { label: "Cash · England", value: fmt.gbp(cash.v), note: `Nominal · ${fmtT(cash.t)}` },
-            mort && { label: "Mortgage · England", value: fmt.gbp(mort.v), note: `Nominal · ${fmtT(mort.t)}` },
+            cash && { label: "Cash – England", value: fmt.gbp(cash.v), note: `Nominal – ${fmtT(cash.t)}${prov(cash)}` },
+            mort && { label: "Mortgage – England", value: fmt.gbp(mort.v), note: `Nominal – ${fmtT(mort.t)}${prov(mort)}` },
             financeGap != null && cash
-              ? { label: "Cash vs mortgage", value: fmt.pctSigned(financeGap), note: `Different homes · ${fmtT(cash.t)}` }
+              ? { label: "Cash vs mortgage", value: fmt.pctSigned(financeGap), note: `Different homes – ${fmtT(cash.t)}` }
               : null,
           ].filter(Boolean) as Figure[];
         }
         return [
-          neu && { label: "New build · UK", value: fmt.gbp(neu.v), note: `Nominal · ${fmtT(neu.t)}` },
-          old && { label: "Existing · UK", value: fmt.gbp(old.v), note: `Nominal · ${fmtT(old.t)}` },
+          neu && { label: "New build – UK", value: fmt.gbp(neu.v), note: `Nominal – ${fmtT(neu.t)}${prov(neu)}` },
+          old && { label: "Existing – UK", value: fmt.gbp(old.v), note: `Nominal – ${fmtT(old.t)}${prov(old)}` },
           gap != null && neu
-            ? { label: "New vs existing", value: fmt.pctSigned(gap), note: `Different mixes · ${fmtT(neu.t)}` }
+            ? { label: "New vs existing", value: fmt.pctSigned(gap), note: `Different mixes – ${fmtT(neu.t)}` }
             : null,
         ].filter(Boolean) as Figure[];
       }
       if (view === "transactions") {
         const paid = d.pricePaid;
         return [
-          sv && { label: "Sales recorded · UK", value: fmt.count(sv.v), note: `House Price Index monthly count · ${fmtT(sv.t)}` },
-          svCh && { label: "Volume on a year earlier", value: fmt.pctSigned(svCh.v), note: `House Price Index · ${fmtT(svCh.t)}` },
+          sv && {
+            label: "Sales recorded – UK",
+            value: fmt.count(sv.v),
+            note: `House Price Index monthly count – ${fmtT(sv.t)}${sv.provisional ? " – provisional, count still rising" : ""}`,
+          },
+          svCh && {
+            label: "Volume on a year earlier",
+            value: fmt.pctSigned(svCh.v),
+            note: `House Price Index – ${fmtT(svCh.t)}${svCh.provisional ? " – provisional, count still rising" : ""}`,
+          },
           paid.available && paid.year != null
             ? {
                 label: `Price Paid ${paid.year}`,
                 value: fmt.countCompact(paid.count),
-                note: "England & Wales · registered sales",
+                note: "England & Wales – registered sales",
               }
             : null,
         ].filter(Boolean) as Figure[];
       }
       if (view === "table") {
         return [
-          p && { label: "Average price · UK", value: fmt.gbp(p.v), note: `Nominal · ${fmtT(p.t)}` },
-          real && { label: "In today’s pounds · UK", value: fmt.gbp(real.v), note: `Adjusted for inflation (CPI) · ${fmtT(real.t)}` },
+          p && { label: "Average price – UK", value: fmt.gbp(p.v), note: `Nominal – ${fmtT(p.t)}${prov(p)}` },
+          real && { label: "After inflation – UK", value: fmt.gbp(real.v), note: `${realPounds} – ${fmtT(real.t)}${prov(real)}` },
           { label: "Series listed", value: String(priceCatalogue(d).length), note: "Coverage differs by row" },
         ].filter(Boolean) as Figure[];
       }
       if (view === "map") {
         return [
-          p && { label: "Average price · UK", value: fmt.gbp(p.v), note: `Nominal · ${fmtT(p.t)}` },
-          ch && { label: "On a year earlier", value: fmt.pctSigned(ch.v), note: `Nominal · ${fmtT(ch.t)}` },
-          top && topLast && { label: `Highest · ${top.name}`, value: fmt.gbpCompact(topLast.v), note: fmtT(topLast.t) },
+          p && { label: "Average price – UK", value: fmt.gbp(p.v), note: `Nominal – ${fmtT(p.t)}${prov(p)}` },
+          ch && { label: "On a year earlier", value: fmt.pctSigned(ch.v), note: `Nominal – ${fmtT(ch.t)}${prov(ch)}` },
+          top && topLast && { label: `Highest – ${top.name}`, value: fmt.gbpCompact(topLast.v), note: fmtT(topLast.t) },
         ].filter(Boolean) as Figure[];
       }
       // History (default): respect measure and selected place layers.
@@ -1445,33 +1472,34 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         return {
           label: layer.label,
           value: measure === "change" ? fmt.pctSigned(pt.v) : fmt.gbp(pt.v),
-          note: measure === "real" ? `Latest CPI pounds · ${fmtT(pt.t)}` : `Nominal · ${fmtT(pt.t)}`,
+          note: measure === "real" ? `${realPounds} – ${fmtT(pt.t)}${prov(pt)}` : `Nominal – ${fmtT(pt.t)}${prov(pt)}`,
         };
       });
       if (measure === "real") {
         return [
-          real && { label: "Real average · UK", value: fmt.gbp(real.v), note: `Latest CPI pounds · ${fmtT(real.t)}` },
-          p && { label: "Nominal · UK", value: fmt.gbp(p.v), note: fmtT(p.t) },
-          ch && { label: "Nominal change", value: fmt.pctSigned(ch.v), note: `On a year earlier · ${fmtT(ch.t)}` },
+          real && { label: "Real average – UK", value: fmt.gbp(real.v), note: `${realPounds} – ${fmtT(real.t)}${prov(real)}` },
+          p && { label: "Nominal – UK", value: fmt.gbp(p.v), note: fmtT(p.t) },
+          ch && { label: "Nominal change", value: fmt.pctSigned(ch.v), note: `On a year earlier – ${fmtT(ch.t)}${prov(ch)}` },
         ].filter(Boolean) as Figure[];
       }
       if (selected.length > 1 || (selected.length === 1 && selected[0]!.id !== "uk")) {
         return [
-          ...placeFigs,
-          measure === "level" && ch ? { label: "UK · nominal change", value: fmt.pctSigned(ch.v), note: fmtT(ch.t) } : null,
+          // Three figures at most: two places plus the UK change, or three places.
+          ...(measure === "level" && ch ? placeFigs.slice(0, 2) : placeFigs),
+          measure === "level" && ch ? { label: "UK – nominal change", value: fmt.pctSigned(ch.v), note: fmtT(ch.t) } : null,
         ].filter(Boolean) as Figure[];
       }
       if (measure === "change") {
         return [
-          ch && { label: "Annual change · UK", value: fmt.pctSigned(ch.v), note: `Nominal · ${fmtT(ch.t)}` },
-          p && { label: "Average price · UK", value: fmt.gbp(p.v), note: `Nominal · ${fmtT(p.t)}` },
-          top && topLast && { label: `Highest · ${top.name}`, value: fmt.gbpCompact(topLast.v), note: fmtT(topLast.t) },
+          ch && { label: "Annual change – UK", value: fmt.pctSigned(ch.v), note: `Nominal – ${fmtT(ch.t)}${prov(ch)}` },
+          p && { label: "Average price – UK", value: fmt.gbp(p.v), note: `Nominal – ${fmtT(p.t)}${prov(p)}` },
+          top && topLast && { label: `Highest – ${top.name}`, value: fmt.gbpCompact(topLast.v), note: fmtT(topLast.t) },
         ].filter(Boolean) as Figure[];
       }
       return [
-        p && { label: "Average price · UK", value: fmt.gbp(p.v), note: `Nominal · ${fmtT(p.t)}` },
-        ch && { label: "On a year earlier", value: fmt.pctSigned(ch.v), note: `Nominal · ${fmtT(ch.t)}` },
-        top && topLast && { label: `Highest · ${top.name}`, value: fmt.gbpCompact(topLast.v), note: fmtT(topLast.t) },
+        p && { label: "Average price – UK", value: fmt.gbp(p.v), note: `Nominal – ${fmtT(p.t)}${prov(p)}` },
+        ch && { label: "On a year earlier", value: fmt.pctSigned(ch.v), note: `Nominal – ${fmtT(ch.t)}${prov(ch)}` },
+        top && topLast && { label: `Highest – ${top.name}`, value: fmt.gbpCompact(topLast.v), note: fmtT(topLast.t) },
       ].filter(Boolean) as Figure[];
     }
     case "renting": {
@@ -1495,13 +1523,13 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
       }
       if (view === "change") {
         return [
-          c && { label: "Annual change · UK", value: fmt.pctSigned(c.v), note: fmtT(c.t) },
-          avg && { label: "Average rent · UK", value: fmt.gbp(avg.v), note: fmtT(avg.t) },
+          c && { label: "Annual change – UK", value: fmt.pctSigned(c.v), note: fmtT(c.t) },
+          avg && { label: "Average rent – UK", value: fmt.gbp(avg.v), note: fmtT(avg.t) },
           beds[0] ?? null,
         ].filter(Boolean) as Figure[];
       }
       return [
-        avg && { label: "Average rent · UK", value: fmt.gbp(avg.v), note: fmtT(avg.t) },
+        avg && { label: "Average rent – UK", value: fmt.gbp(avg.v), note: fmtT(avg.t) },
         c && { label: "On a year earlier", value: fmt.pctSigned(c.v), note: fmtT(c.t) },
         beds[0] ?? null,
         !avg && i ? { label: "Index level", value: i.v.toFixed(1), note: fmtT(i.t) } : null,
@@ -1525,35 +1553,37 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
       const purchaseEng = last(d.purchaseAffordRegions.find((r) => r.id === "E92000001")?.points ?? []);
       if (view === "experiment") {
         return [
-          a && { label: "Years of pay · England", value: fmt.ratio(a.v), note: fmtT(a.t, "annual") },
+          a && { label: "Years of pay – England", value: fmt.ratio(a.v), note: fmtT(a.t, "annual") },
           p && { label: "UK average price", value: fmt.gbpCompact(p.v), note: fmtT(p.t) },
           rate && { label: "Two-year fixed rate", value: `${rate.v.toFixed(2)}%`, note: fmtT(rate.t) },
         ].filter(Boolean) as Figure[];
       }
       if (view === "map") {
         return [
-          a && { label: "Years of pay · England", value: fmt.ratio(a.v), note: fmtT(a.t, "annual") },
+          a && { label: "Years of pay – England", value: fmt.ratio(a.v), note: fmtT(a.t, "annual") },
           a10 && { label: "Ten years earlier", value: fmt.ratio(a10.v), note: fmtT(a10.t, "annual") },
-          { label: "Geography", value: "E&W", note: "English and Welsh local authorities · Scotland and NI not published" },
+          { label: "Geography", value: "E&W", note: "English and Welsh local authorities – Scotland and NI not published" },
         ].filter(Boolean) as Figure[];
       }
       if (view === "ages") {
         const share = (value: number | null) => (value == null ? null : `${value.toFixed(1)}%`);
+        const yr = (d.ehsHousingCostsByAge?.latestYear ?? "").replace(/(\d{4})-(\d{2})/, "$1–$2");
+        const when = yr ? ` – ${yr}` : "";
         return [
           youngRent != null && {
-            label: "Private rent · 16–34",
+            label: "Private rent – 16–34",
             value: share(youngRent) ?? "",
-            note: "Mean · England · 2024–25",
+            note: `Mean – England${when}`,
           },
           youngMortgage != null && {
-            label: "Mortgage · 16–34",
+            label: "Mortgage – 16–34",
             value: share(youngMortgage) ?? "",
-            note: "Mean · England · 2024–25",
+            note: `Mean – England${when}`,
           },
           londonRent != null && {
-            label: "Private rent · London",
+            label: "Private rent – London",
             value: share(londonRent) ?? "",
-            note: "Ages 16–34 · 2024–25",
+            note: `Ages 16–34${when}`,
           },
         ].filter(Boolean) as Figure[];
       }
@@ -1564,7 +1594,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
             value: `${(rentBurden.v * 100).toFixed(1)}%`,
             note: fmtT(rentBurden.t, "annual"),
           },
-          a && { label: "Years of pay · buy", value: fmt.ratio(a.v), note: "median price ÷ median workplace earnings" },
+          a && { label: "Years of pay – buy", value: fmt.ratio(a.v), note: "median price ÷ median workplace earnings" },
         ].filter(Boolean) as Figure[];
       }
       if (view === "households") {
@@ -1572,13 +1602,13 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           purchaseEng && {
             label: "England median/median",
             value: fmt.ratio(purchaseEng.v),
-            note: `${fmtFY(purchaseEng.t)} · financial year`,
+            note: `${fmtFY(purchaseEng.t)} – financial year`,
           },
           { label: "Grid cells", value: String(d.purchaseAffordGrid.length), note: "England income × price deciles" },
         ].filter(Boolean) as Figure[];
       }
       return [
-        a && { label: "Years of pay · England", value: fmt.ratio(a.v), note: fmtT(a.t, "annual") },
+        a && { label: "Years of pay – England", value: fmt.ratio(a.v), note: fmtT(a.t, "annual") },
         a10 && { label: "Ten years earlier", value: fmt.ratio(a10.v), note: fmtT(a10.t, "annual") },
         first && { label: "First year on record", value: fmt.ratio(first.v), note: fmtT(first.t, "annual") },
       ].filter(Boolean) as Figure[];
@@ -1591,7 +1621,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const longV = last(d.vacancy.longTerm);
         const rate = last(d.vacancy.rateEngland);
         return [
-          allV && { label: "All vacants", value: fmt.countCompact(allV.v), note: "England · Table 615" },
+          allV && { label: "All vacants", value: fmt.countCompact(allV.v), note: "England – Table 615" },
           longV && { label: "Long-term", value: fmt.countCompact(longV.v), note: ">6 months empty" },
           rate && { label: "Vacancy rate", value: fmt.pct(rate.v, 2), note: "October vacants ÷ 31 March stock" },
         ].filter(Boolean) as Figure[];
@@ -1601,7 +1631,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const det = eng?.parts.find((p) => p.id === "detached");
         const flat = eng?.parts.find((p) => p.id === "purpose-built-flat");
         return [
-          eng && { label: "Households · England", value: fmt.countCompact(eng.total), note: "Census 2021" },
+          eng && { label: "Households – England", value: fmt.countCompact(eng.total), note: "Census 2021" },
           det && eng && {
             label: "Detached",
             value: fmt.pct((det.count / eng.total) * 100, 1),
@@ -1620,7 +1650,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const largest = latest?.regions[0];
         return [
           latest && eng
-            ? { label: "All dwellings", value: fmt.countCompact(eng.total), note: `England · ${latest.year}` }
+            ? { label: "All dwellings", value: fmt.countCompact(eng.total), note: `England – ${latest.year}` }
             : null,
           eng && eng.total
             ? {
@@ -1662,17 +1692,17 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           : null;
       if (view === "machine" || view === "") {
         return [
-          net != null && { label: "Net additions · England", value: fmt.count(net), note: fy ?? "financial year" },
+          net != null && { label: "Net additions – England", value: fmt.count(net), note: fy ?? "financial year" },
           nb != null && { label: "Of which new build", value: fmt.count(nb), note: fy ?? "financial year" },
-          r && { label: "Completions · rolling year", value: fmt.count(r.v), note: fmtT(r.t, "quarterly") },
+          r && { label: "Completions – rolling year", value: fmt.count(r.v), note: fmtT(r.t, "quarterly") },
         ].filter(Boolean) as Figure[];
       }
       if (view === "pipeline") {
         const pl = last(d.planningGranted);
         return [
-          pl && { label: "Decisions granted", value: fmt.count(pl.v), note: `${fmtT(pl.t, "quarterly")} · applications` },
-          st && { label: "Starts", value: fmt.count(st.v), note: `${fmtT(st.t, "quarterly")} · dwellings` },
-          q && { label: "Completions", value: fmt.count(q.v), note: `${fmtT(q.t, "quarterly")} · dwellings` },
+          pl && { label: "Decisions granted", value: fmt.count(pl.v), note: `${fmtT(pl.t, "quarterly")} – applications` },
+          st && { label: "Starts", value: fmt.count(st.v), note: `${fmtT(st.t, "quarterly")} – dwellings` },
+          q && { label: "Completions", value: fmt.count(q.v), note: `${fmtT(q.t, "quarterly")} – dwellings` },
         ].filter(Boolean) as Figure[];
       }
       if (view === "geography") {
@@ -1685,23 +1715,23 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           g.england != null && {
             label: "England net additions",
             value: fmt.count(g.england),
-            note: [g.yearLabel, g.provisional ? "provisional" : ""].filter(Boolean).join(" · "),
+            note: [g.yearLabel, g.provisional ? "provisional" : ""].filter(Boolean).join(" – "),
           },
           g.englandRate != null && {
-            label: "England · per 1,000 dwellings",
+            label: "England – per 1,000 dwellings",
             value: g.englandRate.toFixed(1),
             note: g.stockYear != null
               ? `stock open 31 March ${g.stockYear}`
               : (g.yearLabel ?? ""),
           },
-          top && { label: `Highest region · ${top.label}`, value: fmt.count(top.v), note: g.yearLabel ?? "" },
+          top && { label: `Highest region – ${top.label}`, value: fmt.count(top.v), note: g.yearLabel ?? "" },
           topRate?.ratePerThousand != null && {
-            label: `Highest rate · ${topRate.label}`,
+            label: `Highest rate – ${topRate.label}`,
             value: topRate.ratePerThousand.toFixed(1),
             note: "per 1,000 dwellings",
           },
           g.authorities[0] && {
-            label: `Highest district · ${g.authorities[0].label}`,
+            label: `Highest district – ${g.authorities[0].label}`,
             value: fmt.count(g.authorities[0].v),
             note: g.yearLabel ?? "",
           },
@@ -1713,16 +1743,16 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const la = last(d.whoBuilds.completions.find((l) => l.id === "local-authority")?.points ?? []);
         const allAff = last(d.whoBuilds.affordableTotal);
         return [
-          pe && { label: "Private enterprise · completions", value: fmt.count(pe.v), note: `${fmtT(pe.t, "quarterly")} · dwellings` },
-          ha && { label: "Housing association", value: fmt.count(ha.v), note: `${fmtT(ha.t, "quarterly")} · dwellings` },
-          la && { label: "Local authority", value: fmt.count(la.v), note: `${fmtT(la.t, "quarterly")} · dwellings` },
-          allAff && { label: "Affordable products", value: fmt.count(allAff.v), note: `${fmtFY(allAff.t)} · not the builder` },
+          pe && { label: "Private enterprise – completions", value: fmt.count(pe.v), note: `${fmtT(pe.t, "quarterly")} – dwellings` },
+          ha && { label: "Housing association", value: fmt.count(ha.v), note: `${fmtT(ha.t, "quarterly")} – dwellings` },
+          la && { label: "Local authority", value: fmt.count(la.v), note: `${fmtT(la.t, "quarterly")} – dwellings` },
+          allAff && { label: "Affordable products", value: fmt.count(allAff.v), note: `${fmtFY(allAff.t)} – not the builder` },
         ].filter(Boolean) as Figure[];
       }
       return [
-        net != null && { label: "Net additions · England", value: fmt.count(net), note: fy ? `${fy} · dwellings` : "financial year" },
-        q && { label: "Completions · quarter", value: fmt.count(q.v), note: `${fmtT(q.t, "quarterly")} · dwellings` },
-        st && { label: "Starts · quarter", value: fmt.count(st.v), note: `${fmtT(st.t, "quarterly")} · dwellings` },
+        net != null && { label: "Net additions – England", value: fmt.count(net), note: fy ? `${fy} – dwellings` : "financial year" },
+        q && { label: "Completions – quarter", value: fmt.count(q.v), note: `${fmtT(q.t, "quarterly")} – dwellings` },
+        st && { label: "Starts – quarter", value: fmt.count(st.v), note: `${fmtT(st.t, "quarterly")} – dwellings` },
       ].filter(Boolean) as Figure[];
     }
     case "land": {
@@ -1747,7 +1777,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt.countCompact(Math.abs(v))} ha`;
         return [
           gb && {
-            label: "Green Belt · England",
+            label: "Green Belt – England",
             value: `${fmt.countCompact(gb.v)} ha`,
             note: `31 March ${fmtT(gb.t, "annual")}`,
           },
@@ -1769,13 +1799,10 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           bf.siteCount != null && {
             label: "Registered brownfield sites",
             value: fmt.count(bf.siteCount),
-            note: bf.asAt != null ? `England · as at ${fmtT(bf.asAt, "annual")}` : "England",
+            note: bf.asAt != null ? `England – as at ${fmtT(bf.asAt, "annual")}` : "England",
           },
-          bf.hectares != null && {
-            label: "Recorded area",
-            value: `${fmt.countCompact(bf.hectares)} ha`,
-            note: "LPA-published hectares",
-          },
+          // England "recorded area" withheld: some councils' published hectares are implausible
+          // (likely square metres entered as hectares), so the sum would mislead.
           bf.maxDwellings != null && {
             label: "Max net dwellings (sum)",
             value: fmt.countCompact(bf.maxDwellings),
@@ -1795,17 +1822,17 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
             value: fmt.count(pl.v),
             note:
               grantRate != null
-                ? `${fmtT(pl.t, "quarterly")} · ${grantRate.toFixed(0)}% of decisions`
+                ? `${fmtT(pl.t, "quarterly")} – ${grantRate.toFixed(0)}% of decisions`
                 : fmtT(pl.t, "quarterly"),
           },
         ].filter(Boolean) as Figure[];
       }
       const bf = d.brownfield;
       return [
-        gb && { label: "Green Belt · England", value: `${fmt.countCompact(gb.v)} ha`, note: `31 March ${fmtT(gb.t, "annual")}` },
+        gb && { label: "Green Belt – England", value: `${fmt.countCompact(gb.v)} ha`, note: `31 March ${fmtT(gb.t, "annual")}` },
         dev && { label: "Developed land", value: fmt.pct(dev.v), note: fmtT(dev.t, "annual") },
         bf.siteCount != null && {
-          label: "Brownfield sites · England",
+          label: "Brownfield sites – England",
           value: fmt.count(bf.siteCount),
           note: "Register clip on the map — not deliverable homes",
         },
@@ -1821,7 +1848,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
       if (view === "geography") {
         return [
           decent && {
-            label: "Non-decent · England",
+            label: "Non-decent – England",
             value: fmt.pct(decent.v),
             note: "National survey — not small-area",
           },
@@ -1831,10 +1858,10 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const id = c?.qualityIndicator;
         const row = (label: string, pt: Pt | undefined, note: string): Figure[] =>
           pt ? [{ label, value: fmt.pct(pt.v), note }] : [];
-        if (id === "ehs-decent-homes") return row("Non-decent · England", decent, "Survey estimate · fails the Decent Homes Standard");
-        if (id === "ehs-category-1-hazards") return row("Category 1 hazard · England", haz, "Survey estimate");
-        if (id === "ehs-damp-surveyor") return row("Surveyor damp · England", damp, "Surveyor inspection · not a resident report");
-        if (id === "ehs-energy-efficiency-bands") return row("Bands A–C · England", energy, "Survey estimate · not the certificate register");
+        if (id === "ehs-decent-homes") return row("Non-decent – England", decent, "Survey estimate – fails the Decent Homes Standard");
+        if (id === "ehs-category-1-hazards") return row("Category 1 hazard – England", haz, "Survey estimate");
+        if (id === "ehs-damp-surveyor") return row("Surveyor damp – England", damp, "Surveyor inspection – not a resident report");
+        if (id === "ehs-energy-efficiency-bands") return row("Bands A–C – England", energy, "Survey estimate – not the certificate register");
         return [];
       }
       if (view === "energy") {
@@ -1846,9 +1873,9 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         );
         return [
           energy && {
-            label: "Bands A–C · England",
+            label: "Bands A–C – England",
             value: fmt.pct(energy.v),
-            note: "Survey estimate · not the certificate register",
+            note: "Survey estimate – not the certificate register",
           },
           central && {
             label: "Central heating",
@@ -1872,7 +1899,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
       const i = d.insecurity;
       const h = i.headlines;
       const ta = i.taHouseholds.at(-1);
-      const taDate = ta ? `Stock · ${stockLabel(qKey(ta.t))}` : "Stock";
+      const taDate = ta ? `Stock – ${stockLabel(qKey(ta.t))}` : "Stock";
       const rough = i.roughSleeping.at(-1);
       if (view === "temporary") {
         const all = i.taDurationMatrix[0];
@@ -1894,7 +1921,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           h.outOfAreaEngland != null && {
             label: "Placed out of area",
             value: fmt.count(h.outOfAreaEngland),
-            note: "England · stock",
+            note: h.outOfAreaEnglandT != null ? `England – stock – ${stockLabel(qKey(h.outOfAreaEnglandT))}` : "England – stock",
           },
           h.taHouseholds != null && {
             label: "In temporary homes",
@@ -1908,11 +1935,11 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const reg = i.waitingList.at(-1);
         const lets = i.lettings.at(-1);
         return [
-          reg && { label: "On housing registers", value: fmt.count(reg.v), note: `Stock · 31 Mar ${yearOf(reg.t)}` },
+          reg && { label: "On housing registers", value: fmt.count(reg.v), note: `Stock – 31 Mar ${yearOf(reg.t)}` },
           lets && {
             label: "New social lettings",
             value: fmt.count(lets.v),
-            note: `Flow · ${yearOf(lets.t)}–${String((yearOf(lets.t) + 1) % 100).padStart(2, "0")}`,
+            note: `Flow – ${yearOf(lets.t)}–${String((yearOf(lets.t) + 1) % 100).padStart(2, "0")}`,
           },
           h.concealedFamilies != null && {
             label: "Concealed families",
@@ -1928,12 +1955,12 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           net && {
             label: "Net homelessness spend",
             value: fmt.gbpCompact(net.v * 1000),
-            note: `${fmtFY(net.t)} · England`,
+            note: `${fmtFY(net.t)} – England`,
           },
           gross && {
             label: "Gross homelessness spend",
             value: fmt.gbpCompact(gross.v * 1000),
-            note: `${fmtFY(gross.t)} · England`,
+            note: `${fmtFY(gross.t)} – England`,
           },
           h.taHouseholds != null && {
             label: "In temporary homes",
@@ -1949,11 +1976,11 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           value: fmt.count(h.taHouseholds),
           note: taDate,
         },
-        owed && { label: "Owed a duty", value: fmt.count(owed.v), note: `Flow · ${fmtT(owed.t, "quarterly")}` },
+        owed && { label: "Owed a duty", value: fmt.count(owed.v), note: `Flow – ${fmtT(owed.t, "quarterly")}` },
         rough && {
           label: "Sleeping rough",
           value: fmt.count(rough.v),
-          note: `One night · autumn ${yearOf(rough.t)}`,
+          note: `One night – autumn ${yearOf(rough.t)}`,
         },
       ].filter(Boolean) as Figure[];
     }
@@ -1967,7 +1994,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
         const titles = d.ownership.titles;
         const p = titles.period;
         const when = p
-          ? `England and Wales · ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`
+          ? `England and Wales – ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(p.slice(5, 7)) - 1]} ${p.slice(0, 4)}`
           : "England and Wales";
         return [
           titles.uk.total != null && {
@@ -1993,7 +2020,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
           median != null && {
             label: "Median net property wealth",
             value: fmt.gbp(median),
-            note: "All households · Apr 2020–Mar 2022",
+            note: `All households – Great Britain${d.ownership.wealthWindow ? ` – ${d.ownership.wealthWindow}` : ""}`,
           },
           (() => {
             const last = [...d.ownership.estates.rows].reverse().find((r) => r.residential != null);
@@ -2001,7 +2028,7 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
               last && {
                 label: "Residential property in estates",
                 value: `£${(last.residential! / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 })}bn`,
-                note: `UK · deaths in ${last.year}${last.coverage === "full" ? " · full returns only" : ""}`,
+                note: `UK – deaths in ${last.year}${last.coverage === "full" ? " – full returns only" : ""}`,
               }
             );
           })(),
@@ -2009,13 +2036,16 @@ export function figuresFor(domain: DomainId, d: HousingV1, view = "", c?: Contro
       }
       const stock = bn(h.balancesOutstanding);
       const advances = bn(h.grossAdvances);
+        const book = last(d.ownership.balancesOutstanding);
+        const lent = last(d.ownership.grossAdvances);
+        const approved = last(d.ownership.housePurchaseApprovals);
       return [
-        stock && { label: "Loan book", value: stock, note: "Stock · Q2 2026" },
-        advances && { label: "Gross advances", value: advances, note: "Flow · Q2 2026" },
-        h.housePurchaseApprovals != null && {
+        stock && book && { label: "Loan book", value: stock, note: `Owed – end of ${fmtT(book.t, "quarterly")}` },
+        advances && lent && { label: "New lending", value: advances, note: `During ${fmtT(lent.t, "quarterly")}` },
+        approved && {
           label: "House-purchase approvals",
-          value: fmt.count(h.housePurchaseApprovals),
-          note: "Flow · Sep 2026",
+          value: fmt.count(approved.v),
+          note: `Loans agreed – ${fmtT(approved.t)}`,
         },
       ].filter(Boolean) as Figure[];
     }

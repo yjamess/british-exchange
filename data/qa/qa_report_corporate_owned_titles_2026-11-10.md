@@ -1,6 +1,6 @@
 # QA report — corporate-owned-titles
 
-Date: 2026-11-10 · Validation agent · release: HM Land Registry CCOD and OCOD 2026-11, published 2026-11-03
+Date: 2026-11-10 – Validation agent – release: HM Land Registry CCOD and OCOD 2026-11, published 2026-11-03
 
 Independent recount: both full files re-downloaded through the HM Land Registry API, read with csv.DictReader (no Housing connector code), compared with the current Postgres release. Authority spot-checks use hand-written ONS codes, not the connector's name matching.
 

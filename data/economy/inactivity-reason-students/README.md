@@ -1,6 +1,6 @@
 # inactivity-reason-students (LF63)
 
-**Owner:** Economy · Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
+**Owner:** Economy – Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
 **Registry:** https://app.notion.com/p/41865471768581078443eb82c80e7ea9
 
 ## Raw evidence

@@ -1,6 +1,6 @@
 # Validation notes — `plant-load-factors`
 
-**Prepared:** 2026-11-07 · Energy agent (Gate 3 B3)  
+**Prepared:** 2026-11-07 – Energy agent (Gate 3 B3)  
 **Status:** **Ready** (Orchestrator after Validation pass — `data/qa/qa_report_plant_load_factors_2026-11-07.md`)
 
 ## Reproduce

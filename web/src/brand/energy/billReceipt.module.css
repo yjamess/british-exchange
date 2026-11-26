@@ -100,7 +100,7 @@
   list-style: none;
 }
 
-/* A receipt line: swatch · name · dot leader · figure, formula beneath. */
+/* A receipt line: swatch – name – dot leader – figure, formula beneath. */
 .line,
 .total,
 .memo {

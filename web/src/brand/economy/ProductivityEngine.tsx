@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Growth · Productivity engine — one ink instrument.
+ * Growth – Productivity engine — one ink instrument.
  * Output change splits into hours worked and output per hour. The strip is the reading:
  * patterned segments add to the net mark. Factor cards under the strip carry the plain words.
  */
@@ -83,7 +83,7 @@ export function ProductivityEngine({ reading, fromLabel, toLabel, label }: Props
       <div className={s.reading}>
         <div>
           <p className={`bo-label ${s.period}`}>
-            {fromLabel} to {toLabel} · {reading.quarters} quarters
+            {fromLabel} to {toLabel} – {reading.quarters} quarters
           </p>
           <h4 className={s.output}>Output change</h4>
         </div>

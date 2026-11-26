@@ -1,5 +1,5 @@
 /**
- * Brand faces (docs/visual-identity.md · "Caslon + Geist").
+ * Brand faces (docs/visual-identity.md – "Caslon + Geist").
  *
  *   Caslon  — headlines, sentence case, and the one loud line   (--font-caslon)
  *   Geist   — reading text and UI                               (--font-geist)

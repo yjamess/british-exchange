@@ -15,4 +15,4 @@
 | U4 | Coverage break labelled | **pass** | Manifest + UI: from 2021; transport excluded |
 
 ## Summary
-- Pass: 4/4 · Blockers: none · Ready recommended.
+- Pass: 4/4 – Blockers: none – Ready recommended.

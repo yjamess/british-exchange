@@ -32,7 +32,7 @@ export function landDataFoot(): {
       "The brownfield dwelling sum uses only sites that publish a maximum. A blank cell is missing, not zero. Registration is not a deliverable home. Local-plan allocations are not in these tables.",
     ],
     source:
-      "MHCLG · Green Belt · land use · P120 · Planning Data brownfield · Planning Inspectorate Casework · England",
+      "MHCLG – Green Belt – land use – P120 – Planning Data brownfield – Planning Inspectorate Casework – England",
   };
 }
 
@@ -71,7 +71,7 @@ export function LandData({ data }: { data: HousingV1 }) {
       {greenBelt.length > 0 && (
         <div className={t.tableGroup}>
           <p className={t.stageTitle} id={`${titleId}-belt`}>
-            Green Belt area · England · hectares at 31 March
+            Green Belt area – England – hectares at 31 March
           </p>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-belt`}>
@@ -97,7 +97,7 @@ export function LandData({ data }: { data: HousingV1 }) {
       {data.landUseShares.length > 0 && (
         <div className={t.tableGroup}>
           <p className={t.stageTitle} id={`${titleId}-use`}>
-            Share of land area by use · England · 2022
+            Share of land area by use – England – 2022
           </p>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-use`}>
@@ -125,7 +125,7 @@ export function LandData({ data }: { data: HousingV1 }) {
       {planningYears.length > 0 && (
         <div className={t.tableGroup}>
           <p className={t.stageTitle} id={`${titleId}-planning`}>
-            Planning applications · England · quarterly
+            Planning applications – England – quarterly
           </p>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-planning`}>
@@ -155,7 +155,7 @@ export function LandData({ data }: { data: HousingV1 }) {
       {brownfield.siteCount != null && (
         <div className={t.tableGroup}>
           <p className={t.stageTitle} id={`${titleId}-sites`}>
-            Brownfield register · England · snapshot
+            Brownfield register – England – snapshot
           </p>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-sites`}>
@@ -170,10 +170,8 @@ export function LandData({ data }: { data: HousingV1 }) {
                   <th scope="row">Sites</th>
                   <td>{count(brownfield.siteCount)}</td>
                 </tr>
-                <tr>
-                  <th scope="row">Hectares</th>
-                  <td>{brownfield.hectares == null ? "—" : fmt.count(brownfield.hectares)}</td>
-                </tr>
+                {/* England hectares withheld: some councils' published areas look like square
+                    metres entered as hectares (e.g. Hackney 2,104 ha), so the sum is not reliable. */}
                 <tr>
                   <th scope="row">Published maximum, summed</th>
                   <td>{count(brownfield.maxDwellings)}</td>

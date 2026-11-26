@@ -1,0 +1,52 @@
+{
+  "population": {
+    "page": "https://commons.wikimedia.org/wiki/File:Traffic_and_pedestrians_on_Oxford_Street_%28geograph_8289519%29.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Traffic and pedestrians on Oxford Street, Dan MacLeod (Geograph, Wikimedia Commons)"
+  },
+  "migration": {
+    "page": "https://commons.wikimedia.org/wiki/File:Heathrow_Terminal_5_ePassport_gates.jpg",
+    "license": "CC BY 2.0",
+    "credit": "ePassport gates, Heathrow Terminal 5, Home Office (Flickr, Wikimedia Commons)"
+  },
+  "households": {
+    "page": "https://commons.wikimedia.org/wiki/File:Washing_lines%2C_Bourne_Estate_-_geograph.org.uk_-_3915236.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Washing lines, Bourne Estate, Jim Osley (Geograph, Wikimedia Commons)"
+  },
+  "health": {
+    "page": "https://commons.wikimedia.org/wiki/File:Defibrillator_in_former_phone_box_-_geograph.org.uk_-_6078497.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Defibrillator in former phone box, Bob Harvey (Geograph, Wikimedia Commons)"
+  },
+  "nhs": {
+    "page": "https://commons.wikimedia.org/wiki/File:Accident_and_Emergency_entrance_to_Royal_Bournemouth_Hospital_-_geograph.org.uk_-_1091944.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "A&E entrance, Royal Bournemouth Hospital, Peter Facey (Geograph, Wikimedia Commons)"
+  },
+  "education": {
+    "page": "https://commons.wikimedia.org/wiki/File:Gallery_Classroom%2C_British_Schools_Museum%2C_Hitchin_-_geograph.org.uk_-_2261646.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Gallery Classroom, British Schools Museum, Hitchin, Paul Shreeve (Geograph, Wikimedia Commons)"
+  },
+  "inequality": {
+    "page": "https://commons.wikimedia.org/wiki/File:Bognor_Regis_Food_Bank_-_Argyle_Road_-_geograph.org.uk_-_4439091.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Bognor Regis Food Bank, Argyle Road, Betty Longbottom (Geograph, Wikimedia Commons)"
+  },
+  "communities": {
+    "page": "https://commons.wikimedia.org/wiki/File:Carrbridge_Village_Hall_%28geograph_7334841%29.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Carrbridge Village Hall, Jim Barton (Geograph, Wikimedia Commons)"
+  },
+  "wellbeing": {
+    "page": "https://commons.wikimedia.org/wiki/File:Bench_in_Clissold_Park_-_geograph.org.uk_-_4577631.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Bench in Clissold Park, Mike Quinn (Geograph, Wikimedia Commons)"
+  },
+  "life-stages": {
+    "page": "https://commons.wikimedia.org/wiki/File:Registry_Office_of_Births_Deaths_and_Marriages_-_geograph.org.uk_-_118316.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Registry Office of Births, Deaths & Marriages, Dunfermline, Simon Johnston (Geograph, Wikimedia Commons)"
+  }
+}

@@ -1,70 +1,49 @@
 "use client";
 
 /**
- * Domain 09 — The mortgage machine.
- * Loan book (stock) ≠ advances (flow) at one shared £bn dot scale, then history charts.
+ * Domain 09 — Mortgages.
+ * Loan book (stock) and one quarter's advances (flow) counted out in squares at one £bn scale,
+ * then the purpose split and one history chart picked in the outer ControlRow ("Over time").
  * Never add stock to flow. Affordability’s repayment scenario is not plotted here.
  */
 
-import { useMemo } from "react";
-import { EmptyStage, explorerClasses as t } from "../../..";
+import { useMemo, type ReactNode } from "react";
+import { EmptyStage, explorerClasses as t, formatSource } from "../../..";
 import { Term } from "../../../term";
 import { fmt, fmtT, type Pt } from "../../../data";
 import { RankBars, TimeChart } from "../../../instrument/TimeChart";
 import type { HousingV1 } from "../../load";
-import s from "./ownership.module.css";
+import { BlockSquares, type SquareBlock } from "../../../instrument/BlockSquares";
 import gen from "../../../energy/generation.module.css";
 
 type Own = HousingV1["ownership"];
 
+export type MortgageHistory = "book" | "arrears" | "lending" | "purpose" | "ltv" | "approvals" | "rate";
+
+/** "Over time" menu: only histories that have observations. */
+export function mortgageHistoryOptions(o: Own, mortgageRate: Pt[]): { value: MortgageHistory; label: string }[] {
+  const has = (series: { points: Pt[] }[]) => series.some((x) => x.points.length > 0);
+  return [
+    o.balancesOutstanding.length > 0 && { value: "book" as const, label: "Loan book" },
+    o.arrearsBalances.length > 0 && { value: "arrears" as const, label: "Arrears" },
+    o.grossAdvances.length > 0 && { value: "lending" as const, label: "New lending" },
+    has(o.purposeHistory) && { value: "purpose" as const, label: "What lending was for" },
+    has(o.ltvHistory) && { value: "ltv" as const, label: "Loan-to-value" },
+    (o.housePurchaseApprovals.length > 0 || o.remortgageApprovals.length > 0) && {
+      value: "approvals" as const,
+      label: "Approvals",
+    },
+    mortgageRate.length > 0 && { value: "rate" as const, label: "Quoted rate" },
+  ].filter(Boolean) as { value: MortgageHistory; label: string }[];
+}
+
 type Props = {
   ownership: Own;
   mortgageRate: Pt[];
+  history: MortgageHistory;
 };
 
-const PER_DOT_M = 1000; // £ million → 1 dot = £1 billion
-const COLS = 30;
-const CELL = 9;
-
-type Fill = "solid" | "screen" | "open";
-
-function DotGrid({
-  parts,
-  label,
-}: {
-  parts: { n: number; fill: Fill }[];
-  label: string;
-}) {
-  const total = parts.reduce((a, p) => a + p.n, 0);
-  const rows = Math.max(1, Math.ceil(total / COLS));
-  const W = COLS * CELL;
-  const H = rows * CELL;
-  const dots = [];
-  let i = 0;
-  for (const p of parts) {
-    for (let k = 0; k < p.n; k++, i++) {
-      const cx = (i % COLS) * CELL + CELL / 2;
-      const cy = Math.floor(i / COLS) * CELL + CELL / 2;
-      dots.push(
-        p.fill === "open" ? (
-          <circle key={i} cx={cx} cy={cy} r={2.9} fill="var(--bo-paper)" stroke="var(--bo-ink)" strokeWidth={1} />
-        ) : p.fill === "screen" ? (
-          <g key={i}>
-            <circle cx={cx} cy={cy} r={3.4} fill="none" stroke="var(--bo-ink)" strokeWidth={0.8} />
-            <circle cx={cx} cy={cy} r={1.3} fill="var(--bo-ink)" />
-          </g>
-        ) : (
-          <circle key={i} cx={cx} cy={cy} r={3.4} fill="var(--bo-ink)" />
-        ),
-      );
-    }
-  }
-  return (
-    <svg className={s.dotGrid} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ maxWidth: W * 1.4 }}>
-      {dots}
-    </svg>
-  );
-}
+const PER_SQUARE_M = 1000; // £ million → one square = £1 billion
 
 function billion(v: number): string {
   return `£${(v / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}bn`;
@@ -80,7 +59,13 @@ function latestSharedQuarter(stock: Pt[], flow: Pt[]): number | null {
   return shared.length ? shared[shared.length - 1]! : null;
 }
 
-export function mortgageFoot(ownership: Own): {
+/** Latest month across monthly series, or null. */
+function latestMonth(...series: Pt[][]): string | null {
+  const ts = series.flatMap((pts) => pts.map((p) => p.t));
+  return ts.length ? fmtT(Math.max(...ts), "monthly") : null;
+}
+
+export function mortgageFoot(ownership: Own, history: MortgageHistory = "book", mortgageRate: Pt[] = []): {
   definition: string;
   method: string[];
   source: string;
@@ -88,25 +73,38 @@ export function mortgageFoot(ownership: Own): {
 } {
   const t = latestSharedQuarter(ownership.balancesOutstanding, ownership.grossAdvances);
   const period = t != null ? fmtT(t, "quarterly") : null;
+  const source =
+    history === "approvals"
+      ? formatSource(
+          "Bank of England",
+          "mortgage approvals for house purchase and remortgaging",
+          "UK",
+          latestMonth(ownership.housePurchaseApprovals, ownership.remortgageApprovals),
+        )
+      : history === "rate"
+        ? formatSource(
+            "Bank of England",
+            "quoted mortgage rates – 2-year fixed, 75% loan-to-value",
+            "UK",
+            latestMonth(mortgageRate),
+          )
+        : formatSource("FCA and PRA", "mortgage lending statistics – residential mortgages", "UK", period);
   return {
     definition:
       "The loan book is money still owed at quarter end. Gross advances are new lending during the quarter. They measure different things.",
     method: [
-      "Drawn at the same scale (1 dot = £1 billion, rounded) so sizes can be compared — never added together.",
+      "The loan book and the quarter's new lending are counted out at the same scale (one square = £1 billion, rounded) so their sizes can be compared. They are never added together.",
       "Arrears are part of the stock, not a second loan book.",
       "House purchase and remortgage are shares of the advance flow. First-time buyers and buy to let are both part of house purchase, so these are drawn as lines, never a stack, and never added to house purchase.",
       "Loan-to-value bands do sum to 100 percent of each quarter's advances, so they are stacked.",
       "Approvals are counts of loans agreed, not pounds. The quoted rate is an advertised rate, not the rate on the outstanding stock.",
     ],
-    source:
-      period != null
-        ? `FCA · PRA · MLAR · residential mortgages · UK · ${period}`
-        : "FCA · PRA · MLAR · residential mortgages · UK",
+    source,
     dataHref: "/data#residential-mortgage-book",
   };
 }
 
-export function MortgageMachine({ ownership, mortgageRate }: Props) {
+export function MortgageMachine({ ownership, mortgageRate, history }: Props) {
   const o = ownership;
   const tShared = useMemo(
     () => latestSharedQuarter(o.balancesOutstanding, o.grossAdvances),
@@ -118,31 +116,45 @@ export function MortgageMachine({ ownership, mortgageRate }: Props) {
   const commitmentsPt = tShared != null ? o.newCommitments.find((p) => p.t === tShared) ?? null : null;
   const period = tShared != null ? fmtT(tShared, "quarterly") : "";
 
-  const stockSeries = useMemo(
-    () => [
-      { id: "balances", label: "Balances outstanding", points: o.balancesOutstanding },
-      { id: "arrears", label: "Arrears balances", points: o.arrearsBalances },
-    ],
-    [o.balancesOutstanding, o.arrearsBalances],
-  );
-  const advanceSeries = useMemo(
-    () => [
-      { id: "advances", label: "Gross advances", points: o.grossAdvances },
-      { id: "commitments", label: "New commitments", points: o.newCommitments },
-    ],
-    [o.grossAdvances, o.newCommitments],
-  );
-  const approvalSeries = useMemo(
-    () => [
-      { id: "purchase", label: "House purchase", points: o.housePurchaseApprovals },
-      { id: "remortgage", label: "Remortgage, different lender", points: o.remortgageApprovals },
-    ],
-    [o.housePurchaseApprovals, o.remortgageApprovals],
-  );
-  const rateSeries = useMemo(
-    () => [{ id: "rate", label: "2-year fixed, 75% loan-to-value", points: mortgageRate }],
-    [mortgageRate],
-  );
+  const blocks = useMemo((): SquareBlock[] => {
+    if (stockPt == null || advancePt == null) return [];
+    const stock = stockPt.v;
+    const arrears = arrearsPt?.v ?? null;
+    const current = arrears != null ? Math.max(0, stock - arrears) : stock;
+    return [
+      {
+        id: "book",
+        caption: `Loan book – owed at the end of ${period}`,
+        parts:
+          arrears != null
+            ? [
+                { id: "current", label: "Loan book – not in arrears", v: current, print: "solid" },
+                { id: "arrears", label: "Loan book – in arrears", v: arrears, print: "hatch" },
+              ]
+            : [{ id: "current", label: "Loan book", v: stock, print: "solid" }],
+        readout: [
+          ...(arrears != null
+            ? [
+                { id: "current", label: "Not in arrears", value: billion(current), pattern: "solid" as const },
+                { id: "arrears", label: "In arrears", value: billion(arrears), pattern: "hatch" as const },
+              ]
+            : []),
+          { id: "stock", label: "Loan book", value: billion(stock) },
+        ],
+      },
+      {
+        id: "advances",
+        caption: `New lending – during ${period}`,
+        parts: [{ id: "advances", label: "New lending in the quarter", v: advancePt.v, print: "paper" }],
+        readout: [
+          { id: "advances", label: "Gross advances", value: billion(advancePt.v), pattern: "paper" },
+          ...(commitmentsPt != null
+            ? [{ id: "commitments", label: "New commitments", value: billion(commitmentsPt.v) }]
+            : []),
+        ],
+      },
+    ];
+  }, [stockPt, advancePt, arrearsPt, commitmentsPt, period]);
 
   if (tShared == null || stockPt == null || advancePt == null) {
     return (
@@ -152,158 +164,131 @@ export function MortgageMachine({ ownership, mortgageRate }: Props) {
     );
   }
 
-  const rd = (v: number) => Math.max(0, Math.round(v / PER_DOT_M));
-  const stock = stockPt.v;
-  const advances = advancePt.v;
-  const arrears = arrearsPt?.v ?? null;
-  const performing = arrears != null ? Math.max(0, stock - arrears) : stock;
-
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Loan book and advances · UK · {period}</h3>
-        <div className={s.inventory}>
-          <section className={s.section} aria-label="Loan book">
-            <p className={s.name}>Outstanding loan book · end of {period}</p>
-            <p className={s.big}>
-              <span className="bo-fig">{billion(stock)}</span>
-              <span>still owed on residential mortgages</span>
-            </p>
-            <DotGrid
-              parts={
-                arrears != null
-                  ? [
-                      { n: rd(performing), fill: "solid" },
-                      { n: rd(arrears), fill: "screen" },
-                    ]
-                  : [{ n: rd(stock), fill: "solid" }]
-              }
-              label={`${billion(stock)} outstanding at end of ${period}. One dot per £1 billion.`}
-            />
-            {arrears != null && (
-              <ul className={s.key} aria-label="Loan book key">
-                <li>
-                  <span className={s.keySwatch} data-fill="solid" aria-hidden /> Performing {billion(performing)}
-                </li>
-                <li>
-                  <span className={s.keySwatch} data-fill="screen" aria-hidden /> In arrears {billion(arrears)}
-                </li>
-              </ul>
-            )}
-          </section>
-
-          <span className={s.neq} aria-label="is not the same as">
-            ≠
-          </span>
-
-          <section className={s.section} aria-label="Gross advances">
-            <p className={s.name}>Gross advances · during {period}</p>
-            <p className={s.big}>
-              <span className="bo-fig">{billion(advances)}</span>
-              <span>new lending in the quarter</span>
-            </p>
-            <DotGrid
-              parts={[{ n: rd(advances), fill: "solid" }]}
-              label={`${billion(advances)} gross advances in ${period}. One dot per £1 billion.`}
-            />
-            {commitmentsPt != null && (
-              <p className={s.metaLine}>New commitments in the same quarter · {billion(commitmentsPt.v)}</p>
-            )}
-          </section>
-        </div>
+        <h3 className={t.stageTitle}>Owed and newly lent – UK – {period}</h3>
+        <BlockSquares
+          blocks={blocks}
+          per={PER_SQUARE_M}
+          unit="£1 billion"
+          head={period}
+          label={`Loan book ${billion(stockPt.v)} at the end of ${period}; new lending ${billion(advancePt.v)} during ${period}. One square per £1 billion.`}
+        />
       </section>
 
       {o.advanceShares.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Share of gross advances · {period}</h3>
+          <h3 className={t.stageTitle}>What new lending was for – UK – {period} – % of new lending</h3>
           <RankBars
             label={`Purpose shares of gross advances, ${period}`}
             format={(v) => fmt.pct(v, 1)}
-            rows={o.advanceShares.map((row) => ({
-              id: row.id,
-              label: row.label,
-              v: row.v,
-            }))}
+            rows={o.advanceShares.map((row) => ({ id: row.id, label: row.label, v: row.v }))}
           />
         </section>
       )}
 
-      <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Loan book over time · stock at quarter end</h3>
-        <TimeChart
-          series={stockSeries}
-          cadence="quarterly"
-          format={chartBillion}
-          height={220}
-          label="Outstanding residential mortgage balances and arrears balances"
-        />
-      </section>
-
-      <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Advances over time · flows in the quarter</h3>
-        <TimeChart
-          series={advanceSeries}
-          cadence="quarterly"
-          format={chartBillion}
-          height={220}
-          label="Gross advances and new commitments"
-        />
-      </section>
-
-      {o.purposeHistory.some((series) => series.points.length > 0) && (
-        <section className={gen.panel}>
-          <h3 className={t.stageTitle}>What new lending was for · percent of gross advances</h3>
-          <TimeChart
-            series={o.purposeHistory}
-            cadence="quarterly"
-            format={(v) => fmt.pct(v, 1)}
-            height={220}
-            label="House purchase, first-time buyer, remortgage and buy-to-let shares of gross advances"
-          />
-        </section>
-      )}
-
-      {o.ltvHistory.some((series) => series.points.length > 0) && (
-        <section className={gen.panel}>
-          <h3 className={t.stageTitle}>New lending by loan-to-value · percent of gross advances</h3>
-          <TimeChart
-            series={o.ltvHistory}
-            kind="stack"
-            cadence="quarterly"
-            format={(v) => fmt.pct(v, 0)}
-            height={220}
-            label="Gross advances by loan-to-value band, share of each quarter"
-          />
-        </section>
-      )}
-
-      {approvalSeries.some((series) => series.points.length > 0) && (
-        <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Approvals over time · monthly counts</h3>
-          <TimeChart
-            series={approvalSeries}
-            cadence="monthly"
-            format={fmt.count}
-            height={220}
-            label="House-purchase and remortgage approvals"
-          />
-        </section>
-      )}
-
-      {mortgageRate.length > 0 && (
-        <section className={gen.panel}>
-          <h3 className={t.stageTitle}>
-            Quoted rate · 2-year fixed, 75% <Term slug="ltv">loan-to-value</Term>
-          </h3>
-          <TimeChart
-            series={rateSeries}
-            cadence="monthly"
-            format={(v) => fmt.pct(v, 2)}
-            height={220}
-            label="Quoted 2-year fixed mortgage rate, 75 percent loan to value"
-          />
-        </section>
-      )}
+      <HistoryPanel o={o} mortgageRate={mortgageRate} history={history} />
     </div>
   );
+}
+
+function HistoryPanel({ o, mortgageRate, history }: { o: Own; mortgageRate: Pt[]; history: MortgageHistory }) {
+  const panel = (title: ReactNode, chart: ReactNode) => (
+    <section className={gen.panel}>
+      <h3 className={t.stageTitle}>{title}</h3>
+      {chart}
+    </section>
+  );
+  switch (history) {
+    case "arrears":
+      return panel(
+        "Over time – loan book in arrears – UK",
+        <TimeChart
+          series={[{ id: "arrears", label: "Arrears balances", points: o.arrearsBalances }]}
+          cadence="quarterly"
+          format={billion}
+          height={300}
+          zero
+          label="Residential mortgage balances in arrears"
+        />,
+      );
+    case "lending":
+      return panel(
+        "Over time – new lending in each quarter – UK",
+        <TimeChart
+          series={[
+            { id: "advances", label: "Gross advances", points: o.grossAdvances },
+            { id: "commitments", label: "New commitments", points: o.newCommitments },
+          ]}
+          cadence="quarterly"
+          format={chartBillion}
+          height={300}
+          label="Gross advances and new commitments"
+        />,
+      );
+    case "purpose":
+      return panel(
+        "Over time – what new lending was for – UK – % of new lending",
+        <TimeChart
+          series={o.purposeHistory}
+          cadence="quarterly"
+          format={(v) => fmt.pct(v, 1)}
+          height={300}
+          label="House purchase, first-time buyer, remortgage and buy-to-let shares of gross advances"
+        />,
+      );
+    case "ltv":
+      return panel(
+        <>
+          Over time – new lending by <Term slug="ltv">loan-to-value</Term> – UK – % of new lending
+        </>,
+        <TimeChart
+          series={o.ltvHistory}
+          kind="stack"
+          cadence="quarterly"
+          format={(v) => fmt.pct(v, 0)}
+          height={300}
+          label="Gross advances by loan-to-value band, share of each quarter"
+        />,
+      );
+    case "approvals":
+      return panel(
+        "Over time – loans approved each month – UK",
+        <TimeChart
+          series={[
+            { id: "purchase", label: "House purchase", points: o.housePurchaseApprovals },
+            { id: "remortgage", label: "Remortgage, different lender", points: o.remortgageApprovals },
+          ]}
+          cadence="monthly"
+          format={fmt.count}
+          height={300}
+          label="House-purchase and remortgage approvals"
+        />,
+      );
+    case "rate":
+      return panel(
+        <>
+          Over time – quoted rate – 2-year fixed, 75% <Term slug="ltv">loan-to-value</Term> – UK
+        </>,
+        <TimeChart
+          series={[{ id: "rate", label: "2-year fixed, 75% loan-to-value", points: mortgageRate }]}
+          cadence="monthly"
+          format={(v) => fmt.pct(v, 2)}
+          height={300}
+          label="Quoted 2-year fixed mortgage rate, 75 percent loan to value"
+        />,
+      );
+    default:
+      return panel(
+        "Over time – loan book owed at quarter end – UK",
+        <TimeChart
+          series={[{ id: "balances", label: "Balances outstanding", points: o.balancesOutstanding }]}
+          cadence="quarterly"
+          format={chartBillion}
+          height={300}
+          label="Outstanding residential mortgage balances"
+        />,
+      );
+  }
 }

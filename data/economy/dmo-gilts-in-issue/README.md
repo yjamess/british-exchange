@@ -1,9 +1,9 @@
 # dmo-gilts-in-issue
 
 **Status:** Validation **pass** 2026-11-14 (`data/qa/qa_report_economy_08_dmo_d8b_d1a_2026-11-14.md`); cloud load / Ready for UI still Orchestrator.  
-**Report:** DMO D1A · Gilts in Issue  
+**Report:** DMO D1A – Gilts in Issue  
 **Matrix:** `docs/economy-08-debt-instruments-source-matrix.md`  
-**Owner:** economy · **Licence:** Open Government Licence v3.0 (via [DMO terms](https://www.dmo.gov.uk/terms-of-use/)) · **Publisher:** UK DMO
+**Owner:** economy – **Licence:** Open Government Licence v3.0 (via [DMO terms](https://www.dmo.gov.uk/terms-of-use/)) – **Publisher:** UK DMO
 
 | File | As-of | Notes |
 |------|-------|-------|

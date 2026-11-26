@@ -18,7 +18,7 @@
   margin: 0;
   color: var(--bo-text);
 }
-/* Live totals: datasets · series · observations. */
+/* Live totals: datasets – series – observations. */
 .head > .totals {
   margin: 0;
   color: var(--bo-ink);
@@ -409,7 +409,7 @@
   color: var(--bo-ink);
   text-underline-offset: 3px;
 }
-/* The register: label · value rows behind hairlines. */
+/* The register: label – value rows behind hairlines. */
 .register {
   margin: 0;
   align-self: start;

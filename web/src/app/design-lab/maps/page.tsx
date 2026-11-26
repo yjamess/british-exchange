@@ -4,7 +4,7 @@ import { fetchPackJson } from "@/lib/api";
 import type { CouncilRow, Site } from "./MapsLab";
 import { MapsLabClient } from "./MapsLabClient";
 
-export const metadata = { title: "Map sketches · British Exchange design lab" };
+export const metadata = { title: "Map sketches – British Exchange design lab" };
 
 type PackPoint = { id: string; name: string; mw: number; technology?: string; primary_fuel?: string; family: string; lon: number; lat: number };
 

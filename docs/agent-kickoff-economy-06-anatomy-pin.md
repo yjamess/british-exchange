@@ -1,11 +1,11 @@
-# Kickoff — Economy Domain 06 · Anatomy of Revenue **pin**
+# Kickoff — Economy Domain 06 – Anatomy of Revenue **pin**
 
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
-**Discovery (done):** [economy-06-anatomy-source-matrix.md](economy-06-anatomy-source-matrix.md) · [handover-economy-06-anatomy.md](handover-economy-06-anatomy.md)  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Discovery (done):** [economy-06-anatomy-source-matrix.md](economy-06-anatomy-source-matrix.md) – [handover-economy-06-anatomy.md](handover-economy-06-anatomy.md)  
 **Prior discovery kickoff:** [agent-kickoff-economy-06-anatomy.md](agent-kickoff-economy-06-anatomy.md)  
 **Work plan:** `EC-G2-06B-PIN`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
-**Opened:** 2026-11-15 · Orchestrator opened pin after `path-found-ons-nab`  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
+**Opened:** 2026-11-15 – Orchestrator opened pin after `path-found-ons-nab`  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 
 **Question:** Can we pin a tax-type composition that honestly sums to AHHY (public-sector taxes + NICs)?

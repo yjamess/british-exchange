@@ -122,7 +122,7 @@ export function LineChart({ series, height = 340, format, tickFormat, cadence = 
           rows={[...hovered].sort((a, b) => b.p!.v - a.p!.v).map(({ s, p }) => ({
             id: s.id,
             label: s.label,
-            value: `${format(p!.v)}${p!.provisional ? " · provisional" : ""}`,
+            value: `${format(p!.v)}${p!.provisional ? " – provisional" : ""}`,
           }))} />
       ) : null}
     </div>

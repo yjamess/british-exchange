@@ -7,8 +7,8 @@
  * figure, the formula beneath, and a ruled total. Right: the same total split into what pays for it
  * (cost groups from Ofgem's price cap), so both columns end on one figure. Stacks on narrow stages.
  *
- * One ink, Housing's prints on the line swatches (solid · stipple · sparse · hatch · cross ·
- * engrave · open). Definitions and method live in the stage Notes foot, not in the receipt.
+ * One ink, Housing's prints on the line swatches (solid – stipple – sparse – hatch – cross –
+ * engrave – open). Definitions and method live in the stage Notes foot, not in the receipt.
  */
 
 import { fmtGbpBill } from "./prices-model";
@@ -37,7 +37,7 @@ export type BillMemo = {
 };
 
 type Props = {
-  /** Quiet receipt masthead (payment · use). Do not repeat the stage bar’s fuel · place · year. */
+  /** Quiet receipt masthead (payment – use). Do not repeat the stage bar’s fuel – place – year. */
   meta?: string;
   /** Optional plain-language note (e.g. Economy 7). */
   note?: { id: string; label: string; about?: string; href?: string } | null;
@@ -76,9 +76,9 @@ export function BillReceipt({ meta, note, lines, total, totalDetail, memos, spli
   return (
     <div className={r.root}>
       <div className={r.grid}>
-        <div className={r.receipt} aria-label={meta ? `Your bill · ${meta}` : "Your bill"}>
+        <div className={r.receipt} aria-label={meta ? `Your bill – ${meta}` : "Your bill"}>
           <header className={r.head}>
-            <p className={r.kicker}>Your bill{meta ? ` · ${meta}` : ""}</p>
+            <p className={r.kicker}>Your bill{meta ? ` – ${meta}` : ""}</p>
           </header>
 
           {note ? <p className={r.note}>{note.label}</p> : null}

@@ -3,7 +3,7 @@ import type { Connection } from "./types";
 import s from "./follow.module.css";
 
 /**
- * Locked Follow chrome (design-lab/follow · options 1 + 4).
+ * Locked Follow chrome (design-lab/follow – options 1 + 4).
  * Primary step under a stage; Arrival tab on the destination.
  */
 
@@ -26,7 +26,7 @@ export function FollowStep({
   kicker = "Next reading",
 }: FollowStepProps) {
   const honesty = connection.honesty ?? connection.why;
-  const metaYear = year != null && year !== "" ? ` · ${year}` : "";
+  const metaYear = year != null && year !== "" ? ` – ${year}` : "";
 
   return (
     <div className={s.followStep}>
@@ -42,14 +42,14 @@ export function FollowStep({
       )}
       <p className={s.honesty}>{honesty}</p>
       <p className={s.meta}>
-        {href ? `Opens · ${destination}${metaYear}` : `Not linked yet · ${destination}`}
+        {href ? `Opens – ${destination}${metaYear}` : `Not linked yet – ${destination}`}
       </p>
     </div>
   );
 }
 
 export type ArrivalFromProps = {
-  /** Label encoded on the hop (`via=`), e.g. "Generation · gas". */
+  /** Label encoded on the hop (`via=`), e.g. "Generation – gas". */
   from: string | null | undefined;
   /** Return href encoded on the hop (`via_return=`). */
   returnHref?: string | null;
@@ -57,7 +57,7 @@ export type ArrivalFromProps = {
 
 /**
  * Destination tab — pair with FollowStep.
- * Right-aligned electric strip under the sector name: From · origin · Return.
+ * Right-aligned electric strip under the sector name: From – origin – Return.
  * Paper on ink (same surface as the sector bar). No Caslon — that face is the question.
  */
 export function ArrivalFrom({ from, returnHref }: ArrivalFromProps) {

@@ -10,7 +10,7 @@ export const importsViews = {
       id: "lifelines",
       label: "Lifelines",
       instrument: "The lifelines map",
-      params: ["year", "basis", "fuel", "flow", "mode", "partner", "list"],
+      params: ["year", "basis", "fuel", "flow", "mode", "partner", "list", "read"],
       evidence: {
         source: ENERGY_SOURCE.importsLifelines,
         definition: "Where oil, pipeline gas and LNG enter Britain — partner and terminal readings.",
@@ -27,7 +27,7 @@ export const importsViews = {
       id: "resilience",
       label: "Resilience",
       instrument: "The resilience test",
-      params: ["year", "basis"],
+      params: ["year", "basis", "read"],
       evidence: {
         source: ENERGY_SOURCE.importsResilience,
         definition: "Import dependency, fossil dependency and low-carbon share ratios from Energy Trends.",
@@ -41,9 +41,9 @@ export const importsViews = {
     },
     {
       id: "shock",
-      label: "Shock",
+      label: "Events",
       instrument: "Shock and response",
-      params: ["year", "event"],
+      params: ["year", "event", "read"],
       evidence: {
         source: ENERGY_SOURCE.importsShock,
         definition: "Checked shock-and-response event cards with linked official series as context only.",
@@ -59,7 +59,7 @@ export const importsViews = {
       id: "connectors",
       label: "Connectors",
       instrument: "Britain's connectors",
-      params: ["year", "flow", "basis"],
+      params: ["year", "flow", "basis", "read"],
       evidence: {
         source: ENERGY_SOURCE.importsConnectors,
         definition: "Electricity interconnector flows and contracted capacity.",
@@ -75,7 +75,7 @@ export const importsViews = {
       id: "trade",
       label: "Trade",
       instrument: "Imports and exports",
-      params: ["year", "basis"],
+      params: ["year", "basis", "read"],
       evidence: {
         source: ENERGY_SOURCE.importsTrade,
         definition: "Gross energy imports and exports from Energy Trends table 1.3.",

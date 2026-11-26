@@ -1,0 +1,157 @@
+/* ToneGrid — two-way grid in the map tones. Tokens only; legend is MapLegend. */
+
+.root {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: var(--bo-s3);
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--bo-text);
+}
+
+.colHead {
+  font-weight: 500;
+  text-align: center;
+  padding: 0 0 var(--bo-s1);
+}
+
+.rowHead {
+  width: 1%;
+  text-align: right;
+  padding: 0 var(--bo-s2) 0 0;
+  font: 500 var(--bo-t-micro) var(--bo-f-data);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--bo-text);
+}
+
+.cell,
+.provisional,
+.missing {
+  height: 1.875rem;
+  min-width: 2.375rem;
+  padding: 0;
+  text-align: center;
+  outline: none;
+}
+.cell[tabindex],
+.provisional[tabindex],
+.missing[tabindex],
+.trail[tabindex] {
+  cursor: pointer;
+}
+/* Stage weight: fill the explorer well — taller cells, wider columns. */
+.root[data-weight="stage"] .cell,
+.root[data-weight="stage"] .provisional,
+.root[data-weight="stage"] .missing {
+  height: 1.75rem;
+  min-width: 3rem;
+}
+.root[data-dense="true"] .cell,
+.root[data-dense="true"] .provisional,
+.root[data-dense="true"] .missing {
+  height: 0.75rem;
+  min-width: 1.5rem;
+}
+
+.cell,
+.provisional,
+.missing,
+.trail {
+  box-shadow: inset 0 0 0 0 var(--bo-ink);
+}
+.cell[data-on="true"],
+.provisional[data-on="true"],
+.missing[data-on="true"],
+.trail[data-on="true"] {
+  box-shadow: inset 0 0 0 2px var(--bo-ink);
+}
+.cell:focus-visible,
+.provisional:focus-visible,
+.missing:focus-visible,
+.trail:focus-visible {
+  outline: 2px solid var(--bo-signal);
+  outline-offset: 1px;
+}
+
+.cell { color: var(--bo-text); }
+.cell[data-dark="true"] { color: var(--bo-paper); }
+
+/* Provisional: 45° pen hatch, the column grammar. */
+.provisional,
+.key_provisional {
+  background: repeating-linear-gradient(45deg, var(--bo-ink) 0 1px, var(--bo-paper) 1px 4px);
+  color: var(--bo-ink);
+}
+.onHatch { background: var(--bo-paper); padding: 0 var(--bo-s1); }
+
+/* No figure: paper with a hairline slash, the map grammar. */
+.missing,
+.key_missing {
+  background: repeating-linear-gradient(45deg, var(--bo-paper) 0 5px, var(--bo-ink-40) 5px 6px);
+}
+
+.trailHead {
+  font-weight: 500;
+  text-align: left;
+  padding: 0 0 var(--bo-s1) var(--bo-s4);
+  min-width: 9rem;
+}
+.trail {
+  padding-left: var(--bo-s4);
+  white-space: nowrap;
+  cursor: default;
+}
+.root[data-weight="stage"] .trail {
+  min-width: 11rem;
+}
+
+.keyExtra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bo-s2) var(--bo-s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  color: var(--bo-text);
+}
+.keyExtra li { display: inline-flex; align-items: center; gap: var(--bo-s2); }
+.keyExtra i {
+  display: block;
+  width: 2.25rem;
+  height: 0.875rem;
+  border: var(--bo-hair);
+}
+.keyExtra i.key_square { background: var(--bo-ink); width: 0.875rem; }
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

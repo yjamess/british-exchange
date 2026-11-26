@@ -1,14 +1,14 @@
-# QA report — Economy 03 LMS flagship set · 2026-11-14
+# QA report — Economy 03 LMS flagship set – 2026-11-14
 
 ## Scope
 
-- Domain: [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)
+- Domain: [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)
 - Kickoff: `docs/agent-kickoff-validation-economy-03-lms.md`
 - Handover: `docs/handover-economy-03-employment.md`
 - Packages: `employment-rate` (LF24), `economic-inactivity-rate` (LF2S),
   `employment-level` (LF2G), `unemployment-level` (LF2I),
   `economic-inactivity-level` (LF2M), `unemployment-rate` (LF2Q)
-- Vintage: LMS raw `2026-11-14` · ONS release **2026-10-19**
+- Vintage: LMS raw `2026-11-14` – ONS release **2026-10-19**
   ([Labour market overview, UK: October 2026](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/uklabourmarket/october2026))
 - Script: `validation.qa_economy_03_lms_2026_11_14`
 

@@ -1,9 +1,9 @@
 # Kickoff — Economy Domain 01 Inflation & Prices
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [01 · Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)  
+**Notion plan:** [01 – Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
-**Wave:** A · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`
+**Wave:** A – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`
 
 **Question (provisional):** How fast are prices rising in Britain, what does money buy, and how do CPI and CPIH differ?
 

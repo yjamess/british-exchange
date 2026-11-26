@@ -22,8 +22,8 @@ Can visitors see opening debt, borrowing over an interval, and closing debt with
 
 | Series | Final valued months | Curated SHA-256 |
 |--------|---------------------|-----------------|
-| HF6W | 420 · 1975-03 → 2026-08 | `47fdad141b0e11f5690aa03111a768e36550c2f99b66c5851a7437fb34903750` |
-| DZLS | 353 · 1997-04 → 2026-08 | `c0d6c65e38cf07aacd998da8e579242ea86fd6d14695064ea62fa46b17063f02` |
+| HF6W | 420 – 1975-03 → 2026-08 | `47fdad141b0e11f5690aa03111a768e36550c2f99b66c5851a7437fb34903750` |
+| DZLS | 353 – 1997-04 → 2026-08 | `c0d6c65e38cf07aacd998da8e579242ea86fd6d14695064ea62fa46b17063f02` |
 
 Manifest pins remain the Oct 20 2026 PSF vintage (next release 20 Nov). Curated hashes differ from the 11 Nov trio report because provisional/final labelling was corrected later; values for final months are what this bridge uses.
 

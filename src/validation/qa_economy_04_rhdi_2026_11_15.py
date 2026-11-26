@@ -576,18 +576,18 @@ def main() -> int:
     verdict = "pass" if failed == 0 else "fail"
 
     lines = [
-        "# QA report — Economy 04 RHDI / living-standards pins · 2026-11-15",
+        "# QA report — Economy 04 RHDI / living-standards pins – 2026-11-15",
         "",
         "## Scope",
         "",
-        "- Domain: [04 · Household Finances & Living Standards]"
+        "- Domain: [04 – Household Finances & Living Standards]"
         "(https://app.notion.com/p/4146547176858147ba12d76094388df9)",
         "- Kickoff: `docs/agent-kickoff-validation-economy-04-rhdi.md`",
         "- Handover: `docs/handover-economy-04-household.md`",
         "- Packages: `real-household-disposable-income` (DG2R),",
         "  `real-household-disposable-income-per-head` (CRXX),",
         "  `household-saving-ratio` (DGD8 companion)",
-        "- Vintage: UKEA raw `2026-11-15` · JSON `releaseDate` **2026-09-29**",
+        "- Vintage: UKEA raw `2026-11-15` – JSON `releaseDate` **2026-09-29**",
         "  (ONS landing **30 September 2026**). Next UKEA listed 22 December 2026.",
         "- Script: `validation.qa_economy_04_rhdi_2026_11_15`",
         "- Out of scope: mortgage-rate, ETB, Ledger / Cost of Living / Buffer / Debt,",

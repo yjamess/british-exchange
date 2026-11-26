@@ -1,8 +1,8 @@
-# Handover — Economy Domain 03 · Employment & Labour Market
+# Handover — Economy Domain 03 – Employment & Labour Market
 
-**Gate:** G2 Phase 0 evidence · **Wave:** B · **Owner:** Economy subagent · **Date:** 2026-11-14  
-**Notion plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
-**Kickoff:** [agent-kickoff-economy-03-employment.md](agent-kickoff-economy-03-employment.md) · **Matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
+**Gate:** G2 Phase 0 evidence – **Wave:** B – **Owner:** Economy subagent – **Date:** 2026-11-14  
+**Notion plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Kickoff:** [agent-kickoff-economy-03-employment.md](agent-kickoff-economy-03-employment.md) – **Matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
 **Work plan:** EC-G2-03
 
 > **No Ready claim. No frontend.** Packages prepared for Validation. Flagship composition is **proven** from matched official 16–64 SA counts (not invented from rates).
@@ -20,7 +20,7 @@
 | Latest pin | retrieved **2026-11-14** | same |
 | ONS release (JSON) | **2026-10-19** | same |
 | Spot (2026-07 = Jun–Aug) | **75.3%** | **20.9%** |
-| Rows | 666 · provisional = latest month only | same |
+| Rows | 666 – provisional = latest month only | same |
 | Raw | `raw/2026-11-14/lf24_lms.json` | `raw/2026-11-14/lf2s_lms.json` |
 | sha256 | `b68f87c2…ae04ed` | `dff86605…7efea6` |
 | Checksum vs prior pin (2026-11-03) | **unchanged** (same LMS vintage) | unchanged |
@@ -39,7 +39,7 @@
 | `economic-inactivity-level` | **LF2M** | 9,091 thousand | [row](https://app.notion.com/p/41865471768581d4be4cc8fb3c6fd80f) | `data/economy/economic-inactivity-level/` |
 | `unemployment-rate` | **LF2Q** | 4.9% of econ. active 16–64 | [row](https://app.notion.com/p/418654717685813b8a61fc0b21d78f00) | `data/economy/unemployment-rate/` |
 
-All four: UK · 16–64 · SA · monthly · LMS · release 2026-10-19 · 666 obs · provisional = latest month only. Specs in `src/economy/connectors/labour_prices_series.py`; modules under `src/economy/connectors/`. Registry status **Ingesting** → hand to Validation (**do not** flip Ready here).
+All four: UK – 16–64 – SA – monthly – LMS – release 2026-10-19 – 666 obs – provisional = latest month only. Specs in `src/economy/connectors/labour_prices_series.py`; modules under `src/economy/connectors/`. Registry status **Ingesting** → hand to Validation (**do not** flip Ready here).
 
 Run (from repo root; see [uv docs](https://docs.astral.sh/uv/)):
 
@@ -98,7 +98,7 @@ All below are **UK**, **LMS**, typically **monthly** rolling three-month average
 
 #### Sex splits (inventory)
 
-Female employment rate 16–64: LF25 · Male: MGSV · Female inactivity rate: LF2T · Male: YBTM (and matching level CDIDs in A02 SA).
+Female employment rate 16–64: LF25 – Male: MGSV – Female inactivity rate: LF2T – Male: YBTM (and matching level CDIDs in A02 SA).
 
 #### Tables / datasets
 

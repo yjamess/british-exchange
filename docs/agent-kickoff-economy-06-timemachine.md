@@ -1,10 +1,10 @@
-# Kickoff — Economy Domain 06 · The Tax Time Machine (evidence pin)
+# Kickoff — Economy Domain 06 – The Tax Time Machine (evidence pin)
 
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
 **UI (later):** `/economy?domain=tax&view=timemachine` — EmptyStage today  
 **Related Ready pin:** `tax-machine-income-tax-rules` (2025–26 + 2026–27 only) — **extend, do not fork**  
 **Work plan:** `EC-G2-06E`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
 **Opened:** 2026-11-15  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 

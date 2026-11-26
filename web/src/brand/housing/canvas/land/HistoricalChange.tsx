@@ -340,7 +340,7 @@ export function HistoricalChange({
     <div className={gen.stack}>
       <section className={gen.panel}>
         <h3 className={t.stageTitle}>
-          Green Belt area · England · hectares at 31 March
+          Green Belt area – England – hectares at 31 March
         </h3>
         <TimeChart
           series={[{ id: "green-belt", label: "Green Belt", points: greenBelt }]}
@@ -354,7 +354,7 @@ export function HistoricalChange({
       </section>
 
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Where the <Term slug="green-belt">Green Belt</Term> is · England · {when}</h3>
+        <h3 className={t.stageTitle}>Where the <Term slug="green-belt">Green Belt</Term> is – England – {when}</h3>
         {loading ? (
           <EmptyStage label="Loading">Drawing the Green Belt at {when}…</EmptyStage>
         ) : error || !drawn || !plate || !view ? (
@@ -367,7 +367,7 @@ export function HistoricalChange({
               {activePlace && (
                 <div className={s.gbCaption}>
                   <span>{activePlace}</span>
-                  <span>Green Belt around this city · {when}</span>
+                  <span>Green Belt around this city – {when}</span>
                 </div>
               )}
               <div className={s.gbTools} role="group" aria-label="Map controls">
@@ -501,7 +501,7 @@ export function HistoricalChange({
                 <svg className={s.swatch} viewBox="0 0 18 12" aria-hidden="true">
                   <circle cx="9" cy="6" r="3" fill="currentColor" stroke="var(--bo-paper)" strokeWidth="1.5" />
                 </svg>
-                City the Green Belt surrounds · click or search to zoom
+                City the Green Belt surrounds – click or search to zoom
               </span>
             </figcaption>
           </figure>

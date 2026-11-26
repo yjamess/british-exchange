@@ -75,7 +75,7 @@ export function SplitFlow({
               {pubAt != null && <em style={{ left: pct(pubAt) }} aria-hidden="true" />}
             </span>
             <b className="bo-fig">{fig(total)}</b>
-            {inspect === r.id && <ReadoutCard head={`${r.label} · thousand tonnes of oil equivalent`} style={{ top: "100%", right: 0 }} rows={[
+            {inspect === r.id && <ReadoutCard head={`${r.label} – thousand tonnes of oil equivalent`} style={{ top: "100%", right: 0 }} rows={[
               { label: "Useful energy", value: fig(r.useful) },
               { label: "Lost energy", value: fig(r.rejected) },
               { label: "Share lost", value: `${lostShare.toFixed(0)}%` },

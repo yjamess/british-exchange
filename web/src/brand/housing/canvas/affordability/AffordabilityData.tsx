@@ -30,7 +30,28 @@ export function affordabilityDataFoot(): {
       "Purchase-affordability years are financial years, April to March.",
     ],
     source:
-      "ONS · AFF1 · Housing purchase affordability · MHCLG · English Housing Survey · derived rent-to-earnings",
+      "ONS – AFF1 – Housing purchase affordability – MHCLG – English Housing Survey – derived rent-to-earnings",
+    dataHref: "/data#house-price-to-earnings-ratio",
+  };
+}
+
+/** Afford › Years of pay — makes the dotted band unambiguous. */
+export function yearsOfPayFoot(areas: number | null): {
+  definition: string;
+  method: string[];
+  source: string;
+  dataHref: string;
+} {
+  return {
+    definition:
+      "Years of pay is the middle house price divided by typical wages where people work. The solid line is England. The dotted band is how far English local authorities spread that year — from the most affordable tenth to the least affordable tenth. It is not a confidence interval.",
+    method: [
+      areas != null
+        ? `Band edges are the 10th and 90th percentiles across ${areas} English local authorities each year (AFF1 Table 5c), computed by the Exchange. The England line is Table 1c.`
+        : "Band edges are the 10th and 90th percentiles of English local authorities each year (AFF1 Table 5c), computed by the Exchange. The England line is Table 1c.",
+      "Point at a year on the chart for England and both edges of the spread.",
+    ],
+    source: "ONS – AFF1 house price to workplace earnings – England and English local authorities",
     dataHref: "/data#house-price-to-earnings-ratio",
   };
 }
@@ -51,7 +72,7 @@ export function AffordabilityData({ data }: { data: HousingV1 }) {
   const latestEhs = data.ehsMortgageByAge?.years.at(-1);
   const titleId = useId();
   const ratioTitle = spread
-    ? "House price to workplace earnings · England, within the spread of local authorities"
+    ? "House price to workplace earnings – England, within the spread of local authorities"
     : "House price to workplace-based earnings ratio";
 
   const hasAny =
@@ -104,7 +125,7 @@ export function AffordabilityData({ data }: { data: HousingV1 }) {
       {costRows(data).length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-ages`}>
-            Housing costs by age · England
+            Housing costs by age – England
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-ages`}>
@@ -138,7 +159,7 @@ export function AffordabilityData({ data }: { data: HousingV1 }) {
       {latestEhs && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-mortgage`}>
-            Mortgage payment by age · England
+            Mortgage payment by age – England
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-mortgage`}>
@@ -166,7 +187,7 @@ export function AffordabilityData({ data }: { data: HousingV1 }) {
       {data.rentToEarnings.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-rent`}>
-            Private rent as a share of workplace earnings · England
+            Private rent as a share of workplace earnings – England
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-rent`}>
@@ -192,7 +213,7 @@ export function AffordabilityData({ data }: { data: HousingV1 }) {
       {data.purchaseAffordRegions.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-households`}>
-            Who can afford Britain · household income versus house prices
+            Who can afford Britain – household income versus house prices
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-households`}>

@@ -1,9 +1,9 @@
-# Kickoff — Economy Domain 03 gaps (industry · underemployment · discouraged)
+# Kickoff — Economy Domain 03 gaps (industry – underemployment – discouraged)
 
-**Notion plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Notion plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
 **Prior:** [handover-economy-03-employment-complete.md](handover-economy-03-employment-complete.md)  
 **Work plan:** EC-G2-03c  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`  
 **Opened:** 2026-11-15  
 **No React** — Orchestrator owns G3 after Validation.
 
@@ -11,7 +11,7 @@ Orchestrator is closing labelled Employment EmptyStages. **Geography is owned by
 
 ## Already live (do not rebuild)
 
-Workforce composition · Rates · Outside the Workforce (six reasons) · hours YBUV · FT/PT · vacancies AP2Y · workforce-jobs DYDC · CSV pins beside JSON.
+Workforce composition – Rates – Outside the Workforce (six reasons) – hours YBUV – FT/PT – vacancies AP2Y – workforce-jobs DYDC – CSV pins beside JSON.
 
 ## Three gaps you own
 
@@ -38,7 +38,7 @@ Workforce composition · Rates · Outside the Workforce (six reasons) · hours Y
 ## Deliverables
 
 1. Packages + connectors for anything ingestible; registry rows Ingesting.
-2. `docs/handover-economy-03-gaps.md` (Validation-ready IDs · Blocked list · spots).
+2. `docs/handover-economy-03-gaps.md` (Validation-ready IDs – Blocked list – spots).
 3. Update EC-G2-03c in `docs/work-plan.md`.
 4. Notion Domain 03 experience states if MCP available.
 

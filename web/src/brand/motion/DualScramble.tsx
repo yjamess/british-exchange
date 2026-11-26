@@ -7,7 +7,7 @@ import d from "./dualScramble.module.css";
  * Dual scramble — two-phase text scramble.
  *   Phase 1: characters arrive left→right as instrument ASCII.
  *   Phase 2: they resolve left→right to the real text. One colour throughout (currentColor).
- * Triggers: "scroll" (default, once in view) · "hover" · "click" · "load" · "manual" (bump `play`).
+ * Triggers: "scroll" (default, once in view) – "hover" – "click" – "load" – "manual" (bump `play`).
  * Text changes replay it (figures on domain switch). `ScrambleGroup` gives children a shared trigger + stagger.
  * Zero layout shift: stacked spans — an invisible sizer holds the final width, the scramble layer sits over it.
  * Screen readers get the real text; the animated layers are aria-hidden. Reduced motion: resolves instantly.

@@ -21,8 +21,8 @@ export function Evidence({ publisher, href, children }: { publisher: string; hre
   return (
     <details className={s.evidence}>
       <summary>
-        Source · {publisher}
-        <span className={s.evidenceHint}> · Series details</span>
+        Source – {publisher}
+        <span className={s.evidenceHint}> – Series details</span>
       </summary>
       <p>
         {children}{" "}

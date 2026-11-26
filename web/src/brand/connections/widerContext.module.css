@@ -1,0 +1,363 @@
+/* Wider Context — Shared clock with comparison / derived / context bands. */
+
+.evidence {
+  max-width: 1320px;
+  margin: 48px auto 0;
+  padding: 64px 0 88px;
+  border-top: 1px solid var(--bo-ink);
+}
+
+.evHead {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 48px;
+  max-width: 52rem;
+}
+
+.evTitle {
+  font: 400 clamp(1.75rem, 2.6vw, 2.75rem) / 1.08 var(--bo-f-head);
+  color: var(--bo-ink);
+  margin: 0;
+}
+
+.lead {
+  margin: 0;
+  font: var(--bo-t-body) / 1.5 var(--bo-f-body);
+  color: var(--bo-text);
+  max-width: 46rem;
+}
+
+.evContext {
+  margin: 8px 0 0;
+  font: 500 var(--bo-t-label) var(--bo-f-data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.evContext b {
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+  padding: 5px 8px;
+  font-weight: 500;
+}
+
+.evHint {
+  text-transform: none;
+  letter-spacing: 0;
+  font: var(--bo-t-note) var(--bo-f-body);
+  color: var(--bo-text);
+  margin-left: 4px;
+}
+
+.status {
+  margin: 0;
+  font: var(--bo-t-note) var(--bo-f-body);
+  color: var(--bo-text);
+}
+
+.bandBlock + .bandBlock {
+  margin-top: 28px;
+}
+
+.bandHead {
+  display: grid;
+  gap: 4px;
+  padding: 20px 0 8px;
+  border-top: 1px solid var(--bo-ink);
+}
+
+.bandTitle {
+  margin: 0;
+  font: 500 var(--bo-t-label) var(--bo-f-data);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--bo-ink);
+}
+
+.bandNote {
+  margin: 0;
+  font: var(--bo-t-note) / 1.45 var(--bo-f-body);
+  color: var(--bo-text);
+  max-width: 48rem;
+}
+
+.q {
+  font-family: var(--bo-f-head);
+  font-weight: 400;
+  color: var(--bo-ink);
+  margin: 0 0 8px;
+  font-size: var(--bo-t-ed-m);
+  line-height: 1.15;
+}
+
+.sub {
+  font-size: var(--bo-t-note);
+  line-height: 1.45;
+  margin: 0 0 12px;
+  max-width: 36ch;
+}
+
+.unit {
+  font: var(--bo-t-note) var(--bo-f-body);
+  color: var(--bo-text);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--bo-t-note) var(--bo-f-body);
+}
+
+.key i {
+  width: 14px;
+  border-top: 2px solid var(--bo-ink);
+}
+
+.key i[data-second] {
+  border-top-color: var(--bo-chart-2, #5a64f0);
+}
+
+.coverage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 var(--bo-t-label) var(--bo-f-data);
+  letter-spacing: 0.04em;
+  color: var(--bo-text);
+}
+
+.coverage i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--bo-ink);
+  flex: none;
+}
+
+.coverage[data-state="exact"] i {
+  background: var(--bo-ink);
+}
+
+.coverage[data-state="nearest"] i {
+  background: linear-gradient(135deg, transparent 50%, var(--bo-ink) 50%);
+}
+
+.coverage[data-state="national"] i {
+  background: var(--bo-paper);
+}
+
+.open {
+  display: inline-flex;
+  color: var(--bo-ink);
+  text-decoration: none;
+  font: var(--bo-t-ui) var(--bo-f-body);
+  margin-top: 4px;
+}
+
+.open:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--bo-signal);
+  outline-offset: 3px;
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.readoutTitle {
+  white-space: nowrap;
+}
+
+.readoutFig {
+  font-size: var(--bo-t-stat);
+  line-height: 1;
+  color: var(--bo-ink);
+}
+
+.readoutMeta {
+  font: 500 var(--bo-t-label) var(--bo-f-data);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bo-text);
+}
+
+.readoutGloss {
+  margin: 4px 0 0;
+  font: var(--bo-t-note) / 1.4 var(--bo-f-body);
+  color: var(--bo-text);
+  max-width: 28ch;
+}
+
+.mini {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  touch-action: none;
+}
+
+.miniBase {
+  stroke: var(--bo-ink-20);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.miniLine {
+  fill: none;
+  stroke: var(--bo-ink);
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.miniLine2 {
+  fill: none;
+  stroke: var(--bo-chart-2, #5a64f0);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.miniGuide {
+  stroke: var(--bo-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.clock {
+  border-top: 0;
+}
+
+.clockAxis,
+.clockRow {
+  display: grid;
+  grid-template-columns: minmax(200px, 2.6fr) 5.5fr minmax(220px, 3.2fr);
+  gap: 24px 32px;
+}
+
+.clockAxis {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bo-ink-20);
+  position: sticky;
+  top: 0;
+  background: var(--bo-paper);
+  z-index: 2;
+}
+
+.clockTicks {
+  display: flex;
+  justify-content: space-between;
+  font: 500 var(--bo-t-label) var(--bo-f-data);
+}
+
+.clockTicks span:nth-child(2) {
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+  padding: 0 6px;
+  min-width: 1ch;
+}
+
+.clockTicks span:nth-child(2):empty {
+  background: none;
+}
+
+.clockRow {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--bo-ink-20);
+  align-items: start;
+}
+
+.clockHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.clockPlot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  min-width: 0;
+}
+
+.clockSide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.emptyPlot {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  font: var(--bo-t-note) var(--bo-f-body);
+  color: var(--bo-text);
+}
+
+.more {
+  margin-top: 28px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.moreBtn {
+  border: 1px solid var(--bo-ink);
+  background: var(--bo-paper);
+  color: var(--bo-ink);
+  padding: 10px 16px;
+  font: var(--bo-t-ui) var(--bo-f-body);
+  cursor: pointer;
+}
+
+.moreBtn:hover {
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+}
+
+.moreBtn:focus-visible {
+  outline: 2px solid var(--bo-signal);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .evidence {
+    padding: 48px 0 72px;
+    margin-top: 32px;
+  }
+
+  .clockAxis,
+  .clockRow {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .clockAxis {
+    display: none;
+  }
+
+  .clockSide {
+    padding-top: 0;
+  }
+
+  .readoutGloss {
+    max-width: none;
+  }
+}

@@ -6,6 +6,6 @@
 |-------|--------|
 | Pin | `raw/2026-11-14/lf69_lms.json` |
 | Spot | 2026-07 = **2,738** thousand |
-| Rows | 400 · provisional = latest month only |
+| Rows | 400 – provisional = latest month only |
 | Note | Prefer LF69 levels over % twin LF75 |
 | Registry | https://app.notion.com/p/4186547176858143adc1e0621cfc23fc |

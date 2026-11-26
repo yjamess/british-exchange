@@ -35,22 +35,26 @@ function bandLabel(i: number, thresholds: number[], format: (v: number) => strin
 export function MapLegend({ title, thresholds, format, className }: MapLegendProps) {
   const uid = useId().replace(/:/g, "");
 
+  // Horizontal wrapping strip — same grammar as Housing Prices / Renting maps
+  // (pricesMap.module.css `.legendStrip`). One orientation everywhere.
   return (
     <section className={`${s.mapLegend}${className ? ` ${className}` : ""}`} aria-label="Map legend">
       {title ? <p className={`bo-label ${s.mapLegendTitle}`}>{title}</p> : null}
       <svg className={s.legendDefs} width={0} height={0} aria-hidden="true">
         <LegendBandDefs idPrefix={uid} />
       </svg>
-      {BAND_RADII.map((_, i) => (
-        <div key={i} className={s.mapLegendRow}>
-          <svg className={s.mapLegendSwatch} viewBox="0 0 36 14" aria-hidden="true">
-            <rect width="36" height="14" fill="var(--bo-paper)" />
-            <rect width="36" height="14" fill={`url(#${uid}-band-${i})`} />
-            <rect width="36" height="14" fill="none" stroke="var(--bo-ink-20)" strokeWidth="1" />
-          </svg>
-          <span>{bandLabel(i, thresholds, format)}</span>
-        </div>
-      ))}
+      <div className={s.mapLegendStrip}>
+        {BAND_RADII.map((_, i) => (
+          <div key={i} className={s.mapLegendRow}>
+            <svg className={s.mapLegendSwatch} viewBox="0 0 36 14" aria-hidden="true">
+              <rect width="36" height="14" fill="var(--bo-paper)" />
+              <rect width="36" height="14" fill={`url(#${uid}-band-${i})`} />
+              <rect width="36" height="14" fill="none" stroke="var(--bo-ink-20)" strokeWidth="1" />
+            </svg>
+            <span>{bandLabel(i, thresholds, format)}</span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

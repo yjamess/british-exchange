@@ -1,10 +1,10 @@
-# Kickoff — Economy Domain 06 · Scotland income-tax bands 2017–18…2022–23
+# Kickoff — Economy Domain 06 – Scotland income-tax bands 2017–18…2022–23
 
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
-**Extend Ready package:** `tax-machine-income-tax-history` · [handover-economy-06-timemachine.md](handover-economy-06-timemachine.md)  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
+**Extend Ready package:** `tax-machine-income-tax-history` – [handover-economy-06-timemachine.md](handover-economy-06-timemachine.md)  
 **Live UI (Orchestrator later):** `/economy?domain=tax&view=timemachine`  
 **Work plan:** `EC-G2-06E-SCOT`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/tax-machine-income-tax-history/` (+ connector) only  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/tax-machine-income-tax-history/` (+ connector) only  
 **Opened:** 2026-11-15  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 

@@ -3,7 +3,7 @@
 **Owner:** Economy agent  
 **Status:** Validation (Economy self-QA only; independent Validation pending — **not Ready**)  
 **Registry:** https://app.notion.com/p/41565471768581e6ad97d6c10b9a5a1a  
-**Domain plan:** https://app.notion.com/p/414654717685811cb155f725cba481a3 (08 · Public Debt & Government Finances)  
+**Domain plan:** https://app.notion.com/p/414654717685811cb155f725cba481a3 (08 – Public Debt & Government Finances)  
 **indicator_id:** `public-sector-net-debt-percent-gdp`
 
 ## Series

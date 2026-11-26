@@ -4,7 +4,7 @@ Brief: [Ownership & Property Economics](https://app.notion.com/p/40e654717685819
 
 **Question (locked):** Who owns Britain's property, how is that ownership structured, and how does housing generate, concentrate and transfer wealth?
 
-**Views:** Who owns · Mortgages · Wealth · Data. Property Rights is not a tab.
+**Views:** Who owns – Mortgages – Wealth – Data. Property Rights is not a tab.
 
 **Status (10 Nov 2026): complete.** Phase 4 (company and title lookup, relationship network) was dropped by the owner. Who owns shows aggregate counts only.
 

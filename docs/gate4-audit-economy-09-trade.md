@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Economy Domain 09 Trade, Investment & Business
+# Gate 4 — Structural consistency audit – Economy Domain 09 Trade, Investment & Business
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-16  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · Growth / Employment Gate 4 · Energy Imports lifelines  
-**Under audit:** `InvestmentCanvas.tsx` · `investment-model.ts` · `load.ts` · `domain-sources.ts` · `connections/economy.ts` · `/economy?domain=investment`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – Growth / Employment Gate 4 – Energy Imports lifelines  
+**Under audit:** `InvestmentCanvas.tsx` – `investment-model.ts` – `load.ts` – `domain-sources.ts` – `connections/economy.ts` – `/economy?domain=investment`
 
 ## Verdict
 
@@ -13,10 +13,10 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Trade ledger · Trading world · Products · Capital · FDI · Landscape · Births & deaths · Data |
-| Controls | Price basis · Lens/Flow/Period · Composition · Split · Measure · Series |
+| Views | Trade ledger – Trading world – Products – Capital – FDI – Landscape – Births & deaths – Data |
+| Controls | Price basis – Lens/Flow/Period – Composition – Split – Measure – Series |
 | States | EmptyStage when a slice is empty; live API packs |
-| Cross-check | Growth NPEL Follow · Energy Imports lifelines · Employment industry/workforce |
+| Cross-check | Growth NPEL Follow – Energy Imports lifelines – Employment industry/workforce |
 | Validation | MRET QA report + cloud observation counts for Domain 09 packages |
 | Phone | 390px CSS/layout check on Investment shell (see below) |
 
@@ -32,10 +32,10 @@
 | S6 Map keys | **Pass** | Shared `WorldChoropleth` defs (Imports pattern) |
 | S7 Map zoom | **Pass** | Shared world map pan/zoom chrome |
 | S8 Signal / ink | **Pass** | No Signal on prose; no sector palette |
-| S9 URL / Reset | **Pass** | `view` · `basis` · `lens` · `flow` · `year` · `kind` · `split` · `measure` · `series` via `sync` |
+| S9 URL / Reset | **Pass** | `view` – `basis` – `lens` – `flow` – `year` – `kind` – `split` – `measure` – `series` via `sync` |
 | S10 Docs lock | **Pass** | Shell matches Employment / Growth |
-| S11 Energy frame | **Pass** | ControlRow · one Notes · EmptyStage · Data tables |
-| S12 Follow | **Pass** | Primary Follow on trade · world · products · capital · fdi · landscape · births · data (+ Growth→capital) |
+| S11 Energy frame | **Pass** | ControlRow – one Notes – EmptyStage – Data tables |
+| S12 Follow | **Pass** | Primary Follow on trade – world – products – capital – fdi – landscape – births – data (+ Growth→capital) |
 | S13 Labelled gaps | **Pass** | Country×commodity matrix not invented; commodity lens is SITC WW |
 | S14 Stocks ≠ flows | **Pass** | FDI flows/positions/earnings labelled; NPEL ≠ GDP |
 | S15 Atlas chrome | **Pass** | Trading World choropleth + ranks |
@@ -47,13 +47,13 @@
 
 | View | Control | URL key | Options | Drives |
 |------|---------|---------|---------|--------|
-| trade | Price basis | `basis` | CP · CVM | MRET filter |
-| world | Lens | `lens` | Country · Commodity · UK region | Map / SITC / regional ranks |
-| world | Flow | `flow` | Exports · Imports | Partner / commodity filter |
+| trade | Price basis | `basis` | CP – CVM | MRET filter |
+| world | Lens | `lens` | Country – Commodity – UK region | Map / SITC / regional ranks |
+| world | Flow | `flow` | Exports – Imports | Partner / commodity filter |
 | world | Period | `year` | Pack years | Annual partner snapshot |
-| products | Composition | `kind` | Goods · Services | RankBars set |
-| capital | Split | `split` | Total · Asset · Industry | NPEL / ranks |
-| fdi | Measure | `measure` | Flows · Positions · Earnings | UK totals |
+| products | Composition | `kind` | Goods – Services | RankBars set |
+| capital | Split | `split` | Total – Asset – Industry | NPEL / ranks |
+| fdi | Measure | `measure` | Flows – Positions – Earnings | UK totals |
 | data | Series | `series` | Ready tables | Observation table |
 
 ## Phone width (390px)

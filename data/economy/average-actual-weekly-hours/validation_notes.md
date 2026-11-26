@@ -6,5 +6,5 @@
 |-------|--------|
 | Pin | `raw/2026-11-14/ybuv_lms.json` |
 | Spot | 2026-07 = **32.0** hours |
-| Rows | 412 · provisional = latest month only |
+| Rows | 412 – provisional = latest month only |
 | Registry | https://app.notion.com/p/418654717685812287abf07322e3768b |

@@ -36,6 +36,16 @@
 }
 .legend li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .legend i { width: 14px; height: 2px; display: inline-block; flex: 0 0 auto; }
+/* Statistical range band (Years of pay spread, etc.): lavender stipple, not a line. */
+.legend i[data-mark="band"] {
+  width: 14px;
+  height: 10px;
+  background-color: var(--bo-paper);
+  background-image: radial-gradient(var(--bo-chart-band, var(--bo-lavender)) 0.7px, transparent 0.8px);
+  background-size: 3px 3px;
+  outline: 1px solid var(--bo-ink-20);
+  outline-offset: -1px;
+}
 .legend[data-dense="true"] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
@@ -53,13 +63,47 @@
   margin-left: auto;
 }
 
-/* Exact-values disclosure — table body uses shared explorerClasses.table */
-.exact {
-  display: grid;
-  gap: var(--bo-s3);
-  border-top: var(--bo-hair);
-  padding-top: var(--bo-s3);
+/* Chart / Table switch — quieter joined squares (same mark as explorer view tabs). */
+.mode {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  padding-left: 1px;
   min-width: 0;
+}
+.modeTab {
+  appearance: none;
+  position: relative;
+  margin: 0 0 0 -1px;
+  height: 2rem;
+  padding: 0 var(--bo-s4);
+  border: var(--bo-rule);
+  border-radius: 0;
+  background: var(--bo-paper);
+  color: var(--bo-ink);
+  font-family: var(--bo-f-body);
+  font-size: var(--bo-t-note);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--bo-fast) var(--bo-ease),
+    color var(--bo-fast) var(--bo-ease);
+}
+.modeTab:hover:not([aria-selected="true"]) {
+  z-index: 1;
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+}
+.modeTab[aria-selected="true"] {
+  z-index: 1;
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+}
+.modeTab:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--bo-signal);
+  outline-offset: 2px;
 }
 
 /* Ranked bars */

@@ -14,7 +14,7 @@ const LINKS = [
 /**
  * Site footer, on every route (root layout). Electric ink ground, paper type.
  *
- *   wordmark · sector index (condensed capitals) · one quiet line: © · About · Data · Contribution
+ *   wordmark – sector index (condensed capitals) – one quiet line: © – About – Data – Contribution
  */
 export function SiteFooter() {
   return (

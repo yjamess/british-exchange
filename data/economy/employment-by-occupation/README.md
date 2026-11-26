@@ -1,6 +1,6 @@
 # employment-by-occupation (APS via Nomis, SOC 2020 major groups)
 
-**Owner:** Economy · EC-G2-03d  
+**Owner:** Economy – EC-G2-03d  
 **What it is:** People in employment by Standard Occupational Classification 2020 major group (1–9), United Kingdom, aged 16 and over, Annual Population Survey. Rolling twelve-month windows ending each quarter. **Not seasonally adjusted.** People, not jobs.
 
 ONS discontinued the LFS table **EMP04** after April–June 2018 and directs users to the APS on Nomis (dataset `NM_17_5`, report `aps210`). That is the source here.
@@ -13,7 +13,7 @@ Three series per window: `share` (published % of all in employment), `people` (p
 uv run python -m economy.connectors.employment_by_occupation
 ```
 
-## Spot (Nomis last updated 2026-10-20 · window Jul 2025–Jun 2026)
+## Spot (Nomis last updated 2026-10-20 – window Jul 2025–Jun 2026)
 
 | Group | Share | People |
 |-------|-------|--------|

@@ -3,7 +3,7 @@ title: ASHE national earnings (weekly gross distribution)
 sector: economy-public-finance
 publisher: ONS
 source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/allemployeesashetable1
-series_id: ASHE Table 1 · weekly pay gross · percentiles
+series_id: ASHE Table 1 – weekly pay gross – percentiles
 geography: United Kingdom (K02000001)
 frequency: annual
 unit: £ per week gross (median / mean / percentiles)

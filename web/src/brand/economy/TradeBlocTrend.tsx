@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Trading World · EU and the rest of the world over time.
+ * Trading World – EU and the rest of the world over time.
  * One stage panel (shared TimeChart) — calendar-year totals of goods (monthly ONS BoP, EU27 = B5,
  * Non-EU = D5) or services (annual ONS services by partner). Partial years are left out.
  */
@@ -47,14 +47,14 @@ export function TradeBlocTrend({
   return (
     <section className={s.panel}>
       <h3 className={t.stageTitle}>
-        {trade === "goods" ? "Goods" : "Services"} {flow} · European Union and rest of the world ·
-        calendar years · £m
+        {trade === "goods" ? "Goods" : "Services"} {flow} – European Union and rest of the world –
+        calendar years – £m
       </h3>
       {series.every((l) => l.points.length < 2) ? (
         <EmptyStage label="No history">No EU and non-EU totals for this selection.</EmptyStage>
       ) : (
         <TimeChart
-          label={`${trade} ${flow} · EU and rest of the world`}
+          label={`${trade} ${flow} – EU and rest of the world`}
           cadence="annual"
           format={fmtGbpM}
           marks={trade === "services"}

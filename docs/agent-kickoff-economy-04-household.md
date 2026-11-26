@@ -1,16 +1,16 @@
-# Kickoff — Economy Domain 04 · Household Finances & Living Standards
+# Kickoff — Economy Domain 04 – Household Finances & Living Standards
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [04 · Household Finances & Living Standards](https://app.notion.com/p/4146547176858147ba12d76094388df9)  
+**Notion plan:** [04 – Household Finances & Living Standards](https://app.notion.com/p/4146547176858147ba12d76094388df9)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
 **Overlap:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
-**Wave:** C · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`  
+**Wave:** C – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`  
 **Opened:** 2026-11-15 (expanded brief already on Notion; Wave C G2 opened by Orchestrator)  
 **Scope note:** Domain **04 only** — not a sector-wide Economy conclusion.
 
 **Question (locked for G2):** How much financial freedom do British households actually have after the costs of everyday life?
 
-**Flagship (Notion-locked):** **The Household Ledger** — interactive household accounts instrument (income / spending / commitments / buffers). Signature initial data view: **Are We Better Off?** (real household disposable income + living standards). Supporting planned: Cost of Living · Financial Buffer · Weight of Debt.
+**Flagship (Notion-locked):** **The Household Ledger** — interactive household accounts instrument (income / spending / commitments / buffers). Signature initial data view: **Are We Better Off?** (real household disposable income + living standards). Supporting planned: Cost of Living – Financial Buffer – Weight of Debt.
 
 ## Non-negotiables
 

@@ -1,7 +1,7 @@
-# Validation kickoff — Economy 06 · tax-receipts-composition (EC-VAL-06B)
+# Validation kickoff — Economy 06 – tax-receipts-composition (EC-VAL-06B)
 
-**Owner:** Validation · **Date:** 2026-11-15  
-**Domain:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Owner:** Validation – **Date:** 2026-11-15  
+**Domain:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Handover:** [handover-economy-06-anatomy-pin.md](handover-economy-06-anatomy-pin.md)  
 **Economy kickoff:** [agent-kickoff-economy-06-anatomy-pin.md](agent-kickoff-economy-06-anatomy-pin.md)  
 **Registry:** https://app.notion.com/p/419654717685818dac2bc06033d4a01c (Validation)

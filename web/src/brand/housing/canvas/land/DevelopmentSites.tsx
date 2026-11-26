@@ -56,8 +56,8 @@ export function sitesFoot(sites: HousingV1["brownfield"]): {
     ].filter(Boolean),
     source:
       asAt != null
-        ? `MHCLG · Planning Data · brownfield land register · England · as at ${asAt}`
-        : "MHCLG · Planning Data · brownfield land register · England",
+        ? `MHCLG – Planning Data – brownfield land register – England – as at ${asAt}`
+        : "MHCLG – Planning Data – brownfield land register – England",
     dataHref: "/data#brownfield-land",
   };
 }
@@ -100,7 +100,7 @@ export function DevelopmentSites({ sites, focus }: Props) {
       {focus === "permission" && permissionBars.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>
-            Sites by permission status · England{asAt ? ` · ${asAt}` : ""}
+            Sites by permission status – England{asAt ? ` – ${asAt}` : ""}
           </h3>
           <RankBars
             label="Brownfield sites by permission status, England"
@@ -113,7 +113,7 @@ export function DevelopmentSites({ sites, focus }: Props) {
       {focus === "authority" && authorityBars.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>
-            Local authorities with most registered sites · England{asAt ? ` · ${asAt}` : ""}
+            Local authorities with most registered sites – England{asAt ? ` – ${asAt}` : ""}
           </h3>
           <RankBars
             label="Brownfield register sites by local authority (top)"

@@ -3,7 +3,7 @@
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-17  
 **Prior audit:** [gate4-audit-economy-09-trade.md](gate4-audit-economy-09-trade.md) (2026-11-16)  
-**Under audit:** `InvestmentCanvas.tsx` · `investment-model.ts` · `load.ts` · `RegionMap` + `uk-nations-display.json` · `/economy?domain=investment`
+**Under audit:** `InvestmentCanvas.tsx` – `investment-model.ts` – `load.ts` – `RegionMap` + `uk-nations-display.json` – `/economy?domain=investment`
 
 ## Verdict
 
@@ -13,9 +13,9 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Trade ledger · Trading world · Products · Capital · FDI · Landscape · Births & deaths · Data |
-| World lenses | Goods countries · Services countries · UK nation |
-| Maps | Goods + services WorldChoropleth · UK nation RegionMap · FDI partner WorldChoropleth |
+| Views | Trade ledger – Trading world – Products – Capital – FDI – Landscape – Births & deaths – Data |
+| World lenses | Goods countries – Services countries – UK nation |
+| Maps | Goods + services WorldChoropleth – UK nation RegionMap – FDI partner WorldChoropleth |
 | Validation | Prior Domain 09 QA + OTS SITC1 PASS `qa_report_economy_goods_trade_partner_commodity_2026-11-17.md` |
 | Phone | Not re-measured this pass — shell unchanged from 2026-11-16 390px pass; flag as **Not inspected** for re-check if layout regresses |
 
@@ -36,17 +36,17 @@
 | S15 Atlas | **Pass** | Geography views use maps, not RankBars alone |
 | S16 Domain sources | **Pass** | Still `DOMAIN_PACKS.investment` → `loadInvestment` |
 | S17 Cloud Ready | **Pass** | Observations via API; partners / OTS / nations display from Storage or bundled display JSON (`regions.uk-nations-display` registered) |
-| S18–S27 Menus | **Pass** | Lens options: `country` · `services` · `region`; years from the **selected** lens series; FDI map only when `measure=flows` |
+| S18–S27 Menus | **Pass** | Lens options: `country` – `services` – `region`; years from the **selected** lens series; FDI map only when `measure=flows` |
 
 ## Menu table (Trading world + FDI delta)
 
 | View | Control | URL key | Options | Drives |
 |------|---------|---------|---------|--------|
-| world | Lens | `lens` | Goods countries · Services countries · UK nation | Map + ranks series |
-| world | Flow | `flow` | Exports · Imports | Partner / nation filter |
+| world | Lens | `lens` | Goods countries – Services countries – UK nation | Map + ranks series |
+| world | Flow | `flow` | Exports – Imports | Partner / nation filter |
 | world | Period | `year` | Years from active lens pack | Annual snapshot |
-| fdi | Measure | `measure` | Flows · Positions · Earnings | UK totals; partner map only on flows |
-| fdi | Direction | `dir` | Into the UK · From the UK | Partner map + ranks |
+| fdi | Measure | `measure` | Flows – Positions – Earnings | UK totals; partner map only on flows |
+| fdi | Direction | `dir` | Into the UK – From the UK | Partner map + ranks |
 
 ## What changed this closeout
 

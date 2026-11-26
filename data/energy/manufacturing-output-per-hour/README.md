@@ -1,7 +1,7 @@
 # Manufacturing output per hour
 
 **Registry:** [Manufacturing output per hour](https://app.notion.com/41165471768581c89c2ce8e92d3134e3)  
-**Agent:** energy (Energy & Industry · Wave B3)  
+**Agent:** energy (Energy & Industry – Wave B3)  
 **Series:** ONS `DJK6` / PRDY — Output per hour: Manufacturing C SIC07, index 2023=100, SA
 
 ## Why this series

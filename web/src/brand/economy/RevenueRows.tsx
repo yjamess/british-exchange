@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Tax 01 — What Britain raises · composition rows.
+ * Tax 01 — What Britain raises – composition rows.
  *
  * One row per month: the latest complete month and the same month every five years back. Each
  * row is the month's receipts laid end to end, head by head, in the head's fixed pen pattern.
@@ -64,7 +64,7 @@ export function RevenueRows({
   const hoverRow = hover ? rows[hover.i] : null;
   const readRows: ReadoutRow[] = hoverRow
     ? [
-        ...hoverRow.parts.map((p) => ({ label: p.label, value: `${fmtAnatomyBn(p.m / 1000)} · ${fmtAnatomyShare(p.share)}` })),
+        ...hoverRow.parts.map((p) => ({ label: p.label, value: `${fmtAnatomyBn(p.m / 1000)} – ${fmtAnatomyShare(p.share)}` })),
         { label: "Total", value: fmtAnatomyBn(hoverRow.totalM / 1000) },
       ]
     : [];

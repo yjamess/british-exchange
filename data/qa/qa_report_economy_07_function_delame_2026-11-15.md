@@ -1,4 +1,4 @@
-# QA report — Economy 07 tes-by-function + tme-del-ame · 2026-11-15
+# QA report — Economy 07 tes-by-function + tme-del-ame – 2026-11-15
 
 ## Scope
 
@@ -7,7 +7,7 @@
 - Handover: `docs/handover-economy-07-function-pin.md`
 - Kickoff: `docs/agent-kickoff-validation-economy-07-function.md`
 - Script: `validation.qa_economy_07_function_delame_2026_11_15`
-- Vintage: raw `2026-11-15` · HMT file updated **2026-07-29** · unit £ million, financial year
+- Vintage: raw `2026-11-15` – HMT file updated **2026-07-29** – unit £ million, financial year
 - Read-only context: Ready `total-managed-expenditure` (EBFT, PSF **2026-10-20**)
 
 ## Independence

@@ -1,6 +1,6 @@
 # plant-load-factors
 
-**Owner:** Energy agent (Gate 3 B3 · Field Guide)  
+**Owner:** Energy agent (Gate 3 B3 – Field Guide)  
 **Status:** **Ready** (Validation 2026-11-07 — `data/qa/qa_report_plant_load_factors_2026-11-07.md`)  
 **indicator_id:** `plant-load-factors`
 

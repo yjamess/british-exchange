@@ -980,11 +980,11 @@ def main() -> int:
     ready = failed == 0
 
     lines = [
-        "# QA report — Economy 04 Buffer + Debt · 2026-11-15",
+        "# QA report — Economy 04 Buffer + Debt – 2026-11-15",
         "",
         "## Scope",
         "",
-        "- Domain: 04 · Household Finances & Living Standards — Buffer + Weight of Debt",
+        "- Domain: 04 – Household Finances & Living Standards — Buffer + Weight of Debt",
         "- Kickoff: `docs/agent-kickoff-validation-economy-04-buffer-debt.md`",
         "- Handover: `docs/handover-economy-04-household-deepen.md`",
         "- Packages: `household-financial-wealth` (ONS WAS 5.1, 5.10–5.13),",

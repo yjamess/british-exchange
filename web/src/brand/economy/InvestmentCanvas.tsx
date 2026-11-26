@@ -2,8 +2,8 @@
 
 /**
  * Economy Domain 09 — Trade & Investment.
- * Views: trade ledger · trading world · products · investment ledger · capital across borders
- * (+ landscape · births on rail) · data. Route ids kept for saved links.
+ * Views: trade ledger – trading world – products – investment ledger – capital across borders
+ * (+ landscape – births on rail) – data. Route ids kept for saved links.
  * Shell matches Employment / Household: ExplorerHead → FigureStrip → ControlRow → Stage.
  */
 
@@ -365,7 +365,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       out.push({
         id: a3,
         value: r.value,
-        // Value only — WorldChoropleth captions as "Name · display" (RegionMap style).
+        // Value only — WorldChoropleth captions as "Name – display" (RegionMap style).
         display: fmtGbpM(r.value),
       });
     }
@@ -671,22 +671,22 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       {
         label: "Trade balance",
         value: bal != null ? fmtGbpM(bal) : "—",
-        note: basis === "cp" ? "Latest month · current prices" : "Latest month · adjusted for inflation",
+        note: basis === "cp" ? "Latest month – current prices" : "Latest month – adjusted for inflation",
       },
       {
         label: "Exports",
         value: exp != null ? fmtGbpM(exp) : "—",
-        note: "Latest month · goods and services",
+        note: "Latest month – goods and services",
       },
       {
         label: "Imports",
         value: imp != null ? fmtGbpM(imp) : "—",
-        note: "Latest month · goods and services",
+        note: "Latest month – goods and services",
       },
       {
         label: "Business investment",
         value: inv != null ? fmtGbpM(inv) : "—",
-        note: "Latest quarter · adjusted for inflation",
+        note: "Latest quarter – adjusted for inflation",
       },
     ];
   }, [tradeTotal, tradeExports, tradeImports, pack.businessInvestment, basis]);
@@ -701,7 +701,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
     () => [
       {
         id: "uk-trade-mret",
-        title: "Trade balance · total · current prices · £ million SA",
+        title: "Trade balance – total – current prices – £ million SA",
         rows: tradeTotal,
         cadence: "monthly" as const,
         fmt: fmtGbpM,
@@ -709,7 +709,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       },
       {
         id: "business-investment",
-        title: "Business investment · NPEL · £ million CVM SA",
+        title: "Business investment – NPEL – £ million CVM SA",
         rows: obs(pack.businessInvestment),
         cadence: "quarterly" as const,
         fmt: fmtGbpM,
@@ -717,18 +717,18 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       },
       {
         id: "uk-fdi",
-        title: "FDI · UK totals · £ million",
+        title: "FDI – UK totals – £ million",
         rows: [...fdiInward, ...fdiOutward]
           .sort((a, b) => a.period_start.localeCompare(b.period_start))
           .slice(-48),
         cadence: "annual" as const,
         fmt: fmtGbpM,
         seriesLabel: (r: Observation) =>
-          `${notePart(r.notes ?? "", "direction") || "—"} · ${notePart(r.notes ?? "", "measure") || "—"}`,
+          `${notePart(r.notes ?? "", "direction") || "—"} – ${notePart(r.notes ?? "", "measure") || "—"}`,
       },
       {
         id: "company-insolvencies",
-        title: "Company insolvencies · England and Wales · seasonally adjusted",
+        title: "Company insolvencies – England and Wales – seasonally adjusted",
         rows: obs(pack.insolvencies).filter(isInsolvencyHeadline).slice(-48),
         cadence: "monthly" as const,
         fmt: fmtCount,
@@ -736,7 +736,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       },
       {
         id: "business-demography",
-        title: "Business demography · births and deaths",
+        title: "Business demography – births and deaths",
         rows: [...demogBirths, ...demogDeaths].sort((a, b) =>
           a.period_start.localeCompare(b.period_start),
         ),
@@ -784,7 +784,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               : view === "landscape"
                 ? ECONOMY_SOURCE.ukBusiness
                 : view === "births"
-                  ? `${ECONOMY_SOURCE.businessDemography} · ${ECONOMY_SOURCE.insolvencies}`
+                  ? `${ECONOMY_SOURCE.businessDemography} – ${ECONOMY_SOURCE.insolvencies}`
                   : ECONOMY_SOURCE.tradeMret;
   const source = economySource(sourceLine, "United Kingdom", economyPeriod("monthly"));
 
@@ -808,8 +808,8 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Britain&apos;s trade ledger · balance ·{" "}
-            {basis === "cp" ? "current prices" : "chained volume"} · £m SA
+            Britain&apos;s trade ledger – balance –{" "}
+            {basis === "cp" ? "current prices" : "chained volume"} – £m SA
           </h3>
           {pointsFrom(tradeTotal).length < 2 ? (
             <EmptyStage label="Trade series loading">
@@ -831,7 +831,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Exports and imports · total · {basis === "cp" ? "CP" : "CVM"} · £m SA
+            Exports and imports – total – {basis === "cp" ? "CP" : "CVM"} – £m SA
           </h3>
           <TimeChart
             label="Exports and imports"
@@ -846,7 +846,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Goods balance excluding precious metals · CP · £m SA
+            Goods balance excluding precious metals – CP – £m SA
           </h3>
           {pointsFrom(exPmBalance).length < 2 ? (
             <EmptyStage label="Ex-precious-metals companion">
@@ -877,8 +877,8 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
           <>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Trading partners · {activeFlow === "exports" ? "exports" : "imports"} ·{" "}
-                {activeWorldYear} · £m
+                Trading partners – {activeFlow === "exports" ? "exports" : "imports"} –{" "}
+                {activeWorldYear} – £m
               </h3>
               {mapRows.length === 0 ? (
                 <EmptyStage label="No mappable partners">
@@ -887,41 +887,41 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               ) : (
                 <WorldChoropleth
                   key={`world-${activeFlow}-${activeWorldYear}`}
-                  label={`Goods partners · ${activeFlow} · ${activeWorldYear}`}
+                  label={`Goods partners – ${activeFlow} – ${activeWorldYear}`}
                   data={mapRows}
                   selected={selectedIso}
                   onSelect={(id) => setSelectedIso((prev) => (prev === id ? null : id))}
                   legendFormat={fmtGbpM}
                   legendUnit="£m"
-                  size="stage"
+                  size="wide"
                 />
               )}
             </section>
             {selectedPartner ? (
-              <section className={s.panel} aria-label={`${selectedPartner.label} · goods`}>
+              <section className={s.panel} aria-label={`${selectedPartner.label} – goods`}>
                 <h3 className={t.stageTitle}>
-                  {selectedPartner.label} · {activeWorldYear}
+                  {selectedPartner.label} – {activeWorldYear}
                 </h3>
                 <ReadoutCard
                   placement="inline"
                   head={selectedPartner.label}
                   rows={[
                     {
-                      label: "Britain sells · £m",
+                      label: "Britain sells – £m",
                       value:
                         selectedPartner.exports != null
                           ? fmtGbpM(selectedPartner.exports)
                           : "—",
                     },
                     {
-                      label: "Britain buys · £m",
+                      label: "Britain buys – £m",
                       value:
                         selectedPartner.imports != null
                           ? fmtGbpM(selectedPartner.imports)
                           : "—",
                     },
                     {
-                      label: "Balance · £m",
+                      label: "Balance – £m",
                       value:
                         selectedPartner.balance != null
                           ? fmtGbpM(selectedPartner.balance)
@@ -937,7 +937,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
                   {activeFlow === "exports"
                     ? "What Britain sells them"
                     : "What Britain buys from them"}{" "}
-                  · £m
+                  – £m
                 </h3>
                 {!pack.partnerCommodity ? (
                   <EmptyStage label="Product mix unavailable">
@@ -991,7 +991,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               <>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Partner ranks · {activeFlow} · {activeWorldYear || "—"}
+                    Partner ranks – {activeFlow} – {activeWorldYear || "—"}
                   </h3>
                   {worldPartnerRows.length === 0 ? (
                     <EmptyStage label="No partner ranks">
@@ -999,7 +999,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
                     </EmptyStage>
                   ) : (
                     <RankBars
-                      label={`Partner ranks · ${activeFlow}`}
+                      label={`Partner ranks – ${activeFlow}`}
                       format={fmtGbpM}
                       rows={worldPartnerRows.slice(0, 20).map((r) => ({
                         id: r.code,
@@ -1022,7 +1022,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
           <>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Services partners · {activeFlow} · {activeWorldYear} · £m
+                Services partners – {activeFlow} – {activeWorldYear} – £m
               </h3>
               {servicesMapRows.length === 0 ? (
                 <EmptyStage label="No mappable services partners">
@@ -1031,13 +1031,13 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               ) : (
                 <WorldChoropleth
                   key={`services-${activeFlow}-${activeWorldYear}`}
-                  label={`Services partners · ${activeFlow} · ${activeWorldYear}`}
+                  label={`Services partners – ${activeFlow} – ${activeWorldYear}`}
                   data={servicesMapRows}
                   selected={selectedIso}
                   onSelect={(id) => setSelectedIso((prev) => (prev === id ? null : id))}
                   legendFormat={fmtGbpM}
                   legendUnit="£m"
-                  size="stage"
+                  size="wide"
                 />
               )}
             </section>
@@ -1045,7 +1045,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               <>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Services partner ranks · {activeFlow} · {activeWorldYear || "—"}
+                    Services partner ranks – {activeFlow} – {activeWorldYear || "—"}
                   </h3>
                   {servicesPartnerRows.length === 0 ? (
                     <EmptyStage label="No services partner ranks">
@@ -1053,7 +1053,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
                     </EmptyStage>
                   ) : (
                     <RankBars
-                      label={`Services partners · ${activeFlow}`}
+                      label={`Services partners – ${activeFlow}`}
                       format={fmtGbpM}
                       rows={servicesPartnerRows.slice(0, 20).map((r) => ({
                         id: r.code,
@@ -1077,7 +1077,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
           <>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Goods {activeFlow} by UK nation · {activeWorldYear} · £m
+                Goods {activeFlow} by UK nation – {activeWorldYear} – £m
               </h3>
               {nationMapRows.length === 0 ? (
                 <EmptyStage label="No UK nation values">
@@ -1087,7 +1087,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
                 <RegionMap
                   key={`nation-${activeFlow}-${activeWorldYear}`}
                   shapes={UK_NATION_SHAPES}
-                  label={`UK nations · goods ${activeFlow} · ${activeWorldYear}`}
+                  label={`UK nations – goods ${activeFlow} – ${activeWorldYear}`}
                   data={nationMapRows}
                   selected={selectedNation}
                   onSelect={(code) =>
@@ -1095,7 +1095,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
                   }
                   legendFormat={fmtGbpM}
                   legendUnit="£m"
-                  size="stage"
+                  size="wide"
                   emptyCaption="Select a nation"
                 />
               )}
@@ -1103,7 +1103,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
             {!selectedNation ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Nation ranks · {activeFlow} · {activeWorldYear || "—"}
+                  Nation ranks – {activeFlow} – {activeWorldYear || "—"}
                 </h3>
                 {regionRanks.length === 0 ? (
                   <EmptyStage label="No regional ranks">
@@ -1135,8 +1135,8 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            What Britain {productFlow === "exports" ? "sells" : "buys"} · {kindWord}{" "}
-            {productFlow} · {yearText} · £m
+            What Britain {productFlow === "exports" ? "sells" : "buys"} – {kindWord}{" "}
+            {productFlow} – {yearText} – £m
           </h3>
           {productRanks.length === 0 ? (
             <EmptyStage label="Composition empty">
@@ -1144,7 +1144,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
             </EmptyStage>
           ) : (
             <RankBars
-              label={`${kindWord} ${productFlow} · ${yearText}`}
+              label={`${kindWord} ${productFlow} – ${yearText}`}
               format={fmtGbpM}
               rows={productRanks}
             />
@@ -1152,7 +1152,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Largest {kindWord} {productFlow} over time · calendar years · £m
+            Largest {kindWord} {productFlow} over time – calendar years – £m
           </h3>
           {productTrend.every((l) => l.points.length < 2) ? (
             <EmptyStage label="No history">Fewer than two complete years published.</EmptyStage>
@@ -1175,7 +1175,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         {capitalSplit === "total" ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Business investment · quarterly · £m, adjusted for inflation
+              Business investment – quarterly – £m, adjusted for inflation
             </h3>
             {npelPts.length < 2 ? (
               <EmptyStage label="NPEL loading">
@@ -1195,7 +1195,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
           <>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Business investment by asset · quarterly · £m, adjusted for inflation
+                Business investment by asset – quarterly – £m, adjusted for inflation
               </h3>
               {assetTrend.every((l) => l.points.length < 2) ? (
                 <EmptyStage label="Asset split empty">No asset breakdown rows in pack.</EmptyStage>
@@ -1210,7 +1210,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               )}
             </section>
             <section className={s.panel}>
-              <h3 className={t.stageTitle}>By asset · {investmentQuarter} · £m</h3>
+              <h3 className={t.stageTitle}>By asset – {investmentQuarter} – £m</h3>
               {assetRanks.length === 0 ? (
                 <EmptyStage label="Asset split empty">No asset breakdown rows in pack.</EmptyStage>
               ) : (
@@ -1222,7 +1222,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
           <>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Five largest investing industries · quarterly · £m, adjusted for inflation
+                Five largest investing industries – quarterly – £m, adjusted for inflation
               </h3>
               {industryTrend.every((l) => l.points.length < 2) ? (
                 <EmptyStage label="Industry split empty">
@@ -1239,7 +1239,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               )}
             </section>
             <section className={s.panel}>
-              <h3 className={t.stageTitle}>By industry · {investmentQuarter} · £m</h3>
+              <h3 className={t.stageTitle}>By industry – {investmentQuarter} – £m</h3>
               {industryRanks.length === 0 ? (
                 <EmptyStage label="Industry split empty">
                   No industry breakdown rows in pack.
@@ -1261,7 +1261,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Foreign direct investment · {fdiMeasure} · into and from the UK · £m
+            Foreign direct investment – {fdiMeasure} – into and from the UK – £m
           </h3>
           {annualPoints(fdiInward).length < 1 && annualPoints(fdiOutward).length < 1 ? (
             <EmptyStage label="FDI empty">No FDI observations for this measure.</EmptyStage>
@@ -1286,7 +1286,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
                 {fdiDirection === "inward"
                   ? "into the UK by investor country"
                   : "from the UK by destination"}{" "}
-                · {fdiPartnerYear} · £m
+                – {fdiPartnerYear} – £m
               </h3>
               {fdiMapRows.length === 0 ? (
                 <EmptyStage label="No mappable FDI partners">
@@ -1296,19 +1296,19 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
               ) : (
                 <WorldChoropleth
                   key={`fdi-${fdiDirection}-${fdiPartnerYear}`}
-                  label={`FDI flows · ${fdiDirection} · ${fdiPartnerYear}`}
+                  label={`FDI flows – ${fdiDirection} – ${fdiPartnerYear}`}
                   data={fdiMapRows}
                   selected={selectedFdiIso}
                   onSelect={(id) => setSelectedFdiIso((prev) => (prev === id ? null : id))}
                   legendFormat={fmtGbpM}
                   legendUnit="£m"
-                  size="stage"
+                  size="wide"
                 />
               )}
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Partner ranks · {fdiDirection} flows · {fdiPartnerYear || "—"}
+                Partner ranks – {fdiDirection} flows – {fdiPartnerYear || "—"}
               </h3>
               {fdiPartnerRanks.length === 0 ? (
                 <EmptyStage label="No partner ranks">
@@ -1335,7 +1335,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
             {fdiUnmappedRanks.length > 0 ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Partners without a country fill · {fdiPartnerYear}
+                  Partners without a country fill – {fdiPartnerYear}
                 </h3>
                 <p className={t.tableNote}>
                   Aggregates and territories absent from the world outline stay here —
@@ -1357,7 +1357,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            British business landscape · registered enterprises
+            British business landscape – registered enterprises
           </h3>
           {enterpriseRanks.length === 0 ? (
             <EmptyStage label="Enterprise ranks empty">No UK business rows in pack.</EmptyStage>
@@ -1375,7 +1375,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
     body = (
       <div className={s.stack}>
         <section className={s.panel}>
-          <h3 className={t.stageTitle}>Business births and deaths · demography</h3>
+          <h3 className={t.stageTitle}>Business births and deaths – demography</h3>
           <TimeChart
             label="Business births and deaths"
             cadence="annual"
@@ -1389,7 +1389,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Company insolvencies · England and Wales · seasonally adjusted · context
+            Company insolvencies – England and Wales – seasonally adjusted – context
             (not demography deaths)
           </h3>
           {insolvencyPts.length < 2 ? (
@@ -1542,7 +1542,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
           <EconomyStageFollow
             domain="investment"
             view={view}
-            label={`Trade · ${viewLabel(view)}`}
+            label={`Trade – ${viewLabel(view)}`}
           />
         }
         foot={<FigureRecord terms={["trade-balance", "balance-of-payments", "fdi", "sitc"]} source={source} method={method} />}

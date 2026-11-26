@@ -66,7 +66,7 @@ export function LineStudies() {
     <section className={s.controls} aria-label="Comparison controls">
       <div className={s.buttons}><button aria-pressed={!compare} onClick={() => setCompare(false)}>One series</button><button aria-pressed={compare} onClick={() => setCompare(true)}>Three series</button></div>
       <label className={s.slider}>Inspect month <strong>{fmtT(rents[0].points[index].t)}</strong><input aria-label="Inspect month" type="range" min="0" max={rents[0].points.length - 1} value={index} onChange={e => setIndex(Number(e.target.value))} /></label>
-      <p>Monthly private rent · £ per calendar month<br/>Jan 2015–Sep 2026 · nominal · axes do not start at zero</p>
+      <p>Monthly private rent – £ per calendar month<br/>Jan 2015–Sep 2026 – nominal – axes do not start at zero</p>
     </section>
     <div className={s.readout} aria-live="polite">{series.map(line => <span key={line.id}>{line.label} <strong>{fmt.gbp(line.points[index].v)}</strong></span>)}</div>
     {directions.map(([letter, title, description, use]) => <section className={s.study} key={letter} aria-labelledby={`study-${letter}`}>
@@ -75,8 +75,8 @@ export function LineStudies() {
       <p className={s.note}>{letter === "C" ? "Shared axes across panels. " : ""}{letter === "D" ? "Existing component: automatic axis bounds and its own hover / keyboard inspection. " : "A–C share fixed axes; use the month slider or arrow keys to inspect values. "}Dotted trace = provisional. End labels show latest available.</p>
     </section>)}
     <section className={s.footer}><h2>{choice ? `Your shortlist: ${choice}` : "Which direction feels right?"}</h2><p>Shortlisting is local to this preview. Tell me A, B or C—or which elements to combine—before the live charts are updated.</p>
-      <details><summary>Exact values for the selected month</summary><table><caption>{fmtT(rents[0].points[index].t)} · monthly private rent</caption><thead><tr><th>Place</th><th>Rent</th><th>Status</th></tr></thead><tbody>{series.map(line => <tr key={line.id}><th>{line.label}</th><td>{fmt.gbp(line.points[index].v)}</td><td>{line.points[index].provisional ? "Provisional" : "Final"}</td></tr>)}</tbody></table></details>
-      <p>Source: <a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics">ONS · PIPR</a> · release 21 October 2026 · indicator <code>private-rental-prices</code>. Fixed snapshot from the project’s curated observations; latest two months provisional. This lab explores presentation, not a new statistical measure.</p>
+      <details><summary>Exact values for the selected month</summary><table><caption>{fmtT(rents[0].points[index].t)} – monthly private rent</caption><thead><tr><th>Place</th><th>Rent</th><th>Status</th></tr></thead><tbody>{series.map(line => <tr key={line.id}><th>{line.label}</th><td>{fmt.gbp(line.points[index].v)}</td><td>{line.points[index].provisional ? "Provisional" : "Final"}</td></tr>)}</tbody></table></details>
+      <p>Source: <a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics">ONS – PIPR</a> – release 21 October 2026 – indicator <code>private-rental-prices</code>. Fixed snapshot from the project’s curated observations; latest two months provisional. This lab explores presentation, not a new statistical measure.</p>
     </section>
   </main>;
 }

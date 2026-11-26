@@ -146,7 +146,7 @@ async function buildQualityEvidence(): Promise<EvidencePayload> {
         r.value,
         STATUS.indexOf(status),
         sample,
-        idx(dict.label, n.get("survey-year-label") ?? periodLabel(r.period_start)),
+        idx(dict.label, surveyLabel(n.get("survey-year-label"), r.period_start, r.period_end)),
         idx(dict.flags, flags),
         idx(dict.grouping, n.get("type-grouping") ?? ""),
       ]);
@@ -168,12 +168,16 @@ async function buildQualityEvidence(): Promise<EvidencePayload> {
   return { dict, cells, sources };
 }
 
-const Q_LABEL = ["Q1", "Q2", "Q3", "Q4"] as const;
-function periodLabel(iso: string): string {
-  const month = Number(iso.slice(5, 7));
-  if (!month) return iso.slice(0, 4);
-  const q = Q_LABEL[Math.floor((month - 1) / 3)] ?? "";
-  return `${q} ${iso.slice(0, 4)}`;
+/**
+ * Survey-period label. EHS rows are survey years, never quarters: use the publisher's
+ * label when given (hyphen → en dash), else the start–end years ("2024", "2023–25").
+ */
+function surveyLabel(published: string | undefined, start: string, end: string | undefined): string {
+  if (published) return published.replace(/(\d{4})-(\d{2,4})/g, "$1–$2");
+  const a = start.slice(0, 4);
+  const b = (end ?? "").slice(0, 4);
+  if (!b || b === a) return a;
+  return `${a}–${b.slice(2)}`;
 }
 
 async function loadEpcRegister(

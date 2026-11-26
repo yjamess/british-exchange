@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Energy Imports & Security · Data tab.
+ * Energy Imports & Security – Data tab.
  * One archive table per Ready series. Catalogue links stay in the Stage Notes foot.
  */
 
@@ -70,7 +70,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
       {annualDep.points.length > 0 ? (
         <AnnualSeriesTable
           title="Energy import dependency"
-          unit="% · annual"
+          unit="% – annual"
           points={annualDep.points.map((p) => ({ t: p.t, v: p.v * 100 }))}
           format={(v) => v.toFixed(1)}
         />
@@ -78,7 +78,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
       {fossil.points.length > 0 ? (
         <AnnualSeriesTable
           title="Fossil fuel dependency"
-          unit="% · annual"
+          unit="% – annual"
           points={fossil.points.map((p) => ({ t: p.t, v: p.v * 100 }))}
           format={(v) => v.toFixed(1)}
         />
@@ -86,7 +86,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
       {lowCarbon.points.length > 0 ? (
         <AnnualSeriesTable
           title="Low carbon share"
-          unit="% · annual"
+          unit="% – annual"
           points={lowCarbon.points.map((p) => ({ t: p.t, v: p.v * 100 }))}
           format={(v) => v.toFixed(1)}
         />
@@ -97,7 +97,7 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
         .map((series) => (
           <div key={series.id} className={t.tableGroup}>
             <p className={t.stageTitle}>
-              {series.label} · ktoe · quarterly
+              {series.label} – ktoe – quarterly
             </p>
             <div className={t.tableWrap}>
               <table className={t.table}>
@@ -146,8 +146,8 @@ export function ImportsData({ pack }: { pack: ImportsPack }) {
       {icCapRanks.length > 0 ? (
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Built interconnector capacity · MW
-            {icCapPin ? ` · as at ${new Date(`${icCapPin.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : ""}
+            Built interconnector capacity – MW
+            {icCapPin ? ` – as at ${new Date(`${icCapPin.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : ""}
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>

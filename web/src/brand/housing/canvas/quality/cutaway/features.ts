@@ -84,7 +84,7 @@ export const FEATURES: Feature[] = [
     basis: "survey-estimate",
     ind: "ehs-energy-efficiency-bands",
     series: "band-a-b-c",
-    table: "DA7101 · DA7102",
+    table: "DA7101 – DA7102",
     direction: "higher-better",
     types: {
       title: "Band mix",
@@ -135,7 +135,7 @@ export const FEATURES: Feature[] = [
     basis: "survey-estimate",
     ind: "ehs-insulation",
     series: "full-double-glazing",
-    table: "DA6201 · AT2.9",
+    table: "DA6201 – AT2.9",
     direction: "higher-better",
   },
   {
@@ -161,7 +161,7 @@ export const FEATURES: Feature[] = [
     basis: "survey-estimate",
     ind: "ehs-damp-surveyor",
     series: "any-damp",
-    table: "DA5101 · DA5102",
+    table: "DA5101 – DA5102",
     direction: "higher-worse",
     types: {
       title: "By damp type",
@@ -189,7 +189,7 @@ export const FEATURES: Feature[] = [
     basis: "survey-estimate",
     ind: "ehs-category-1-hazards",
     series: "any-category-1-hazard",
-    table: "DA4101 · DA4102",
+    table: "DA4101 – DA4102",
     direction: "higher-worse",
     types: {
       title: "By hazard",
@@ -231,7 +231,7 @@ export const FEATURES: Feature[] = [
     basis: "survey-estimate",
     ind: "ehs-decent-homes",
     series: "non-decent",
-    table: "DA3201 · DA3202 · DT3101",
+    table: "DA3201 – DA3202 – DT3101",
     direction: "higher-worse",
     types: {
       title: "Criteria failed",

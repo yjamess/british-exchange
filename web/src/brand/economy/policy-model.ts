@@ -1,6 +1,6 @@
 /**
  * Economy Domain 10 — economic policy register loaders and view-model helpers.
- * Packs: economy.policy-events · economy.policy-pledges (API / Storage — never a webpack data/ import).
+ * Packs: economy.policy-events – economy.policy-pledges (API / Storage — never a webpack data/ import).
  * The event helpers are the shared ones Energy uses; only the pack ids and the
  * evidence-record mapping are Economy's.
  */
@@ -101,7 +101,7 @@ function registerHref(registry: "housing" | "energy" | "economy", id: string): s
 function nationLine(e: PolicyEvent): string {
   const nations = e.nations ?? [];
   if (!nations.length) return e.jurisdiction;
-  return nations.map((n) => NATION_LABEL[n]).join(" · ");
+  return nations.map((n) => NATION_LABEL[n]).join(" – ");
 }
 
 function commencementOf(e: PolicyEvent): string {
@@ -112,7 +112,7 @@ function commencementOf(e: PolicyEvent): string {
         const instrument = c.instrument ? ` (${c.instrument})` : "";
         return `${when}${instrument}`;
       })
-      .join(" · ");
+      .join(" – ");
   }
   if (e.type === "programme" || e.type === "institution") return "";
   return "Not recorded in this register.";
@@ -153,18 +153,18 @@ export function toLedgerEvent(
   titleOf: (registry: string, id: string) => string,
 ): LedgerEvent {
   const area = e.policy_area ? POLICY_AREA_LABEL[e.policy_area] : null;
-  const status = statusLabel(e.status) + (e.repealed_date ? ` · ${formatIso(e.repealed_date)}` : "");
+  const status = statusLabel(e.status) + (e.repealed_date ? ` – ${formatIso(e.repealed_date)}` : "");
   return {
     id: e.id,
     year: String(markYear(e) ?? "—"),
     title: e.title,
-    typeLabel: area ? `${TYPE_LABEL[e.type]} · ${area}` : TYPE_LABEL[e.type],
+    typeLabel: area ? `${TYPE_LABEL[e.type]} – ${area}` : TYPE_LABEL[e.type],
     summary: e.summary,
     extent: e.extent,
     citation: e.citation,
     markLabel: MARK_DATE_LABEL[e.type],
     markValue: e.announcement_date
-      ? `${formatIso(markDate(e))} · announced ${formatIso(e.announcement_date)}`
+      ? `${formatIso(markDate(e))} – announced ${formatIso(e.announcement_date)}`
       : formatIso(markDate(e)),
     status,
     applies: nationLine(e),

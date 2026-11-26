@@ -22,7 +22,7 @@
       },
       "follow": [
         {
-          "label": "Britain's Connectors · France–UK",
+          "label": "Britain's Connectors – France–UK",
           "href": "/energy?domain=imports&view=connectors&flow=Net%20imports"
         }
       ],
@@ -45,7 +45,7 @@
       "kind": "commissioning",
       "mark_date": "2021-10-01",
       "mark_label": "Commercial operations",
-      "jurisdiction": "Great Britain · Norway",
+      "jurisdiction": "Great Britain – Norway",
       "summary": "National Grid and Statnett started commercial operations on North Sea Link on 1 October 2021. Trial capacity began at 700 MW toward a 1,400 MW design rating.",
       "alternate_reading": "ET 5.6 Norway–UK GWh is transferred energy, not nameplate MW. Early quarters can stay low while the link ramps and while market direction flips.",
       "chart": {
@@ -55,7 +55,7 @@
       },
       "follow": [
         {
-          "label": "Britain's Connectors · Norway–UK",
+          "label": "Britain's Connectors – Norway–UK",
           "href": "/energy?domain=imports&view=connectors&flow=Net%20imports"
         }
       ],
@@ -89,7 +89,7 @@
       },
       "follow": [
         {
-          "label": "Lifelines Map · gas · LNG",
+          "label": "Lifelines Map – gas – LNG",
           "href": "/energy?domain=imports&view=lifelines&fuel=gas&flow=Imports&mode=LNG"
         },
         {
@@ -116,7 +116,7 @@
       "kind": "commissioning",
       "mark_date": "2023-12-29",
       "mark_label": "Commercial operations",
-      "jurisdiction": "Great Britain · Denmark",
+      "jurisdiction": "Great Britain – Denmark",
       "summary": "National Grid announced commercial operations of Viking Link on 29 December 2023. Initial market capacity was 800 MW, rising toward a 1.4 GW design rating over the following year.",
       "alternate_reading": "Denmark–UK ET 5.6 series only exists once the corridor is published. Commissioning MW is not the same as quarterly GWh transferred.",
       "chart": {
@@ -126,7 +126,7 @@
       },
       "follow": [
         {
-          "label": "Britain's Connectors · Denmark–UK",
+          "label": "Britain's Connectors – Denmark–UK",
           "href": "/energy?domain=imports&view=connectors&flow=Net%20imports"
         }
       ],

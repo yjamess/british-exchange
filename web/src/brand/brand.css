@@ -1,11 +1,11 @@
 /**
- * British Exchange — brand foundations (v1.0 · "One ink, drawn by instruments")
+ * British Exchange — brand foundations (v1.0 – "One ink, drawn by instruments")
  *
  * One electric ink on paper. Halftone plates of Britain's machinery, some generated
  * from real data. Quiet Caslon headlines, condensed figures, Geist for reading,
  * Geist Mono for notation. Tints are dots, never opacity.
  *
- * Canonical doc: docs/visual-identity.md · Reference page: the British Exchange
+ * Canonical doc: docs/visual-identity.md – Reference page: the British Exchange
  * Identity artifact (linked in the doc). Apply via BrandRoot (class `bo` + brandFonts).
  * Live pages must use these tokens — do not invent a parallel palette.
  */
@@ -135,7 +135,7 @@
   --bo-bezel: 6px;
 
   /* ——— Line language (instrument marks and charts) ———
-     solid = observed · dotted = provisional · dashed = not observed / gap / reference */
+     solid = observed – dotted = provisional – dashed = not observed / gap / reference */
   --bo-hair: 1px solid var(--bo-ink-20);
   --bo-rule: 1px solid var(--bo-ink);
   --bo-radius: 0; /* plates, cards and figures are square */
@@ -204,8 +204,9 @@
   line-height: 1.4;
 }
 
-/* Closed disclosure: Exact values, Definitions, How this is calculated.
-   Sentence case at the stage-title size. Not .bo-label. */
+/* Closed disclosure: Exact register, Definitions, How this is calculated.
+   (TimeChart exact values use Chart | Table tabs, not this.) Sentence case at the
+   stage-title size. Not .bo-label. */
 .bo .bo-disclosure {
   cursor: pointer;
   width: fit-content;

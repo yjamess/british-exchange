@@ -36,6 +36,8 @@ data/people/**/curated/**
 data/history/**/curated/**
 data/infrastructure/**/curated/**
 data/regions/**/curated/**
+# NESO half-hourly pack (~2 MB JSON) — Storage is SoT; rebuild via connector.
+data/energy/gb-half-hourly/curated/half_hourly.json
 !data/**/raw/.gitkeep
 !data/**/curated/.gitkeep
 .vercel

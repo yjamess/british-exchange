@@ -19,6 +19,6 @@
 | P8 | Intensity sample 2024 | **pass** | London All-fuels ≈ 1.21 toe/person; Hartlepool ≈ 1.76; City of London ≈ 16.3 (workplace vs resident — Notes must not treat as household intensity) |
 
 ## Summary
-- Pass: 5/8 · Warn: 3/8 · Fail: 0
+- Pass: 5/8 – Warn: 3/8 – Fail: 0
 - Blockers: none for shipping Total vs Per resident with visible denominators
 - Recommended next: Orchestrator marks registry **Ready** (People); Energy keeps unmatched LAs as “intensity unavailable”

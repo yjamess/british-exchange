@@ -15,6 +15,8 @@ export type SeriesLegendItem = {
   tone: string;
   /** Optional latest / summary figure, already formatted. */
   value?: string;
+  /** `band` = lavender stipple block for a statistical range; default is a line swatch. */
+  mark?: "line" | "band";
 };
 
 export function SeriesLegend({
@@ -32,7 +34,11 @@ export function SeriesLegend({
     <ul className={s.legend} data-dense={dense ? "true" : undefined} aria-label={label}>
       {items.map((item) => (
         <li key={item.id}>
-          <i style={{ background: item.tone }} aria-hidden="true" />
+          <i
+            data-mark={item.mark === "band" ? "band" : undefined}
+            style={item.mark === "band" ? undefined : { background: item.tone }}
+            aria-hidden="true"
+          />
           <span>{item.label}</span>
           {item.value != null && item.value !== "" ? <b className="bo-num">{item.value}</b> : null}
         </li>

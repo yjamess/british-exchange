@@ -1,6 +1,6 @@
 # inactivity-reason-other (LF6D)
 
-**Owner:** Economy · Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
+**Owner:** Economy – Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
 **Registry:** https://app.notion.com/p/418654717685811c97bcde11b151f43e
 
 ## Raw evidence

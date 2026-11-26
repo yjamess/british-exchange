@@ -5,11 +5,11 @@ EHS DA tables (``DA3201`` Decent Homes, ``DA4101`` HHSRS, ``DA5101`` damp,
 sheet per dwelling-stock year. Two layouts exist and both are handled here:
 
 * **legacy** (DA32/41/51 2008–2021, DA71 all years): tenure is a *row group*
-  (owner occupied · private rented · local authority · housing association ·
-  all private · all social). Characteristic rows (dwelling age, type, floor
+  (owner occupied – private rented – local authority – housing association ·
+  all private – all social). Characteristic rows (dwelling age, type, floor
   area, region) are *all tenures* only.
 * **modern** (DA32/41/51 2022+): tenure is a *column block* (owner occupied ·
-  private rented · social rented · all tenures) repeated for every measure, so
+  private rented – social rented – all tenures) repeated for every measure, so
   each characteristic row is published by tenure.
 
 Column positions move between years (e.g. DA7101 gained an ``A/B/C`` column

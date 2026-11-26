@@ -1,4 +1,4 @@
-# Gate 1 — Oil, Gas & Fossil Fuels · composition studies
+# Gate 1 — Oil, Gas & Fossil Fuels – composition studies
 
 **Domain:** 04  
 **Notion:** https://app.notion.com/p/410654717685815db976d589af8be69f  
@@ -30,7 +30,7 @@ Decorative bathymetric map with invented or incomplete field marks, animated com
 
 Until North Sea Time Machine has Ready spatial evidence, deepen the Notion **supporting** experience **The Extraction Century** as the honest Gate 2 centrepiece:
 
-1. **Ledger header** — selected year · UK · three fuels with **native units labelled** (coal Mt · crude Mt · gas GWh).
+1. **Ledger header** — selected year – UK – three fuels with **native units labelled** (coal Mt – crude Mt – gas GWh).
 2. **Peak plate** — crude peak year callout (1999 ~137 Mt) beside selected-year figure; coal peak retained via Ready History series when linked.
 3. **Proportional histories** — three separate native-unit dials (never one unmarked axis); optional common-unit companion from Ready `primary-energy-production` (Mtoe) on its own panel.
 4. **Exact-data table** — year × fuel × native value.
@@ -42,7 +42,7 @@ Until North Sea Time Machine has Ready spatial evidence, deepen the Notion **sup
 
 ## Locked for Gate 2 deepen
 
-**Study C (interim).** Supporting “Fossil fuels · primary” stays. Production Gap / Closure Register / Reserves glossary wait on further Ready series. **North Sea Time Machine remains the Notion flagship name** — blocked on NSTA Ready spatial, not abandoned.
+**Study C (interim).** Supporting “Fossil fuels – primary” stays. Production Gap / Closure Register / Reserves glossary wait on further Ready series. **North Sea Time Machine remains the Notion flagship name** — blocked on NSTA Ready spatial, not abandoned.
 
 ## Journeys (Gate 2 minimum)
 

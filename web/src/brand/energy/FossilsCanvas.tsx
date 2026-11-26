@@ -3,9 +3,10 @@
 /**
  * Energy Domain 04 — Oil, Gas & Fossil Fuels.
  * Flagship: North Sea fields (NSTA fields + PPRS; ceased register when Status = ceased).
- * Supporting: Extraction Century · Production Gap · Reserves glossary.
+ * Supporting: Extraction Century – Production Gap – Reserves glossary.
  */
 
+import { energyTerms } from "./terms";
 import { ReadoutCard } from "../instrument/ReadoutCard";
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -13,6 +14,7 @@ import { useEnergyNavigation } from "./navigation";
 import { FieldPointMap, type FieldMapGroup } from "../charts/FieldPointMap";
 import { TimeChart } from "../instrument/TimeChart";
 import {
+  ChartTableControl,
   ControlRow,
   EmptyStage,
   ExplorerHead,
@@ -20,10 +22,14 @@ import {
   FigureStrip,
   MenuControl,
   ResetButton,
+  SearchControl,
+  SeriesSurface,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
@@ -181,6 +187,9 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
   }, [pack.fields, timelines, archive]);
 
   const [view, setView] = useState(() => resolveView(searchParams.get("view")));
+  const read = asSurfaceRead(searchParams.get("read"));
+  const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
+  const chartableView = view === "extraction" || view === "gap" || view === "reserves";
   const menuYears =
     view === "reserves"
       ? reserveYears
@@ -419,26 +428,26 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     const v = gasAnnualValue(gasRows, ay);
                     return v != null ? fmtBcm(v) : "—";
                   })(),
-                  note: gasYears.length ? `UK total · from ${gasYears[0]} · bcm` : "UK total · bcm",
+                  note: gasYears.length ? `UK total – from ${gasYears[0]} – bcm` : "UK total – bcm",
                 },
               ]
             : scale === "fuel"
               ? [
                   {
-                    label: `${ay} oil · offshore fields`,
+                    label: `${ay} oil – offshore fields`,
                     value: (() => {
                       const v = atYear(oilSum.points, ay);
                       return v != null ? fmtMt(v) : "—";
                     })(),
-                    note: "Sum of fields reporting · not a UK total",
+                    note: "Sum of fields reporting – not a UK total",
                   },
                   {
-                    label: `${ay} gas · offshore fields`,
+                    label: `${ay} gas – offshore fields`,
                     value: (() => {
                       const v = atYear(gasSum.points, ay);
                       return v != null ? fmtBcm(v) : "—";
                     })(),
-                    note: "Sum of fields reporting · bcm · not a UK total",
+                    note: "Sum of fields reporting – bcm – not a UK total",
                   },
                 ]
               : status === "ceased"
@@ -446,12 +455,12 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     {
                       label: "Ceased fields",
                       value: String(ceasedFields.length),
-                      note: "Status today · production ceased",
+                      note: "Status today – production ceased",
                     },
                     {
                       label: `On the map in ${ay}`,
                       value: String(visibleFields.length),
-                      note: "Started by this year · ceased today",
+                      note: "Started by this year – ceased today",
                     },
                   ]
                 : [
@@ -489,8 +498,8 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                   value: scale === "national" ? "United Kingdom" : "Fuel totals",
                   note:
                     scale === "national"
-                      ? "National DESNZ series · not a field sum"
-                      : "Offshore fields reporting · not a UK total",
+                      ? "National DESNZ series – not a field sum"
+                      : "Offshore fields reporting – not a UK total",
                 },
               ]),
         ]
@@ -502,7 +511,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                 const pt = fossilTotal.points.find((p) => p.t === y);
                 return pt ? fmtMtoe(pt.v) : "—";
               })(),
-              note: "Coal, crude oil and NGLs, and gas · oil-equivalent",
+              note: "Coal, crude oil and NGLs, and gas – oil-equivalent",
             },
             {
               label: `${y} energy imports`,
@@ -510,7 +519,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                 const pt = importsMtoe.points.find((p) => p.t === y);
                 return pt ? fmtMtoe(pt.v) : "—";
               })(),
-              note: "All fuels · oil-equivalent",
+              note: "All fuels – oil-equivalent",
             },
             {
               label: "Import dependency",
@@ -518,7 +527,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                 const pt = depAnnual.points.find((p) => p.t === y);
                 return pt ? fmtDependencyPct(pt.v) : "—";
               })(),
-              note: "Published share · full chart on Imports › Resilience",
+              note: "Published share – full chart on Imports › Resilience",
             },
           ]
         : view === "reserves"
@@ -529,7 +538,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     const pt = oil2p.points.find((p) => p.t === y);
                     return pt ? fmtMt(pt.v) : "—";
                   })(),
-                  note: "Remaining estimate · not extraction",
+                  note: "Remaining estimate – not extraction",
                 },
                 {
                   label: `${y} gas still counted as recoverable`,
@@ -537,7 +546,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     const pt = gas2p.points.find((p) => p.t === y);
                     return pt ? fmtBcm(pt.v) : "—";
                   })(),
-                  note: "Remaining estimate · bcm",
+                  note: "Remaining estimate – bcm",
                 },
                 {
                   label: `${y} oil extracted`,
@@ -545,24 +554,24 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                     const pt = oilProdBook.points.find((p) => p.t === y);
                     return pt ? fmtMt(pt.v) : "—";
                   })(),
-                  note: "That year's extraction · separate scale",
+                  note: "That year's extraction – separate scale",
                 },
               ]
               : [
                   {
                     label: `${y} crude oil`,
                     value: crudeY != null ? fmtMt(crudeY) : "—",
-                    note: peakPt ? `Peak ${peakPt.t} · ${fmtMt(peakPt.v)}` : "UK production · Mt",
+                    note: peakPt ? `Peak ${peakPt.t} – ${fmtMt(peakPt.v)}` : "UK production – Mt",
                   },
                   {
                     label: `${y} gas`,
                     value: gasY != null ? fmtBcm(gasY) : "—",
-                    note: "UK production · bcm",
+                    note: "UK production – bcm",
                   },
                   {
                     label: `${y} coal`,
                     value: coalY != null ? fmtMt(coalY) : "—",
-                    note: "UK production · Mt",
+                    note: "UK production – Mt",
                   },
                 ];
 
@@ -594,9 +603,14 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
       return () =>
         sync({ atlas_year: defaultAtlasYear, status: "all", field: "", scale: "field", fuel: "all", q: "" });
     }
-    // extraction · gap · reserves share the single Year control.
-    if (!crudeReady || y === latest) return null;
-    return () => sync({ year: latest });
+    // extraction – gap – reserves share the single Year control.
+    if (chartableView && (read === "table" || (crudeReady && y !== latest))) {
+      return () => {
+        if (crudeReady && y !== latest) sync({ year: latest });
+        if (read === "table") setRead("chart");
+      };
+    }
+    return null;
   })();
 
   const footSource =
@@ -698,6 +712,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
       {view !== "data" && <FigureStrip figures={figures} />}
 
       <ControlRow>
+        {chartableView && <ChartTableControl value={read} onChange={setRead} />}
         {view === "data" && (
           <MenuControl
             label="Series"
@@ -746,15 +761,13 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
               />
             )}
             {scale === "field" && (
-              <label className={s.stationSearch}>
-                Find a field
-                <input
-                  type="search"
-                  value={query}
-                  placeholder="Name, operator or licence"
-                  onChange={(e) => sync({ q: e.target.value, field: "" })}
-                />
-              </label>
+              <SearchControl
+                label="Find a field"
+                value={query}
+                placeholder="Name, operator or licence"
+                wide
+                onChange={(q) => sync({ q, field: "" })}
+              />
             )}
           </>
         )}
@@ -764,42 +777,42 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
       <Stage
         title={
           view === "data"
-            ? `Data · ${FOSSILS_DATA_SERIES.find((x) => x.id === dataSeries)?.label ?? "archive"}`
+            ? `Data – ${FOSSILS_DATA_SERIES.find((x) => x.id === dataSeries)?.label ?? "archive"}`
             : view === "northsea"
               ? scale === "national"
-                ? `UK oil and gas production · national totals · ${ay}`
+                ? `UK oil and gas production – national totals – ${ay}`
                 : scale === "fuel"
-                  ? `Offshore fields · reported production by fuel · ${ay}`
+                  ? `Offshore fields – reported production by fuel – ${ay}`
                   : status === "ceased"
-                    ? `Ceased offshore fields · ${ay}`
-                    : `Offshore oil and gas fields · ${ay}`
+                    ? `Ceased offshore fields – ${ay}`
+                    : `Offshore oil and gas fields – ${ay}`
               : view === "gap"
-                ? `The production gap · ${y}`
+                ? `The production gap – ${y}`
                 : view === "reserves"
-                  ? `What's left · ${y}`
-                    : `The extraction century · ${y}`
+                  ? `What's left – ${y}`
+                    : `The extraction century – ${y}`
         }
         meta={
           view === "northsea"
             ? scale === "national"
-              ? "United Kingdom · DESNZ"
+              ? "United Kingdom – DESNZ"
               : status === "ceased" && scale === "field"
-                ? `UK Continental Shelf · status today ceased · not coal mines${archive ? ` · records ${archive.first}–${archive.last}` : ""}`
-                : `UK Continental Shelf · offshore${archive ? ` · production records ${archive.first}–${archive.last}` : ""}`
+                ? `UK Continental Shelf – status today ceased – not coal mines${archive ? ` – records ${archive.first}–${archive.last}` : ""}`
+                : `UK Continental Shelf – offshore${archive ? ` – production records ${archive.first}–${archive.last}` : ""}`
             : view === "gap"
-              ? "Production beside imports · labelled units"
+              ? "Production beside imports – labelled units"
               : view === "reserves"
-                ? "Estimates of what remains · not what was extracted"
+                ? "Estimates of what remains – not what was extracted"
                 : view === "data"
-                    ? "Archive table · figures only · unit in the title"
-                    : `UK · ${earliest}–${latest} · Mt · bcm · oil-equivalent`
+                    ? "Archive table – figures only – unit in the title"
+                    : `UK – ${earliest}–${latest} – Mt – bcm – oil-equivalent`
         }
         follow={
           <EnergyStageFollow
             domain="fossil"
             view={view}
             selection={{ year: y }}
-            label={`Fossil fuels · ${view}`}
+            label={`Fossil fuels – ${view}`}
           />
         }
         foot={
@@ -820,6 +833,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                         ? `/data?record=${UK_RESERVES_ID}`
                         : `/data?record=${CRUDE_OIL_ID}`
             }
+            terms={energyTerms("fossil", view)}
           />
         }
       >
@@ -861,7 +875,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                           sizeLabel={
                             fuel === "all"
                               ? undefined
-                              : `Square area = ${fuel} reported in ${ay} · largest field year ${
+                              : `Square area = ${fuel} reported in ${ay} – largest field year ${
                                   fuel === "oil" ? fmtKt(fuelMax.oil / 1000) : fmtBcm(ksm3ToBcm(fuelMax.gas))
                                 }`
                           }
@@ -870,9 +884,9 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                             const r = rowIn(p, ay);
                             const v =
                               st === "reported" && r
-                                ? ` · oil ${fmtKt(r.oilTonnes / 1000)} · gas ${gasCell(r)}`
+                                ? ` – oil ${fmtKt(r.oilTonnes / 1000)} – gas ${gasCell(r)}`
                                 : "";
-                            return `${sentence(p.name)} · ${st ? fieldYearStateLabel(st, ay) : "not started"}${v}`;
+                            return `${sentence(p.name)} – ${st ? fieldYearStateLabel(st, ay) : "not started"}${v}`;
                           }}
                         />
                       </div>
@@ -886,9 +900,9 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                               { label: "Field type", value: fieldTypeLabel(selectedField.fieldType) },
                               ...(selectedField.status ? [{ label: "Status", value: sentence(selectedField.status.replace(/^PRODUCTION\s+/i, "")) }] : []),
                               ...(selectedState === "reported" && selectedRow ? [
-                                ...(fuel !== "gas" ? [{ label: `Oil · ${ay}`, value: fmtKt(selectedRow.oilTonnes / 1000) }] : []),
-                                ...(fuel !== "oil" ? [{ label: `Gas · ${ay}`, value: gasCell(selectedRow) }] : []),
-                              ] : [{ label: `Production · ${ay}`, value: selectedState ? fieldYearStateLabel(selectedState, ay) : `Not started by ${ay}` }]),
+                                ...(fuel !== "gas" ? [{ label: `Oil – ${ay}`, value: fmtKt(selectedRow.oilTonnes / 1000) }] : []),
+                                ...(fuel !== "oil" ? [{ label: `Gas – ${ay}`, value: gasCell(selectedRow) }] : []),
+                              ] : [{ label: `Production – ${ay}`, value: selectedState ? fieldYearStateLabel(selectedState, ay) : `Not started by ${ay}` }]),
                               { label: "Discovered", value: selectedField.discYear ?? "—" },
                               { label: "Started", value: selectedField.prodYear ?? "—" },
                               { label: "In the records", value: selectedTimeline?.first != null ? `${selectedTimeline.first}–${selectedTimeline.last}` : "—" },
@@ -903,7 +917,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                                 : status === "ceased"
                                   ? "Ceased fields"
                                   : fuel === "all"
-                                    ? `Largest in ${ay} · oil and gas, in oil equivalent`
+                                    ? `Largest in ${ay} – oil and gas, in oil equivalent`
                                     : `Largest in ${ay}`}
                             </p>
                             <h3 className={s.stationName}>
@@ -950,7 +964,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                 <>
                   {showOil && (
                     <section className={s.panel}>
-                      <h3 className={t.stageTitle}>Oil from offshore fields · million tonnes</h3>
+                      <h3 className={t.stageTitle}>Oil from offshore fields – million tonnes</h3>
                       {oilSum.points.length === 0 ? (
                         <EmptyStage label="Field production unavailable">
                           Field oil figures are not available right now.
@@ -970,7 +984,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                   )}
                   {showGas && (
                     <section className={s.panel}>
-                      <h3 className={t.stageTitle}>Gas from offshore fields · bcm</h3>
+                      <h3 className={t.stageTitle}>Gas from offshore fields – bcm</h3>
                       {gasSum.points.length === 0 ? (
                         <EmptyStage label="Field production unavailable">
                           Field gas figures are not available right now.
@@ -995,7 +1009,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                 <>
                   {showOil && (
                     <section className={s.panel}>
-                      <h3 className={t.stageTitle}>UK crude oil · million tonnes</h3>
+                      <h3 className={t.stageTitle}>UK crude oil – million tonnes</h3>
                       {!crudeReady || crudeSeries.points.length === 0 ? (
                         <EmptyStage label="Crude oil unavailable">
                           UK crude oil figures are not available right now.
@@ -1015,7 +1029,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                   )}
                   {showGas && (
                     <section className={s.panel}>
-                      <h3 className={t.stageTitle}>UK gas · bcm</h3>
+                      <h3 className={t.stageTitle}>UK gas – bcm</h3>
                       {!gasReady || gasSeries.points.length === 0 ? (
                         <EmptyStage label="Gas unavailable">UK gas figures are not available right now.</EmptyStage>
                       ) : (
@@ -1039,11 +1053,11 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                   {showOil && (
                     <section className={s.panel}>
                       <h3 className={t.stageTitle}>
-                        {sentence(selectedField.name)} · oil · thousand tonnes
+                        {sentence(selectedField.name)} – oil – thousand tonnes
                       </h3>
                       {hasOil && oilFieldSeries ? (
                         <TimeChart
-                          label={`${sentence(selectedField.name)} · oil`}
+                          label={`${sentence(selectedField.name)} – oil`}
                           series={[oilFieldSeries]}
                           cadence="annual"
                           kind="line"
@@ -1061,11 +1075,11 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                   {showGas && (
                     <section className={s.panel}>
                       <h3 className={t.stageTitle}>
-                        {sentence(selectedField.name)} · gas · bcm
+                        {sentence(selectedField.name)} – gas – bcm
                       </h3>
                       {hasGas && gasFieldSeries ? (
                         <TimeChart
-                          label={`${sentence(selectedField.name)} · gas`}
+                          label={`${sentence(selectedField.name)} – gas`}
                           series={[gasFieldSeries]}
                           cadence="annual"
                           kind="line"
@@ -1085,7 +1099,7 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
 
               {scale === "field" && status === "ceased" && (
                 <section className={s.panel}>
-                  <h3 className={t.stageTitle}>Ceased fields · by production-start decade</h3>
+                  <h3 className={t.stageTitle}>Ceased fields – by production-start decade</h3>
                   {closureDecades.points.length === 0 ? (
                     <EmptyStage label="No ceased fields with start years">
                       Ceased fields need a published production-start year for the decade chart.
@@ -1109,101 +1123,116 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                UK fossil fuels beside energy imports and exports · oil-equivalent
-                {gapEnergyFrom != null ? ` · from ${gapEnergyFrom}` : ""}
+                UK fossil fuels beside energy imports and exports – oil-equivalent
+                {gapEnergyFrom != null ? ` – from ${gapEnergyFrom}` : ""}
               </h3>
               {fossilTotal.points.length === 0 || importsMtoe.points.length === 0 ? (
                 <EmptyStage label="Production gap unavailable">
                   UK fossil production or energy trade figures are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="UK fossil fuels beside energy imports and exports"
+                <SeriesSurface
+                  read={read}
                   series={[fossilTotal, importsMtoe, exportsMtoe]}
                   cadence="annual"
-                  kind="line"
-                  format={(v) => fmtMtoe(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                  format={fmtMtoe}
+                >
+                  <TimeChart
+                    label="UK fossil fuels beside energy imports and exports"
+                    series={[fossilTotal, importsMtoe, exportsMtoe]}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtMtoe(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                UK crude oil beside oil imports · million tonnes
-                {gapOilFrom != null ? ` · from ${gapOilFrom}` : ""}
+                UK crude oil beside oil imports – million tonnes
+                {gapOilFrom != null ? ` – from ${gapOilFrom}` : ""}
               </h3>
               {crudeGap.points.length === 0 || oilImports.points.length === 0 ? (
                 <EmptyStage label="Oil gap series unavailable">
                   Crude oil or oil import figures are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="UK crude oil beside oil imports"
-                  series={[crudeGap, oilImports]}
-                  cadence="annual"
-                  kind="line"
-                  format={(v) => fmtMt(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                <SeriesSurface read={read} series={[crudeGap, oilImports]} cadence="annual" format={fmtMt}>
+                  <TimeChart
+                    label="UK crude oil beside oil imports"
+                    series={[crudeGap, oilImports]}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtMt(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
           </div>
         ) : view === "reserves" ? (
           <div className={s.stack}>
             <section className={s.panel}>
-              <h3 className={t.stageTitle}>Oil still counted as recoverable · million tonnes</h3>
+              <h3 className={t.stageTitle}>Oil still counted as recoverable – million tonnes</h3>
               {oil2p.points.length === 0 ? (
                 <EmptyStage label="Remaining oil series unavailable">
                   Remaining oil estimates are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="Oil still counted as recoverable"
-                  series={[oil2p]}
-                  cadence="annual"
-                  kind="line"
-                  format={(v) => fmtMt(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                <SeriesSurface read={read} series={[oil2p]} cadence="annual" format={fmtMt}>
+                  <TimeChart
+                    label="Oil still counted as recoverable"
+                    series={[oil2p]}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtMt(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
-              <h3 className={t.stageTitle}>Oil extracted that year · million tonnes</h3>
+              <h3 className={t.stageTitle}>Oil extracted that year – million tonnes</h3>
               {oilProdBook.points.length === 0 ? (
                 <EmptyStage label="Oil extraction series unavailable">
                   The oil extraction column is not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="Oil extracted that year"
-                  series={[oilProdBook]}
-                  cadence="annual"
-                  kind="line"
-                  format={(v) => fmtMt(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                <SeriesSurface read={read} series={[oilProdBook]} cadence="annual" format={fmtMt}>
+                  <TimeChart
+                    label="Oil extracted that year"
+                    series={[oilProdBook]}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtMt(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
-              <h3 className={t.stageTitle}>Gas still counted as recoverable · bcm</h3>
+              <h3 className={t.stageTitle}>Gas still counted as recoverable – bcm</h3>
               {gas2p.points.length === 0 ? (
                 <EmptyStage label="Remaining gas series unavailable">
                   Remaining gas estimates are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="Gas still counted as recoverable"
-                  series={[gas2p]}
-                  cadence="annual"
-                  kind="line"
-                  format={(v) => fmtBcm(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                <SeriesSurface read={read} series={[gas2p]} cadence="annual" format={fmtBcm}>
+                  <TimeChart
+                    label="Gas still counted as recoverable"
+                    series={[gas2p]}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtBcm(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
           </div>
@@ -1215,60 +1244,71 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                UK crude oil · million tonnes · {crudeYears[0]}–{crudeYears.at(-1)}
+                UK crude oil – million tonnes – {crudeYears[0]}–{crudeYears.at(-1)}
               </h3>
-              <TimeChart
-                label="UK crude oil"
-                series={[crudeSeries]}
-                cadence="annual"
-                kind="line"
-                format={(v) => fmtMt(v)}
-                rules={[
-                  { id: "year", t: y, label: String(y), active: true },
-                  ...(peakPt ? [{ id: "peak", t: peakPt.t, label: `Peak ${peakPt.t}`, active: false }] : []),
-                ]}
-                showTable={false}
-              />
+              <SeriesSurface read={read} series={[crudeSeries]} cadence="annual" format={fmtMt}>
+                <TimeChart
+                  label="UK crude oil"
+                  series={[crudeSeries]}
+                  cadence="annual"
+                  kind="line"
+                  format={(v) => fmtMt(v)}
+                  rules={[
+                    { id: "year", t: y, label: String(y), active: true },
+                    ...(peakPt ? [{ id: "peak", t: peakPt.t, label: `Peak ${peakPt.t}`, active: false }] : []),
+                  ]}
+                  showTable={false}
+                />
+              </SeriesSurface>
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                UK gas · bcm · {gasYears[0] ?? "—"}–{gasYears.at(-1) ?? "—"}
+                UK gas – bcm – {gasYears[0] ?? "—"}–{gasYears.at(-1) ?? "—"}
               </h3>
               {!gasReady || gasSeries.points.length === 0 ? (
                 <EmptyStage label="Gas series unavailable">UK gas figures are not available right now.</EmptyStage>
               ) : (
-                <TimeChart
-                  label="UK gas"
+                <SeriesSurface
+                  read={read}
                   series={[{ id: gasSeries.id, label: gasSeries.label, points: gasSeries.points }]}
                   cadence="annual"
-                  kind="line"
-                  format={(v) => fmtBcm(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                  format={fmtBcm}
+                >
+                  <TimeChart
+                    label="UK gas"
+                    series={[{ id: gasSeries.id, label: gasSeries.label, points: gasSeries.points }]}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtBcm(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                UK coal · million tonnes · {coalYears[0] ?? "—"}–{coalYears.at(-1) ?? "—"}
+                UK coal – million tonnes – {coalYears[0] ?? "—"}–{coalYears.at(-1) ?? "—"}
               </h3>
               {!coalReady || coalSeries.points.length === 0 ? (
                 <EmptyStage label="Coal series unavailable">UK coal figures are not available right now.</EmptyStage>
               ) : (
-                <TimeChart
-                  label="UK coal"
-                  series={[coalSeries]}
-                  cadence="annual"
-                  kind="line"
-                  format={(v) => fmtMt(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                <SeriesSurface read={read} series={[coalSeries]} cadence="annual" format={fmtMt}>
+                  <TimeChart
+                    label="UK coal"
+                    series={[coalSeries]}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtMt(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Fossil fuels as oil-equivalent energy · coal, crude oil and NGLs, and gas ·{" "}
+                Fossil fuels as oil-equivalent energy – coal, crude oil and NGLs, and gas –{" "}
                 {primaryYears[0] ?? "—"}–{primaryYears.at(-1) ?? "—"}
               </h3>
               {!primaryReady || primaryStack.every((sr) => sr.points.length === 0) ? (
@@ -1276,15 +1316,17 @@ export function FossilsCanvas({ pack }: { pack: FossilsPack }) {
                   Fossil fuel energy figures are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="Fossil fuels as oil-equivalent energy"
-                  series={primaryStack}
-                  cadence="annual"
-                  kind="line"
-                  format={(v) => fmtMtoe(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  showTable={false}
-                />
+                <SeriesSurface read={read} series={primaryStack} cadence="annual" format={fmtMtoe}>
+                  <TimeChart
+                    label="Fossil fuels as oil-equivalent energy"
+                    series={primaryStack}
+                    cadence="annual"
+                    kind="line"
+                    format={(v) => fmtMtoe(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    showTable={false}
+                  />
+                </SeriesSurface>
               )}
             </section>
           </div>

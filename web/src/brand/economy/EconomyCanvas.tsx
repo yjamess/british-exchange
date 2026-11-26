@@ -2,10 +2,11 @@
 
 /**
  * Economy & Public Finance explorer — shared SectorPage + Explorer shell.
- * Rail: ten domains (01–10). Ready canvases: Inflation · Wages · Employment · Household ·
- * Growth · Tax · Spending · Debt · Trade · Policy; prep domains use the shared empty stage.
+ * Rail: ten domains (01–10). Ready canvases: Inflation – Wages – Employment – Household –
+ * Growth – Tax – Spending – Debt – Trade – Policy; prep domains use the shared empty stage.
  */
 
+import type { ReferenceBandProps } from "../reference/ReferenceBand";
 import { useCallback, useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrivalFrom, readArrival } from "../connections";
@@ -66,11 +67,14 @@ function resolveActive(raw: string | null): EconomyDomainId {
 export function EconomyView({
   config,
   data,
+  references,
 }: {
   config: SectorConfig;
   titles: Record<string, string>;
   /** Packed by column on the server (`packTree`). */
   data: Wire<EconomyPacks>;
+  /** ReferenceBand content per domain id (`buildReferences`). */
+  references?: Record<string, ReferenceBandProps>;
 }) {
   const initialData = useMemo(() => unpackTree(data), [data]);
   const hero = useHeroSize("inflation");
@@ -89,6 +93,7 @@ export function EconomyView({
       label={config.label}
       hero={hero}
       plate={{ ...config.plate, treatment: "print" }}
+      reference={references?.[urlDomain]}
     >
       <EconomyCanvas
         config={config}

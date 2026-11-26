@@ -128,7 +128,7 @@ function useMap(ref: React.RefObject<HTMLDivElement | null>, roads: "knockout" |
 function MapCredit() {
   return (
     <a className={s.credit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-      © OpenStreetMap contributors
+      © OpenStreetMap
     </a>
   );
 }
@@ -248,9 +248,9 @@ function CouncilAtlas({ rows, month, measure, fill, labels }: { rows: CouncilRow
       </div>
       <aside className={s.side}>
         {fill === "dots" ? (
-          <MapLegend title={measure === "price" ? `Average price · ${month}` : `Average monthly rent · ${month}`} thresholds={thresholds} format={(v) => formatValue(v, measureId, "price", true)} />
+          <MapLegend title={measure === "price" ? `Average price – ${month}` : `Average monthly rent – ${month}`} thresholds={thresholds} format={(v) => formatValue(v, measureId, "price", true)} />
         ) : (
-          <LabLegend fill={fill} title={measure === "price" ? `Average price · ${month}` : `Average monthly rent · ${month}`} thresholds={thresholds} format={(v) => formatValue(v, measureId, "price", true)} />
+          <LabLegend fill={fill} title={measure === "price" ? `Average price – ${month}` : `Average monthly rent – ${month}`} thresholds={thresholds} format={(v) => formatValue(v, measureId, "price", true)} />
         )}
         {selected && byCode.get(selected) ? (
           <ReadoutCard
@@ -403,7 +403,7 @@ export function MapsLab({ rows, month, sites }: { rows: CouncilRow[]; month: str
   const mw = sites.reduce((a, p) => a + p.mw, 0);
 
   return (
-    <Explorer sector="Design lab · maps" indexLabel="Map sketches" domains={DOMAINS} active={domain} onSelectDomain={setDomain}>
+    <Explorer sector="Design lab – maps" indexLabel="Map sketches" domains={DOMAINS} active={domain} onSelectDomain={setDomain}>
       {domain === "atlas" ? (
         <>
           <ExplorerHead views={[{ id: "map", label: "MapLibre + PMTiles" }]} view="map" />
@@ -447,13 +447,13 @@ export function MapsLab({ rows, month, sites }: { rows: CouncilRow[]; month: str
           </ControlRow>
           <Stage
             size="wide"
-            title={measure === "price" ? `Average house price · local authorities · ${month}` : `Average monthly private rent · local authorities · ${month}`}
+            title={measure === "price" ? `Average house price – local authorities – ${month}` : `Average monthly private rent – local authorities – ${month}`}
             foot={
               <FigureRecord
                 source={formatSource(
-                  measure === "price" ? "HM Land Registry · ONS" : "ONS",
+                  measure === "price" ? "HM Land Registry – ONS" : "ONS",
                   measure === "price" ? "UK House Price Index" : "Price Index of Private Rents",
-                  "Boundaries: ONS December 2025 · local authorities, UK",
+                  "Boundaries: ONS December 2025 – local authorities, UK",
                   month,
                 )}
               />
@@ -474,8 +474,8 @@ export function MapsLab({ rows, month, sites }: { rows: CouncilRow[]; month: str
           />
           <Stage
             size="wide"
-            title="Generating sites · capacity · Great Britain"
-            foot={<FigureRecord source={formatSource("DESNZ", "Renewable Energy Planning Database · DUKES 5.11", "Great Britain", "Q2 2026")} />}
+            title="Generating sites – capacity – Great Britain"
+            foot={<FigureRecord source={formatSource("DESNZ", "Renewable Energy Planning Database – DUKES 5.11", "Great Britain", "Q2 2026")} />}
           >
             <SiteAtlas sites={sites} />
           </Stage>

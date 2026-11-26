@@ -87,7 +87,7 @@ export function experimentFoot(args: {
       args.rateSourceNote ?? "",
       args.benchmarkName ? `Price mark uses ${args.benchmarkName}.` : "",
     ].filter(Boolean),
-    source: "ONS · AFF1 · UK HPI · Bank of England · quoted household interest rates",
+    source: "ONS – AFF1 – UK HPI – Bank of England – quoted household interest rates",
     dataHref: "/data#house-price-to-earnings-ratio",
   };
 }
@@ -155,7 +155,7 @@ export function AffordabilityExperiment({
             </div>
 
             <label className={s.field} htmlFor={`${uid}-earn`}>
-              <span className="bo-label">Gross household earnings · £ / year</span>
+              <span className="bo-label">Gross household earnings – £ / year</span>
               <input
                 id={`${uid}-earn`}
                 type="range"
@@ -169,7 +169,7 @@ export function AffordabilityExperiment({
             </label>
 
             <label className={s.field} htmlFor={`${uid}-dep`}>
-              <span className="bo-label">Deposit · % of purchase price</span>
+              <span className="bo-label">Deposit – % of purchase price</span>
               <input
                 id={`${uid}-dep`}
                 type="range"
@@ -183,7 +183,7 @@ export function AffordabilityExperiment({
             </label>
 
             <label className={s.field} htmlFor={`${uid}-rate`}>
-              <span className="bo-label">Interest rate · % a year</span>
+              <span className="bo-label">Interest rate – % a year</span>
               <input
                 id={`${uid}-rate`}
                 type="range"
@@ -198,7 +198,7 @@ export function AffordabilityExperiment({
             </label>
 
             <label className={s.field} htmlFor={`${uid}-term`}>
-              <span className="bo-label">Term · years</span>
+              <span className="bo-label">Term – years</span>
               <input
                 id={`${uid}-term`}
                 type="range"
@@ -266,13 +266,13 @@ export function AffordabilityExperiment({
               </ul>
             </div>
 
-            <ReadoutCard placement="inline" head="User scenario · repayments and affordability" rows={[
+            <ReadoutCard placement="inline" head="User scenario – repayments and affordability" rows={[
               { label: "Monthly repayment", value: fmt.gbp(result.monthlyRepayment) },
               { label: "Share of monthly gross earnings", value: `${result.repaymentBurdenPercent.toFixed(0)}%` },
-              { label: `Years to save deposit · ${(result.savingsRate * 100).toFixed(0)}% of earnings saved`, value: result.yearsToSaveDeposit != null ? `${result.yearsToSaveDeposit.toFixed(1)} yrs` : "Not available" },
-              { label: `Your years of pay · ${benchmark?.name ?? "price benchmark"}`, value: derivedYears != null ? fmt.ratio(derivedYears) : "Not available" },
+              { label: `Years to save deposit – ${(result.savingsRate * 100).toFixed(0)}% of earnings saved`, value: result.yearsToSaveDeposit != null ? `${result.yearsToSaveDeposit.toFixed(1)} yrs` : "Not available" },
+              { label: `Your years of pay – ${benchmark?.name ?? "price benchmark"}`, value: derivedYears != null ? fmt.ratio(derivedYears) : "Not available" },
               ...(canAffordMark != null ? [{ label: "Budget covers the benchmark average", value: canAffordMark ? "Yes" : "No" }] : []),
-              { label: `England years of pay · ONS workplace-based median${official ? ` · ${fmtT(official.t, "annual")}` : ""}`, value: official ? fmt.ratio(official.v) : "Not available" },
+              { label: "England years of pay", value: official ? fmt.ratio(official.v) : "Not available" },
             ]} />
           </div>
         </div>

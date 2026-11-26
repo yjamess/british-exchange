@@ -32,7 +32,7 @@ export function FieldBand({
   /** Accessible description of what the field draws. */
   label: string;
   caption: ReactNode;
-  /** Publisher · series · release · link — data art always cites its source. */
+  /** Publisher – series – release – link — data art always cites its source. */
   source: ReactNode;
 }) {
   return (
@@ -41,7 +41,7 @@ export function FieldBand({
         <DitherField field={field} mark="dots" pitch={4} lens={false} label={label} />
       </div>
       <figcaption className={`bo-wrap ${t.caption}`}>
-        <span className="bo-label">Plate · data</span>
+        <span className="bo-label">Plate – data</span>
         <span>{caption}</span>
         <span className={t.source}>{source}</span>
       </figcaption>

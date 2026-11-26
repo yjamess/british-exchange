@@ -1342,7 +1342,7 @@ const SSEN_ATLAS_META: IndicatorMeta = {
   unit: "feature_count",
   definition:
     "SSEN Distribution substations and overhead-line segments plus a lean display atlas for the Invisible Grid pilot.",
-  licence: "Creative Commons Attribution 4.0 (CC BY 4.0) · IB1-O — © SSEN Distribution",
+  licence: "Creative Commons Attribution 4.0 (CC BY 4.0) – IB1-O — © SSEN Distribution",
   caveats:
     "Pilot geography only. Overhead only. Not spare capacity. Not a national DNO product.",
   revision_notes: "SSEN operator pin 2026-11-09.",
@@ -1502,7 +1502,7 @@ const ASHE_EARNINGS_META: IndicatorMeta = {
   publisher: "ONS",
   source_url:
     "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/industry2digitsicashetable4",
-  series_id: "ASHE Table 4 · SIC 2007 manufacturing · median",
+  series_id: "ASHE Table 4 – SIC 2007 manufacturing – median",
   geography: "United Kingdom (K02000001)",
   frequency: "annual",
   unit: "GBP median (weekly gross or hourly excluding overtime)",
@@ -1521,7 +1521,7 @@ const IOP_BY_DIVISION_META: IndicatorMeta = {
   publisher: "ONS",
   source_url:
     "https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/indexofproduction/current",
-  series_id: "DIOP · SIC 2007 section C subsections CA–CM and divisions 10–33",
+  series_id: "DIOP – SIC 2007 section C subsections CA–CM and divisions 10–33",
   geography: "United Kingdom (K02000001)",
   frequency: "monthly",
   unit: "index (chained volume, SA; base year = 100)",
@@ -1541,7 +1541,7 @@ const IOP_WEIGHTS_META: IndicatorMeta = {
   publisher: "ONS",
   source_url:
     "https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/indexofproduction/current",
-  series_id: "DIOP · annual GVA weights · section C, subsections CA–CM, divisions 10–33",
+  series_id: "DIOP – annual GVA weights – section C, subsections CA–CM, divisions 10–33",
   geography: "United Kingdom (K02000001)",
   frequency: "annual",
   unit: "parts per thousand of the Index of Production (GVA weight)",
@@ -1560,7 +1560,7 @@ const BRES_META: IndicatorMeta = {
   publisher: "ONS",
   source_url:
     "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/regionbybroadindustrygroupsicbusinessregisterandemploymentsurveybrestable4",
-  series_id: "BRES Table 4 · Manufacturing · Total employees",
+  series_id: "BRES Table 4 – Manufacturing – Total employees",
   geography: "UK countries and English regions",
   frequency: "annual",
   unit: "thousands of employee jobs",
@@ -1578,7 +1578,7 @@ const BRES_DIVISION_META: IndicatorMeta = {
   sector: "energy-industry",
   publisher: "ONS via Nomis",
   source_url: "https://www.nomisweb.co.uk/datasets/newbres6pub",
-  series_id: "Nomis NM_189_1 · SIC divisions × regions · Employees",
+  series_id: "Nomis NM_189_1 – SIC divisions × regions – Employees",
   geography: "Great Britain countries and English regions",
   frequency: "annual",
   unit: "thousands of employee jobs",

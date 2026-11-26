@@ -1,4 +1,4 @@
-# Gate 1 — Industrial Policy · composition studies
+# Gate 1 — Industrial Policy – composition studies
 
 **Domain:** 10  
 **Notion:** https://app.notion.com/p/41065471768581dca8fbf13058c8dce5  
@@ -12,7 +12,7 @@ Archive of decisions connected to measured results — not a heroic timeline tha
 
 ## Study A — “Tabbed Time Machine clone”
 
-Copy Housing Domain 10 tabs (Time Machine · Eras · Observatory · Promise · Archive).
+Copy Housing Domain 10 tabs (Time Machine – Eras – Observatory – Promise – Archive).
 
 - **Truthful:** Could reuse shared `policy_event` shape.
 - **Fails thesis for Energy:** User ask + Energy sector already tab-heavy; Industrial Policy needs a quieter archive. Promise vs Outcome not Ready (targets not commensurate).

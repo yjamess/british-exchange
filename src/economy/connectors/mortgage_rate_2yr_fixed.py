@@ -92,7 +92,7 @@ class MortgageRate2yrFixedConnector(Connector):
     def build_manifest(self, evidence: Sequence[RawEvidence]) -> Manifest:
         return Manifest(
             indicator_id=self.indicator_id,
-            title="Mortgage rate · 2-year fixed",
+            title="Mortgage rate – 2-year fixed",
             sector="economy-public-finance",
             publisher="Bank of England",
             source_url=SOURCE_LANDING,

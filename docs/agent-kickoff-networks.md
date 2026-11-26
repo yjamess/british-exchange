@@ -1,7 +1,7 @@
 # Kickoff — Power Networks (Domain 07)
 
 **Opened:** 2026-11-07  
-**Owners:** Energy (data) · Orchestrator/UI  
+**Owners:** Energy (data) – Orchestrator/UI  
 **Domain Notion:** https://app.notion.com/p/410654717685813e95fde77447f38ad5  
 **Mode:** Study C + Queue + Capacity Gate 4 complete; **Invisible Grid SSEN pilot Ready + map** (2026-11-09). National DNO still deferred.
 
@@ -19,8 +19,8 @@ Infrastructural anatomy — cartography where real, schematics where topology ma
 |------|----------|
 | Gate 1 inventory | `data/energy/power-networks/` |
 | Gate 1 composition | `GATE1_COMPOSITION.md` — **Study C locked** |
-| Ready series | `electricity-interconnector-flows` · `electricity-interconnector-capacity` · `transmission-entry-capacity-register` · `ssen-distribution-network-atlas` · reuse `gb-generation-mix-half-hourly` |
-| **UI** | Border · Queue · **Invisible Grid** · Monthly imports · Data (Capacity retired — see Imports › Connectors) |
+| Ready series | `electricity-interconnector-flows` – `electricity-interconnector-capacity` – `transmission-entry-capacity-register` – `ssen-distribution-network-atlas` – reuse `gb-generation-mix-half-hourly` |
+| **UI** | Border – Queue – **Invisible Grid** – Monthly imports – Data (Capacity retired — see Imports › Connectors) |
 | Load | `loadNetworks()` (flows + capacity + TEC + SSEN atlas pack + counts) |
 | Gate 4 (pre-grid) | [gate4-audit-networks.md](gate4-audit-networks.md) |
 | SSEN QA | [qa_report_ssen_distribution_network_atlas_2026-11-09.md](../data/qa/qa_report_ssen_distribution_network_atlas_2026-11-09.md) |

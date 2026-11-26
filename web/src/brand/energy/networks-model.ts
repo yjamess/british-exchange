@@ -1,7 +1,7 @@
 /**
  * Domain 07 — Power Networks helpers (client-safe).
- * Border anatomy (ET 5.6 GWh) · Connections Queue (NESO TEC) · cable capacity MW
- * · GB monthly imports · Invisible Grid SSEN pilot. GB ≠ UK. Flows ≠ capacity MW.
+ * Border anatomy (ET 5.6 GWh) – Connections Queue (NESO TEC) – cable capacity MW
+ * – GB monthly imports – Invisible Grid SSEN pilot. GB ≠ UK. Flows ≠ capacity MW.
  */
 
 import type { IndicatorMeta, Observation } from "@/lib/api";
@@ -239,11 +239,39 @@ export function tecRankByFamily(
   return [...map.entries()]
     .map(([family, cur]) => ({
       id: family.toLowerCase().replace(/\s+/g, "-"),
-      label: `${family} · ${cur.projects.size.toLocaleString("en-GB")} projects`,
+      label: `${family} – ${cur.projects.size.toLocaleString("en-GB")} projects`,
       v: cur.mw,
       projects: cur.projects.size,
     }))
     .sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+}
+
+/** Plain queue-stage words for menus, charts and tables (NESO still says Gate 1 / Gate 2). */
+export function tecGatePlain(gate: string): string {
+  if (gate === "1") return "Early stage";
+  if (gate === "2") return "Later stage";
+  if (gate === "unassigned" || gate === "all") return gate === "all" ? "All stages" : "Not yet assigned";
+  return gate;
+}
+
+/** Plain progress words for the publisher's project_status codes. */
+export function tecStatusPlain(status: string): string {
+  switch (status) {
+    case "all":
+      return "All progress";
+    case "Scoping":
+      return "Still being planned";
+    case "Awaiting Consents":
+      return "Waiting for permission";
+    case "Consents Approved":
+      return "Permission granted";
+    case "Under Construction/Commissioning":
+      return "Building";
+    case "Built":
+      return "Built";
+    default:
+      return status;
+  }
 }
 
 export function tecRankByGate(
@@ -253,10 +281,8 @@ export function tecRankByGate(
   for (const line of lines) {
     map.set(line.gate, (map.get(line.gate) ?? 0) + line.mw);
   }
-  const labelFor = (g: string) =>
-    g === "1" ? "Gate 1" : g === "2" ? "Gate 2" : g === "unassigned" ? "Unassigned" : g;
   return [...map.entries()]
-    .map(([gate, mw]) => ({ id: gate, label: labelFor(gate), v: mw }))
+    .map(([gate, mw]) => ({ id: gate, label: tecGatePlain(gate), v: mw }))
     .sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
 }
 
@@ -268,7 +294,7 @@ export function tecRankByStatus(
     map.set(line.status, (map.get(line.status) ?? 0) + line.mw);
   }
   return [...map.entries()]
-    .map(([status, mw]) => ({ id: status, label: status, v: mw }))
+    .map(([status, mw]) => ({ id: status, label: tecStatusPlain(status), v: mw }))
     .sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
 }
 

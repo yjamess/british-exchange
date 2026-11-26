@@ -1,20 +1,20 @@
-# Gate 4 — Structural consistency audit · Economy Domain 10 Economic Policy
+# Gate 4 — Structural consistency audit – Economy Domain 10 Economic Policy
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-17  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · Energy Domain 10 Decision Ledger · Housing Policy · Employment / Growth Gate 4  
-**Under audit:** `PolicyCanvas.tsx` · `policy-model.ts` · `load.ts` · `domain-sources.ts` · `connections/economy.ts` · `/economy?domain=policy`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – Energy Domain 10 Decision Ledger – Housing Policy – Employment / Growth Gate 4  
+**Under audit:** `PolicyCanvas.tsx` – `policy-model.ts` – `load.ts` – `domain-sources.ts` – `connections/economy.ts` – `/economy?domain=policy`
 
 ## Verdict
 
-**Ready.** Six views live under the locked Economy Explorer shell (Decision ledger · Institutions · Eras · Changes and reversals · Policy and evidence · Promises). Register loads from Storage packs `economy.policy-events` · `economy.policy-pledges` (26 decisions after deepen). EmptyStage only when a filter yields no rows or pledges are absent. Phone layout measured at **390px**. Validation QA **PASS** (with warns) — `data/qa/qa_economy_domain10_policy_2026-11-17.md`.
+**Ready.** Six views live under the locked Economy Explorer shell (Decision ledger – Institutions – Eras – Changes and reversals – Policy and evidence – Promises). Register loads from Storage packs `economy.policy-events` – `economy.policy-pledges` (26 decisions after deepen). EmptyStage only when a filter yields no rows or pledges are absent. Phone layout measured at **390px**. Validation QA **PASS** (with warns) — `data/qa/qa_economy_domain10_policy_2026-11-17.md`.
 
 ## Mode & coverage
 
 | Item | Covered |
 |------|---------|
-| Views | ledger · institutions · eras · changes · evidence · promise |
-| Controls | Policy area · Era · Reset; URL keys `view` · `area` · `era` · `event` · `pledge` |
+| Views | ledger – institutions – eras – changes – evidence – promise |
+| Controls | Policy area – Era – Reset; URL keys `view` – `area` – `era` – `event` – `pledge` |
 | States | EmptyStage for empty filter / no pledges / no eras / no relationships / no linked series |
 | Cross-check | Energy Industrial Policy ledger pattern; Housing Policy DecisionLedger; brand CatalogueDossier |
 | Validation | Register dates vs sources — PASS with warns (1946 Order host; month-only HMT/LPC) |
@@ -33,7 +33,7 @@
 | S8 Signal / ink | **Pass** | Brand DecisionLedger electric slabs; no Signal on prose |
 | S9 URL / Reset | **Pass** | `sync` writes view/area/era/event/pledge; Reset clears filters |
 | S10 Docs lock | **Pass** | Matches Energy / Housing policy shell |
-| S11 Energy frame | **Pass** | ControlRow · one Notes · Follow · EmptyStage |
+| S11 Energy frame | **Pass** | ControlRow – one Notes – Follow – EmptyStage |
 | S12 Follow | **Pass** | Ledger/promise → Debt borrowing; evidence → Inflation rate |
 | S13 Labelled gaps | **Pass** | Unscored pledges; month-only institution starts noted in dossier |
 | S14 Stocks ≠ flows | **Pass** | PSNFL ≠ net debt in pledge copy; borrowing ≠ current budget |
@@ -53,7 +53,7 @@
 
 ## Phone width (390px)
 
-**Measured** live at `http://localhost:3000/economy?domain=policy&view=ledger`. Domain rail scrolls; view tabs wrap; figure strip (26 / none open / 1612–2026) stacks; Policy area · Era · Reset stack; DecisionLedger slabs full width without horizontal page scroll. Screenshots: `/var/folders/…/bx-economy-10-policy-390.png`, `bx-economy-10-policy-ledger-390.png`.
+**Measured** live at `http://localhost:3000/economy?domain=policy&view=ledger`. Domain rail scrolls; view tabs wrap; figure strip (26 / none open / 1612–2026) stacks; Policy area – Era – Reset stack; DecisionLedger slabs full width without horizontal page scroll. Screenshots: `/var/folders/…/bx-economy-10-policy-390.png`, `bx-economy-10-policy-ledger-390.png`.
 
 ## What is consistent
 

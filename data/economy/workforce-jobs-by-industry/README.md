@@ -1,6 +1,6 @@
 # workforce-jobs-by-industry (JOBS02 WFJ SA)
 
-**Owner:** Economy · EC-G2-03c  
+**Owner:** Economy – EC-G2-03c  
 **What it is:** UK workforce **jobs** by SIC 2007 section, seasonally adjusted, thousands. Levels only. No shares of the total.
 
 Jobs are not people in employment. Section C is the same published series as Energy `manufacturing-employment` (JWR7). This folder is not a second manufacturing indicator and does not copy `data/energy/`.

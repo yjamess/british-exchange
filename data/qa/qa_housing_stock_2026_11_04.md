@@ -1,4 +1,4 @@
-# QA — Housing Stock & Tenure (Domain 04) · 2026-11-04
+# QA — Housing Stock & Tenure (Domain 04) – 2026-11-04
 
 Independent numerical checks against pinned MHCLG / ONS extracts.
 

@@ -1,7 +1,7 @@
-# Handover — Economy Domain 03 · labelled gaps (EC-G2-03c)
+# Handover — Economy Domain 03 – labelled gaps (EC-G2-03c)
 
-**Gate:** G2 evidence · **Owner:** Economy · **Date:** 2026-11-15  
-**Notion plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Gate:** G2 evidence – **Owner:** Economy – **Date:** 2026-11-15  
+**Notion plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
 **Prior handover:** [handover-economy-03-employment-complete.md](handover-economy-03-employment-complete.md)  
 **Kickoff:** [agent-kickoff-economy-03-gaps.md](agent-kickoff-economy-03-gaps.md)
 
@@ -21,7 +21,7 @@ The three Economy gaps are ingested from official ONS tables. Nothing in those t
 | Discouraged level | `inactivity-reason-discouraged` | **Ingesting** — LFL8, thousands, 16–64 SA |
 | Discouraged percent | `inactivity-reason-discouraged-rate` | **Ingesting** — LF77, **not a level** |
 
-**Recommended Validation tasks:** `EC-VAL-03-JOBS02` · `EC-VAL-03-UNDEREMP` · `EC-VAL-03-DISCOURAGED`.
+**Recommended Validation tasks:** `EC-VAL-03-JOBS02` – `EC-VAL-03-UNDEREMP` – `EC-VAL-03-DISCOURAGED`.
 
 ---
 

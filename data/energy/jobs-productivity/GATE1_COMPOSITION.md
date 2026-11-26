@@ -1,4 +1,4 @@
-# Gate 1 — Jobs & Productivity · composition studies
+# Gate 1 — Jobs & Productivity – composition studies
 
 **Domain:** 09  
 **Notion:** https://app.notion.com/p/4106547176858136acd8c6d6369fa87e  
@@ -30,7 +30,7 @@ Dot matrix / silhouette map of towns with proportional industrial job marks.
 
 Until Labour Landscape has Ready place cuts:
 
-1. **Jobs vs Output ledger** — selected year · workforce jobs (thousands) · volume index (IoP) · output per hour (index) — **three units, three sources, never one axis**.
+1. **Jobs vs Output ledger** — selected year – workforce jobs (thousands) – volume index (IoP) – output per hour (index) — **three units, three sources, never one axis**.
 2. **Paired trajectories** — jobs and output on **separate** charts (monthly IoP vs quarterly jobs; disclosed).
 3. **Productivity Machine** — official DJK6 dial + labelled formula diagram (output ÷ hours); **hours component not invented** from jobs.
 4. **Exact-data table** — year × jobs / volume / productivity.

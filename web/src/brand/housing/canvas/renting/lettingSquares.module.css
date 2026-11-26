@@ -1,0 +1,51 @@
+/* Renting › Social rent squares. One ink; tokens only. Key follows SeriesLegend type. */
+
+.root { margin: 0; width: 100%; min-width: 0; display: grid; gap: var(--bo-s3); }
+.plot { position: relative; width: 100%; min-width: 0; }
+.svg { display: block; max-width: 100%; overflow: visible; }
+
+.col { outline: none; cursor: crosshair; }
+.col:focus-visible .hit { stroke: var(--bo-signal); stroke-width: 2; }
+.hit { fill: transparent; }
+
+.solid { fill: var(--bo-ink); }
+/* fill url is set inline (unique pattern id per chart). Stroke keeps the square edge. */
+.hatch { stroke: var(--bo-ink); stroke-width: 0.8; }
+.paper { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 0.9; }
+
+.rule { stroke: var(--bo-ink); stroke-width: 3; }
+.tick,
+.tickOn {
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  fill: var(--bo-text);
+  text-anchor: middle;
+}
+.tickOn { fill: var(--bo-ink); font-weight: 500; }
+
+.key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bo-s2) var(--bo-s4);
+  font-family: var(--bo-f-data);
+  font-size: var(--bo-t-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bo-text);
+}
+.key li { display: inline-flex; align-items: center; gap: var(--bo-s2); }
+.key i { display: inline-block; width: 0.625rem; height: 0.625rem; border: 1px solid var(--bo-ink); box-sizing: border-box; }
+.key i[data-print="solid"] { background: var(--bo-ink); }
+.key i[data-print="paper"] { background: var(--bo-paper); }
+.key i[data-print="hatch"] {
+  background-color: var(--bo-paper);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--bo-ink) 0 1px,
+    var(--bo-paper) 1px 3px
+  );
+}
+.unit { margin-left: auto; }

@@ -1,6 +1,6 @@
 # Energy Prices & Costs — Gate 1 taxonomy
 
-**Domain:** 03 · Energy Prices & Costs  
+**Domain:** 03 – Energy Prices & Costs  
 **Locked question:** What does energy really cost British households and industries, how has that changed, and what is being compared?  
 **Notion brief:** https://app.notion.com/p/41065471768581b6a1f2c431166de362  
 **Inventory date:** 2026-11-07

@@ -1,20 +1,20 @@
-# Gate 4 audit — Economy Domain 06 · Taxation & Revenue (2026-11-15)
+# Gate 4 audit — Economy Domain 06 – Taxation & Revenue (2026-11-15)
 
 **Mode:** B — finishing domain  
-**Scope:** `web/src/brand/economy/TaxCanvas.tsx` · citations · Follow edges in `connections/economy.ts`  
-**References:** SpendingCanvas (peer fiscal) · Consumption frame · `docs/handover-economy-06-anatomy.md` · `docs/handover-economy-06-tax-machine.md`  
+**Scope:** `web/src/brand/economy/TaxCanvas.tsx` – citations – Follow edges in `connections/economy.ts`  
+**References:** SpendingCanvas (peer fiscal) – Consumption frame – `docs/handover-economy-06-anatomy.md` – `docs/handover-economy-06-tax-machine.md`  
 **Skill:** `.cursor/skills/structural-consistency-audit/SKILL.md`  
 **Fixes in this pass:** EmptyStage + Notes honesty aligned with deepen handovers (authorised as EC-G4-06 polish).
 
-## Refresh · 2026-11-18 (supersedes the view list below)
+## Refresh – 2026-11-18 (supersedes the view list below)
 
 The 2026-11-15 text below is kept as the record of that pass. The domain has since moved on:
 
 | Then (2026-11-15) | Now (2026-11-18) |
 |---|---|
-| Views: raises · anatomy · machine · data | Views: **raises · machine · burden · gap · data**. Anatomy folded into Raises; Time Machine folded into Tax Machine focus |
+| Views: raises – anatomy – machine – data | Views: **raises – machine – burden – gap – data**. Anatomy folded into Raises; Time Machine folded into Tax Machine focus |
 | Anatomy / Machine were honest EmptyStages | Machine, Burden and Gap are **live canvases**; no EmptyStage on a Ready view |
-| Follow on Raises + Data only | Follow on **every** view: Machine → Wages value · Burden → Household ledger · Gap → Debt borrowing · Raises → Debt borrowing · Data → Debt dial |
+| Follow on Raises + Data only | Follow on **every** view: Machine → Wages value – Burden → Household ledger – Gap → Debt borrowing – Raises → Debt borrowing – Data → Debt dial |
 
 - **Defect found and fixed 2026-11-18:** the Machine / Burden / Gap edges existed in `connections/economy.ts` from 2026-11-17, but `TaxCanvas` only rendered `follow` for `raises` and `data`, so they never showed. The `Stage` now always renders `EconomyStageFollow`. Verified live at 1400px and 390px.
 - Follow honesty lines on Machine and Burden rewritten without survey codes (AWE, ETB).
@@ -31,10 +31,10 @@ Gate 2/3 (instrument live) ≠ Gate 4 (this shell bar). Tax Machine UI stays clo
 
 | View | Status |
 |------|--------|
-| What Britain Raises | Live · AHHY Ready · cloud |
-| Anatomy of Revenue | EmptyStage · path-found-ons-nab · pin gated |
-| The Tax Machine | EmptyStage · statute pin Validation-ready |
-| Data | Observation table · final months |
+| What Britain Raises | Live – AHHY Ready – cloud |
+| Anatomy of Revenue | EmptyStage – path-found-ons-nab – pin gated |
+| The Tax Machine | EmptyStage – statute pin Validation-ready |
+| Data | Observation table – final months |
 | Phone 390px | **Not inspected** (no CDP this pass) |
 
 ## Sweep table (S1–S27)
@@ -48,10 +48,10 @@ Gate 2/3 (instrument live) ≠ Gate 4 (this shell bar). Tax Machine UI stays clo
 | S5 Charts | **Pass** | Sentence-case `stageTitle`; no `leaders={true}`; Data = titled table |
 | S6–S7 Maps | **N/A** | |
 | S8 Signal/ink | **Pass** | No sector palette fork |
-| S9 URL/Reset | **Pass** | `domain` · `view`; Reset restores raises |
+| S9 URL/Reset | **Pass** | `domain` – `view`; Reset restores raises |
 | S10 Docs lock | **Pass** | Identity + explorer-stage + domain-view |
 | S11 Energy frame | **Pass** | Head → figures → ControlRow → Stage → foot |
-| S12 Follow | **Pass** | Raises (primary → Debt borrowing) · Data → Debt dial; Spending secondary from raises |
+| S12 Follow | **Pass** | Raises (primary → Debt borrowing) – Data → Debt dial; Spending secondary from raises |
 | S13 Labelled gaps | **Pass** (fixed this pass) | Anatomy: Appendix D path + pin gate; Machine: pin present, Validation/Review Gate pending; no HMRC-under-AHHY |
 | S14 Stocks≠flows | **Pass** | Monthly flow levels; 12-month sum labelled derived; no tax−spend residual |
 | S15 Atlas | **N/A** | |
@@ -66,7 +66,7 @@ Gate 2/3 (instrument live) ≠ Gate 4 (this shell bar). Tax Machine UI stays clo
 
 | Domain › view | Control | URL key | Default | Options | Drives |
 |---------------|---------|---------|---------|---------|--------|
-| tax › * | View tabs | `view` | `raises` | raises · anatomy · machine · data | Stage body |
+| tax › * | View tabs | `view` | `raises` | raises – anatomy – machine – data | Stage body |
 | tax › raises | Reset | — | — | — | Restores `view=raises` |
 
 ## Intentional variations

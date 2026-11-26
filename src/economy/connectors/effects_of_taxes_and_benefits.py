@@ -34,7 +34,7 @@ from economy.connectors.ons_workbook import download_ons_file
 INDICATOR_ID = "effects-of-taxes-and-benefits"
 PIN_DATE = "2026-11-15"
 OFFICIAL_RELEASE_DATE = "2025-09-25"
-SOURCE_VERSION = "ETB FYE 2024 · released 2025-09-25"
+SOURCE_VERSION = "ETB FYE 2024 – released 2025-09-25"
 
 # Financial year ending 2024 = 2023-04-01 … 2024-03-31.
 PERIOD_START = "2023-04-01"
@@ -463,7 +463,7 @@ class EffectsOfTaxesAndBenefitsConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=SOURCE_LANDING_URL,
-            series_id="ETB reference tables · Table 8 + Table 2a totals · FYE 2024",
+            series_id="ETB reference tables – Table 8 + Table 2a totals – FYE 2024",
             geography="United Kingdom (K02000001); private households (HFS/LCF)",
             frequency="annual (financial year)",
             unit="percent of denominator | £ per year (household average)",

@@ -1,11 +1,11 @@
-# Validation kickoff — Economy 07 · long-run + ESA (EC-VAL-07D / EC-VAL-07E)
+# Validation kickoff — Economy 07 – long-run + ESA (EC-VAL-07D / EC-VAL-07E)
 
-**Owner:** Validation · **Date:** 2026-11-15  
-**Domain:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Owner:** Validation – **Date:** 2026-11-15  
+**Domain:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Handover:** [handover-economy-07-longrun-esa.md](handover-economy-07-longrun-esa.md)  
 **Economy kickoff:** [agent-kickoff-economy-07-longrun-esa.md](agent-kickoff-economy-07-longrun-esa.md)  
 **OSCAR memo (context only):** [economy-07-oscar-decision-memo.md](economy-07-oscar-decision-memo.md)  
-**Registry:** [long-run TES](https://app.notion.com/p/4196547176858108be4bd40a2251cd7b) · [ESA GG](https://app.notion.com/p/41965471768581f88f08d3b6a730dc52) (Validation)
+**Registry:** [long-run TES](https://app.notion.com/p/4196547176858108be4bd40a2251cd7b) – [ESA GG](https://app.notion.com/p/41965471768581f88f08d3b6a730dc52) (Validation)
 
 ## Scope
 
@@ -21,7 +21,7 @@ Independent QA — do **not** rewrite curated files. One report may cover both p
 | ID | Check |
 |----|-------|
 | L1 | Health 2024-25 = **242.4** £bn vs workbook; Social protection **386.3**; TES **1,166.5**; TME **1,290.0** |
-| L2 | Unit £ billion · FY 2003-04→2025-26 · 2025-26 estimated · no mix into £m `tes-by-function` |
+| L2 | Unit £ billion – FY 2003-04→2025-26 – 2025-26 estimated – no mix into £m `tes-by-function` |
 | L3 | No residual function; leaf/bridge gaps ≤~£0.2bn documented; of-which skipped |
 | L4 | Raw sha256 ↔ manifest; no OSCAR; not monthly EBFT |
 
@@ -29,8 +29,8 @@ Independent QA — do **not** rewrite curated files. One report may cover both p
 
 | ID | Check |
 |----|-------|
-| E1 | Calendar 2024 OTE: Total **1,330,532** · Health **253,191** · Education **141,118** · Social protection **458,500** |
-| E2 | Manifest: calendar year · **general government** · £ million · not TES / not EBFT |
+| E1 | Calendar 2024 OTE: Total **1,330,532** – Health **253,191** – Education **141,118** – Social protection **458,500** |
+| E2 | Manifest: calendar year – **general government** – £ million – not TES / not EBFT |
 | E3 | Coversheet “local government only” contradicted by year-sheet + sibling CG/LG totals — documented |
 | E4 | Level-1 sum vs published total (expect exact); sub-functions not curated |
 | E5 | Raw sha256 ↔ manifest; Health ESA ≠ TES Health without claiming equality |

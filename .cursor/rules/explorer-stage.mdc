@@ -18,13 +18,24 @@ Read `docs/visual-identity.md` › Explorer. **Energy & Industry** is the locked
 - Filters and period/place menus live in the **outer** `ControlRow`, never inside the Stage body.
 - Patent detail lives in **one** stage foot only (below).
 
+## View tab labels (locked)
+
+Housing `VIEWS` in `web/src/brand/housing/canvas/model.tsx` is the reference. Labels are public sentence-case words; **ids stay stable** so share links keep working.
+
+- **Data** is always last.
+- A place view is labelled **Map** — never "Geography", "Places", or "Explorer". Cost domains (Prices, Renting, Affordability) put Map **second**.
+- Prefer plain jobs over jargon: "Years of pay" not "Ratio"; "How stock changes" not "Supply machine"; "Land use" not "Land explorer"; "Public cost" not bare "Cost".
+- Time-series tabs: **History** or **Over time** (pick one word per domain; do not mix "Tenure over time" with a separate "Over time").
+- Do not invent a parallel tab list in a canvas file — change `VIEWS` (and any mirrored `POLICY_VIEWS`) together.
+
 ## One Notes foot — never two
 
 - Patent detail (definition, method, derived totals, caveats, provisional meaning) lives in **one** stage foot: `FigureRecord` **or** `SourceLine` (which builds a `FigureRecord`).
 - Put that foot on `<Stage foot={…}>`. Do **not** also render `SourceLine` / `FigureRecord` below the stage.
+- On sector pages the foot is **not shown under the stage** (2026-11-23): `SectorPage` wraps the page in `StageRecordProvider`, and `FigureRecord` sends its definition, method and terms to the Reference band at the foot of the page (`web/src/brand/reference/`). Still write the foot on every stage — it is the band's source. Do not add a separate "Sources & notes" line back under the stage.
 - Do **not** paste definition/method essays into the plot body or callout boxes inside the stage.
 - Do **not** render the explorer `<Coverage>` facts strip (`SPAN` / `OBSERVATIONS` / …) on sector domain stages. Energy does not. Span, unit and geography sit in the stage bar meta and Notes when needed.
-- **Source line** (every sector): `Publisher · series · [Boundaries: …] · geography · [period]` via `formatSource`. Never smash publisher into the series name. Full citations only on Data provenance desks.
+- **Source line** (every sector): `Publisher – series – [Boundaries: …] – geography – [period]` via `formatSource`. Never smash publisher into the series name. Full citations only on Data provenance desks.
 
 ## Terms — the "i" marker (shared registry)
 
@@ -37,13 +48,13 @@ Read `docs/visual-identity.md` › Explorer. **Energy & Industry** is the locked
 ## Multi-chart titles (Consumption / Housing pipeline pattern)
 
 - Separate charts with `<section>` + `<h3 className={explorerClasses.stageTitle}>…</h3>` (sentence case).
-- Do **not** use `.bo-label` “FIG. 1 · …” caps for chart titles — that is index/label type, not section titles.
+- Do **not** use `.bo-label` “FIG. 1 – …” caps for chart titles — that is index/label type, not section titles.
 - Reference: Energy Consumption Metabolism panels; Housing supply `view === "pipeline"` only as a secondary multi-chart example.
 
 ## Briefs do not override the shell
 
 - A Notion brief ("signature design", "woven ribbons", "split flow") changes **content**, not the frame. Build the tab as Consumption Metabolism / Appetite do: outer `ControlRow`, then Stage body as `s.stack` of `s.panel` sections, `stageTitle`, shared `TimeChart` / `RankBars` / `ChangeRows` (and the **map** when the data is geographical).
-- **Geography → map.** Regions, local authorities, stations and other place series use `AreaMap` / `RegionMap` / `StationPointMap` / `FieldPointMap` (all on `InkMap`: MapLibre + PMTiles, stepped tones, names on paper tabs) or `WorldChoropleth`. Never build a new map on raw SVG. Do not ship a Geography / Places / Map view as `RankBars` alone. See `docs/visual-identity.md` › Charts › Geography.
+- **Geography → map.** Regions, local authorities, stations and other place series use `AreaMap` / `RegionMap` / `StationPointMap` / `FieldPointMap` (all on `InkMap`: MapLibre + PMTiles, stepped tones, names on paper tabs) or `WorldChoropleth`. Never build a new map on raw SVG. Do not ship a Map view as `RankBars` alone. The tab label is **Map**. See `docs/visual-identity.md` › Charts › Geography.
 - At most one custom instrument per tab, one ink (stipple / sparse dots / hatch / cross / engrave). Never chart colours, gutter end labels, axis markers, value legends or "exact values" drawers in a custom view.
 - Claude Code: use the `exchange-domain-view` skill (`.claude/skills/exchange-domain-view/SKILL.md`) for any domain-tab change.
 
@@ -52,7 +63,10 @@ Read `docs/visual-identity.md` › Explorer. **Energy & Industry** is the locked
 - Every panel and instrument figure is `width: 100%; min-width: 0` inside the stage body.
 - RankBars and TimeChart have different **internal** gutters by design (name column vs axis margin). Outer frames share the stage edge; do not invent a second chart frame or inset.
 - Multi-series **line** charts use `SeriesLegend` under the plot for names and latest values so the **plot fills the stage**. Do not put series names in-plot on stacks.
-- End-of-line leaders: default **off**. The plot fills the stage; `SeriesLegend` under the plot carries names and latest values. Pass `leaders={true}` only when end labels are deliberate. MixLines keeps fuel names in its own legend above the chart — no 150px gutter.
+- End-of-line leaders: default **off**. The plot fills the stage; `SeriesLegend` under the plot carries names and latest values. Pass `leaders={true}` only when end labels are deliberate. MixLines uses the same `SeriesLegend` under the plot (selected-year values) — no custom legend, no 150px gutter.
+- **Figure-strip notes:** join entity and year (or place) with an en dash — `Coal – 1995`, never `Coal, 1995`. Same grammar as source lines and stage titles.
+- **No Follow jargon in stage asides.** Kickers like "Contextual series" / "Inspect the series" belong in References / Follow rails — not station or map side panels. Map chrome inside the plot is OSM credit only; geography and measure titles sit on the Stage, not a hardcoded caption on the map.
+- **Explorer maps use `RegionMap` / `WorldChoropleth` `size="wide"`.** `size="stage"` (and RegionMap `panel`) cap at ~26rem and squash the plot + stack the choropleth legend. Use `wide` for map-first explorer stages (Consumption, Prices, Manufacturing, Imports lifelines, Investment). Keep `panel` only for intentional map+ranks splits (`geoSplit`). World maps stay SVG (UK basemap only) but must follow InkMap grammar: engraved sea, stepped tones, paper name tabs, RegionMap caption.
 - **Do not patch empty right strips view-by-view.** If a `TimeChart` looks short of the stage edge, it is almost always still drawing end leaders or a reserved gutter — set `leaders` false (the default) or fix `chartMargins`, do not add local CSS width hacks.
 
 ## Data tab — observation tables, not catalogue dumps
@@ -62,13 +76,17 @@ Read `docs/visual-identity.md` › Explorer. **Energy & Industry** is the locked
 - **Forbidden as a Data body:** “Ready catalogue records” link lists. Catalogue links belong in the Notes foot / row links / Data →, not as the whole stage.
 - No observations yet → `<EmptyStage>` (“In preparation”), never a catalogue dump or a `data/...json` path on screen.
 
-## Exact values / Exact register — closed disclosures
+## Chart vs table – Exact register
 
-- Chart exact values stay inside TimeChart’s built-in disclosure.
+- **No Chart | Table toggle on the instrument.** `TimeChart` draws the plot only (`showTable` defaults off). Do not pass `showTable={true}`.
+- Exact values: explorer **Data** view (observation tables), or a Chart | Table `MenuControl` / view tab in the outer frame when one figure needs both (Housing Pathways / Ages). Never a second layout switch inside the figure.
 - Event / policy **exact registers** use brand `ExactRegister` (`web/src/brand/policy/`): closed by default, `.bo-disclosure` summary, table inside. Never an always-on competing layout under the ledger.
 
-## Policy / event domains — Decision Ledger
+## Policy / event domains — Decision Ledger (Housing is the reference)
 
 - Must use brand `DecisionLedger` + `CatalogueDossier` from `web/src/brand/policy/` (electric closed slab → paper open → Interior 3 catalogue card).
 - Do **not** fork slab CSS, invent a parallel dossier, or restyle the register. Map sector event records into the shared view-model; keep connectors/data in the sector tree.
-- References for new work: **charts** = Consumption / Generation; **Data** = Consumption Data / Land / Generation; **policy** = brand Decision Ledger.
+- **Timeline:** stage title “{Sector} policy timeline”; figures Records / Earliest / Latest. Ledger + catalogue card only — no Exact Register toggle under the timeline (table belongs on a Data tab). Linked series are context, never effects.
+- **Promise & delivery:** open panel is brand `PromiseVerdict` — quote + **Promised | Delivered** only (no Verdict stamp). Sources and delivery-series citations live in the Notes / Reference band, never inside the open card. Figures: Pledges / With a delivery chart / Open. Stage title: “Promises and what was published against them”.
+- Tab labels: **Timeline** – **Promise & delivery** (– Archive – Data when present).
+- References for new work: **charts** = Consumption / Generation; **Data** = Consumption Data / Land / Generation; **policy** = Housing Policy + brand `web/src/brand/policy/`.

@@ -1,4 +1,4 @@
-# QA — Housing Domain 09 Ownership · 2026-11-05
+# QA — Housing Domain 09 Ownership – 2026-11-05
 
 **Verdict:** PASS on the two research headlines that are flows and the stock. Network and wealth distribution are intentionally not charted.
 

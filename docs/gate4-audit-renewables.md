@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Domain 06 Renewables & Nuclear
+# Gate 4 — Structural consistency audit – Domain 06 Renewables & Nuclear
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-08  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Housing pipeline · Consumption · Generation  
-**Under audit:** `RenewablesCanvas.tsx` · `RenewablesFieldGuide.tsx` · `/energy?domain=low-carbon`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Housing pipeline – Consumption – Generation  
+**Under audit:** `RenewablesCanvas.tsx` – `RenewablesFieldGuide.tsx` – `/energy?domain=low-carbon`
 
 ## Verdict
 
@@ -13,12 +13,12 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Field Guide · Capacity ≠ Output · Pipeline · Buildout · Data |
-| Controls | Measure · Year · LF basis · Lane · Stage · pipe tech · Reset · EventRail select |
+| Views | Field Guide – Capacity ≠ Output – Pipeline – Buildout – Data |
+| Controls | Measure – Year – LF basis – Lane – Stage – pipe tech – Reset – EventRail select |
 | Viewports | Desktop live (`localhost:3000`); narrow **Not inspected** in browser this pass |
 | States | EmptyStage paths (code); loading via server packs |
 | Cross-check | Code vs Consumption / Housing Types specimens / Imports follow |
-| Not inspected | Keyboard-only tour · reduced-motion plate stills · full a11y scan |
+| Not inspected | Keyboard-only tour – reduced-motion plate stills – full a11y scan |
 
 ## What is consistent
 
@@ -36,7 +36,7 @@
 | R06-01 | Field Guide / Capacity year default | `yearPool` included ET 5.1 part-year **2026**, so default year showed capacity/LF as — while generation had a partial sum | Prefer latest capacity (or LF) year for default | P0 | **Fixed** — default `latest` from capacity/LF years |
 | R06-02 | Capacity ≠ Output | Always-on “Exact figures” table competed with Notes / TimeChart exact grammar | Field card + Notes + TimeChart exact — no echo table | P1 | **Fixed** — removed (was briefly an ExactRegister) |
 | R06-03 | FieldCard | Body `receiptNote` restated method | Method only in Notes foot | P1 | **Fixed** — removed |
-| R06-04 | Field Guide / Buildout journeys | “Contextual · Contextual — …” doubled kind into the note | Note alone | P2 | **Fixed** |
+| R06-04 | Field Guide / Buildout journeys | “Contextual – Contextual — …” doubled kind into the note | Note alone | P2 | **Fixed** |
 | R06-05 | Buildout | Policy annotations deferred with Ready industrial-policy JSON available | EventRail + context link to Policy domain | P1 | **Fixed** — EventRail from Ready events |
 | R06-06 | Narrow viewport | Specimen grid / control wrap | Identity responsive rules | P2 | Not inspected live |
 | R06-07 | Single-series TimeChart | Default leaders on (Latest card) | explorer-stage: OK for one series | — | Intentional |
@@ -56,7 +56,7 @@
 4. One Notes foot; no Coverage strip; no body method essays.
 5. Charts: shared instruments; plate imagery never inside plots.
 6. Exact values: closed disclosures only.
-7. Sources: publisher · series in Notes; catalogue via `dataHref`.
+7. Sources: publisher – series in Notes; catalogue via `dataHref`.
 
 ## Minimal fix plan (executed)
 

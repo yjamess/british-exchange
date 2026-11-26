@@ -185,7 +185,7 @@ export function flowItems(
   }
 
   return scopeRows(pack, sector, endUse).map(({ id, row }) => {
-    const label = row.heading && row.heading !== row.end_use ? `${row.heading} · ${row.fuel_or_tech}` : row.fuel && row.fuel !== row.fuel_or_tech ? `${row.fuel} · ${row.fuel_or_tech}` : row.fuel_or_tech;
+    const label = row.heading && row.heading !== row.end_use ? `${row.heading} – ${row.fuel_or_tech}` : row.fuel && row.fuel !== row.fuel_or_tech ? `${row.fuel} – ${row.fuel_or_tech}` : row.fuel_or_tech;
     const sp = split(row.consumption_ktoe ?? 0, scenario ? (o[id] ?? row.efficiency) : row.efficiency);
     const item: FlowItem = { id, label, consumption: row.consumption_ktoe ?? 0, ...sp };
     return withPublished(item, [{ id, row }]);
@@ -222,7 +222,7 @@ export function sensitivity(pack: UsefulPack | null, sector: UsefulScope, endUse
       const e2 = Math.min(hi, e * 1.1);
       const next = fromRows(rows, { ...o, [id]: e2 });
       const parts = sector === "all" ? [sectorLabel(row.sector as UsefulSector), row.end_use, row.fuel_or_tech] : endUse === "all" ? [row.end_use, row.fuel_or_tech] : [row.fuel_or_tech];
-      const label = parts.filter((p, k) => p && p !== parts[k - 1]).join(" · ");
+      const label = parts.filter((p, k) => p && p !== parts[k - 1]).join(" – ");
       return { id, label, delta: rejectedShare(next) - baseShare, from: e, to: e2 };
     })
     .filter((r) => Math.abs(r.delta) >= 0.05)

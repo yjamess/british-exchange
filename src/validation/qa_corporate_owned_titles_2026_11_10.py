@@ -212,7 +212,7 @@ def main() -> int:
     lines = [
         f"# QA report — {INDICATOR}",
         "",
-        f"Date: {date.today().isoformat()} · Validation agent · release: {release['source_version']}",
+        f"Date: {date.today().isoformat()} – Validation agent – release: {release['source_version']}",
         "",
         "Independent recount: both full files re-downloaded through the HM Land Registry API, "
         "read with csv.DictReader (no Housing connector code), compared with the current "

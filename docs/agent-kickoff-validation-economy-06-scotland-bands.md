@@ -1,9 +1,9 @@
-# Validation kickoff — Economy 06 · Scotland bands 2017–22 (EC-VAL-06E-SCOT)
+# Validation kickoff — Economy 06 – Scotland bands 2017–22 (EC-VAL-06E-SCOT)
 
-**Owner:** Validation · **Date:** 2026-11-15  
+**Owner:** Validation – **Date:** 2026-11-15  
 **Handover:** [handover-economy-06-scotland-bands.md](handover-economy-06-scotland-bands.md)  
 **Economy kickoff:** [agent-kickoff-economy-06-scotland-bands.md](agent-kickoff-economy-06-scotland-bands.md)  
-**Package:** `data/economy/tax-machine-income-tax-history/` · `tax-machine-income-tax-history`  
+**Package:** `data/economy/tax-machine-income-tax-history/` – `tax-machine-income-tax-history`  
 **Registry:** https://app.notion.com/p/4196547176858177bf79d15680c0c264 (do not flip Ready)
 
 ## Scope

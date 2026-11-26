@@ -12,7 +12,7 @@ Approach (beginner-friendly):
 5. Self-QA: identity holds on ≥3 months; latest month provisional only.
 
 Best practices: pathlib, type hints, fail loudly — never invent silent residuals.
-Refs: https://docs.python.org/3/library/pathlib.html · typing docs · PEP 8.
+Refs: https://docs.python.org/3/library/pathlib.html – typing docs – PEP 8.
 """
 
 from __future__ import annotations

@@ -15,6 +15,9 @@ import { energyDomainCache } from "@/brand/energy/load";
 import { ECONOMY_DOMAIN_IDS } from "@/brand/economy/types";
 import { packsFor as economyPacksFor } from "@/brand/economy/domain-sources";
 import { economyDomainCache } from "@/brand/economy/load";
+import { PEOPLE_DOMAIN_IDS } from "@/brand/people/types";
+import { packsFor as peoplePacksFor } from "@/brand/people/domain-sources";
+import { peopleDomainCache } from "@/brand/people/load";
 
 /** One full cycle must finish inside the caches' 10-minute freshness. */
 const CYCLE_MS = 9 * 60 * 1000;
@@ -33,8 +36,12 @@ function jobs(): Job[] {
     label: `economy/${d}`,
     run: () => economyDomainCache.refresh(d),
   }));
+  const people: Job[] = PEOPLE_DOMAIN_IDS.filter((d) => peoplePacksFor(d).length > 0).map((d) => ({
+    label: `people/${d}`,
+    run: () => peopleDomainCache.refresh(d),
+  }));
   // Landing domains first, then the rest interleaved across sectors.
-  const lists = [housing, energy, economy];
+  const lists = [housing, energy, economy, people];
   const out: Job[] = lists.map((l) => l[0]).filter((j): j is Job => Boolean(j));
   const max = Math.max(...lists.map((l) => l.length));
   for (let i = 1; i < max; i++) for (const l of lists) if (l[i]) out.push(l[i]!);

@@ -103,10 +103,10 @@ export function pricesDataFoot(data: HousingV1): {
       "Nominal means pounds of that month, with no adjustment for inflation. The CPI-adjusted row is an Exchange calculation.",
       "A gap between two rows is not the premium for an otherwise identical home.",
       data.pricePaid.available
-        ? `Recorded-sales search is not in this table. It is HM Land Registry Price Paid${data.pricePaid.year != null ? ` · calendar year ${data.pricePaid.year}` : ""}.`
+        ? `Recorded-sales search is not in this table. It is HM Land Registry Price Paid${data.pricePaid.year != null ? ` – calendar year ${data.pricePaid.year}` : ""}.`
         : "Recorded-sales search is not in this table. Search is not available on this copy.",
     ],
-    source: "HM Land Registry · UK House Price Index · ONS · CPI · UK",
+    source: "HM Land Registry – UK House Price Index – ONS – CPI – UK",
     dataHref: "/data#uk-average-house-price",
   };
 }
@@ -130,11 +130,12 @@ export function pricesTransactionsFoot(data: HousingV1): {
     method: [
       "A recorded price is for that property, not an estimate and not the monthly UK index.",
       volume,
+      "In the calendar each cell is one month, shaded in seven equal steps; hatched months are provisional. Point at a cell for the exact count. Each square beside a year is a round count taken from the busiest year on the chart; open squares mark a year still in progress.",
       data.pricePaid.available
-        ? `Price Paid search covers England and Wales${data.pricePaid.year != null ? ` · calendar year ${data.pricePaid.year}` : ""}.`
+        ? `Price Paid search covers England and Wales${data.pricePaid.year != null ? ` – calendar year ${data.pricePaid.year}` : ""}.`
         : "Recorded-sales search is not available on this copy.",
     ],
-    source: "HM Land Registry · Price Paid · UK House Price Index sales volume · UK",
+    source: "HM Land Registry – Price Paid – UK House Price Index sales volume – UK",
     dataHref: "/data#uk-average-house-price",
   };
 }

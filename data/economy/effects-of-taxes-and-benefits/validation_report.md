@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-15  
 **Agent:** Economy  
-**Edition:** ETB FYE 2024 · released 2025-09-25  
+**Edition:** ETB FYE 2024 – released 2025-09-25  
 **Result:** **14 / 14 pass** (see `curated/self_qa.json`)
 
 ## Checks

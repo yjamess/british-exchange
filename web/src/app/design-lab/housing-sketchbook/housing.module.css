@@ -1,0 +1,14 @@
+.key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0; font: var(--bo-t-ui) var(--bo-f-body); }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.readout { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 12px; font: var(--bo-t-ui) var(--bo-f-body); }
+.readout b { font-size: var(--bo-t-fig); color: var(--bo-ink); font-weight: 300; margin-right: 6px; }
+.spikeLabel { font: 500 11px var(--bo-f-data) !important; letter-spacing: 0.04em; fill: var(--bo-text); paint-order: stroke; stroke: var(--bo-paper); stroke-width: 3px; }
+.blockLabel { font: 500 12px var(--bo-f-data) !important; text-transform: uppercase; letter-spacing: 0.08em; fill: var(--bo-text); }
+.blockFig { font: 300 26px var(--bo-f-fig) !important; fill: var(--bo-ink) !important; }
+.plates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 24px 0 12px; }
+.plate { margin: 0; }
+.plate canvas { display: block; width: 100%; aspect-ratio: 1; }
+.plate figcaption { display: flex; align-items: baseline; gap: 10px; border-top: 1px solid var(--bo-ink); padding-top: 10px; font: var(--bo-t-ui) var(--bo-f-body); }
+.plate figcaption b { font-size: var(--bo-t-fig); font-weight: 300; color: var(--bo-ink); margin-left: auto; }
+.small { font: 500 var(--bo-t-label) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.08em; }
+@media (max-width: 700px) { .plates { grid-template-columns: 1fr; } }

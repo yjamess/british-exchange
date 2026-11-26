@@ -1,12 +1,19 @@
 """ONS UK mid-year population estimate (UKPOP / POP).
 
-Approach mirrors Economy real_gdp: download/pin timeseries JSON, keep years.
+Approach (plain language):
+1. Download/pin the ONS timeseries JSON for UKPOP.
+2. Emit one mid-year (30 June) observation per year for the UK.
+3. Put G1 demographic keys in parseable notes (boundary_version, sex, age,
+   measurement_type) so other sectors can reuse this as a denominator.
+
+See https://docs.python.org/3/library/dataclasses.html and
+docs/handover-people-g1-denominators-geography.md.
 """
 
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -16,7 +23,6 @@ from britain_exchange.manifest import Manifest, RawEvidence
 from britain_exchange.observation import Observation, ObservationStatus
 from britain_exchange.paths import PEOPLE_DATA
 
-PINNED_RAW = "raw/2026-11-03/ukpop_pop.json"
 SOURCE_LANDING = (
     "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/"
     "populationestimates/timeseries/ukpop/pop"
@@ -26,6 +32,10 @@ SERIES_ID = "UKPOP"
 UK_CODE = "K02000001"
 UK_LABEL = "United Kingdom"
 UNIT = "persons (mid-year estimate)"
+NOTES = (
+    f"series={SERIES_ID}; boundary_version=CTRY; geography_level=uk; "
+    "sex=all; age=all; measurement_type=estimate; usually_resident=true"
+)
 
 
 def _parse_value(raw: object) -> tuple[float | None, ObservationStatus]:
@@ -34,7 +44,7 @@ def _parse_value(raw: object) -> tuple[float | None, ObservationStatus]:
     text = str(raw).strip()
     if not text or text in {"..", "…", "-"}:
         return None, "missing"
-    return float(text.replace(",", "")), "provisional"
+    return float(text.replace(",", "")), "final"
 
 
 def parse_ukpop_years(payload: dict[str, Any]) -> list[Observation]:
@@ -55,7 +65,7 @@ def parse_ukpop_years(payload: dict[str, Any]) -> list[Observation]:
             raise ValueError(f"Bad year row: {row!r}")
         year = int(str(row.get("year") or row.get("date")))
         value, status = _parse_value(row.get("value"))
-        # Mid-2025 provisional rounded to nearest 1000 per ONS notes.
+        # Latest mid-year figure is often provisional / rounded.
         if year >= 2025:
             status = "provisional"
         observations.append(
@@ -69,7 +79,7 @@ def parse_ukpop_years(payload: dict[str, Any]) -> list[Observation]:
                 unit=UNIT,
                 observation_status=status,
                 source_version=version,
-                notes=f"series={SERIES_ID}; mid-year usually resident population",
+                notes=NOTES,
             )
         )
     observations.sort(key=lambda obs: obs.period_start)
@@ -85,6 +95,7 @@ class UkPopulationEstimateConnector(Connector):
         return "uk-population-estimate"
 
     def build_manifest(self, evidence: Sequence[RawEvidence]) -> Manifest:
+        release = evidence[0].official_release_date if evidence else ""
         return Manifest(
             indicator_id=self.indicator_id,
             title="UK population estimate",
@@ -107,17 +118,46 @@ class UkPopulationEstimateConnector(Connector):
             raw_evidence=list(evidence),
             notion_registry_url="https://app.notion.com/40d654717685818f9709f0df46c0b0cf",
             transformations=(
-                "Parse ONS timeseries JSON years array; period dated 30 June."
+                "Parse ONS timeseries JSON years array; period dated 30 June; "
+                "G1 notes dims (boundary_version=CTRY, sex=all, age=all, "
+                "measurement_type=estimate)."
             ),
             caveats=(
                 "Excludes short-term migrants (<12 months). Latest UK figure may "
-                "be provisional and rounded."
+                "be provisional and rounded. Related nation series: "
+                "population-by-uk-nation (People)."
             ),
-            revision_notes="Pinned UKPOP JSON releaseDate 2026-09-30.",
+            revision_notes=(
+                f"Re-pinned UKPOP JSON; official releaseDate {release or 'unknown'}."
+            ),
+            related_indicator_ids=["population-by-uk-nation"],
         )
 
-    def evidence_from_pinned_raw(self) -> RawEvidence:
-        path = self.data_root / PINNED_RAW
+    def fetch_latest(self, *, retrieved_on: date | None = None) -> RawEvidence:
+        day = retrieved_on or datetime.now(timezone.utc).date()
+        relative = f"raw/{day.isoformat()}/ukpop_pop.json"
+        result = self.fetch_url(SOURCE_DATA_URL, relative)
+        release = ""
+        try:
+            payload = json.loads(result.path.read_text(encoding="utf-8"))
+            raw = (payload.get("description") or {}).get("releaseDate") or ""
+            if raw:
+                dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+                release = dt.astimezone(timezone.utc).date().isoformat()
+        except (json.JSONDecodeError, OSError, ValueError):
+            release = ""
+        return RawEvidence(
+            path=result.evidence.path,
+            retrieved_at=result.evidence.retrieved_at,
+            checksum_sha256=result.evidence.checksum_sha256,
+            content_type=result.evidence.content_type,
+            official_release_date=release,
+            http_status=result.evidence.http_status,
+            source_url=result.evidence.source_url,
+        )
+
+    def evidence_from_pinned_raw(self, relative: str) -> RawEvidence:
+        path = self.data_root / relative
         if not path.is_file():
             raise FileNotFoundError(path)
         release = ""
@@ -130,7 +170,7 @@ class UkPopulationEstimateConnector(Connector):
         except (json.JSONDecodeError, OSError, ValueError):
             release = ""
         return RawEvidence(
-            path=PINNED_RAW,
+            path=relative,
             retrieved_at=datetime.now(timezone.utc).isoformat(),
             checksum_sha256=sha256_file(path),
             content_type="application/json",
@@ -147,10 +187,14 @@ class UkPopulationEstimateConnector(Connector):
 
 def main() -> None:
     connector = UkPopulationEstimateConnector()
-    evidence = connector.evidence_from_pinned_raw()
+    evidence = connector.fetch_latest()
     observations = connector.transform([evidence])
     connector.write_hand_off([evidence], observations)
-    print(f"observations: {len(observations)} last={observations[-1].value}")
+    last = observations[-1]
+    print(
+        f"observations: {len(observations)} "
+        f"last={last.period_start} value={last.value} status={last.observation_status}"
+    )
 
 
 if __name__ == "__main__":

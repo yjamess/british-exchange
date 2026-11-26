@@ -29,14 +29,14 @@ export function tenureFoot(tenure: HousingV1["tenure"]): {
     definition:
       "How England’s dwelling stock has shifted between owner-occupied, private rented and social rented homes.",
     method: [
-      first != null && last != null ? `Coverage. England · ${first}–${last}.` : "",
+      first != null && last != null ? `Coverage. England – ${first}–${last}.` : "",
       "Shares are of these three groups (Live Table 104).",
       "Unit = dwellings, not households.",
     ].filter(Boolean),
     source:
       first != null && last != null
-        ? `MHCLG · Live Table 104 · England · ${first}–${last}`
-        : "MHCLG · Live Table 104 · England",
+        ? `MHCLG – Live Table 104 – England – ${first}–${last}`
+        : "MHCLG – Live Table 104 – England",
     dataHref: "/data#dwelling-stock-by-tenure",
   };
 }
@@ -69,7 +69,7 @@ export function TenureView({ tenure }: Props) {
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Dwelling stock by <Term slug="tenure">tenure</Term> · England · share over time</h3>
+        <h3 className={t.stageTitle}>Dwelling stock by <Term slug="tenure">tenure</Term> – England – share over time</h3>
         <ShareArea
           years={tenure.years}
           bands={bands}

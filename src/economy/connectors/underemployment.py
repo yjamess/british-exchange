@@ -270,7 +270,7 @@ class UnderemploymentConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=LANDING_URL,
-            series_id=f"EMP16 NSA · release {release}".strip(),
+            series_id=f"EMP16 NSA – release {release}".strip(),
             geography="United Kingdom (K02000001); aged 16 and over",
             frequency="quarterly",
             unit=(

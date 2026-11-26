@@ -9,7 +9,7 @@
 | ONS release | 2026-10-20. Next HI00 release 17 November 2026 |
 | Rows | 5343 = 13 geographies × 411 rolling quarters (Mar–May 1992 to Jun–Aug 2026) |
 | Status | 5330 final + 13 provisional (latest quarter only, one per geography) |
-| Age / sex / SA | 16–64 · persons · SA · denominator = population 16–64 |
+| Age / sex / SA | 16–64 – persons – SA – denominator = population 16–64 |
 | Column guard | North East Jun–Aug 2026 stored as **70.5%**. The 16-and-over employment rate on the same sheet is about 55.3% and must not be this series |
 
 Spot check against [Labour market in the regions of the UK: October 2026](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/october2026) Table 1, employment rate aged 16 to 64, June to August 2026. Curated values are full workbook precision; compare after rounding half-up to 1 decimal place.

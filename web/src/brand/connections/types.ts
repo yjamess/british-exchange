@@ -46,7 +46,7 @@ export type Connection = {
   learn: string;
   readiness: ConnectionReadiness;
   honesty?: string;
-  /** Shown on FollowStep meta: “Opens · {destinationLabel}”. */
+  /** Shown on FollowStep meta: “Opens – {destinationLabel}”. */
   destinationLabel: string;
   /**
    * When several edges share an origin, only `primary` rows are offered as the

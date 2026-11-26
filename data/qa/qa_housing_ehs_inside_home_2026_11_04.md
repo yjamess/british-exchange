@@ -1,6 +1,6 @@
-# QA — Housing Domain 07 "Inside the home" (EHS) · 2026-11-04
+# QA — Housing Domain 07 "Inside the home" (EHS) – 2026-11-04
 
-Independent checks of the English Housing Survey packages behind the cutaway (energy · damp/mould · hazards · space · condition). Read-only: no source or curated data rewritten.
+Independent checks of the English Housing Survey packages behind the cutaway (energy – damp/mould – hazards – space – condition). Read-only: no source or curated data rewritten.
 
 ## 1. Package integrity
 

@@ -8,7 +8,13 @@
 
 import { useMemo } from "react";
 import { ChangeRows, TimeChart } from "../instrument/TimeChart";
-import { EmptyStage, explorerClasses as t } from "../template";
+import {
+  CompareRowsSurface,
+  EmptyStage,
+  SeriesSurface,
+  explorerClasses as t,
+  type SurfaceRead,
+} from "../template";
 import type { Observation } from "@/lib/api";
 import type { SectorId } from "./consumption-model";
 import {
@@ -28,9 +34,10 @@ type Props = {
   indexBase: number;
   yearA: number;
   yearB: number;
+  read?: SurfaceRead;
 };
 
-export function ConsumptionAppetite({ rows, lens, scope, measure, indexBase, yearA, yearB }: Props) {
+export function ConsumptionAppetite({ rows, lens, scope, measure, indexBase, yearA, yearB, read = "chart" }: Props) {
   const data = useMemo(() => appetiteData(rows, lens, scope), [rows, lens, scope]);
 
   if (!data.years.length) {
@@ -69,39 +76,49 @@ export function ConsumptionAppetite({ rows, lens, scope, measure, indexBase, yea
   const totB = iB >= 0 ? (data.total[iB] ?? NaN) : NaN;
   const unit =
     measure === "absolute" ? "Mtoe" : measure === "share" ? `share of ${data.scopeLabel.toLowerCase()}` : `index ${indexBase} = 100`;
-  const what = lens === "sector" ? "sector" : `fuel · ${data.scopeLabel}`;
+  const what = lens === "sector" ? "sector" : `fuel – ${data.scopeLabel}`;
 
   return (
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          Demand by {what} · {first}–{last} · {unit}
+          Demand by {what} – {first}–{last} – {unit}
         </h3>
-        <TimeChart
-          key={`demand-${lens}-${scope}-${measure}-${indexBase}`}
-          label={`UK final energy demand by ${lens}`}
-          series={chartSeries}
-          cadence="annual"
-          kind={measure === "share" ? "stack" : "line"}
-          zero={measure !== "index"}
-          showTable={false}
-          format={fmt}
-        />
+        <SeriesSurface read={read} series={chartSeries} cadence="annual" format={fmt}>
+          <TimeChart
+            key={`demand-${lens}-${scope}-${measure}-${indexBase}`}
+            label={`UK final energy demand by ${lens}`}
+            series={chartSeries}
+            cadence="annual"
+            kind={measure === "share" ? "stack" : "line"}
+            zero={measure !== "index"}
+            showTable={false}
+            format={fmt}
+          />
+        </SeriesSurface>
       </section>
 
       {thenNowRows.length > 0 && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Then and now · {yearA} → {yearB} · Mtoe
+            Then and now – {yearA} → {yearB} – Mtoe
           </h3>
-          <ChangeRows
-            label={`Final energy demand ${yearA} to ${yearB}`}
+          <CompareRowsSurface
+            read={read}
             fromLabel={String(yearA)}
             toLabel={String(yearB)}
-            rows={thenNowRows.map((r) => ({ id: r.id, label: r.label, from: r.from, to: r.to }))}
-            reference={Number.isFinite(totA) && Number.isFinite(totB) ? { label: data.scopeLabel, from: totA, to: totB } : undefined}
             format={fmtMtoe}
-          />
+            rows={thenNowRows.map((r) => ({ id: r.id, label: r.label, from: r.from, to: r.to }))}
+          >
+            <ChangeRows
+              label={`Final energy demand ${yearA} to ${yearB}`}
+              fromLabel={String(yearA)}
+              toLabel={String(yearB)}
+              rows={thenNowRows.map((r) => ({ id: r.id, label: r.label, from: r.from, to: r.to }))}
+              reference={Number.isFinite(totA) && Number.isFinite(totB) ? { label: data.scopeLabel, from: totA, to: totB } : undefined}
+              format={fmtMtoe}
+            />
+          </CompareRowsSurface>
         </section>
       )}
 

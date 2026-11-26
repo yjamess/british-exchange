@@ -1,10 +1,10 @@
-# Kickoff — Economy Domain 06 · Anatomy CG drill under MF6P
+# Kickoff — Economy Domain 06 – Anatomy CG drill under MF6P
 
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §C  
-**Parent Ready:** `tax-receipts-composition` (AHHY four heads) · [handover-economy-06-anatomy-pin.md](handover-economy-06-anatomy-pin.md)  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §C  
+**Parent Ready:** `tax-receipts-composition` (AHHY four heads) – [handover-economy-06-anatomy-pin.md](handover-economy-06-anatomy-pin.md)  
 **Matrix:** [economy-06-anatomy-source-matrix.md](economy-06-anatomy-source-matrix.md)  
 **Work plan:** `EC-G2-06B-DRILL`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
 **Opened:** 2026-11-15  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 

@@ -70,7 +70,7 @@ export function EngravedArea({ points, height = 420, format, tickFormat, cadence
                 {a.label}
               </text>
               <text x={ax + (end ? -6 : 6)} y={f.t - 5} textAnchor={end ? "end" : "start"} style={{ fillOpacity: 0.7 }}>
-                {format(p.v)} · {fmtT(p.t, cadence)}
+                {format(p.v)} – {fmtT(p.t, cadence)}
               </text>
             </g>
           );
@@ -96,7 +96,7 @@ export function EngravedArea({ points, height = 420, format, tickFormat, cadence
       </svg>
       {hover ? (
         <Readout x={x(hover.t)} f={{ ...f, t: f.t + 24 }} head={fmtT(hover.t, cadence)}
-          rows={[{ label, value: `${format(hover.v)}${hover.provisional ? " · provisional" : ""}` }]} />
+          rows={[{ label, value: `${format(hover.v)}${hover.provisional ? " – provisional" : ""}` }]} />
       ) : null}
     </div>
   );

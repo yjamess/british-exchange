@@ -2,6 +2,8 @@
 
 .root {
   background: var(--bo-ink);
+  /* Registration rule where Union reference meets Electric — not a cliff. */
+  border-top: 1px solid color-mix(in srgb, var(--bo-paper) 28%, var(--bo-ink));
 }
 
 .footer {

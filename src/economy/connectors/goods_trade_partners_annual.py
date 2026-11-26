@@ -112,7 +112,7 @@ def build(source: Path = SOURCE_CSV) -> dict[str, Any]:
 
     return {
         "id": PACK_ID,
-        "title": "Goods trade partners · calendar-year totals",
+        "title": "Goods trade partners – calendar-year totals",
         "basis": "Sum of monthly values in each calendar year; partial years are year to date.",
         "honesty": (
             "ONS balance of payments goods trade by country, seasonally adjusted, "
@@ -133,7 +133,7 @@ def main() -> None:
     OUT_JSON.write_text(json.dumps(pack, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     latest = pack["years"][-1]
     print(
-        f"Wrote {OUT_JSON} · {len(pack['years'])} years · latest {latest} "
+        f"Wrote {OUT_JSON} – {len(pack['years'])} years – latest {latest} "
         f"({pack['coverage'][latest]['months']} months)"
     )
 

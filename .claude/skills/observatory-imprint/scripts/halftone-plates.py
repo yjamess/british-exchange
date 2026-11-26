@@ -349,7 +349,7 @@ def plate_towers(out: Path, seed: int):
     N.ruler(30, 120, H - 260)
     N.text((44, 40), "FIG. 02", )
     N.text((W - 44, 40), "ENERGY & INDUSTRY", anchor="ra")
-    N.block(["COOLING TOWERS, HYPERBOLOID SHELL", "GENERATION · COAL CLOSED 30 SEP 2024", "SOURCE · DESNZ ENERGY TRENDS 5.1"])
+    N.block(["COOLING TOWERS, HYPERBOLOID SHELL", "GENERATION – COAL CLOSED 30 SEP 2024", "SOURCE – DESNZ ENERGY TRENDS 5.1"])
     compose(tone, N, out / "01-cooling-towers.png", seed, lo=0.05, hi=0.95, gamma=1.25)
 
 
@@ -415,8 +415,8 @@ def plate_turbine(out: Path, seed: int, rot_deg: float = 17.0, tone_only: bool =
     N.dim_v(W - 110, c[1], bp[0][1], "HUB 150 m")
     N.leader((c[0] - rr * 0.7, c[1] - rr * 0.7), (c[0] - rr * 0.55, c[1] - rr * 0.95), "ROTOR Ø 236 m")
     N.text((44, 40), "FIG. 03")
-    N.text((W - 44, 40), "OFFSHORE · NORTH SEA", anchor="ra")
-    N.block(["OFFSHORE WIND, 14.7 MW CLASS", "SHARE OF UK GENERATION · QUARTERLY", "SOURCE · DESNZ ENERGY TRENDS 6.1"])
+    N.text((W - 44, 40), "OFFSHORE – NORTH SEA", anchor="ra")
+    N.block(["OFFSHORE WIND, 14.7 MW CLASS", "SHARE OF UK GENERATION – QUARTERLY", "SOURCE – DESNZ ENERGY TRENDS 6.1"])
     compose(tone, N, out / "02-offshore-turbine.png", seed, lo=0.02, hi=0.95, gamma=1.15)
 
 
@@ -462,14 +462,14 @@ def plate_block(out: Path, seed: int):
     (tp, _) = cam.project([(4, 31, -2.2)], W, H)
     (bp, _) = cam.project([(4, 0, -2.2)], W, H)
     (sp, _) = cam.project([(5.6, 33, 0.3)], W, H)
-    N.dim_v(W - 300, tp[0][1], bp[0][1], "31 STOREYS · 98 m")
+    N.dim_v(W - 300, tp[0][1], bp[0][1], "31 STOREYS – 98 m")
     N.leader(sp[0], (sp[0][0] + 60, sp[0][1] - 90), "SERVICE TOWER")
     N.ruler(30, 120, H - 260, every=24)
     for y in np.linspace(tp[0][1], bp[0][1], 7)[1:-1]:
         N.line((W - 140, y), (W - 96, y))
     N.text((44, 40), "FIG. 04")
     N.text((W - 44, 40), "HOUSING & LAND", anchor="ra")
-    N.block(["TOWER BLOCK, BRUTALIST, 1972", "DWELLINGS BY TENURE · SOCIAL RENT", "SOURCE · MHCLG LIVE TABLE 104"])
+    N.block(["TOWER BLOCK, BRUTALIST, 1972", "DWELLINGS BY TENURE – SOCIAL RENT", "SOURCE – MHCLG LIVE TABLE 104"])
     compose(tone, N, out / "03-tower-block.png", seed, lo=0.04, hi=0.96, gamma=1.2)
 
 
@@ -532,7 +532,7 @@ def plate_globe(out: Path, seed: int):
     N.circle(cc[0], 18)
     N.text((44, 40), "FIG. 01")
     N.text((W - 44, 40), "THE EXCHANGE", anchor="ra")
-    N.block(["ONE COUNTRY, MANY SOURCES", "10 PUBLISHERS · 1 CONNECTED RECORD", "BRITISH EXCHANGE · REGISTRY"])
+    N.block(["ONE COUNTRY, MANY SOURCES", "10 PUBLISHERS – 1 CONNECTED RECORD", "BRITISH EXCHANGE – REGISTRY"])
     compose(tone, N, out / "04-globe-ecosystem.png", seed, lo=0.0, hi=0.92, gamma=1.0)
 
 
@@ -601,8 +601,8 @@ def plate_pylons(out: Path, seed: int):
     N.dim_v(top[0][0] - 130, top[0][1], bot[0][1], "50 m")
     N.line((0, bot[0][1]), (LW, bot[0][1]), dash=(18, 12))
     N.text((44, 40), "FIG. 05")
-    N.text((LW - 44, 40), "INFRASTRUCTURE · 400 kV", anchor="ra")
-    N.block(["TRANSMISSION LINE, LATTICE TOWERS", "GRID DEMAND · HALF-HOURLY", "SOURCE · NESO DATA PORTAL"])
+    N.text((LW - 44, 40), "INFRASTRUCTURE – 400 kV", anchor="ra")
+    N.block(["TRANSMISSION LINE, LATTICE TOWERS", "GRID DEMAND – HALF-HOURLY", "SOURCE – NESO DATA PORTAL"])
     compose(tone, N, out / "05-pylon-line.png", seed, size=(LW, LH), lo=0.05, hi=0.95, gamma=1.3)
 
 
@@ -749,7 +749,7 @@ def plate_plots(out: Path, seed: int):
     N.dim_h(min(H - 80, a0[0][1] + 36), a0[0][0], a1[0][0], "PLOT")
     N.text((44, 40), "FIG. 08")
     N.text((W - 44, 40), "HOUSING & LAND", anchor="ra")
-    N.block(["CADASTRAL PLOTS, LAND REGISTRY STYLE", "LAND USE · GREEN BELT · PLANNING", "SOURCE · MHCLG LAND USE, GREEN BELT"])
+    N.block(["CADASTRAL PLOTS, LAND REGISTRY STYLE", "LAND USE – GREEN BELT – PLANNING", "SOURCE – MHCLG LAND USE, GREEN BELT"])
     compose(tone, N, out / "08-land-plots.png", seed, lo=0.05, hi=0.95, gamma=1.15)
 
 
@@ -867,7 +867,7 @@ def plate_terrace(out: Path, seed: int):
     N.ruler(30, 120, H - 160, every=22)
     N.text((44, 40), "FIG. 07")
     N.text((W - 44, 40), "HOUSING & LAND", anchor="ra")
-    N.block(["VICTORIAN TERRACE, BAY FRONTED, c.1890", "HOUSE PRICES, RENTS, SUPPLY, TENURE", "SOURCE · HM LAND REGISTRY, ONS, MHCLG"])
+    N.block(["VICTORIAN TERRACE, BAY FRONTED, c.1890", "HOUSE PRICES, RENTS, SUPPLY, TENURE", "SOURCE – HM LAND REGISTRY, ONS, MHCLG"])
     compose(tone, N, out / "07-terrace.png", seed, lo=0.03, hi=0.97, gamma=1.15)
 
 
@@ -1021,7 +1021,7 @@ def plate_street(out: Path, seed: int):
     N.cross(c[0], 44)
     N.text((44, 40), "FIG. 09")
     N.text((W - 44, 40), "HOUSING & LAND", anchor="ra")
-    N.block(["INTERWAR SEMIS, HIPPED ROOF, c.1935", "HOUSE PRICES, RENTS, SUPPLY, TENURE", "SOURCE · HM LAND REGISTRY, ONS, MHCLG"])
+    N.block(["INTERWAR SEMIS, HIPPED ROOF, c.1935", "HOUSE PRICES, RENTS, SUPPLY, TENURE", "SOURCE – HM LAND REGISTRY, ONS, MHCLG"])
     compose(tone, N, out / "09-street.png", seed, lo=0.06, hi=0.97, gamma=1.4)
 
 
@@ -1134,12 +1134,12 @@ def plate_cutaway(out: Path, seed: int):
     N.dim_v(80, cam.project([(0, 2 * HH, 0)], W, H)[0][0][1], cam.project([(0, 0, 0)], W, H)[0][0][1], "2 STOREYS")
     N.ruler(30, 100, H - 140, every=20)
     N.text((44, 40), "FIG. 16")
-    N.text((W - 44, 40), "ENERGY · END USE", anchor="ra")
+    N.text((W - 44, 40), "ENERGY – END USE", anchor="ra")
     N.block(
         [
-            "DOMESTIC CUTAWAY · ECUK U3 ZONES",
-            "SPACE HEATING · WATER · COOKING · LIGHTING · APPLIANCES",
-            "SOURCE · DESNZ ENERGY CONSUMPTION IN THE UK",
+            "DOMESTIC CUTAWAY – ECUK U3 ZONES",
+            "SPACE HEATING – WATER – COOKING – LIGHTING – APPLIANCES",
+            "SOURCE – DESNZ ENERGY CONSUMPTION IN THE UK",
         ]
     )
     compose(tone, N, out / "16-energy-cutaway.png", seed, lo=0.04, hi=0.97, gamma=1.12)

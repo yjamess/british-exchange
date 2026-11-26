@@ -286,7 +286,9 @@
   margin: 0;
   padding: 0;
   border: 0;
-  max-width: 42rem;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
 }
 
 .verdictQuote p {
@@ -294,10 +296,13 @@
   font-family: var(--bo-f-head);
   font-weight: 400;
   font-size: clamp(1.35rem, 2.1vw, 1.85rem);
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.015em;
   color: var(--bo-electric);
-  text-wrap: pretty;
+  /* Fill the open slab edge to edge — no pretty/balance narrowing the measure. */
+  text-wrap: wrap;
+  overflow-wrap: break-word;
+  hanging-punctuation: first last;
 }
 
 .verdictMade {
@@ -316,6 +321,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--bo-electric);
   min-width: 0;
+}
+
+.verdictGrid[data-cols="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.verdictGrid[data-cols="1"] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .verdictCell {
@@ -337,17 +350,6 @@
   font-size: var(--bo-t-small);
   line-height: 1.4;
   color: var(--bo-union);
-}
-
-.verdictStamp {
-  margin: 0;
-  font-family: var(--bo-f-data);
-  font-size: var(--bo-t-small);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1.35;
-  color: var(--bo-electric);
 }
 
 .verdictFinding {

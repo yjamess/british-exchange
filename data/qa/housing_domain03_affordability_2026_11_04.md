@@ -1,4 +1,4 @@
-# QA — Housing Domain 03 Affordability (new series) · 2026-11-04
+# QA — Housing Domain 03 Affordability (new series) – 2026-11-04
 
 The `housing-affordability-by-age` series checked below was removed on 5 November 2026. It was the ONS chart that ended in 2016. The Ages view now uses the English Housing Survey age-cohort annex (tables 2.7 and 4.4) and FA2555. The rows beneath are the record of that earlier check; they do not describe a series still in the tree.
 

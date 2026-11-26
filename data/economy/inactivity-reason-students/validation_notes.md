@@ -7,6 +7,6 @@
 | Pin | `raw/2026-11-14/lf63_lms.json` |
 | Title | Students: UK: 16-64: 000s: SA |
 | Spot | 2026-07 = **2,453** thousand |
-| Rows | 400 · provisional = latest month only |
+| Rows | 400 – provisional = latest month only |
 | Registry | https://app.notion.com/p/41865471768581078443eb82c80e7ea9 |
 | Role | Outside the Workforce reason pack → reconcile vs LF2M |

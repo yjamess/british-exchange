@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Ages: one chart at a time. Breakdown control lives in HousingExplorer.
- * Exact values stay under the figure in a closed disclosure.
+ * Ages: one chart at a time. Breakdown + Chart | Table live in HousingExplorer’s
+ * ControlRow (same grammar as Pathways). Exact values also on Affordability › Data.
  */
 
 import { EmptyStage, explorerClasses as t } from "../../..";
@@ -11,9 +11,10 @@ import type { EhsHousingCostsByAge, EhsMortgageByAge } from "../../load";
 import gen from "../../../energy/generation.module.css";
 import s from "./affordability.module.css";
 
-export type AgesDisplay = "share" | "place" | "mortgage" | "data";
+export type AgesDisplay = "share" | "place" | "mortgage";
+export type AgesSurface = "chart" | "table";
 
-export const AGES_BREAKDOWN_OPTIONS: { value: "share" | "place" | "mortgage"; label: string }[] = [
+export const AGES_BREAKDOWN_OPTIONS: { value: AgesDisplay; label: string }[] = [
   { value: "share", label: "Income share" },
   { value: "place", label: "Private rent by region" },
   { value: "mortgage", label: "Mortgage" },
@@ -30,11 +31,23 @@ const AGE_LABEL: Record<string, string> = {
   all: "All ages",
 };
 
+const REGIONS = [
+  "North East",
+  "North West",
+  "Yorkshire and the Humber",
+  "East Midlands",
+  "West Midlands",
+  "East",
+  "London",
+  "South East",
+  "South West",
+] as const;
+
 const pct = (value: number | null) => (value == null ? "—" : `${value.toFixed(1)}%`);
 const whole = (value: number | null) =>
   value == null ? "—" : value.toLocaleString("en-GB");
 
-const READING: Record<"share" | "place" | "mortgage", string> = {
+const READING: Record<AgesDisplay, string> = {
   share:
     "Mean share of gross household income spent on the mortgage or the rent, for households in England that pay one. The open square is 2014–15 and the solid square is 2024–25. The survey publishes ages 16–34 and 65 or over.",
   place:
@@ -49,53 +62,62 @@ export function agesFoot(display: AgesDisplay): {
   source: string;
   dataHref: string;
 } {
-  const key = display === "data" ? "share" : display;
   return {
-    definition: READING[key],
+    definition: READING[display],
     method: [
       "A mean is the average share and a median is the middle household.",
-      key === "mortgage"
+      display === "mortgage"
         ? "The mortgage table includes ages 35–64; the income-share chart does not always."
-        : "The exact values for every age band sit in the closed table under the chart.",
+        : "Exact values for this reading are under View › Table. Wider place coverage is on Data.",
     ],
     source:
-      key === "mortgage"
-        ? "MHCLG · English Housing Survey · mortgage payment by age · England"
-        : "MHCLG · English Housing Survey · housing costs by age · England",
-    dataHref: key === "mortgage" ? "/data#ehs-mortgage-by-age" : "/data#ehs-housing-costs-by-age",
+      display === "mortgage"
+        ? "MHCLG – English Housing Survey – mortgage payment by age – England"
+        : "MHCLG – English Housing Survey – housing costs by age – England",
+    dataHref: display === "mortgage" ? "/data#ehs-mortgage-by-age" : "/data#ehs-housing-costs-by-age",
   };
 }
 
 export function AgesView({
   display,
+  surface,
   costs,
   mortgage,
 }: {
   display: AgesDisplay;
+  surface: AgesSurface;
   costs: EhsHousingCostsByAge | null;
   mortgage: EhsMortgageByAge | null;
 }) {
   const latestMortgage = mortgage?.years.at(-1);
-  const breakdown = display === "data" ? "share" : display;
-  const rows = latestMortgage?.rows ?? [];
+
+  const title =
+    display === "share"
+      ? "Income share by age · England"
+      : display === "place"
+        ? "Private rent · ages 16–34 · by region"
+        : "Mortgage payment by age · England";
+
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>
-          {breakdown === "share"
-            ? "Income share by age · England"
-            : breakdown === "place"
-              ? "Private rent · ages 16–34 · by region"
-              : "Mortgage payment by age · England"}
-        </h3>
-        {breakdown === "share" && <ShareChart costs={costs} />}
-        {breakdown === "place" && <PlaceChart costs={costs} />}
-        {breakdown === "mortgage" && <MortgageChart mortgage={mortgage} />}
+        <h3 className={t.stageTitle}>{title}</h3>
+        {surface === "chart" ? (
+          <>
+            {display === "share" && <ShareChart costs={costs} />}
+            {display === "place" && <PlaceChart costs={costs} />}
+            {display === "mortgage" && <MortgageChart mortgage={mortgage} />}
+          </>
+        ) : (
+          <div className={s.agesData}>
+            {display === "share" && <ShareTable costs={costs} />}
+            {display === "place" && <PlaceTable costs={costs} />}
+            {display === "mortgage" && (
+              <MortgageTable year={latestMortgage?.year} rows={latestMortgage?.rows ?? []} />
+            )}
+          </div>
+        )}
       </section>
-      <details className={s.agesTable} {...(display === "data" ? { open: true } : {})}>
-        <summary className="bo-disclosure">All ages as a table</summary>
-        <DataTables costs={costs} latestYear={latestMortgage?.year} rows={rows} />
-      </details>
     </div>
   );
 }
@@ -143,18 +165,6 @@ function PlaceChart({ costs }: { costs: EhsHousingCostsByAge | null }) {
     young?.rows
       .find((row) => row.place === place)
       ?.tenures.find((tenure) => tenure.id === "private-rent")?.latest.mean;
-  // The nine English regions the survey publishes, ranked; England is the reference bar.
-  const REGIONS = [
-    "North East",
-    "North West",
-    "Yorkshire and the Humber",
-    "East Midlands",
-    "West Midlands",
-    "East",
-    "London",
-    "South East",
-    "South West",
-  ];
   const rows = REGIONS.flatMap((place) => {
     const v = mean(place);
     return v == null ? [] : [{ id: place, label: place === "East" ? "East of England" : place, v }];
@@ -196,78 +206,134 @@ function MortgageChart({ mortgage }: { mortgage: EhsMortgageByAge | null }) {
   );
 }
 
-function DataTables({
-  costs,
-  latestYear,
+function ShareTable({ costs }: { costs: EhsHousingCostsByAge | null }) {
+  if (!costs) {
+    return (
+      <EmptyStage label="In preparation">The age-cohort tables are not loaded. No estimated figures.</EmptyStage>
+    );
+  }
+  return (
+    <div className={t.tableWrap}>
+      <table
+        className={t.table}
+        aria-label={`Housing cost as a share of income, England, ${costs.earlierYear} and ${costs.latestYear}`}
+      >
+        <thead>
+          <tr>
+            <th scope="col">Age</th>
+            <th scope="col">Housing cost</th>
+            <th scope="col">Mean {costs.latestYear}</th>
+            <th scope="col">Median {costs.latestYear}</th>
+            <th scope="col">Mean {costs.earlierYear}</th>
+            <th scope="col">Sample {costs.latestYear}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {costs.cohorts.flatMap((cohort) => {
+            const england = cohort.rows.find((row) => row.place === "all households");
+            if (!england) return [];
+            return england.tenures.map((tenure) => (
+              <tr key={`${cohort.age}-${tenure.id}`}>
+                <th scope="row">{AGE_LABEL[cohort.age] ?? cohort.age}</th>
+                <td>{tenure.label}</td>
+                <td>{pct(tenure.latest.mean)}</td>
+                <td>{pct(tenure.latest.median)}</td>
+                <td>{pct(tenure.earlier.mean)}</td>
+                <td>{whole(tenure.latest.sample)}</td>
+              </tr>
+            ));
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PlaceTable({ costs }: { costs: EhsHousingCostsByAge | null }) {
+  const young = costs?.cohorts.find((cohort) => cohort.age === "16 to 34");
+  const cells = (place: string) =>
+    young?.rows
+      .find((row) => row.place === place)
+      ?.tenures.find((tenure) => tenure.id === "private-rent");
+  const places = ["all households", ...REGIONS] as const;
+  if (!costs || !young) {
+    return (
+      <EmptyStage label="In preparation">The private-rent rows are not loaded. No estimated figures.</EmptyStage>
+    );
+  }
+  return (
+    <div className={t.tableWrap}>
+      <table
+        className={t.table}
+        aria-label={`Mean private rent as a share of income, ages 16 to 34, by region, ${costs.latestYear}`}
+      >
+        <thead>
+          <tr>
+            <th scope="col">Place</th>
+            <th scope="col">Mean {costs.latestYear}</th>
+            <th scope="col">Median {costs.latestYear}</th>
+            <th scope="col">Mean {costs.earlierYear}</th>
+            <th scope="col">Sample {costs.latestYear}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {places.map((place) => {
+            const tenure = cells(place);
+            if (!tenure) return null;
+            return (
+              <tr key={place}>
+                <th scope="row">
+                  {place === "all households" ? "England" : place === "East" ? "East of England" : place}
+                </th>
+                <td>{pct(tenure.latest.mean)}</td>
+                <td>{pct(tenure.latest.median)}</td>
+                <td>{pct(tenure.earlier.mean)}</td>
+                <td>{whole(tenure.latest.sample)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MortgageTable({
+  year,
   rows,
 }: {
-  costs: EhsHousingCostsByAge | null;
-  latestYear: string | undefined;
+  year: string | undefined;
   rows: NonNullable<EhsMortgageByAge["years"][number]["rows"]>;
 }) {
+  if (rows.length === 0) {
+    return (
+      <EmptyStage label="In preparation">The mortgage age table is not loaded. No estimated figures.</EmptyStage>
+    );
+  }
   return (
-    <div className={s.agesData}>
-      {costs && (
-        <div className={t.tableWrap}>
-          <table
-            className={t.table}
-            aria-label={`Housing cost as a share of income, England, ${costs.earlierYear} and ${costs.latestYear}`}
-          >
-            <thead>
-              <tr>
-                <th scope="col">Age</th>
-                <th scope="col">Housing cost</th>
-                <th scope="col">Mean {costs.latestYear}</th>
-                <th scope="col">Median {costs.latestYear}</th>
-                <th scope="col">Mean {costs.earlierYear}</th>
-                <th scope="col">Sample {costs.latestYear}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {costs.cohorts.flatMap((cohort) => {
-                const england = cohort.rows.find((row) => row.place === "all households");
-                if (!england) return [];
-                return england.tenures.map((tenure) => (
-                  <tr key={`${cohort.age}-${tenure.id}`}>
-                    <th scope="row">{AGE_LABEL[cohort.age] ?? cohort.age}</th>
-                    <td>{tenure.label}</td>
-                    <td>{pct(tenure.latest.mean)}</td>
-                    <td>{pct(tenure.latest.median)}</td>
-                    <td>{pct(tenure.earlier.mean)}</td>
-                    <td>{whole(tenure.latest.sample)}</td>
-                  </tr>
-                ));
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {rows.length > 0 && (
-        <div className={t.tableWrap}>
-          <table className={t.table} aria-label={`Mortgage payment by age, England, ${latestYear}`}>
-            <thead>
-              <tr>
-                <th scope="col">Age</th>
-                <th scope="col">Mortgage as % of income</th>
-                <th scope="col">Mean payment · £ / week</th>
-                <th scope="col">Households · thousands</th>
-                <th scope="col">Sample</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.age}>
-                  <th scope="row">{AGE_LABEL[row.age] ?? row.age}</th>
-                  <td>{row.incomeRatio == null ? "—" : `${row.incomeRatio.toFixed(0)}%`}</td>
-                  <td>{whole(row.meanWeekly)}</td>
-                  <td>{whole(row.householdsThousands)}</td>
-                  <td>{whole(row.sample)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <div className={t.tableWrap}>
+      <table className={t.table} aria-label={`Mortgage payment by age, England, ${year}`}>
+        <thead>
+          <tr>
+            <th scope="col">Age</th>
+            <th scope="col">Mortgage as % of income</th>
+            <th scope="col">Mean payment · £ / week</th>
+            <th scope="col">Households · thousands</th>
+            <th scope="col">Sample</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.age}>
+              <th scope="row">{AGE_LABEL[row.age] ?? row.age}</th>
+              <td>{row.incomeRatio == null ? "—" : `${row.incomeRatio.toFixed(0)}%`}</td>
+              <td>{whole(row.meanWeekly)}</td>
+              <td>{whole(row.householdsThousands)}</td>
+              <td>{whole(row.sample)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

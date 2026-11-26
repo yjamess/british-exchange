@@ -50,8 +50,7 @@ export const DOMAIN_PACKS = {
   prices: ["prices"],
   fossil: ["fossils"],
   imports: ["imports", "shockEvents"],
-  /** Buildout Chronology marks policy events on the renewables timeline. */
-  "low-carbon": ["renewables", "generation", "capacity", "policyEvents"],
+  "low-carbon": ["renewables", "generation", "capacity"],
   networks: ["networks", "yearMix"],
   manufacturing: ["manufacturing"],
   "industrial-work": ["manufacturing"],

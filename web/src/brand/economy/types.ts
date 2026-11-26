@@ -12,7 +12,7 @@ export type InflationPack = {
   cpihRate: SeriesPack | null;
   cpiIndex: SeriesPack | null;
   cpihIndex: SeriesPack | null;
-  /** CPIH COICOP division annual rates (What's driving it · rates). */
+  /** CPIH COICOP division annual rates (What's driving it – rates). */
   coicop: Record<string, SeriesPack | null>;
   /** CPIH COICOP contributions to the all-items annual rate (pp). */
   contributions: Record<string, SeriesPack | null>;
@@ -24,13 +24,13 @@ export type WagesPack = {
   nominal: SeriesPack | null;
   real: SeriesPack | null;
   cpihIndex: SeriesPack | null;
-  /** CPIH all-items annual rate (Pay cheque vs prices · growth panel). */
+  /** CPIH all-items annual rate (Pay cheque vs prices – growth panel). */
   cpihRate: SeriesPack | null;
-  /** National ASHE Table 1 weekly gross distribution (Wage ladder). */
+  /** National ASHE Table 1 weekly gross distribution (Pay spread). */
   ashe: SeriesPack | null;
   /** Regional ASHE Table 7 workplace medians (Geography of Pay). */
   asheRegional: SeriesPack | null;
-  /** ASHE Table 4 industry sections, UK (Geography of Pay · industry lens). */
+  /** ASHE Table 4 industry sections, UK (Geography of Pay – industry lens). */
   asheIndustry: SeriesPack | null;
   /** ASHE Table 5 region × industry section workplace medians. */
   asheRegionIndustry: SeriesPack | null;

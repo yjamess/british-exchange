@@ -2,7 +2,7 @@
 
 **Status:** Ingested + **Validation pass with warnings** (2026-11-14) — `data/qa/qa_report_economy_08_debt_ownership_2026-11-14.md`
 (D1–D12 pass; D13 warn: index-linked basis is evidence-based, DMO confirmation pending). Orchestrator owns Ready / cloud load; no UI before Review.
-**Owner:** Economy · **Licence:** OGL v3.0 (DMO terms) · **Matrix:** `docs/economy-08-debt-instruments-source-matrix.md` §2.3
+**Owner:** Economy – **Licence:** OGL v3.0 (DMO terms) – **Matrix:** `docs/economy-08-debt-instruments-source-matrix.md` §2.3
 
 > **Official holdings — NOT "Who owns the debt".** This is gilts held by the government itself
 > (CRND + DMO), at **nominal** value. For sector ownership use `gilt-holdings-by-sector`.

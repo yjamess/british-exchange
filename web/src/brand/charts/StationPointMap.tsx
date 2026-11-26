@@ -189,10 +189,7 @@ export function StationPointMap({
   return (
     <div className={s.wrap}>
       <div className={s.surface}>
-        <div className={s.caption}>
-          <span className="bo-label">Great Britain · installed capacity</span>
-        </div>
-
+        {/* Title lives on the Stage — identity: only OSM credit is chrome inside the map. */}
         <div className={s.tools} role="group" aria-label="Map controls">
           <button type="button" className={s.toolBtn} onClick={() => handle.current?.zoomBy(1.5)} aria-label="Zoom in">
             +
@@ -234,22 +231,24 @@ export function StationPointMap({
         </InkMap>
       </div>
 
-      <ul className={s.key} aria-label="Station families and capacity scale">
-        {families.map((g) => (
-          <li key={g} className={s.keyItem}>
-            <span className={s.swatch} data-kind={g} aria-hidden="true" />
-            {FAMILY_LABEL[g]}
-          </li>
-        ))}
-        <li className={s.sizeKey} aria-label="Square area shows installed capacity">
+      <div className={s.keyRow} aria-label="Station families and capacity scale">
+        <ul className={s.key}>
+          {families.map((g) => (
+            <li key={g} className={s.keyItem}>
+              <span className={s.swatch} data-kind={g} aria-hidden="true" />
+              {FAMILY_LABEL[g]}
+            </li>
+          ))}
+        </ul>
+        <ul className={s.keyScale} aria-label="Square area shows installed capacity">
           {SIZE_KEY.map(({ mw, px }) => (
-            <span key={mw} className={s.sizeMark}>
+            <li key={mw} className={s.sizeMark}>
               <i style={{ width: px, height: px }} aria-hidden="true" />
               {mw.toLocaleString("en-GB")} MW
-            </span>
+            </li>
           ))}
-        </li>
-      </ul>
+        </ul>
+      </div>
     </div>
   );
 }

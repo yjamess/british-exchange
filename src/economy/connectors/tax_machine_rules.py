@@ -744,7 +744,7 @@ class TaxMachineRulesConnector(Connector):
         ]
         for ex in examples:
             lines.append(
-                f"## {ex['example_id']} — {ex['jurisdiction']} · gross £{ex['gross_taxable_income_gbp']}"
+                f"## {ex['example_id']} — {ex['jurisdiction']} – gross £{ex['gross_taxable_income_gbp']}"
             )
             lines.append(f"- Income tax: **£{ex['income_tax_gbp']}**")
             lines.append(f"- Employee Class 1 NICs: **£{ex['employee_class1_nics_gbp']}**")
@@ -918,8 +918,8 @@ class TaxMachineRulesConnector(Connector):
                 "",
                 "## Sample liability",
                 (
-                    f"- `{sample['example_id']}` · {sample['jurisdiction']} · "
-                    f"gross £{sample['gross']} · {sample['tax_year']}: "
+                    f"- `{sample['example_id']}` – {sample['jurisdiction']} – "
+                    f"gross £{sample['gross']} – {sample['tax_year']}: "
                     f"income tax £{sample['income_tax_gbp']}; "
                     f"employee Class 1 NICs £{sample['employee_class1_nics_gbp']}"
                 ),

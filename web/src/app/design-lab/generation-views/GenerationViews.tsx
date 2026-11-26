@@ -2,7 +2,7 @@
 
 /**
  * Generation views — four alternatives to the stacked-area "all fuels" chart.
- * A: separate panels · B: share field (halftone) · C: decades · D: labelled lines.
+ * A: separate panels – B: share field (halftone) – C: decades – D: labelled lines.
  * One year control drives every study; moving the pointer over any plot scrubs it.
  */
 
@@ -59,7 +59,7 @@ const ScreenDefs = () => (
   </defs>
 );
 
-/* ——— A · Separate panels ——— */
+/* ——— A – Separate panels ——— */
 
 function Panels({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (y: number) => void }) {
   const y0 = rows[0]!.year;
@@ -84,7 +84,7 @@ function Panels({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (
             <figcaption>
               <span className={s.panelName}>{g.label}</span>
               <span className={s.panelValue}>
-                {fmtT(row.v[g.id])} <small>TWh · {fmtP(row.pct[g.id])}</small>
+                {fmtT(row.v[g.id])} <small>TWh – {fmtP(row.pct[g.id])}</small>
               </span>
             </figcaption>
             <svg viewBox={`0 0 ${W} ${H}`} className={s.svg} onPointerMove={scrubber(W, L, R, y0, y1, setYear)}>
@@ -119,7 +119,7 @@ function Panels({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (
   );
 }
 
-/* ——— B · Share field ——— */
+/* ——— B – Share field ——— */
 
 function Field({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (y: number) => void }) {
   const y0 = rows[0]!.year;
@@ -181,7 +181,7 @@ function Field({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (y
   );
 }
 
-/* ——— C · Decades ——— */
+/* ——— C – Decades ——— */
 
 function Decades({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (y: number) => void }) {
   const decades = useMemo(() => {
@@ -246,7 +246,7 @@ function Decades({ rows, year, setYear }: { rows: Row[]; year: number; setYear: 
   );
 }
 
-/* ——— D · Labelled lines ——— */
+/* ——— D – Labelled lines ——— */
 
 function Lines({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (y: number) => void }) {
   const y0 = rows[0]!.year;
@@ -314,7 +314,7 @@ function Lines({ rows, year, setYear }: { rows: Row[]; year: number; setYear: (y
             <line x1={x(h.year)} x2={x(h.year)} y1={y(h.v) - 5} y2={ly + 3} className={s.leader} />
             <circle cx={x(h.year)} cy={y(h.v)} r="5" className={s.ring} stroke="var(--bo-ink)" />
             <text x={x(h.year)} y={ly} textAnchor="middle" className={s.note}>
-              {h.to.label.split(",")[0]} passes {h.from.label.toLowerCase().split(",")[0]} · {h.year}
+              {h.to.label.split(",")[0]} passes {h.from.label.toLowerCase().split(",")[0]} – {h.year}
             </text>
           </g>
         );
@@ -389,7 +389,7 @@ export function GenerationViews({ mix }: { mix: LongYear[] }) {
         <Link href="/energy?domain=generation">Live page →</Link>
       </nav>
       <header className={s.header}>
-        <p className={s.eyebrow}>Design lab · Electricity generation</p>
+        <p className={s.eyebrow}>Design lab – Electricity generation</p>
         <h1>Four ways to draw a century of power</h1>
         <p>The same DESNZ series, 1920–{y1}, in four forms. Move across any chart to change the year; every study follows.</p>
       </header>
@@ -432,7 +432,7 @@ export function GenerationViews({ mix }: { mix: LongYear[] }) {
       ))}
 
       <p className={s.source}>
-        Source: DESNZ, Electricity since 1920 (DUKES historical) · UK · calendar year · DESNZ estimates before 1996. “Other &amp; storage” combines
+        Source: DESNZ, Electricity since 1920 (DUKES historical) – UK – calendar year – DESNZ estimates before 1996. “Other &amp; storage” combines
         other fuels, pumped storage and generation not allocated to a fuel.
       </p>
     </main>

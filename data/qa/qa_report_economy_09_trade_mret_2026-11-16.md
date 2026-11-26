@@ -1,7 +1,7 @@
 # QA — Economy Domain 09 Tranche A (UK Trade MRET)
 
 **Date:** 2026-11-16  
-**Packages:** `uk-trade-mret` · `uk-trade-ex-precious-metals`  
+**Packages:** `uk-trade-mret` – `uk-trade-ex-precious-metals`  
 **Result:** **PASS** (8 pass / 0 fail)
 
 | Check | Result | Detail |

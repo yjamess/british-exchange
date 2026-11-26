@@ -1,6 +1,6 @@
 # QA report — second-homes
 
-Date: 2026-11-10 · Validation agent · release: MHCLG Council Taxbase 2025 Table 4 (revised 21 January 2026)
+Date: 2026-11-10 – Validation agent – release: MHCLG Council Taxbase 2025 Table 4 (revised 21 January 2026)
 
 Independent re-read of the pinned ODS (`Tables_1_-_5_2025.ods`, sheet `Table_4`) with this script's own cell walk — not `housing.connectors.second_homes.parse_table_4`. Compared with curated `observations.csv` and the published England totals.
 
@@ -22,7 +22,7 @@ Independent re-read of the pinned ODS (`Tables_1_-_5_2025.ods`, sheet `Table_4`)
 ## Method notes
 
 - England only (E92000001). Table 4 prints a year; curated stores 1 October of that year.
-- Series: total · no-discount-or-premium · subject-to-discount · charged-premium.
+- Series: total – no-discount-or-premium – subject-to-discount – charged-premium.
 - Premium starts in 2025: earlier premium cells are missing (`[x]`), not zero.
 - 2025 identity: 90,734 + 6,861 + 170,299 = 267,894.
 - Not Live Table 615 vacants; not the English Housing Survey second-homes definition.

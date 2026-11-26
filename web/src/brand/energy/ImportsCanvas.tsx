@@ -4,29 +4,37 @@
  * Energy Domain 05 — Energy Imports & Security.
  * Flagship Study D: The lifelines map = country choropleth (Oil/Gas) + measured ranks
  * (no invented routes). LNG stays RankBars until terminal coordinates are pinned.
- * Supporting: Resilience Test · Shock and response · Britain's connectors · Gross trade.
+ * Supporting: Resilience Test – Shock and response – Britain's connectors – Gross trade.
  * Net ≠ gross. GWh ≠ ktoe ≠ thousand tonnes. Never one fabricated security score.
  * Dependency Dial retired. Gross trade is the home for ktoe imports/exports.
  */
 
+import { energyTerms } from "./terms";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEnergyNavigation } from "./navigation";
 import { WorldChoropleth } from "../map";
+import { Busbar } from "../instrument/Busbar";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
 import { DecisionLedger, type LedgerEvent } from "../policy";
 import {
+  ChartTableControl,
+  CompareRowsSurface,
   ControlRow,
   EmptyStage,
   ExplorerHead,
   FigureRecord,
   FigureStrip,
   MenuControl,
+  RankSurface,
   ResetButton,
+  SeriesSurface,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import {
   EnergyStageFollow,
@@ -194,6 +202,9 @@ export function ImportsCanvas({
   const gasStorageRows = pack.gasStorage?.observations ?? [];
 
   const [view, setView] = useState(() => initialViewFromParams(searchParams.get("view")));
+  const read = asSurfaceRead(searchParams.get("read"));
+  const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
+  const chartableView = view !== "data";
   const [basis, setBasis] = useState<DependencyBasis>(() => asBasis(searchParams.get("basis")));
   const [fuel, setFuel] = useState<LifelineFuel>(() => asFuel(searchParams.get("fuel")));
   const [flow, setFlow] = useState<LifelineFlow>(() =>
@@ -379,7 +390,8 @@ export function ImportsCanvas({
       out.push({
         id: iso,
         value: Math.abs(r.value),
-        display: `${r.label} · ${fmtLifeline(fuel, r.value)}`,
+        // Value only — WorldChoropleth captions as "Name – display" (RegionMap style).
+        display: fmtLifeline(fuel, r.value),
         partnerId: r.id,
       });
     }
@@ -472,13 +484,13 @@ export function ImportsCanvas({
     shockEvent?.chart.kind === "interconnector" ? ("quarterly" as const) : ("annual" as const);
   const shockUnitNote =
     shockEvent?.chart.kind === "interconnector"
-      ? "Electricity · GWh"
+      ? "Electricity – GWh"
       : shockEvent?.chart.kind === "gas-partners"
-        ? "Gas · GWh"
+        ? "Gas – GWh"
         : shockEvent?.chart.kind === "oil-partner"
-          ? "Oil · thousand tonnes"
+          ? "Oil – thousand tonnes"
           : shockEvent?.chart.kind === "lng-total"
-            ? "LNG · GWh"
+            ? "LNG – GWh"
             : "Share of UK energy from abroad";
   const shockFmt =
     shockEvent?.chart.kind === "interconnector" ||
@@ -505,7 +517,7 @@ export function ImportsCanvas({
                 shockEvent.chart.kind === "interconnector"
                   ? shockEvent.chart.corridor
                   : shockEvent.chart.kind === "gas-partners"
-                    ? shockEvent.chart.partners.map((p) => p.toUpperCase()).join(" · ")
+                    ? shockEvent.chart.partners.map((p) => p.toUpperCase()).join(" – ")
                     : shockEvent.chart.kind === "oil-partner"
                       ? shockEvent.chart.partner
                       : shockEvent.chart.kind === "lng-total"
@@ -541,7 +553,7 @@ export function ImportsCanvas({
           {
             label: `${y} import dependency`,
             value: depY != null ? fmtDependencyPct(depY) : "—",
-            note: depY != null && depY < 0 ? "Below zero · Britain exported more than it imported" : "Share of UK energy from abroad",
+            note: depY != null && depY < 0 ? "Below zero – Britain exported more than it imported" : "Share of UK energy from abroad",
           },
           {
             label: `${y} fossil fuel dependency`,
@@ -557,7 +569,7 @@ export function ImportsCanvas({
       : view === "lifelines"
       ? [
           {
-            label: `${y} · ${fuel === "lng" ? "Top terminal" : "Top partner"}`,
+            label: `${y} – ${fuel === "lng" ? "Top terminal" : "Top partner"}`,
             value: netOnly
               ? rankTotal
                 ? fmtLine(rankTotal.value)
@@ -566,7 +578,7 @@ export function ImportsCanvas({
                 ? topRanks[0].label
                 : "—",
             note: netOnly
-              ? "UK net · not by partner"
+              ? "UK net – not by partner"
               : topRanks[0]
                 ? fmtLine(topRanks[0].value)
                 : "No valued partners this year",
@@ -619,12 +631,12 @@ export function ImportsCanvas({
                 importsY != null && exportsY != null
                   ? `${((importsY.value - Math.abs(exportsY.value)) / 1000).toFixed(1)} Mtoe`
                   : "—",
-              note: "Imports minus exports · same year",
+              note: "Imports minus exports – same year",
             },
           ]
         : [
             {
-              label: `${y} UK · ${icFlow.toLowerCase()}`,
+              label: `${y} UK – ${icFlow.toLowerCase()}`,
               value: icUkNet != null ? fmtGWh(icUkNet.value) : "—",
               note: icUkNet
                 ? icUkNet.quarters < 4 ? `${icUkNet.quarters} of 4 quarters so far` : "Electricity through undersea cables"
@@ -634,7 +646,7 @@ export function ImportsCanvas({
               label: "Cable capacity",
               value: icCapReady && icCapRanks.length ? fmtMw(icCapTotal) : "—",
               note: icCapPin
-                ? `Import capacity · as of ${fmtDay(icCapPin)}`
+                ? `Import capacity – as of ${fmtDay(icCapPin)}`
                 : "Import capacity",
             },
             {
@@ -772,10 +784,10 @@ export function ImportsCanvas({
       : fuel === "lng"
         ? "LNG terminals"
         : mode === "Pipeline"
-          ? "Gas · pipeline"
+          ? "Gas – pipeline"
           : mode === "LNG"
-            ? "Gas · by ship"
-            : "Gas · pipeline and ship";
+            ? "Gas – by ship"
+            : "Gas – pipeline and ship";
 
   const resetState = { year: y, basis, ic_flow: icFlow, fuel, flow, mode, partner, list: listMode, event: eventId };
   // Default year = what a URL without `year` opens on (latest clamped into this view's pool),
@@ -786,6 +798,7 @@ export function ImportsCanvas({
       : view === "connectors" ? ["year", "ic_flow"]
         : view === "trade" ? ["year"] : ["year", "fuel", "flow", "mode", "partner", "list"];
   const resetPatch = viewReset(resetState, resetDefaults, resetKeys);
+  const resetDirty = Object.keys(resetPatch).length > 0 || (chartableView && read === "table");
 
   return (
     <>
@@ -798,6 +811,7 @@ export function ImportsCanvas({
 
       {view !== "data" && (
         <ControlRow>
+          {chartableView && <ChartTableControl value={read} onChange={setRead} />}
           {view !== "shock" &&
             !(view === "resilience" && basis === "quarterly") &&
             yearOptions.length > 1 && (
@@ -879,43 +893,50 @@ export function ImportsCanvas({
               onChange={(v) => sync({ ic_flow: v as InterconnectorFlow })}
             />
           )}
-          {Object.keys(resetPatch).length > 0 && <ResetButton onClick={() => sync(resetPatch)} />}
+          {resetDirty && (
+            <ResetButton
+              onClick={() => {
+                sync(resetPatch);
+                if (read === "table") setRead("chart");
+              }}
+            />
+          )}
         </ControlRow>
       )}
 
       <Stage
         title={
           view === "data"
-            ? "Data · Energy imports and security"
+            ? "Data – Energy imports and security"
             : view === "lifelines"
-              ? `The lifelines map · ${fuelLabel} · ${flow} · ${y}`
+              ? `The lifelines map – ${fuelLabel} – ${flow} – ${y}`
               : view === "resilience"
                 ? basis === "quarterly"
-                  ? "The resilience test · by quarter"
-                  : `The resilience test · ${y}`
+                  ? "The resilience test – by quarter"
+                  : `The resilience test – ${y}`
                 : view === "shock"
                   ? shockEvent
-                    ? `${shockEvent.title} · ${formatMarkDate(shockEvent.mark_date)}`
+                    ? `${shockEvent.title} – ${formatMarkDate(shockEvent.mark_date)}`
                     : "Shock and response"
                   : view === "trade"
-                    ? `UK energy imports and exports · ${y}`
-                    : `Electricity cables · ${icFlow.toLowerCase()} · ${y}`
+                    ? `UK energy imports and exports – ${y}`
+                    : `Electricity cables – ${icFlow.toLowerCase()} – ${y}`
         }
         meta={
           view === "lifelines"
             ? fuel === "oil"
-              ? "United Kingdom · thousand tonnes"
+              ? "United Kingdom – thousand tonnes"
               : fuel === "lng"
-                ? "United Kingdom · GWh · terminals"
-                : "United Kingdom · GWh"
+                ? "United Kingdom – GWh – terminals"
+                : "United Kingdom – GWh"
             : view === "resilience"
-              ? "United Kingdom · shares of energy · gas in storage"
+              ? "United Kingdom – shares of energy – gas in storage"
               : view === "shock"
-                ? "What happened · what the figures show around that date"
+                ? "What happened – what the figures show around that date"
                 : view === "trade"
-                  ? "United Kingdom · thousand tonnes of oil equivalent"
+                  ? "United Kingdom – thousand tonnes of oil equivalent"
                   : view === "connectors"
-                    ? "United Kingdom · electricity flows and cable capacity"
+                    ? "United Kingdom – electricity flows and cable capacity"
                     : "Archive tables"
         }
         follow={
@@ -923,7 +944,7 @@ export function ImportsCanvas({
             domain="imports"
             view={view}
             selection={{ year: y }}
-            label={`Imports · ${view}`}
+            label={`Imports – ${view}`}
           />
         }
         foot={
@@ -932,6 +953,7 @@ export function ImportsCanvas({
             definition={footDefinition}
             method={footMethod}
             dataHref={dataHref}
+            terms={energyTerms("imports", view)}
           />
         }
       >
@@ -947,8 +969,8 @@ export function ImportsCanvas({
               <>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Import dependency, fossil fuels and low carbon ·{" "}
-                    {basis === "quarterly" ? "by quarter" : "by year"} ·{" "}
+                    Import dependency, fossil fuels and low carbon –{" "}
+                    {basis === "quarterly" ? "by quarter" : "by year"} –{" "}
                     {resilienceYears[0] ?? "—"}–{resilienceYears.at(-1) ?? "—"}
                   </h3>
                   {resilienceLines.length === 0 ? (
@@ -956,24 +978,32 @@ export function ImportsCanvas({
                       Choose year by year.
                     </EmptyStage>
                   ) : (
-                    <TimeChart
-                      label="Import dependency, fossil fuel dependency and low carbon share"
+                    <SeriesSurface
+                      read={read}
                       series={resilienceLines}
                       cadence={basis === "annual" ? "annual" : "quarterly"}
-                      kind="line"
-                      format={(v) => fmtDependencyPct(v)}
-                      rules={
-                        basis === "annual"
-                          ? [{ id: "year", t: y, label: String(y), active: true }]
-                          : []
-                      }
-                    />
+                      format={fmtDependencyPct}
+                    >
+                      <TimeChart
+                        label="Import dependency, fossil fuel dependency and low carbon share"
+                        series={resilienceLines}
+                        cadence={basis === "annual" ? "annual" : "quarterly"}
+                        kind="line"
+                        showTable={false}
+                        format={(v) => fmtDependencyPct(v)}
+                        rules={
+                          basis === "annual"
+                            ? [{ id: "year", t: y, label: String(y), active: true }]
+                            : []
+                        }
+                      />
+                    </SeriesSurface>
                   )}
                 </section>
 
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Gas in storage and storage capacity · GWh ·{" "}
+                    Gas in storage and storage capacity – GWh –{" "}
                     {stockSeries.points[0] ? Math.trunc(stockSeries.points[0].t) : "—"}–
                     {stockSeries.points.at(-1)
                       ? Math.trunc(stockSeries.points.at(-1)!.t)
@@ -984,17 +1014,20 @@ export function ImportsCanvas({
                       Gas storage figures are not available right now.
                     </EmptyStage>
                   ) : (
-                    <TimeChart
-                      label="Natural gas stock and storage capacity"
-                      series={storageLines}
-                      cadence="annual"
-                      kind="line"
-                      format={(v) => fmtGWh(v)}
-                      rules={[
-                        { id: "year", t: y, label: String(y), active: true },
-                        { id: "break-2016", t: 2016, label: "2016 · LNG added", active: false },
-                      ]}
-                    />
+                    <SeriesSurface read={read} series={storageLines} cadence="annual" format={fmtGWh}>
+                      <TimeChart
+                        label="Natural gas stock and storage capacity"
+                        series={storageLines}
+                        cadence="annual"
+                        kind="line"
+                        showTable={false}
+                        format={(v) => fmtGWh(v)}
+                        rules={[
+                          { id: "year", t: y, label: String(y), active: true },
+                          { id: "break-2016", t: 2016, label: "2016 – LNG added", active: false },
+                        ]}
+                      />
+                    </SeriesSurface>
                   )}
                 </section>
               </>
@@ -1022,28 +1055,31 @@ export function ImportsCanvas({
                     return (
                       <>
                         <p className="bo-label">
-                          {shockUnitNote} · {openYear}
+                          {shockUnitNote} – {openYear}
                         </p>
                         {!openReady ? (
                           <EmptyStage label="Chart unavailable">
                             The figures for this event are not available right now.
                           </EmptyStage>
                         ) : (
-                          <TimeChart
-                            label={open.title}
-                            series={shockSeries}
-                            cadence={shockCadence}
-                            kind="line"
-                            format={shockFmt}
-                            rules={[
-                              {
-                                id: "shock-mark",
-                                t: openYear,
-                                label: String(openYear),
-                                active: true,
-                              },
-                            ]}
-                          />
+                          <SeriesSurface read={read} series={shockSeries} cadence={shockCadence} format={shockFmt}>
+                            <TimeChart
+                              label={open.title}
+                              series={shockSeries}
+                              cadence={shockCadence}
+                              kind="line"
+                              showTable={false}
+                              format={shockFmt}
+                              rules={[
+                                {
+                                  id: "shock-mark",
+                                  t: openYear,
+                                  label: String(openYear),
+                                  active: true,
+                                },
+                              ]}
+                            />
+                          </SeriesSurface>
                         )}
                       </>
                     );
@@ -1061,17 +1097,20 @@ export function ImportsCanvas({
             ) : netOnly ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  UK net imports · GWh · {gasYears[0] ?? "—"}–{gasYears.at(-1) ?? "—"}
+                  UK net imports – GWh – {gasYears[0] ?? "—"}–{gasYears.at(-1) ?? "—"}
                 </h3>
                 {history && history.points.length > 0 ? (
-                  <TimeChart
-                    label="UK gas net imports"
-                    series={[history]}
-                    cadence="annual"
-                    kind="line"
-                    format={fmtLine}
-                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  />
+                  <SeriesSurface read={read} series={[history]} cadence="annual" format={fmtLine}>
+                    <TimeChart
+                      label="UK gas net imports"
+                      series={[history]}
+                      cadence="annual"
+                      kind="line"
+                      showTable={false}
+                      format={fmtLine}
+                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    />
+                  </SeriesSurface>
                 ) : (
                   <EmptyStage label="No net-import points">
                     Net gas imports are published for the UK as a whole only.
@@ -1084,9 +1123,9 @@ export function ImportsCanvas({
                   <>
                     <section className={s.panel}>
                       <h3 className={t.stageTitle}>
-                        Partner countries · {flow}
-                        {fuel === "gas" ? ` · ${mode}` : ""} · {y}
-                        {fuel === "oil" ? " · thousand tonnes" : " · GWh"}
+                        Partner countries – {flow}
+                        {fuel === "gas" ? ` – ${mode}` : ""} – {y}
+                        {fuel === "oil" ? " – thousand tonnes" : " – GWh"}
                       </h3>
                       {mapRows.length === 0 ? (
                         <EmptyStage label="No mappable partners this year">
@@ -1096,7 +1135,7 @@ export function ImportsCanvas({
                       ) : (
                         <WorldChoropleth
                           key={`lifelines-map-${fuel}-${flow}-${mode}-${y}`}
-                          label={`${fuelLabel} · ${flow} · ${y}`}
+                          label={`${fuelLabel} – ${flow} – ${y}`}
                           data={mapRows.map(({ id, value, display }) => ({
                             id,
                             value,
@@ -1108,22 +1147,23 @@ export function ImportsCanvas({
                             if (id) sync({ partner: id });
                           }}
                           legendFormat={fmtLine}
-                          legendUnit={fuel === "oil" ? "thousand tonnes" : "GWh"}
-                          size="stage"
+                          legendUnit={fuel === "oil" ? "Thousand tonnes" : "GWh"}
+                          size="wide"
+                          emptyCaption="Select a partner country"
                         />
                       )}
                     </section>
 
                     <section className={s.panel}>
                       <h3 className={t.stageTitle}>
-                        Partners · {flow}
-                        {fuel === "gas" ? ` · ${mode}` : ""} · {y}
+                        Partners – {flow}
+                        {fuel === "gas" ? ` – ${mode}` : ""} – {y}
                         {listMode === "all"
                           ? valuedRanks.length
-                            ? ` · all ${valuedRanks.length}`
+                            ? ` – all ${valuedRanks.length}`
                             : ""
                           : valuedRanks.length > LIFELINE_RANK_TOP
-                            ? ` · top ${LIFELINE_RANK_TOP} of ${valuedRanks.length}`
+                            ? ` – top ${LIFELINE_RANK_TOP} of ${valuedRanks.length}`
                             : ""}
                       </h3>
                       {shownRanks.length === 0 ? (
@@ -1131,9 +1171,65 @@ export function ImportsCanvas({
                           Try another year, flow or mode.
                         </EmptyStage>
                       ) : (
+                        <RankSurface
+                          read={read}
+                          rows={shownRanks.map((r) => ({
+                            id: r.id,
+                            label: r.label,
+                            v: Math.abs(r.value),
+                          }))}
+                          format={fmtLine}
+                        >
+                          <RankBars
+                            key={`lifelines-${fuel}-${flow}-${mode}-${y}-${listMode}`}
+                            label={`${fuelLabel} – ${flow} – ${y}`}
+                            rows={shownRanks.map((r) => ({
+                              id: r.id,
+                              label: r.label,
+                              v: Math.abs(r.value),
+                              active: r.id === activePartner,
+                            }))}
+                            reference={
+                              rankTotal
+                                ? { label: rankTotal.label, v: Math.abs(rankTotal.value) }
+                                : undefined
+                            }
+                            format={fmtLine}
+                            onSelect={(id) => sync({ partner: id })}
+                          />
+                        </RankSurface>
+                      )}
+                    </section>
+                  </>
+                ) : (
+                  <section className={s.panel}>
+                    <h3 className={t.stageTitle}>
+                      Terminals – {flow} – {y}
+                      {listMode === "all"
+                        ? valuedRanks.length
+                          ? ` – all ${valuedRanks.length}`
+                          : ""
+                        : valuedRanks.length > LIFELINE_RANK_TOP
+                          ? ` – top ${LIFELINE_RANK_TOP} of ${valuedRanks.length}`
+                          : ""}
+                    </h3>
+                    {shownRanks.length === 0 ? (
+                      <EmptyStage label="No valued terminals this year">
+                        Try another year.
+                      </EmptyStage>
+                    ) : (
+                      <RankSurface
+                        read={read}
+                        rows={shownRanks.map((r) => ({
+                          id: r.id,
+                          label: r.label,
+                          v: Math.abs(r.value),
+                        }))}
+                        format={fmtLine}
+                      >
                         <RankBars
-                          key={`lifelines-${fuel}-${flow}-${mode}-${y}-${listMode}`}
-                          label={`${fuelLabel} · ${flow} · ${y}`}
+                          key={`lifelines-lng-${y}-${listMode}`}
+                          label={`${fuelLabel} – ${flow} – ${y}`}
                           rows={shownRanks.map((r) => ({
                             id: r.id,
                             label: r.label,
@@ -1148,43 +1244,7 @@ export function ImportsCanvas({
                           format={fmtLine}
                           onSelect={(id) => sync({ partner: id })}
                         />
-                      )}
-                    </section>
-                  </>
-                ) : (
-                  <section className={s.panel}>
-                    <h3 className={t.stageTitle}>
-                      Terminals · {flow} · {y}
-                      {listMode === "all"
-                        ? valuedRanks.length
-                          ? ` · all ${valuedRanks.length}`
-                          : ""
-                        : valuedRanks.length > LIFELINE_RANK_TOP
-                          ? ` · top ${LIFELINE_RANK_TOP} of ${valuedRanks.length}`
-                          : ""}
-                    </h3>
-                    {shownRanks.length === 0 ? (
-                      <EmptyStage label="No valued terminals this year">
-                        Try another year.
-                      </EmptyStage>
-                    ) : (
-                      <RankBars
-                        key={`lifelines-lng-${y}-${listMode}`}
-                        label={`${fuelLabel} · ${flow} · ${y}`}
-                        rows={shownRanks.map((r) => ({
-                          id: r.id,
-                          label: r.label,
-                          v: Math.abs(r.value),
-                          active: r.id === activePartner,
-                        }))}
-                        reference={
-                          rankTotal
-                            ? { label: rankTotal.label, v: Math.abs(rankTotal.value) }
-                            : undefined
-                        }
-                        format={fmtLine}
-                        onSelect={(id) => sync({ partner: id })}
-                      />
+                      </RankSurface>
                     )}
                   </section>
                 )}
@@ -1192,7 +1252,7 @@ export function ImportsCanvas({
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
                     {history?.label ?? (fuel === "lng" ? "Terminal" : "Partner")} over time
-                    {fuel === "oil" ? " · thousand tonnes" : " · GWh"} · {lineYears[0] ?? "—"}–
+                    {fuel === "oil" ? " – thousand tonnes" : " – GWh"} – {lineYears[0] ?? "—"}–
                     {lineYears.at(-1) ?? "—"}
                   </h3>
                   {!history || history.points.length === 0 ? (
@@ -1200,15 +1260,18 @@ export function ImportsCanvas({
                       Choose another country or terminal on the map or in the list.
                     </EmptyStage>
                   ) : (
-                    <TimeChart
-                      label={history.label}
-                      series={[history]}
-                      cadence="annual"
-                      kind="line"
-                      marks
-                      format={fmtLine}
-                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                    />
+                    <SeriesSurface read={read} series={[history]} cadence="annual" format={fmtLine}>
+                      <TimeChart
+                        label={history.label}
+                        series={[history]}
+                        cadence="annual"
+                        kind="line"
+                        marks
+                        showTable={false}
+                        format={fmtLine}
+                        rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                      />
+                    </SeriesSurface>
                   )}
                 </section>
               </>
@@ -1224,27 +1287,35 @@ export function ImportsCanvas({
               <>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    UK · electricity {icFlow.toLowerCase()} · each quarter · TWh · {icYears[0] ?? "—"}–{icYears.at(-1) ?? "—"}
+                    UK – electricity {icFlow.toLowerCase()} – each quarter – TWh – {icYears[0] ?? "—"}–{icYears.at(-1) ?? "—"}
                   </h3>
                   {icUkSeries.points.length === 0 ? (
                     <EmptyStage label="No UK figures for this flow">
                       Try another flow, or a year with valued quarters.
                     </EmptyStage>
                   ) : (
-                    <TimeChart
-                      label={`UK · electricity ${icFlow.toLowerCase()}`}
-                      series={[{ ...icUkSeries, label: `UK total · ${icFlow.toLowerCase()}` }]}
+                    <SeriesSurface
+                      read={read}
+                      series={[{ ...icUkSeries, label: `UK total – ${icFlow.toLowerCase()}` }]}
                       cadence="quarterly"
-                      kind="line"
                       format={fmtTWhFixed}
-                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                    />
+                    >
+                      <TimeChart
+                        label={`UK – electricity ${icFlow.toLowerCase()}`}
+                        series={[{ ...icUkSeries, label: `UK total – ${icFlow.toLowerCase()}` }]}
+                        cadence="quarterly"
+                        kind="line"
+                        showTable={false}
+                        format={fmtTWhFixed}
+                        rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                      />
+                    </SeriesSurface>
                   )}
                 </section>
 
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    By country · {icFlow.toLowerCase()} · {y} · TWh
+                    By country – {icFlow.toLowerCase()} – {y} – TWh
                   </h3>
                   {icTable.length === 0 ? (
                     <EmptyStage label="No corridor totals for this year">
@@ -1252,33 +1323,43 @@ export function ImportsCanvas({
                     </EmptyStage>
                   ) : (
                     <>
-                      <RankBars
-                        key={`ic-corridors-${icFlow}-${y}`}
-                        label={`By country · ${icFlow} · ${y}`}
+                      <RankSurface
+                        read={read}
                         rows={icTable.map((row) => ({
                           id: row.corridor,
                           label: row.corridor,
                           v: icFlow === "Net imports" ? row.value : Math.abs(row.value),
-                          active: false,
                         }))}
-                        reference={
-                          icUkNet
-                            ? {
-                                label: `UK total · ${y}`,
-                                v: icFlow === "Net imports" ? icUkNet.value : Math.abs(icUkNet.value),
-                              }
-                            : undefined
-                        }
                         format={fmtTWhFixed}
-                      />
+                      >
+                        <RankBars
+                          key={`ic-corridors-${icFlow}-${y}`}
+                          label={`By country – ${icFlow} – ${y}`}
+                          rows={icTable.map((row) => ({
+                            id: row.corridor,
+                            label: row.corridor,
+                            v: icFlow === "Net imports" ? row.value : Math.abs(row.value),
+                            active: false,
+                          }))}
+                          reference={
+                            icUkNet
+                              ? {
+                                  label: `UK total – ${y}`,
+                                  v: icFlow === "Net imports" ? icUkNet.value : Math.abs(icUkNet.value),
+                                }
+                              : undefined
+                          }
+                          format={fmtTWhFixed}
+                        />
+                      </RankSurface>
                     </>
                   )}
                 </section>
 
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Cable capacity into Britain · MW
-                    {icCapPin ? ` · as of ${fmtDay(icCapPin)}` : ""}
+                    Cable capacity into Britain – MW
+                    {icCapPin ? ` – as of ${fmtDay(icCapPin)}` : ""}
                   </h3>
                   {!icCapReady || icCapRanks.length === 0 ? (
                     <EmptyStage label="Interconnector capacity unavailable">
@@ -1286,12 +1367,14 @@ export function ImportsCanvas({
                     </EmptyStage>
                   ) : (
                     <>
-                      <RankBars
+                      <Busbar
                         key={`ic-cap-${icCapPin ?? "pin"}`}
-                        label="Built interconnector import capacity"
+                        label="Built interconnector import capacity, each cable drawn from the GB transmission system"
+                        bus="GB transmission system"
                         rows={icCapRanks.map((r) => ({
                           id: r.id,
                           label: r.label,
+                          sub: r.site ? `Lands at ${r.site}` : undefined,
                           v: r.value,
                         }))}
                         format={(v) => fmtMw(v)}
@@ -1306,21 +1389,24 @@ export function ImportsCanvas({
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                UK energy imports and exports · each quarter · ktoe · {tradeYears[0] ?? "—"}–{tradeYears.at(-1) ?? "—"}
+                UK energy imports and exports – each quarter – ktoe – {tradeYears[0] ?? "—"}–{tradeYears.at(-1) ?? "—"}
               </h3>
               {!tradeReady || tradeSeries.every((series) => series.points.length === 0) ? (
                 <EmptyStage label="Trade series unavailable">
                   Import and export figures are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="UK energy imports and exports"
-                  series={tradeSeries}
-                  cadence="quarterly"
-                  kind="line"
-                  format={(v) => fmtKtoe(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                />
+                <SeriesSurface read={read} series={tradeSeries} cadence="quarterly" format={fmtKtoe}>
+                  <TimeChart
+                    label="UK energy imports and exports"
+                    series={tradeSeries}
+                    cadence="quarterly"
+                    kind="line"
+                    showTable={false}
+                    format={(v) => fmtKtoe(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                  />
+                </SeriesSurface>
               )}
             </section>
           </div>

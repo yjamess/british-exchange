@@ -1,4 +1,4 @@
-# Gate 1 — Renewables & Nuclear · composition studies
+# Gate 1 — Renewables & Nuclear – composition studies
 
 **Domain:** 06  
 **Notion:** https://app.notion.com/p/4106547176858123a229f9dbcb1a93e7  
@@ -30,12 +30,12 @@ Decorative turbine/reactor engravings whose area implies capacity without source
 
 Deepen Notion supporting experience **Capacity ≠ Output** as the Gate 2 centrepiece of a Field Guide *card*:
 
-1. **Tech selector** — Offshore wind · Onshore wind · Solar · Hydro · Bioenergy · Nuclear (labelled low-carbon, not renewable).
+1. **Tech selector** — Offshore wind – Onshore wind – Solar – Hydro – Bioenergy – Nuclear (labelled low-carbon, not renewable).
 2. **Three measures, three units** — installed capacity (MW/GW from DUKES 5.12), annual generation (TWh from ET 5.1), load factor (% from DUKES 6.3) — **never one unmarked axis**.
 3. **Nuclear honesty** — capacity (sum AGR+Magnox+PWR) + generation only; load factor cell says “not in DUKES 6.3 / REPD”.
 4. **Historical dial** — load factor (or generation for nuclear) over years for the selected tech.
 5. **Exact-data table** — year × capacity × generation × load factor.
-6. **Atlas hop** — Follow into Generation · atlas (REPD + DUKES stations) for Where the Transition Lives geography — no duplicate map.
+6. **Atlas hop** — Follow into Generation – atlas (REPD + DUKES stations) for Where the Transition Lives geography — no duplicate map.
 7. **Deferral** — full Energy Field Guide specimen plates; Project Pipeline (non-operational REPD); nuclear load factors (DUKES 5.10).
 
 - **Requires:** Ready `renewable-electricity-load-factors`; reuse Ready capacity + generation (no fork); link REPD atlas.
@@ -52,10 +52,10 @@ Deepen Notion supporting experience **Capacity ≠ Output** as the Gate 2 centre
 - **Nuclear load factor** on the field card from Ready `plant-load-factors` (DUKES 5.10).
 - **Buildout Chronology** — capacity and generation TimeCharts; policy annotations deferred.
 - **Observatory journeys** — direct/contextual links from Field Guide and Buildout.
-- Still open: Gate 4 audit · sourced Buildout event register.
+- Still open: Gate 4 audit – sourced Buildout event register.
 
 ## Journeys
 
 1. Offshore wind card → Generation atlas / mix (contextual)  
 2. Solar card → Consumption / Prices (contextual)  
-3. Nuclear card → Generation fuel · nuclear (contextual)
+3. Nuclear card → Generation fuel – nuclear (contextual)

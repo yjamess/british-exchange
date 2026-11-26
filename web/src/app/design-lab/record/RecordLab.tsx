@@ -10,7 +10,7 @@ import s from "./record.module.css";
  * Proposed component, once a direction is chosen:
  *
  *   <FigureRecord
- *     source="UK House Price Index · MHCLG"
+ *     source="UK House Price Index – MHCLG"
  *     definition="What the number is, in one or two sentences."
  *     method="How it was counted, and what not to infer."
  *     dataHref="/data"
@@ -26,14 +26,14 @@ const DEFINITION =
 const METHOD =
   "Pounds of that month, with no adjustment for inflation. A higher price than an earlier year is not, by itself, a higher cost in today’s money.";
 
-const SOURCE = "UK House Price Index · MHCLG";
+const SOURCE = "UK House Price Index – MHCLG";
 const DATA_HREF = "/data";
 
 function SampleStage() {
   return (
     <figure className={s.stage}>
       <figcaption className={s.bar}>
-        <span>Average house price, nominal · United Kingdom</span>
+        <span>Average house price, nominal – United Kingdom</span>
         <span className={s.when}>Aug 2026</span>
       </figcaption>
       <div className={s.plot}>
@@ -161,7 +161,7 @@ export function RecordLab() {
       </nav>
 
       <header className={s.header}>
-        <p className="bo-label">Design lab · figure record</p>
+        <p className="bo-label">Design lab – figure record</p>
         <h1>One place for notes and data.</h1>
         <p>
           Definition and method sit in Notes. The source stays on the same row, short enough to read with the chart: the series, then who publishes it. Period is already in the figure bar. The release, the indicator id and the file stay on the data page. This lab does not change Housing.
@@ -183,7 +183,7 @@ export function RecordLab() {
           <li>Definitions</li>
           <li>How this is calculated</li>
           <li>All features as a table</li>
-          <li>Sources &amp; notes · MHCLG</li>
+          <li>Sources &amp; notes – MHCLG</li>
           <li>View data</li>
         </ul>
       </section>
@@ -192,7 +192,7 @@ export function RecordLab() {
         <section key={id} className={s.specimen} aria-labelledby={`specimen-${id}`}>
           <div className={s.caption}>
             <p className="bo-label">
-              {id} · {mark}
+              {id} – {mark}
             </p>
             <h2 id={`specimen-${id}`}>{name}</h2>
             <p>{why}</p>

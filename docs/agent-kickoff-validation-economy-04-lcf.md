@@ -1,4 +1,4 @@
-# Kickoff — Validation · Economy Domain 04 Cost / Ledger (LCF)
+# Kickoff — Validation – Economy Domain 04 Cost / Ledger (LCF)
 
 **Owner:** Validation  
 **Handover:** `docs/handover-economy-04-household-deepen.md` (Cost/Ledger section)  

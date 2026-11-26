@@ -6,7 +6,7 @@ Shared raw evidence for Domain 02. **Not** a Ready indicator package by itself �
 
 `raw/2026-11-06/` — see `retrieval.json` for URLs and sha256.  
 `source_register.csv` — table inventory and Gate 2 priorities.  
-`GATE1_TAXONOMY.md` · `GATE1_METABOLISM.md` — taxonomy breaks and flagship choice.
+`GATE1_TAXONOMY.md` – `GATE1_METABOLISM.md` — taxonomy breaks and flagship choice.
 
 ## Already Ready (reuse)
 

@@ -416,7 +416,7 @@ def weather_at13(path: Path) -> list[Row]:
         if section != "percentages":
             continue
         thousands = block.get("thousands", group, label)
-        # Columns: label 1 · four categories 2–5 · all dwellings 6 · sample 7.
+        # Columns: label 1 – four categories 2–5 – all dwellings 6 – sample 7.
         sample_raw = thousands[7] if thousands is not None and len(thousands) > 7 else ""
         if label == "all dwellings":
             tenure, breakdown, category, grouping = "all-tenures", "none", "", ""
@@ -1046,7 +1046,7 @@ class EhsLivedExperienceConnector(Connector):
             indicator_id=spec.indicator_id,
             title=spec.title,
             sector="housing-land",
-            publisher="MHCLG · English Housing Survey",
+            publisher="MHCLG – English Housing Survey",
             source_url=spec.source_url,
             series_id=spec.series_id,
             geography="England (E92000001) — survey estimates / household responses",

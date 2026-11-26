@@ -1,5 +1,5 @@
 /**
- * Domain 08 · debt instruments — Anatomy, Who owns the debt, Repayment calendar.
+ * Domain 08 – debt instruments — Anatomy, Who owns the debt, Repayment calendar.
  *
  * Approach: each Ready pack is a flat list of observations whose meaning lives in the
  * `notes` string (`key=value; key=value`) and, from the API, in `dimensions.series`.
@@ -61,7 +61,7 @@ export function fmtSharePct(v: number): string {
   return `${v.toFixed(1)}%`;
 }
 
-/* ——— A. Anatomy · DMO debt portfolio ——— */
+/* ——— A. Anatomy – DMO debt portfolio ——— */
 
 export type PortfolioBasis = "net" | "gross";
 
@@ -154,13 +154,13 @@ export function portfolioSeries(
   })).filter((s) => s.points.length > 0);
 }
 
-/* ——— A. Anatomy detail · DMO gilts in issue (D1A) ——— */
+/* ——— A. Anatomy detail – DMO gilts in issue (D1A) ——— */
 
 const BAND_LABEL: Record<string, string> = {
-  "ultra-short": "Conventional · ultra-short",
-  short: "Conventional · short",
-  medium: "Conventional · medium",
-  long: "Conventional · long",
+  "ultra-short": "Conventional – ultra-short",
+  short: "Conventional – short",
+  medium: "Conventional – medium",
+  long: "Conventional – long",
 };
 
 export type GiltBand = { id: string; label: string; v: number; count: number };
@@ -205,7 +205,7 @@ export function giltBands(rows: Observation[]): {
   return { asOf: ok[0]!.period_start, totalBn: bands.length ? totalBn : null, bands };
 }
 
-/* ——— B. Who owns the debt · ONS sector gilt holdings (market value) ——— */
+/* ——— B. Who owns the debt – ONS sector gilt holdings (market value) ——— */
 
 /** The published sector names are long; shorten two for the name column, keep the rest as published. */
 const SECTOR_LABEL: Record<string, string> = {
@@ -275,7 +275,7 @@ export function ownershipShareChange(
   });
 }
 
-/* ——— C. Repayment calendar · DMO D8B future redemptions ——— */
+/* ——— C. Repayment calendar – DMO D8B future redemptions ——— */
 
 export type RedemptionKind = "conventional" | "index_linked" | "total";
 

@@ -51,7 +51,7 @@ def _spec(div: str, series_id: str, indicator_id: str, label: str) -> OnsSeriesS
         related.append(rate_id)
     return OnsSeriesSpec(
         indicator_id=indicator_id,
-        title=f"CPIH contribution · {label}",
+        title=f"CPIH contribution – {label}",
         series_id=series_id,
         dataset_id="MM23",
         landing_url=(

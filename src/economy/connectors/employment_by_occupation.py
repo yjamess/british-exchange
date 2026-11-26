@@ -231,7 +231,7 @@ class EmploymentByOccupationConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS via Nomis",
             source_url=LANDING_URL,
-            series_id=f"{DATASET_ID} variables 1815–1823 · measures 20599/21001/21002 · release {release}".strip(),
+            series_id=f"{DATASET_ID} variables 1815–1823 – measures 20599/21001/21002 – release {release}".strip(),
             geography="United Kingdom (K02000001); aged 16 and over",
             frequency="quarterly",
             unit=(

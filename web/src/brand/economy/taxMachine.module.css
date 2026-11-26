@@ -169,7 +169,7 @@
   stroke-dasharray: 3 3;
 }
 
-/* Key — same grammar as SeriesLegend under a line chart: mark · name · value. */
+/* Key — same grammar as SeriesLegend under a line chart: mark – name – value. */
 .key {
   list-style: none;
   margin: 0;

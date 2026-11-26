@@ -1,4 +1,4 @@
-# QA — housebuilding-completions-long-run · 2026-11-05
+# QA — housebuilding-completions-long-run – 2026-11-05
 
 **Indicator:** `housebuilding-completions-long-run`
 **Connector:** `uv run python -m housing.connectors.housebuilding_completions_long_run`

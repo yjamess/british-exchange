@@ -13,7 +13,7 @@
 
 ## Self-check
 
-- CDID **L55O** · dataset **MM23** · title `CPIH ANNUAL RATE 00: ALL ITEMS 2015=100` · unit `%`
+- CDID **L55O** – dataset **MM23** – title `CPIH ANNUAL RATE 00: ALL ITEMS 2015=100` – unit `%`
 - Raw sha256 `7783d086411a1b3aa8c776eb219e328799a522e2ef8e0c171b80d9fabcb53120` = manifest checksum
 - ONS release date 2026-10-20; ONS `nextRelease` 18 November 2026
 - Curated vs raw `months` array: 453/453 rows match (period and value), 0 diffs

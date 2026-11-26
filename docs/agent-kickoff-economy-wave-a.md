@@ -4,7 +4,7 @@
 **Orchestrator:** Economy Sector Control  
 **Phase:** G2 evidence (dataset + Notion only)
 
-Assign **one domain per subagent**. Shared contract: [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md) · skill `.cursor/skills/economy-agent/SKILL.md` · [economy-overlap-matrix.md](economy-overlap-matrix.md).
+Assign **one domain per subagent**. Shared contract: [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md) – skill `.cursor/skills/economy-agent/SKILL.md` – [economy-overlap-matrix.md](economy-overlap-matrix.md).
 
 | Domain | Kickoff | Notion plan |
 |--------|---------|-------------|

@@ -1,8 +1,8 @@
 # QA report — Economy Domain 08 DMO D8B + D1A — 2026-11-14
 
 **Agent:** Validation
-**Overall verdict:** **PASS with warnings** (25 pass · 1 warn · 0 fail)
-**Packages:** `dmo-gilt-future-redemptions` (D8B) · `dmo-gilts-in-issue` (D1A)
+**Overall verdict:** **PASS with warnings** (25 pass – 1 warn – 0 fail)
+**Packages:** `dmo-gilt-future-redemptions` (D8B) – `dmo-gilts-in-issue` (D1A)
 **Script:** `src/validation/qa_economy_08_dmo_d8b_d1a_2026_11_14.py`
 **Independence:** Re-parsed both raw `.xls` files directly with `xlrd`; did **not** import `economy.connectors`; did not edit `data/economy/`.
 
@@ -16,7 +16,7 @@
 | Unit / basis | £ million; **net of government holdings** | £ million nominal / nominal incl. IL uplift; **gross** |
 | Date | Data date 2026-11-14 (FY profile) | In issue 2026-11-13 (data date 2026-11-14) |
 | Source channel | Browser pin (DMO captcha); no live re-fetch possible | same |
-| Not claimed | PSND (HF6W) · issuance forecast · market value · who owns gilts | same |
+| Not claimed | PSND (HF6W) – issuance forecast – market value – who owns gilts | same |
 
 Live re-fetch from DMO was **not** attempted: matrix documents Perfdrive/captcha on every export endpoint. "Official release" comparison is therefore against the pinned workbook itself (hash-verified), i.e. raw-vs-curated, plus the DMO-stated headline inside the D1A sheet and a D8B↔D1A cross-check.
 
@@ -27,7 +27,7 @@ Live re-fetch from DMO was **not** attempted: matrix documents Perfdrive/captcha
 | A1 | D8B raw SHA-256 = SHA256SUMS = manifest | **pass** | disk `50e75c5e54ae…`; SHA256SUMS `50e75c5e54ae…`; manifest `50e75c5e54ae…` |
 | A2 | D8B row count 141 = 47 FY × 3 series | **pass** | curated 141 rows; raw FY rows 47; per series {'conventional': 47, 'index_linked': 47, 'total': 47} |
 | A3 | D8B every raw cell == curated value (141 cells) | **pass** | mismatches 0; curated-only keys 0; duplicate keys 0 |
-| A4 | FY 2027-28: conv 152,286 · IL 15,164 · total 167,450 (raw and curated) | **pass** | raw (152286.0, 15164.0, 167450.0); curated (152286.0, 15164.0, 167450.0) |
+| A4 | FY 2027-28: conv 152,286 – IL 15,164 – total 167,450 (raw and curated) | **pass** | raw (152286.0, 15164.0, 167450.0); curated (152286.0, 15164.0, 167450.0) |
 | A5 | conventional + index-linked ≈ total in every FY (±£1m rounding) | **pass** | 47 FY; max /diff/ £0m; failures none |
 | A6 | FY labels contiguous 2027-28…2073-74; period = 1 Apr → 31 Mar | **pass** | first 2027-2028, last 2073-2074, contiguous=True, bad periods 0 |
 | A7 | indicator_id, geography K02000001, unit £ million, status provisional, values ≥ 0 | **pass** | 0 rows breach |
@@ -50,7 +50,7 @@ Live re-fetch from DMO was **not** attempted: matrix documents Perfdrive/captcha
 | 2072-2073 | 0 | 5,869 | 5,869 | 0 / 5,869 / 5,869 |
 | 2073-2074 | 10,500 | 0 | 10,500 | 10,500 / 0 / 10,500 |
 
-Σ all 47 FYs: conventional £1,993,154m · index-linked £457,793m · total £2,450,947m. Rows where conv + IL equals total exactly: 47/47.
+Σ all 47 FYs: conventional £1,993,154m – index-linked £457,793m – total £2,450,947m. Rows where conv + IL equals total exactly: 47/47.
 
 ### D8B ↔ D1A cross-check (first FYs, conventional, £m)
 

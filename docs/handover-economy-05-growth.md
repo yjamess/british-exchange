@@ -1,9 +1,9 @@
 # Handover — Economy Domain 05 Productivity & Economic Growth
 
-**Wave:** A · **Gate:** G2 (evidence + Notion only — no frontend) · **Owner:** Economy
+**Wave:** A – **Gate:** G2 (evidence + Notion only — no frontend) – **Owner:** Economy
 **Date:** 2026-11-11
-**Notion plan:** [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)
-**Kickoff:** [agent-kickoff-economy-05-growth.md](agent-kickoff-economy-05-growth.md) · **Overlap matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)
+**Notion plan:** [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)
+**Kickoff:** [agent-kickoff-economy-05-growth.md](agent-kickoff-economy-05-growth.md) – **Overlap matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)
 
 > **Status: Validation-ready, not Ready.** Nothing in this handover sets a registry
 > Ready. `real-gdp` has an earlier Validation pass-with-warns
@@ -31,7 +31,7 @@ repo raw files were overwritten) and compared quarter-by-quarter with the curate
 - Release dates in the live JSON: PN2 series **2026-08-12**; LZVB **2026-08-17** — identical to the manifests.
 - Curated CSVs match the pinned vintage exactly. **The pins are internally correct but the PN2 vintage is no longer the latest ONS vintage** (§1.3).
 - Raw JSON lives in Supabase Storage (`data/**/raw/**` is git-ignored); the local `raw/2026-11-03/` folders are not on this laptop. The checksums above come from the manifests. Validation should pull raw from `bx-data-archive`.
-- Latest pinned values: ABMI 2026 Q2 = 712,545 £m · IHXW 2026 Q2 = £10,234 · LZVB 2026 Q1 = 100.1 (2023=100) · NPEL 2026 Q2 = 78,413 £m.
+- Latest pinned values: ABMI 2026 Q2 = 712,545 £m – IHXW 2026 Q2 = £10,234 – LZVB 2026 Q1 = 100.1 (2023=100) – NPEL 2026 Q2 = 78,413 £m.
 
 ### 1.2 Units, geography, adjustment (explicit)
 
@@ -104,7 +104,7 @@ Manifests were regenerated from connector config only (no re-fetch); checksums a
 
 ## Artefact 3 — Notion plan
 
-Matured at [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b): central question, pins, ownership (including the `business-investment` recommendation), manufacturing link list, revision Notes requirements, flagship **What Britain produces**, planned signature instrument, gap list, tech requirements, implementation checklist. Domain 09 page carries a one-line pointer to the same ownership recommendation.
+Matured at [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b): central question, pins, ownership (including the `business-investment` recommendation), manufacturing link list, revision Notes requirements, flagship **What Britain produces**, planned signature instrument, gap list, tech requirements, implementation checklist. Domain 09 page carries a one-line pointer to the same ownership recommendation.
 
 ### 3.1 `business-investment` ownership — recommendation
 

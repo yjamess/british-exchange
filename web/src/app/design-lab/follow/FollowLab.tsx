@@ -39,7 +39,7 @@ const stationHref = resolveEnergyConnectionHref(STATION, {
 const baselineItems = [GAP, GEN, CONSUMPTION].map((connection) => ({
   connection,
   href: resolveEnergyConnectionHref(connection, { year: YEAR }),
-  note: `Same year · ${YEAR}`,
+  note: `Same year – ${YEAR}`,
 }));
 
 const DEFERRED: Connection = {
@@ -51,7 +51,7 @@ const DEFERRED: Connection = {
 
 function SampleStage({
   children,
-  title = `UK electricity generation · gas · TWh`,
+  title = `UK electricity generation – gas – TWh`,
   from,
 }: {
   children: ReactNode;
@@ -107,7 +107,7 @@ function PrimaryFollow({
       )}
       <p className={s.followHonesty}>{honesty}</p>
       <p className={s.followMeta}>
-        {href ? `Opens · ${destination} · ${YEAR}` : `Not linked yet · ${destination}`}
+        {href ? `Opens – ${destination} – ${YEAR}` : `Not linked yet – ${destination}`}
       </p>
     </div>
   );
@@ -151,11 +151,11 @@ const SPECIMENS = [
   {
     id: "0",
     name: "Baseline strip",
-    mark: "Shipped · avoid scaling",
+    mark: "Shipped – avoid scaling",
     why: "Three equal Caslon links. Reads like a sitemap. Year captions hide the honesty. This is what gets long if we treat Follow as “related”.",
     Stage: function Baseline() {
       return (
-        <SampleStage title="Oil, gas and LNG entry · partner volumes">
+        <SampleStage title="Oil, gas and LNG entry – partner volumes">
           <p className={s.note}>Partner volumes for the selected year.</p>
           <FollowList items={baselineItems} className={s.baseline} />
         </SampleStage>
@@ -165,8 +165,8 @@ const SPECIMENS = [
   {
     id: "1",
     name: "Primary step",
-    mark: "Locked · brand FollowStep",
-    why: "One hop. Quiet kicker, Caslon destination, honesty line, mono “Opens · …”. The reading stays above the rule; Follow is clearly a next step, not a menu.",
+    mark: "Locked – brand FollowStep",
+    why: "One hop. Quiet kicker, Caslon destination, honesty line, mono “Opens – …”. The reading stays above the rule; Follow is clearly a next step, not a menu.",
     Stage: function Primary() {
       return (
         <SampleStage>
@@ -190,18 +190,18 @@ const SPECIMENS = [
     why: "Still one hero hop. A second destination stays body-size and quiet — never a second Caslon headline. Hard cap: one aside.",
     Stage: function PrimaryAside() {
       return (
-        <SampleStage title="Oil, gas and LNG entry · partner volumes">
+        <SampleStage title="Oil, gas and LNG entry – partner volumes">
           <p className={s.note}>Imported fuels sit beside domestic production for the same year.</p>
           <PrimaryFollow
             connection={GAP}
             href={gapHref}
-            destination="Oil, gas and fossil fuels · Production gap"
+            destination="Oil, gas and fossil fuels – Production gap"
           />
           <ul className={s.aside} aria-label="Also related">
             <li>
               Also{" "}
               {genHref ? <a href={genHref}>electricity generation</a> : "electricity generation"}
-              {" · "}
+              {" – "}
               same year, different measure
             </li>
           </ul>
@@ -232,16 +232,16 @@ const SPECIMENS = [
   {
     id: "4",
     name: "Arrival tab",
-    mark: "Locked · brand ArrivalFrom",
+    mark: "Locked – brand ArrivalFrom",
     why: "On the destination: small electric tab on the right under the sector strip — From / origin / Return. Paper on ink. Not a Follow list.",
     Stage: function Arrival() {
       return (
         <SampleStage
-          title="UK primary production beside imports · Production gap"
+          title="UK primary production beside imports – Production gap"
           from={
             <aside className={`bo-on-ink ${s.fromTab}`}>
               <p className={`bo-label ${s.fromKicker}`}>From</p>
-              <p className={s.fromOrigin}>Generation · gas · {YEAR}</p>
+              <p className={s.fromOrigin}>Generation – gas – {YEAR}</p>
               <Link className={s.fromReturn} href="/energy?domain=generation&view=current&fuel=gas&year=2024">
                 Return
               </Link>
@@ -276,7 +276,7 @@ const SPECIMENS = [
   {
     id: "6",
     name: "Station panel",
-    mark: "Same grammar · Atlas",
+    mark: "Same grammar – Atlas",
     why: "Evidence panel uses the Primary step pattern: capacity first, then one contextual national series with honesty.",
     Stage: function Station() {
       return (
@@ -294,14 +294,14 @@ const SPECIMENS = [
             </div>
           </dl>
           <div className={s.stationContext}>
-            <p className="bo-label">National offshore wind · {YEAR}</p>
+            <p className="bo-label">National offshore wind – {YEAR}</p>
             <p className={s.stationFig}>
               <span className="bo-fig">40.0</span> <span className="bo-label">TWh</span>
             </p>
             <PrimaryFollow
               connection={STATION}
               href={stationHref}
-              destination="Generation · Data"
+              destination="Generation – Data"
               kicker="Contextual series"
             />
           </div>
@@ -320,7 +320,7 @@ export function FollowLab() {
       </nav>
 
       <header className={s.header}>
-        <p className="bo-label">Design lab · follow</p>
+        <p className="bo-label">Design lab – follow</p>
         <h1>Better Follow chrome.</h1>
         <p>
           <strong>Locked:</strong> options <strong>1</strong> (Primary step) and <strong>4</strong>{" "}
@@ -333,7 +333,7 @@ export function FollowLab() {
         <h2 id="rules">Locked chrome</h2>
         <ul>
           <li>One primary Follow per reading (registry <code>primary: true</code>).</li>
-          <li>Honesty visible on the step; mono “Opens · …” names the destination.</li>
+          <li>Honesty visible on the step; mono “Opens – …” names the destination.</li>
           <li>Arrival chip on the far side via <code>via</code> + <code>via_return</code> query keys.</li>
           <li>Navigate to the sibling instrument — not an in-place overlay.</li>
         </ul>
@@ -343,7 +343,7 @@ export function FollowLab() {
         <section key={id} className={s.specimen} aria-labelledby={`specimen-${id}`}>
           <div className={s.caption}>
             <p className="bo-label">
-              {id} · {mark}
+              {id} – {mark}
             </p>
             <h2 id={`specimen-${id}`}>{name}</h2>
             <p>{why}</p>

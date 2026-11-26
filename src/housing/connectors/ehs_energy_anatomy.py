@@ -169,7 +169,7 @@ def _obs(
 
 
 # ---------------------------------------------------------------------------
-# DA6101/DA6102 heating · DA6201/DA6202 insulation (all published breakdowns)
+# DA6101/DA6102 heating – DA6201/DA6202 insulation (all published breakdowns)
 # ---------------------------------------------------------------------------
 
 # Normalised header → series. A '|variant' suffix records a relabelled
@@ -247,7 +247,7 @@ def heating_columns(rows: list[list[str]]) -> tuple[int, list[tuple[int, str]]]:
 
 
 def insulation_columns(rows: list[list[str]]) -> tuple[int, list[tuple[int, str]]]:
-    """DA6201/DA6202: wall group · loft group (to 'no loft') · glazing group."""
+    """DA6201/DA6202: wall group – loft group (to 'no loft') – glazing group."""
     idx, labels = _header_row(rows, "cavityuninsulated")
     if "noloft" not in labels:
         raise ValueError("DA6201: 'no loft' column not found")
@@ -594,7 +594,7 @@ class EhsEnergyAnatomyConnector(Connector):
             indicator_id=self.spec.indicator_id,
             title=self.spec.title,
             sector="housing-land",
-            publisher="MHCLG · English Housing Survey",
+            publisher="MHCLG – English Housing Survey",
             source_url=self.spec.source_url,
             series_id=self.spec.series_id,
             geography=(

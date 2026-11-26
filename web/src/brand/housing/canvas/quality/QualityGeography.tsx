@@ -148,14 +148,14 @@ export function qualityGeographyFoot(state: GeographyState, evidence: Evidence |
       definition:
         "Domestic Energy Performance Certificates lodged on the England and Wales register — certificates, not dwellings, and not a survey of the whole stock.",
       method: [
-        period ? `Coverage. Local authorities · ${quarterLabel(period)}.` : "",
+        period ? `Coverage. Local authorities – ${quarterLabel(period)}.` : "",
         measure === "band-ac"
           ? "A–C share = (bands A + B + C) ÷ lodgements total for the same authority and quarter."
           : "Counts are certificates lodged in the quarter. One home can appear more than once.",
         "Buildings need an EPC when sold, let or constructed — this is not the dwelling stock.",
         BASIS["administrative-record"].note,
       ].filter(Boolean),
-      source: formatSource(src?.publisher ?? "MHCLG · EPB Certificates", "Live tables D1", src?.release, "England and Wales"),
+      source: formatSource(src?.publisher ?? "MHCLG – EPB Certificates", "Live tables D1", src?.release, "England and Wales"),
       dataHref: `/data#${EPC_LA_ID}`,
     };
   }
@@ -175,12 +175,12 @@ export function qualityGeographyFoot(state: GeographyState, evidence: Evidence |
     definition:
       "Where housing quality differs — shown only at the scale each source supports. Survey estimates and the EPC certificate register stay on separate scales.",
     method: [
-      y != null ? `Coverage. ${scale === "region" ? "English regions" : "Three survey areas"} · ${y}.` : "",
+      y != null ? `Coverage. ${scale === "region" ? "English regions" : "Three survey areas"} – ${y}.` : "",
       "Differences between areas may lie within sampling error. Confidence intervals are not published for these cells.",
       BASIS[feature.basis].note,
     ].filter(Boolean),
     source: formatSource(
-      src?.publisher ?? "MHCLG · English Housing Survey",
+      src?.publisher ?? "MHCLG – English Housing Survey",
       feature.table,
       "Boundaries: ONS Regions (December 2025)",
       "England",
@@ -257,11 +257,11 @@ export function QualityGeographyControls({ state, onChange, evidence, failed }: 
         options={[
           {
             value: "survey",
-            label: `${survey.scale === "region" ? "Regions" : "Survey areas"} · survey estimate`,
+            label: `${survey.scale === "region" ? "Regions" : "Survey areas"} – survey estimate`,
           },
           {
             value: "epc",
-            label: "Local authorities · energy certificates",
+            label: "Local authorities – energy certificates",
             disabled: epc.periods.length === 0,
             title: epc.periods.length === 0 ? "Energy certificate statistics unavailable" : undefined,
           },
@@ -398,7 +398,7 @@ function EpcGeography({ state, onChange, evidence, failed }: GeoShared) {
     <div className={gen.stack}>
       <section className={gen.panel}>
         <h3 className={xc.stageTitle}>
-          Local authorities · {measureLabel} · {quarterLabel(period)}
+          Local authorities – {measureLabel} – {quarterLabel(period)}
         </h3>
         <div className={mapCss.mapGrid}>
           <div className={mapCss.mapCol}>
@@ -414,7 +414,7 @@ function EpcGeography({ state, onChange, evidence, failed }: GeoShared) {
                 onSelect={(code) => setPicked(code === picked ? null : code)}
                 flow
                 compact
-                coverage="Local authorities · England and Wales · certificates lodged"
+                coverage="Local authorities – England and Wales – certificates lodged"
                 mapLabel={`Map of local authorities shaded by ${measureLabel.toLowerCase()} in ${quarterLabel(period)}.`}
               />
             ) : (
@@ -427,7 +427,7 @@ function EpcGeography({ state, onChange, evidence, failed }: GeoShared) {
             <p className="bo-label">In focus</p>
             {selected ? (
               <>
-                <ReadoutCard placement="inline" head={`${selected.label} · ${quarterLabel(period)}`} rows={[
+                <ReadoutCard placement="inline" head={`${selected.label} – ${quarterLabel(period)}`} rows={[
                   { label: measureLabel, value: fmtValue(selected.v) },
                   ...(england != null ? [{ label: "England", value: measure === "band-ac" ? pct(england) : fmt.count(england) }] : []),
                 ]} />
@@ -449,7 +449,7 @@ function EpcGeography({ state, onChange, evidence, failed }: GeoShared) {
       </section>
 
       <section className={gen.panel}>
-        <h3 className={xc.stageTitle}>Highest 20 authorities · {quarterLabel(period)}</h3>
+        <h3 className={xc.stageTitle}>Highest 20 authorities – {quarterLabel(period)}</h3>
         {ranked.length > 0 ? (
           <RankBars
             label={`${measureLabel}, ranked`}
@@ -464,7 +464,7 @@ function EpcGeography({ state, onChange, evidence, failed }: GeoShared) {
 
       {selected && selTrend.length > 1 && measure === "lodgements" && (
         <section className={gen.panel}>
-          <h3 className={xc.stageTitle}>{selected.label} · certificates lodged</h3>
+          <h3 className={xc.stageTitle}>{selected.label} – certificates lodged</h3>
           <p className="bo-fig" style={{ margin: 0 }}>
             <DualScramble text={fmt.count(selected.v)} chars={DUAL_DIGITS} trigger="manual" duration={0.6} />
           </p>
@@ -583,8 +583,8 @@ function SurveyGeography({ state, onChange, evidence, failed }: GeoShared) {
     <div className={gen.stack}>
       <section className={gen.panel}>
         <h3 className={xc.stageTitle}>
-          {scale === "region" ? "English regions" : "Survey areas on English regions"} · {feature.label}
-          {y != null ? ` · ${y}` : ""}
+          {scale === "region" ? "English regions" : "Survey areas on English regions"} – {feature.label}
+          {y != null ? ` – ${y}` : ""}
         </h3>
         <div className={s.geoSplit}>
           <RegionMap
@@ -598,7 +598,7 @@ function SurveyGeography({ state, onChange, evidence, failed }: GeoShared) {
           <div>
             <BasisTag
               basis={feature.basis}
-              note={`${scale === "region" ? "Nine regions" : "Three survey areas"} · England ${pct(england?.v)}.`}
+              note={`${scale === "region" ? "Nine regions" : "Three survey areas"} – England ${pct(england?.v)}.`}
             />
             {ranked.length > 0 ? (
               <RankBars
@@ -617,7 +617,7 @@ function SurveyGeography({ state, onChange, evidence, failed }: GeoShared) {
       {sel && (
         <section className={gen.panel}>
           <h3 className={xc.stageTitle}>
-            {sel.areaLabel} · {TENURES.find((x) => x.id === t)?.label} · {y}
+            {sel.areaLabel} – {TENURES.find((x) => x.id === t)?.label} – {y}
           </h3>
           <p className="bo-fig" style={{ margin: 0 }}>
             <DualScramble text={pct(sel.v)} chars={DUAL_DIGITS} trigger="manual" duration={0.6} />
@@ -625,16 +625,16 @@ function SurveyGeography({ state, onChange, evidence, failed }: GeoShared) {
           <p className="bo-label" style={{ margin: "4px 0 0" }}>
             {feature.unit}
             {sel.v != null && england?.v != null
-              ? ` · England ${pct(england.v)} · ${(sel.v - england.v >= 0 ? "+" : "−") + Math.abs(sel.v - england.v).toFixed(1)} points`
+              ? ` – England ${pct(england.v)} – ${(sel.v - england.v >= 0 ? "+" : "−") + Math.abs(sel.v - england.v).toFixed(1)} points`
               : england?.v != null
-                ? ` · England ${pct(england.v)}`
+                ? ` – England ${pct(england.v)}`
                 : ""}
           </p>
           <BasisTag
             basis={feature.basis}
             note={
               sel.n
-                ? `${sel.n.toLocaleString("en-GB")} surveyed · unweighted base, not a confidence interval.`
+                ? `${sel.n.toLocaleString("en-GB")} surveyed – unweighted base, not a confidence interval.`
                 : "No confidence interval is published for this cell."
             }
           />

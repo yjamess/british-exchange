@@ -6,8 +6,10 @@ Typed, declared edges between Explorer destinations. This is the connection engi
 
 - No force-directed “connections graph” UI
 - No auto-suggested related series from names or correlation
-- No Supabase connection table for v1 (code registry is enough)
+- No Supabase **Follow** table for v1 (code registry is enough for page hops)
 - Not grid “Connections Queue” / DNO topology (infrastructure data, different meaning)
+
+**Related (separate):** indicator-level edges for Wider Context live in Postgres — see [relationship-registry.md](relationship-registry.md). Follow stays page/view keyed; relationships stay `indicator_id` keyed.
 
 ## Kinds (from the brief)
 
@@ -56,6 +58,7 @@ One `Connection` object everywhere (`web/src/brand/connections/`):
 | Housing seed registry | `web/src/brand/connections/housing.ts` |
 | Economy seed registry | `web/src/brand/connections/economy.ts` (Inflation deep-brief edges first; grow with Wave A elevation) |
 | UI | `EnergyStageFollow` / `EconomyStageFollow` / `FollowStep` via Stage `follow` + `ArrivalFrom` (lab 1 + 4; never inside the stage body) |
+| Wider Context | `WiderContext` Shared clock under explorers — [relationship-registry.md](relationship-registry.md); lab `/design-lab/beneath` |
 | Visual lab | `/design-lab/follow` |
 | Data page (catalogue) | `web/src/brand/catalogue/explore.ts` — a dataset's **Explore in …**, **Questions it helps answer** and **Shown alongside** are derived from what each live domain declares it draws (Housing `DOMAIN_SOURCES`; Energy/Economy `sector-pages.ts` `domains[].series`, gated on Ready status). Declared, not discovered: no Explore link unless a live domain lists the dataset. |
 | Tests | `npm run test:connections` |

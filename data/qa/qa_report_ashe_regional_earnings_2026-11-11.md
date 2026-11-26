@@ -24,7 +24,7 @@
 | A1 | Zip SHA matches pin | **pass** | See Freeze |
 | A2 | Table 7.1a Weekly pay — Gross parsed | **pass** | All + Full-Time sheets |
 | A3 | Spot vs workbook | **pass** | Full-Time UK **£811.2**; London (E12000007) **£1038.1**; North East **£722.7** |
-| A4 | Classification | **pass** | 9 English regions · 7 nations/aggregates · LAs + counties retained |
+| A4 | Classification | **pass** | 9 English regions – 7 nations/aggregates – LAs + counties retained |
 | A5 | Basis honesty | **pass** | `basis=workplace` in notes; Table 8 residence not ingested |
 | A6 | No manufacturing fork | **pass** | Energy Table 4 untouched; related ids link only |
 | A7 | Cloud load | **pass** | `load_ready --via-rest` → release_id=**218** |

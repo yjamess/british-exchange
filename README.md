@@ -95,4 +95,4 @@ uv run python -m validation.qa_energy_et51_2026_11_03
 uv run python -m validation.qa_real_gdp_2026_11_03
 ```
 
-Docs: [connector-contract](docs/connector-contract.md) · [schema-compatibility](docs/schema-compatibility.md) · [work-plan](docs/work-plan.md) · [independent verification](docs/independent-verification-2026-11-03.md)
+Docs: [connector-contract](docs/connector-contract.md) – [schema-compatibility](docs/schema-compatibility.md) – [work-plan](docs/work-plan.md) – [independent verification](docs/independent-verification-2026-11-03.md)

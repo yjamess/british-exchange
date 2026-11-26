@@ -1,8 +1,8 @@
-# Handover — Economy Domain 02 · Wages, Earnings & Income
+# Handover — Economy Domain 02 – Wages, Earnings & Income
 
-**Gate:** G2 evidence only · **Wave:** A · **Owner:** Economy subagent · **Date:** 2026-11-11  
-**Notion plan:** [02 · Wages, Earnings & Income](https://app.notion.com/p/41465471768581018788fcb363cb4734)  
-**Kickoff:** [agent-kickoff-economy-02-wages.md](agent-kickoff-economy-02-wages.md) · **Matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)
+**Gate:** G2 evidence only – **Wave:** A – **Owner:** Economy subagent – **Date:** 2026-11-11  
+**Notion plan:** [02 – Wages, Earnings & Income](https://app.notion.com/p/41465471768581018788fcb363cb4734)  
+**Kickoff:** [agent-kickoff-economy-02-wages.md](agent-kickoff-economy-02-wages.md) – **Matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)
 
 > **No Ready claim.** Both registry rows already say Ready from the earlier full-catalogue wave. This handover adds evidence and notes only. Validation (independent) must sign off before the Orchestrator treats the domain as trusted. No frontend was touched.
 
@@ -12,7 +12,7 @@
 
 | | `nominal-earnings` | `real-earnings` |
 |---|---|---|
-| Series (ONS) | **KAI7** · dataset EMP | **A2FC** · dataset EMP |
+| Series (ONS) | **KAI7** – dataset EMP | **A2FC** – dataset EMP |
 | ONS title | AWE: Whole Economy Level (£): SA Regular Pay Excluding Arrears | AWE: Whole Economy Real Terms Level (£): SA Regular Pay |
 | Unit | £ per week, SA, cash terms | £ per week, SA, real terms (2015 prices; CPIH-based, see below) |
 | Frequency / span | monthly, 2000-01 → 2026-08 (320 obs) | same |
@@ -115,7 +115,7 @@ Run (from repo root): `uv run python -m economy.connectors.nominal_earnings` / `
 
 ## Artefact 3 — Notion plan (summary)
 
-Plan page: [02 · Wages, Earnings & Income](https://app.notion.com/p/41465471768581018788fcb363cb4734). Matured on 2026-11-11 with:
+Plan page: [02 – Wages, Earnings & Income](https://app.notion.com/p/41465471768581018788fcb363cb4734). Matured on 2026-11-11 with:
 
 - Status Scoping → evidence complete for G2 (no Ready claim); inventory table with verified pins and checksums.
 - Research areas, answerable/unanswerable list, geography and deflator notes.

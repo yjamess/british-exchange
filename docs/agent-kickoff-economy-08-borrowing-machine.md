@@ -1,6 +1,6 @@
-# Kickoff — Economy Domain 08 · The Borrowing Machine
+# Kickoff — Economy Domain 08 – The Borrowing Machine
 
-**Notion plan:** [08 · Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3) §7B  
+**Notion plan:** [08 – Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3) §7B  
 **Domain UI:** `/economy?domain=debt&view=machine`  
 **Owner:** Orchestrator (UI frame) → Validation (numeric bridge) → Economy (any extra series)  
 **Date opened:** 2026-11-14
@@ -18,7 +18,7 @@ How does Britain's measured debt stock change between two dates, and what role d
 | **REC3 CG cash → ΔCG debt** | Validation **pass** — evidence package Ready; **not** shown as this Machine |
 | **Numeric public-sector Machine** | **Deferred research** — needs an official PS borrowing→debt bridge |
 
-Next product priority is **not** Machine numbers: see [debt-instruments G2](agent-kickoff-economy-08-debt-instruments.md) (Debt Anatomy · Who Owns the Debt? · Repayment Calendar).
+Next product priority is **not** Machine numbers: see [debt-instruments G2](agent-kickoff-economy-08-debt-instruments.md) (Debt Anatomy – Who Owns the Debt? – Repayment Calendar).
 
 ## What ships now (conceptual)
 

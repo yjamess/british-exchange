@@ -8,9 +8,9 @@ export const consumptionViews = {
   views: [
     {
       id: "metabolism",
-      label: "Metabolism",
+      label: "By sector",
       instrument: "Energy metabolism",
-      params: ["measure", "year", "compare", "base", "sector"],
+      params: ["measure", "year", "compare", "base", "sector", "read"],
       evidence: {
         source: ENERGY_SOURCE.consumptionFinal,
         definition: "UK final energy consumption by sector — how demand is allocated across the published sectors.",
@@ -27,7 +27,7 @@ export const consumptionViews = {
       id: "appetite",
       label: "Demand",
       instrument: "Long-run demand",
-      params: ["measure", "year", "compare", "lens", "sector", "base"],
+      params: ["measure", "year", "compare", "lens", "sector", "base", "read"],
       evidence: {
         source: ENERGY_SOURCE.consumptionFinal,
         definition: "Long-run shape of UK final energy demand by sector or fuel lens.",
@@ -44,7 +44,7 @@ export const consumptionViews = {
       id: "end-use",
       label: "End use",
       instrument: "Energy use",
-      params: ["year", "end_use", "end_scope", "cross_end", "sector"],
+      params: ["year", "end_use", "end_scope", "cross_end", "sector", "read"],
       evidence: {
         source: ENERGY_SOURCE.consumptionEndUse,
         definition: "Domestic and cross-sector end-use of energy as published in ECUK.",
@@ -59,7 +59,7 @@ export const consumptionViews = {
     },
     {
       id: "geography",
-      label: "Geography",
+      label: "Map",
       instrument: "Energy geography",
       params: ["year", "geo_sector", "place", "region", "geo_measure"],
       evidence: {
@@ -76,9 +76,9 @@ export const consumptionViews = {
     },
     {
       id: "useful",
-      label: "Useful",
+      label: "Useful energy",
       instrument: "Useful energy experiment",
-      params: ["year", "assume", "eff", "eff_end_use", "use_sector"],
+      params: ["year", "assume", "eff", "eff_end_use", "use_sector", "read"],
       evidence: {
         source: ENERGY_SOURCE.consumptionUseful,
         definition: "Experimental useful-energy reading from published end-use and assumed conversion efficiencies.",

@@ -1,10 +1,10 @@
-# Source matrix — Domain 08 Debt instruments (Anatomy · Ownership · Repayment)
+# Source matrix — Domain 08 Debt instruments (Anatomy – Ownership – Repayment)
 
 **Date:** 2026-11-14  
-**Owner:** Economy (G2 discovery) · Validation after pin · Orchestrator Review before G3  
+**Owner:** Economy (G2 discovery) – Validation after pin – Orchestrator Review before G3  
 **Kickoff:** [agent-kickoff-economy-08-debt-instruments.md](agent-kickoff-economy-08-debt-instruments.md)  
-**Notion:** [08 · Public Debt](https://app.notion.com/p/414654717685811cb155f725cba481a3) §9  
-**Status:** Discovery complete · **Orchestrator approved 2026-11-14** — Economy may pin (order below). No UI until Review after Validation.
+**Notion:** [08 – Public Debt](https://app.notion.com/p/414654717685811cb155f725cba481a3) §9  
+**Status:** Discovery complete – **Orchestrator approved 2026-11-14** — Economy may pin (order below). No UI until Review after Validation.
 
 ## Locked distinction (read first)
 
@@ -39,8 +39,8 @@
 |-------|-------|
 | Source | UK Debt Management Office |
 | Report | **D1A** Gilts in Issue |
-| Human URL | https://www.dmo.gov.uk/data/gilt-market/gilts-in-issue/ · https://www.dmo.gov.uk/data/pdfdatareport?reportCode=D1A |
-| Machine URL | https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D1A · ExportReport?reportCode=D1A |
+| Human URL | https://www.dmo.gov.uk/data/gilt-market/gilts-in-issue/ – https://www.dmo.gov.uk/data/pdfdatareport?reportCode=D1A |
+| Machine URL | https://www.dmo.gov.uk/data/XmlDataReport?reportCode=D1A – ExportReport?reportCode=D1A |
 | Format | HTML report + PDF/Excel/Word export + **XML** |
 | Cadence | **UK working days** (non-working day → most recent working day) |
 | History | Point-in-time snapshot of gilts currently in issue (not a long monthly archive in one file) |
@@ -58,7 +58,7 @@
 | Example | [Oct–Dec 2025 Quarterly Review](https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf) |
 | Cadence | Quarterly (~6 weeks after quarter end); archive from 1998 |
 | Valuation | **Uplifted nominal** (gross and **net**); separate **market value** tables |
-| Coverage | Conventional gilts · index-linked gilts · Treasury bills **for debt management purposes** |
+| Coverage | Conventional gilts – index-linked gilts – Treasury bills **for debt management purposes** |
 | Critical footnotes | **Net** = excludes gilts held by the DMO. T-bills for **cash management** excluded from QR stats from **June 2016**. Sukuk often excluded from portfolio totals (£500m issue noted). Green gilt amounts called out in footnotes. |
 | Vs D1A | QR is the composition **summary**; D1A is the **line-by-line** gilt book |
 
@@ -67,7 +67,7 @@
 | Field | Value |
 |-------|-------|
 | Source | DMO data catalogue |
-| Reports | **D2.2E** Treasury Bills Outstanding · **D2.2G** Issuance and Stock · related tender reports D2.2A/D2.2D |
+| Reports | **D2.2E** Treasury Bills Outstanding – **D2.2G** Issuance and Stock – related tender reports D2.2A/D2.2D |
 | Hub | https://dmo.gov.uk/data/ |
 | Cadence | Monthly (stock); tenders more frequent |
 | Coverage honesty | Remit distinguishes **debt-financing** vs **cash-management** T-bills — product must label which stock is shown |
@@ -111,12 +111,12 @@
 |-------|-------|
 | Publisher of numbers | **Office for National Statistics** |
 | Publication channel | DMO Quarterly Review — “Gilt and Treasury Bill Holdings” / Distribution of gilt holdings |
-| Example table (Q3 2025, market values £mn) | Overseas 709,279 (33.4%) · Insurance & pension funds 449,107 (21.1%) · BoE APF 393,760 (18.5%) · Other financial + PNFC 356,371 (16.8%) · Monetary financial institutions 212,170 (10.0%) · Households & NPISH 2,950 (0.1%) · Local authorities & public corporations 995 (~0%) · **Total 2,124,632** — [Oct–Dec 2025 QR](https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf) |
+| Example table (Q3 2025, market values £mn) | Overseas 709,279 (33.4%) – Insurance & pension funds 449,107 (21.1%) – BoE APF 393,760 (18.5%) – Other financial + PNFC 356,371 (16.8%) – Monetary financial institutions 212,170 (10.0%) – Households & NPISH 2,950 (0.1%) – Local authorities & public corporations 995 (~0%) – **Total 2,124,632** — [Oct–Dec 2025 QR](https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf) |
 | Valuation | **Market values** (explicit in QR) |
 | Cadence | Quarterly (lags ONS; QR ~6 weeks after quarter) |
 | Revisions | “These figures can be revised retrospectively” (ONS) |
 | Sector labels | MFI excludes BoE; BoE shown as **Asset Purchase Facility**; category names have evolved (e.g. MFI replaced banks/building societies Jan 2011) |
-| Hub page | https://www.dmo.gov.uk/data/gilt-market/ → Distribution of gilt holdings · https://dmo.gov.uk/publications/quarterly-reviews/ |
+| Hub page | https://www.dmo.gov.uk/data/gilt-market/ → Distribution of gilt holdings – https://dmo.gov.uk/publications/quarterly-reviews/ |
 
 **G2 action before pin:** Locate the underlying **ONS time series / UKEA** CDIDs (BoE speeches cite UK Economic Accounts for market-value sector holdings) so the connector prefers ONS download over PDF scrape. Until CDIDs are locked, pin from QR tables is acceptable as an interim **with** ONS attribution.
 
@@ -258,4 +258,4 @@ Preserve Economy visual contract; Claude may elevate visuals after Ready cloud l
 | **Validation** | Validation | Spot vs QR / D1A / D8B same date |
 | **G3** | Orchestrator | Only after cloud Ready |
 
-**Pin order (proposed):** (1) D8B redemptions · (2) D1A gilts in issue · (3) QR portfolio composition · (4) ONS ownership · (5) T-bills · (6) NS&I · (7) D4L as satellite.
+**Pin order (proposed):** (1) D8B redemptions – (2) D1A gilts in issue – (3) QR portfolio composition – (4) ONS ownership – (5) T-bills – (6) NS&I – (7) D4L as satellite.

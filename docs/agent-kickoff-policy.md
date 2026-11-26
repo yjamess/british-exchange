@@ -4,7 +4,7 @@ Brief: [Housing Policy & History](https://app.notion.com/p/40f6547176858196aeacd
 
 **Question (locked):** How did Britain build the housing system it has today, and which decisions shaped the way we live?
 
-**Views (locked):** Time Machine · Housing Eras · Policy Observatory · Promise vs Delivery · Archive
+**Views (locked):** Time Machine – Housing Eras – Policy Observatory – Promise vs Delivery – Archive
 
 The Time Machine opens first. The canvas heading is “How Britain came to live this way.”
 

@@ -10,14 +10,15 @@ export const networksViews = {
       id: "queue",
       label: "Queue",
       instrument: "Connections queue",
-      params: ["basis", "gate", "status"],
+      params: ["read"],
       evidence: {
         source: ENERGY_SOURCE.networksQueue,
         definition:
-          "NESO Transmission Entry Capacity register — contracted MW lines by gate, status and technology.",
+          "Projects waiting to connect to Great Britain’s high-voltage network — progress and kind of plant from the system operator’s register, with Chart | Table for exact rows.",
         method: [
-          "Contracted connection dates, not forecasts.",
-          "Great Britain only. Not a DNO topology or spare-capacity map.",
+          "Agreed connection dates in each contract, not forecasts that a project will connect that day.",
+          "Already-connected megawatts sit in the figure strip as a pin-date total — not a second stage reading.",
+          "Great Britain only. Not a map of local wires or spare capacity.",
         ],
         geography: "Great Britain",
         period: "Latest connections register",
@@ -26,9 +27,9 @@ export const networksViews = {
     },
     {
       id: "grid",
-      label: "Invisible grid",
-      instrument: "Invisible grid · SSEN pilot",
-      params: ["area", "layer", "lines", "site"],
+      label: "Map",
+      instrument: "Invisible grid – SSEN pilot",
+      params: ["area", "lines", "site"],
       evidence: {
         source: ENERGY_SOURCE.networksGrid,
         definition:

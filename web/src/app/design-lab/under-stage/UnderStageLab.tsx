@@ -20,11 +20,11 @@ import s from "./underStage.module.css";
 const YEAR = 2025;
 const GAP = ENERGY_CONNECTIONS.find((c) => c.id === "imports.lifelines→fossil.gap") as Connection;
 const gapHref = resolveEnergyConnectionHref(GAP, { year: YEAR });
-const DESTINATION = "Oil, gas and fossil fuels · Production gap";
+const DESTINATION = "Oil, gas and fossil fuels – Production gap";
 
 const foot = (
   <FigureRecord
-    source="DESNZ · Digest of UK Energy Statistics · table 3.7 · oil by country"
+    source="DESNZ – Digest of UK Energy Statistics – table 3.7 – oil by country"
     definition="Crude oil and petroleum products entering the UK, by country of origin."
     method="Thousand tonnes, calendar years. Gaps are years with no published figure for this country."
   />
@@ -35,10 +35,10 @@ function Frame() {
   return (
     <figure className={x.stage}>
       <figcaption className={x.stageBar}>
-        <span className={x.stageTitle}>Oil entering the UK by country · {YEAR}</span>
+        <span className={x.stageTitle}>Oil entering the UK by country – {YEAR}</span>
       </figcaption>
       <div className={x.stageBody}>
-        <h3 className={x.stageTitle}>Cameroon over time · thousand tonnes · 2012–2025</h3>
+        <h3 className={x.stageTitle}>Cameroon over time – thousand tonnes – 2012–2025</h3>
         <svg className={s.plot} viewBox="0 0 640 200" aria-hidden="true">
           {[0, 1, 2, 3, 4].map((i) => (
             <line key={i} x1="40" x2="600" y1={20 + i * 40} y2={20 + i * 40} className={s.grid} />
@@ -69,7 +69,7 @@ function NextLine({ connection, href }: { connection: Connection; href: string |
         </p>
       )}
       <p className={s.nextDest}>
-        {href ? DESTINATION : `Not linked yet · ${DESTINATION}`} · {YEAR}
+        {href ? DESTINATION : `Not linked yet – ${DESTINATION}`} – {YEAR}
       </p>
     </div>
   );
@@ -94,7 +94,7 @@ const OPTIONS = [
   {
     id: "B",
     name: "Notes first, same Next reading",
-    mark: "Live · shared Stage",
+    mark: "Live – shared Stage",
     why: "Notes moves up to sit under its chart. Everything starts level with the frame. Next reading keeps its current look, below a hairline that draws from the frame edge on first view.",
     body: (
       <div className={x.stageGroup}>
@@ -131,7 +131,7 @@ export function UnderStageLab() {
         <Link href="/design-lab/follow">Follow treatments</Link>
       </nav>
       <header className={s.header}>
-        <p className="bo-label">Design lab · under the stage</p>
+        <p className="bo-label">Design lab – under the stage</p>
         <h1>What sits under the frame.</h1>
         <p>Same stage, same Notes, same link. Only the order, the left edge and the weight of Next reading change.</p>
       </header>
@@ -139,7 +139,7 @@ export function UnderStageLab() {
         <section key={o.id} className={s.option} aria-labelledby={`opt-${o.id}`}>
           <div className={s.caption}>
             <p className="bo-label">
-              {o.id} · {o.mark}
+              {o.id} – {o.mark}
             </p>
             <h2 id={`opt-${o.id}`}>{o.name}</h2>
             <p>{o.why}</p>

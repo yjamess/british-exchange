@@ -7,7 +7,7 @@
 **Rule:** Finish Domain 01 Gate 2 before opening Domains 02–10 as full builds. Thin Notion scaffolds for 02–10 are not kickoffs.
 
 **Skill:** `.cursor/skills/energy-agent/SKILL.md`  
-**UI grammar:** [visual-identity.md](visual-identity.md) · copy Housing’s Explorer shell (`SectorPage` + `Explorer`); new composition only inside the stage. No parallel palette, tab shape, or chart style.
+**UI grammar:** [visual-identity.md](visual-identity.md) – copy Housing’s Explorer shell (`SectorPage` + `Explorer`); new composition only inside the stage. No parallel palette, tab shape, or chart style.
 
 ## Non-negotiables
 
@@ -28,7 +28,7 @@
 Paths: `src/energy/connectors/electricity_generation.py`, `data/energy/electricity-generation-by-source/`, QA `data/qa/qa_report_2026-11-03.md` (pass-with-warns).  
 Registry: [Electricity generation by source](https://app.notion.com/p/40d65471768581839535dd21683f6238).
 
-Spot anchors (pinned release 2026-09-29): Q1 1998 Coal 35.3887 TWh · Q2 2026 Gas 18.3708 · Nuclear 8.742 · Total wind 19.1559 · Total 68.562.
+Spot anchors (pinned release 2026-09-29): Q1 1998 Coal 35.3887 TWh – Q2 2026 Gas 18.3708 – Nuclear 8.742 – Total wind 19.1559 – Total 68.562.
 
 ## Grain decision (Gate 1 — locked for Gate 2)
 
@@ -55,11 +55,11 @@ Spot anchors (pinned release 2026-09-29): Q1 1998 Coal 35.3887 TWh · Q2 2026 Ga
 
 **Excluded (aggregates):** `Total wind`, `Total all generating companies`.
 
-**Stack history (≤5 layers for TimeChart):** coal · gas · nuclear · renewables (wind + solar + hydro + bioenergy + wave/tidal) · other (oil + other fuels + storage).
+**Stack history (≤5 layers for TimeChart):** coal – gas – nuclear – renewables (wind + solar + hydro + bioenergy + wave/tidal) – other (oil + other fuels + storage).
 
 ## Target views (Notion)
 
-**Changing Current · Compare · Capacity ≠ Electricity · Power Station Atlas · A Year in Power · Data** — default opens **The Changing Current**.
+**Changing Current – Compare – Capacity ≠ Electricity – Power Station Atlas – A Year in Power – Data** — default opens **The Changing Current**.
 
 | View | Gate | Needs |
 |------|------|--------|
@@ -72,7 +72,7 @@ Spot anchors (pinned release 2026-09-29): Q1 1998 Coal 35.3887 TWh · Q2 2026 Ga
 
 ## Selection model (URL)
 
-`domain` · `view` · `measure` (`share` \| `absolute`) · `year` · `fuel` · `compare` (second year) · `from`/`to` (trajectory window) · `source_version` when multiple releases exist.
+`domain` – `view` – `measure` (`share` \| `absolute`) – `year` – `fuel` – `compare` (second year) – `from`/`to` (trajectory window) – `source_version` when multiple releases exist.
 
 Coordinated: year and fuel persist when switching Current ↔ Data ↔ Compare. Only render supported options.
 
@@ -91,7 +91,7 @@ UI must say **why related** and **what you will learn**. No decorative network.
 ### Gate 1 — Evidence and visual research
 
 1. Lock taxonomy + annual grain (above).
-2. Three treatments considered: RankBars composition (ship) · TimeChart stack of five groups (trajectory context) · morphing plate (defer — must stay quantitatively honest).
+2. Three treatments considered: RankBars composition (ship) – TimeChart stack of five groups (trajectory context) – morphing plate (defer — must stay quantitatively honest).
 3. Map Follow journeys to Ready records only (or honest “not linked yet”).
 
 ### Gate 2 — First working experience

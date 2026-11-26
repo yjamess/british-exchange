@@ -41,6 +41,7 @@ from britain_exchange.chart_contract import (
 )
 from britain_exchange.dimensions import merge_row_dimensions
 from britain_exchange.glossary import get_term, list_terms
+from britain_exchange.relationships import get_relationship, list_relationships
 from britain_exchange.packs import PACK_REGISTRY, PackBlob, get_pack, get_pack_rel, list_packs
 from britain_exchange.tiles import TILESETS, get_tiles
 from britain_exchange.db import close_pool
@@ -397,6 +398,42 @@ def glossary_term(slug: str) -> dict[str, Any]:
     row = get_term(slug)
     if row is None:
         raise HTTPException(status_code=404, detail=f"Unknown term: {slug}")
+    return row
+
+
+@app.get("/relationships")
+def relationships_index(
+    source_indicator_id: str | None = Query(
+        default=None,
+        description="Canonical source indicator id (e.g. uk-average-house-price).",
+    ),
+    target_indicator_id: str | None = Query(
+        default=None,
+        description="Canonical target indicator id.",
+    ),
+    status: str | None = Query(
+        default="ready",
+        description="Publication status filter. Pass empty string for all statuses.",
+    ),
+    limit: int = Query(default=24, ge=1, le=100),
+) -> list[dict[str, Any]]:
+    """Typed indicator relationships for Wider Context, search and future AI."""
+    _refuse_files_store()
+    status_filter = None if status == "" else status
+    return list_relationships(
+        source_indicator_id=source_indicator_id,
+        target_indicator_id=target_indicator_id,
+        status=status_filter,
+        limit=limit,
+    )
+
+
+@app.get("/relationships/{relationship_id}")
+def relationship_detail(relationship_id: str) -> dict[str, Any]:
+    _refuse_files_store()
+    row = get_relationship(relationship_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"Unknown relationship: {relationship_id}")
     return row
 
 

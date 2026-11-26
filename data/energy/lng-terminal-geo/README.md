@@ -1,7 +1,7 @@
-# LNG terminal coordinates (draft · not Ready)
+# LNG terminal coordinates (draft – not Ready)
 
 **Related indicator:** `lng-imports-by-terminal` (DUKES 4.6 volumes — Ready)  
-**Owner:** Energy · Gate 3 Imports Lifelines residual  
+**Owner:** Energy – Gate 3 Imports Lifelines residual  
 **Status:** **Blocked** for map pins — three harbour-authority positions sourced; Teesside GasPort has no harbour-authority pin; package not Validated.
 
 Lifelines UI keeps **RankBars for LNG** until this package is Ready and Validation passes.

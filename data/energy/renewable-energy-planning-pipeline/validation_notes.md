@@ -1,6 +1,6 @@
 # Validation notes — `renewable-energy-planning-pipeline`
 
-**Prepared:** 2026-11-07 · Energy agent (Gate 3 B3)  
+**Prepared:** 2026-11-07 – Energy agent (Gate 3 B3)  
 **Status:** **Ready** (Orchestrator after Validation pass — `data/qa/qa_report_renewable_energy_planning_pipeline_2026-11-07.md`)
 
 ## Reproduce
@@ -28,7 +28,7 @@ uv run python -m energy.connectors.renewable_energy_planning
 | Awaiting Construction | (all techs) | Sum MW | **146996.7 MW** total across technologies |
 | Operational | — | **Excluded** from this indicator | Lives on sibling `renewable-energy-planning-operational` |
 
-Status inventory in pin (row counts): Awaiting Construction 5948 · Operational 3132 · Application Submitted 1539 · … · Under Construction 457 (Operational not curated here).
+Status inventory in pin (row counts): Awaiting Construction 5948 – Operational 3132 – Application Submitted 1539 – … – Under Construction 457 (Operational not curated here).
 
 ## Method notes
 

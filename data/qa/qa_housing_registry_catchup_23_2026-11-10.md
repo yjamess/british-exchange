@@ -1,4 +1,4 @@
-# QA — Housing registry catch-up (23 series) · 2026-11-10
+# QA — Housing registry catch-up (23 series) – 2026-11-10
 
 **Owner:** Validation  
 **Scope:** Live Housing Explorer series that were QA-passed (or Postgres-validated) but missing from Notion, or stuck in Sourcing / Ingesting / Validation after Gate 2.  

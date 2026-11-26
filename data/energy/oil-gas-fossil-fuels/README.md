@@ -1,8 +1,8 @@
 # Oil, Gas & Fossil Fuels — Gate 1 package (Domain 04)
 
-**Wave:** Parallel A2 · Energy Fossils lane · **ingest only** (no UI)  
+**Wave:** Parallel A2 – Energy Fossils lane – **ingest only** (no UI)  
 **Brief:** [Oil, Gas & Fossil Fuels](https://app.notion.com/p/410654717685815db976d589af8be69f)  
-**Kickoff:** [docs/agent-kickoff-parallel-wave-a.md](../../../docs/agent-kickoff-parallel-wave-a.md) · [docs/agent-kickoff-fossils.md](../../../docs/agent-kickoff-fossils.md)
+**Kickoff:** [docs/agent-kickoff-parallel-wave-a.md](../../../docs/agent-kickoff-parallel-wave-a.md) – [docs/agent-kickoff-fossils.md](../../../docs/agent-kickoff-fossils.md)
 
 ## Contents
 

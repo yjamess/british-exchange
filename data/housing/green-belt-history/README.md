@@ -8,12 +8,12 @@ Feeds Housing Domain 06 › Historical change: hectare series (existing `green-b
 
 - Publisher: MHCLG
 - Dataset: [English local authority Green Belt dataset](https://www.data.gov.uk/dataset/ccb505e0-67a8-4ace-b294-19a3cbff4861/english-local-authority-green-belt-dataset10)
-- Licence: OGL v3.0 · Contains OS data © Crown copyright
+- Licence: OGL v3.0 – Contains OS data © Crown copyright
 - Build note: GeoServer SHAPE-ZIP on data.gov.uk returned 504 at ingest; plates were built from public ArcGIS FeatureServer mirrors of the same annual boundaries (MHCLG-hosted where available).
 
 ## Landmark years shipped
 
-`2010-11` · `2019-20` · `2020-21` · `2021-22` · `2023-24` · `2024-25` (each = boundary at 31 March of the year's end)
+`2010-11` – `2019-20` – `2020-21` – `2021-22` – `2023-24` – `2024-25` (each = boundary at 31 March of the year's end)
 
 `England_Green_Belt_2022` is the same 31 March 2022 boundary as `2021-22` (identical features) and is not shipped twice. Earlier years (e.g. 1997) are not invented while the official zip feed is unavailable.
 

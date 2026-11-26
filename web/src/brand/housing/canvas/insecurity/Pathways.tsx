@@ -3,17 +3,19 @@
 /**
  * Domain 08 — The Pathways of Housing Insecurity.
  *
- * Stage body only: one stage (or all-stages table) + history chart.
+ * Stage body: each counted step of the quarter as its own block of squares at one scale
+ * (BlockSquares — separate blocks, never a flow: each count is its own table and cohort),
+ * then the chosen stage's history. Or the all-stages table.
  * Controls live in HousingExplorer's outer ControlRow (Energy grammar).
  */
 
 import { useMemo } from "react";
-import { EmptyStage, explorerClasses as t } from "../../..";
+import { BlockSquares, type SquareBlock } from "../../../instrument/BlockSquares";
+import { EmptyStage, explorerClasses as t, formatSource } from "../../..";
 import { fmt, toT, type Pt } from "../../../data";
 import { TimeChart, type ChartSeries } from "../../../instrument/TimeChart";
 import type { HousingV1, PathwayKey } from "../../load";
 import { atQuarter, flowLabel, stockLabel, qKey } from "./periods";
-import s from "./insecurity.module.css";
 import gen from "../../../energy/generation.module.css";
 
 type Ins = HousingV1["insecurity"];
@@ -24,7 +26,18 @@ export type PathwaysState = { node: string | null; q: number | null; read: "diag
 type Props = {
   insecurity: Ins;
   state: PathwaysState;
+  onStage?: (id: string) => void;
 };
+
+/** Steps drawn as blocks, in pathway order. Main-duty outcomes select the main block. */
+const STEPS = ["assess", "prevention", "relief", "no-duty", "main", "ta"] as const;
+const blockOf = (node: string) => (node.startsWith("main") ? "main" : (STEPS as readonly string[]).includes(node) ? node : null);
+
+/** One square = a round number, so the largest block stays a few hundred squares. */
+function squareSize(max: number): number {
+  for (const n of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]) if (max / n <= 400) return n;
+  return 10000;
+}
 
 type Kind = "process" | "flow" | "stock" | "context";
 
@@ -39,7 +52,6 @@ type NodeDef = {
   fixed?: (d: Ins) => { v: number | null; period: string };
   unit: string;
   meaning: string;
-  statute?: string;
   table?: string;
   indicator?: string;
   geography: string;
@@ -57,7 +69,6 @@ const NODES: NodeDef[] = [
     unit: "",
     meaning:
       "A household asks a local housing authority for help, or a public body refers it under the duty to refer. Approaches are not published as a count, so this stage is process only.",
-    statute: "Housing Act 1996 s.184; duty to refer s.213B",
     geography: ENG,
   },
   {
@@ -70,7 +81,6 @@ const NODES: NodeDef[] = [
     unit: "households assessed",
     meaning:
       "Initial assessments recorded in the quarter. The authority decides whether the household is eligible and homeless or threatened with homelessness.",
-    statute: "Housing Act 1996 s.184, s.189A",
     table: "H-CLIC A1",
     indicator: "statutory-homelessness-assessments",
     geography: ENG,
@@ -85,7 +95,6 @@ const NODES: NodeDef[] = [
     unit: "households",
     meaning:
       "Threatened with homelessness within 56 days. The authority must take reasonable steps to help the household keep its home or find another before it becomes homeless.",
-    statute: "Housing Act 1996 s.195",
     table: "H-CLIC A1",
     indicator: "statutory-homelessness-assessments",
     geography: ENG,
@@ -100,7 +109,6 @@ const NODES: NodeDef[] = [
     unit: "households",
     meaning:
       "Already homeless. For up to 56 days the authority must take reasonable steps to help the household secure accommodation expected to last at least six months.",
-    statute: "Housing Act 1996 s.189B",
     table: "H-CLIC A1",
     indicator: "statutory-homelessness-assessments",
     geography: ENG,
@@ -129,7 +137,6 @@ const NODES: NodeDef[] = [
     unit: "duties ended",
     meaning:
       "Prevention duties that ended in the quarter, for any reason. Most of them began in earlier quarters.",
-    statute: "Housing Act 1996 s.195(8)",
     table: "H-CLIC P1",
     indicator: "homelessness-prevention-outcomes",
     geography: ENG,
@@ -157,7 +164,6 @@ const NODES: NodeDef[] = [
     key: "reliefEnded",
     unit: "duties ended",
     meaning: "Relief duties that ended in the quarter, for any reason.",
-    statute: "Housing Act 1996 s.189B",
     table: "H-CLIC R1",
     indicator: "homelessness-relief-outcomes",
     geography: ENG,
@@ -198,7 +204,6 @@ const NODES: NodeDef[] = [
     key: "mainDutyTotal",
     unit: "decisions",
     meaning: "Main duty decisions made in the quarter. These are decisions, not the same households as relief endings.",
-    statute: "Housing Act 1996 s.193",
     table: "H-CLIC MD1",
     indicator: "homelessness-main-duty",
     geography: ENG,
@@ -213,7 +218,6 @@ const NODES: NodeDef[] = [
     unit: "decisions",
     meaning:
       "Eligible, homeless, in priority need and not intentionally homeless. The authority must secure accommodation until the duty ends.",
-    statute: "Housing Act 1996 s.193",
     table: "H-CLIC MD1",
     indicator: "homelessness-main-duty",
     geography: ENG,
@@ -227,7 +231,6 @@ const NODES: NodeDef[] = [
     key: "mainDutyIntentional",
     unit: "decisions",
     meaning: "In priority need but found intentionally homeless. Owed advice and accommodation for a reasonable period only.",
-    statute: "Housing Act 1996 s.190",
     table: "H-CLIC MD1",
     indicator: "homelessness-main-duty",
     geography: ENG,
@@ -241,7 +244,6 @@ const NODES: NodeDef[] = [
     key: "mainDutyNoPriority",
     unit: "decisions",
     meaning: "Homeless but not in priority need. Owed advice and assistance, not the main duty.",
-    statute: "Housing Act 1996 s.192",
     table: "H-CLIC MD1",
     indicator: "homelessness-main-duty",
     geography: ENG,
@@ -268,7 +270,6 @@ const NODES: NodeDef[] = [
     unit: "households on the date",
     meaning:
       "Households living in temporary accommodation arranged by the authority on the last day of the quarter. A stock — not added to quarterly flows.",
-    statute: "Housing Act 1996 s.188, s.193",
     table: "TA1",
     indicator: "temporary-accommodation-households",
     geography: ENG,
@@ -315,7 +316,7 @@ const NODES: NodeDef[] = [
       { id: "warrants", label: "Warrants", points: d.possessionLandlordWarrants },
       { id: "repossessions", label: "Bailiff repossessions", points: d.possessionLandlordRepossessions },
     ],
-    unit: "claims · England and Wales",
+    unit: "claims – England and Wales",
     meaning:
       "Possession claims by landlords. Claims, orders, warrants and bailiff repossessions are separate court events — not one cohort.",
     table: "MoJ mortgage and landlord possession statistics",
@@ -338,15 +339,15 @@ const NODES: NodeDef[] = [
 ];
 
 const KIND_TAG: Record<Kind, string> = {
-  process: "Process · not counted",
+  process: "Process – not counted",
   flow: "Flow",
   stock: "Stock",
   context: "Measured separately",
 };
 
 function stageLabel(n: NodeDef): string {
-  if (n.kind === "context") return `${n.label} · measured separately`;
-  if (n.kind === "stock") return `${n.label} · households on one day`;
+  if (n.kind === "context") return `${n.label} – measured separately`;
+  if (n.kind === "stock") return `${n.label} – households on one day`;
   return n.label;
 }
 
@@ -387,17 +388,38 @@ export function pathwayQuarterKeys(insecurity: Ins): number[] {
   return [...new Set(insecurity.assessmentsTotal.map((p) => qKey(p.t)))].sort((a, b) => a - b);
 }
 
+/** The quarter on screen: a place publishes its latest quarter only, so it sets the key. */
+function readKey(insecurity: Ins, state: PathwaysState, place: Place | null): number {
+  if (place) return qKey(toT(place.period));
+  const keys = pathwayQuarterKeys(insecurity);
+  const latest = keys[keys.length - 1] ?? 0;
+  return state.q != null && keys.includes(state.q) ? state.q : latest;
+}
+
+/** Publisher and series for a stage's source line (table codes belong here, not on screen). */
+function sourceOf(n: NodeDef): [string, string] | null {
+  const tbl = n.table;
+  if (!tbl) return null;
+  if (tbl.startsWith("H-CLIC")) return ["MHCLG", `statutory homelessness, ${tbl}`];
+  if (tbl === "TA1") return ["MHCLG", "temporary accommodation, TA1"];
+  if (tbl.startsWith("MoJ")) return ["Ministry of Justice", "mortgage and landlord possession statistics"];
+  if (tbl === "Census 2021") return ["ONS", "Census 2021"];
+  if (tbl === "Autumn snapshot") return ["MHCLG", "rough sleeping snapshot"];
+  return [tbl, ""];
+}
+
 /** Notes foot material for the active stage. */
 export function pathwayFoot(insecurity: Ins, state: PathwaysState): {
   definition: string;
   method: string[];
   source: string;
 } {
-  const keys = pathwayQuarterKeys(insecurity);
-  const latest = keys[keys.length - 1] ?? 0;
-  const key = state.q != null && keys.includes(state.q) ? state.q : latest;
   const active = NODES.find((n) => n.id === state.node) ?? NODES.find((n) => n.id === "assess")!;
   const place = insecurity.pathwayPlaces.find((p) => p.code === state.place) ?? null;
+  const key = readKey(insecurity, state, place);
+  // Context measures stay England-wide even when a place is chosen.
+  const own = valueOf(active, insecurity, key, active.kind === "context" ? null : place);
+  const [publisher, series] = sourceOf(active) ?? [null, null];
   const method = [
     active.kind === "stock"
       ? "Temporary accommodation is a stock on the last day of the quarter — not added to quarterly flows."
@@ -405,6 +427,7 @@ export function pathwayFoot(insecurity: Ins, state: PathwaysState): {
         ? "This measure sits alongside the pathway with its own unit and period."
         : "Each pathway count is its own table and cohort — not the same households moving along a line.",
     active.derived ? `Derived. ${active.derived}` : "",
+    "The squares put each counted step of the quarter at one scale so sizes can be compared. Main duty decisions show those owed the main duty solid; the rest of the decisions (all decisions minus owed) are hatched. Temporary accommodation is open: households on the last day, not a quarterly count.",
     place
       ? `${place.name}: detailed local authority tables for the latest quarter. Authorities that did not submit show a dash; England totals include estimates for them.`
       : "England from the H-CLIC time series. Scotland, Wales and Northern Ireland have different law and are not merged here.",
@@ -412,33 +435,59 @@ export function pathwayFoot(insecurity: Ins, state: PathwaysState): {
   return {
     definition: active.meaning,
     method,
-    source: [
-      active.table?.startsWith("H-CLIC")
-        ? "MHCLG statutory homelessness"
-        : active.table === "TA1"
-          ? "MHCLG temporary accommodation"
-          : active.table?.startsWith("MoJ")
-            ? "Ministry of Justice possession statistics"
-            : active.table === "Census 2021"
-              ? "ONS Census 2021"
-              : active.table === "Autumn snapshot"
-                ? "MHCLG rough sleeping snapshot"
-                : active.table,
-      active.geography,
-      flowLabel(key),
-    ]
-      .filter(Boolean)
-      .join(" · "),
+    source: formatSource(
+      publisher,
+      series,
+      place && active.kind !== "context" ? place.name : active.geography,
+      active.kind === "process" ? null : own.period,
+    ),
   };
 }
 
-export function Pathways({ insecurity, state }: Props) {
+export function Pathways({ insecurity, state, onStage }: Props) {
   const keys = useMemo(() => pathwayQuarterKeys(insecurity), [insecurity]);
-  const latest = keys[keys.length - 1] ?? 0;
-  const key = state.q != null && keys.includes(state.q) ? state.q : latest;
   const active = NODES.find((n) => n.id === state.node) ?? NODES.find((n) => n.id === "assess")!;
   const place = insecurity.pathwayPlaces.find((p) => p.code === state.place) ?? null;
+  const key = readKey(insecurity, state, place);
   const geoName = place ? place.name : ENG;
+
+  const squares = useMemo(() => {
+    const byId = (id: string) => NODES.find((n) => n.id === id)!;
+    const val = (id: string) => valueOf(byId(id), insecurity, key, place);
+    const blocks: SquareBlock[] = STEPS.map((id) => {
+      const n = byId(id);
+      const { v, period } = val(id);
+      const missing = v == null;
+      if (id === "main") {
+        const owed = val("main-owed").v;
+        const other = v != null && owed != null ? Math.max(0, v - owed) : null;
+        return {
+          id,
+          caption: `${n.label}s${missing || owed == null ? " – not published" : ""}`,
+          head: period,
+          parts: [
+            { id: "main-owed", label: "Owed main duty", v: owed ?? 0, print: "solid" as const },
+            { id: "main-other", label: "Other decisions", v: other ?? 0, print: "hatch" as const },
+          ],
+          readout: [
+            { id: "owed", label: "Owed main duty", value: owed == null ? "Not published" : fmt.count(owed), pattern: "solid" as const },
+            { id: "other", label: "Other decisions", value: other == null ? "Not published" : fmt.count(other), pattern: "hatch" as const },
+            { id: "all", label: "All decisions", value: missing ? "Not published" : fmt.count(v) },
+          ],
+        };
+      }
+      const print = n.kind === "stock" ? ("paper" as const) : ("solid" as const);
+      return {
+        id,
+        caption: `${n.kind === "stock" ? `${n.label} – on the last day` : n.label}${missing ? " – not published" : ""}`,
+        head: period,
+        parts: [{ id, label: n.label, v: v ?? 0, print }],
+        readout: [{ id, label: n.unit.charAt(0).toUpperCase() + n.unit.slice(1), value: missing ? "Not published" : fmt.count(v), pattern: print }],
+      };
+    });
+    const max = Math.max(1, ...blocks.map((b) => b.parts.reduce((a, p) => a + p.v, 0)));
+    return { blocks, per: squareSize(max) };
+  }, [insecurity, key, place]);
 
   if (keys.length === 0) {
     return (
@@ -448,12 +497,6 @@ export function Pathways({ insecurity, state }: Props) {
     );
   }
 
-  const activeVal = valueOf(active, insecurity, key, place);
-  const activeGeo = place && active.kind !== "context" ? geoName : active.geography;
-  const england =
-    place && active.kind !== "context" && active.kind !== "process"
-      ? valueOf(active, insecurity, place ? qKey(toT(place.period)) : key)
-      : null;
   const history: ChartSeries[] = active.history
     ? active.history(insecurity)
     : active.series
@@ -467,7 +510,7 @@ export function Pathways({ insecurity, state }: Props) {
       <div className={gen.stack}>
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>
-            Pathway stages · {place ? place.name : ENG} · {flowLabel(key)}
+            Pathway stages – {place ? place.name : ENG} – {flowLabel(key)}
           </h3>
           <PathwaysTable insecurity={insecurity} keyQ={key} place={place} active={active.id} />
         </section>
@@ -475,40 +518,33 @@ export function Pathways({ insecurity, state }: Props) {
     );
   }
 
-  const figureTitle = [
-    active.label,
-    KIND_TAG[active.kind],
-    active.kind !== "process" ? activeVal.period : null,
-    activeGeo,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <div className={gen.stack}>
-      <section className={gen.panel} aria-label={active.label}>
-        <h3 className={t.stageTitle}>{figureTitle}</h3>
-        {active.kind !== "process" && (
-          <p className={s.big}>
-            <span className="bo-fig">{activeVal.v == null ? "—" : fmt.count(activeVal.v)}</span>
-            <span>{activeVal.v == null ? "Not published for this period" : active.unit}</span>
-          </p>
-        )}
-        {england && (
-          <p className={s.metaLine}>
-            England same quarter: {england.v == null ? "not published" : `${fmt.count(england.v)} ${active.unit}`}
-          </p>
-        )}
-        {place && active.kind === "context" && (
-          <p className={s.metaLine}>England figure only — not published for {place.name}.</p>
-        )}
+      <section className={gen.panel}>
+        <h3 className={t.stageTitle}>
+          Each step counted – {geoName} – {flowLabel(key)}
+        </h3>
+        <BlockSquares
+          blocks={squares.blocks}
+          per={squares.per}
+          unit={`${fmt.count(squares.per)} households or decisions`}
+          head={flowLabel(key)}
+          selected={blockOf(active.id)}
+          onSelect={onStage}
+          keyItems={[
+            { print: "solid", label: "Counted in the quarter" },
+            { print: "hatch", label: "Other main duty decisions" },
+            { print: "paper", label: "Households on the last day" },
+          ]}
+          label={`Statutory homelessness steps in ${geoName}, ${flowLabel(key)}, one square per ${fmt.count(squares.per)}. Each step is its own count, not the same households.`}
+        />
       </section>
 
       {hasHistory ? (
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>
-            Over time · {active.geography}
-            {place && active.kind !== "context" ? " · chart stays England" : ""}
+            Over time – {stageLabel(active)} – {active.geography}
           </h3>
           <TimeChart
             series={history}
@@ -548,7 +584,7 @@ function PathwaysTable({
     <div className={t.tableWrap}>
       <table className={t.table}>
         <caption>
-          Statutory homelessness pathway · {place ? place.name : ENG} · rows are not additive
+          Statutory homelessness pathway – {place ? place.name : ENG} – rows are not additive
         </caption>
         <thead>
           <tr>
@@ -557,7 +593,6 @@ function PathwaysTable({
             <th scope="col">Period</th>
             <th scope="col">Count</th>
             <th scope="col">Unit</th>
-            <th scope="col">Table</th>
           </tr>
         </thead>
         <tbody>
@@ -573,7 +608,6 @@ function PathwaysTable({
                   {n.unit || "—"}
                   {place && n.kind === "context" ? " (England)" : n.geography !== ENG ? ` (${n.geography})` : ""}
                 </td>
-                <td>{n.table || "—"}</td>
               </tr>
             );
           })}

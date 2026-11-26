@@ -1,7 +1,7 @@
 # Handover — Economy Domain 05 re-pin (2026-11-11)
 
-**Owner:** Economy · **Scope:** `src/economy/`, `data/economy/` only (no frontend)
-**Notion:** [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)
+**Owner:** Economy – **Scope:** `src/economy/`, `data/economy/` only (no frontend)
+**Notion:** [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)
 **Prior handover:** [handover-economy-05-growth.md](handover-economy-05-growth.md)
 
 > **Status: Validation-ready, not Ready.** Economy does not set registry Ready.

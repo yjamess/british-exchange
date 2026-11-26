@@ -1,7 +1,7 @@
 # Gas trade by partner
 
 **`indicator_id`:** `gas-trade-by-partner`  
-**Owner:** Energy (DESNZ) · Gate 3 Imports Lifelines  
+**Owner:** Energy (DESNZ) – Gate 3 Imports Lifelines  
 **Status:** **Ready** (Validation 2026-11-07 — `data/qa/qa_report_gas_trade_by_partner_2026-11-07.md`)  
 **Note on naming:** Mission example said `gas-trade-facilities`; this package ingests **DUKES 4.5a trade flows** (partner countries). Sheet **4.5b** facility capacity is a static register and is **not** ingested (open question).
 

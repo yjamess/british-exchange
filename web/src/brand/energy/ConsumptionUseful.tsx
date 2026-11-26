@@ -9,7 +9,15 @@
  */
 
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
-import { EmptyStage, TextButton, explorerClasses as t } from "../template";
+import {
+  CompareRowsSurface,
+  EmptyStage,
+  RankSurface,
+  SeriesSurface,
+  TextButton,
+  explorerClasses as t,
+  type SurfaceRead,
+} from "../template";
 import { SplitFlow } from "./SplitFlow";
 import {
   bounds,
@@ -39,14 +47,14 @@ const fmtK = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: 0
 /** Sentence case for published labels ("Water Heating" → "Water heating"); keeps acronyms (HGVs). */
 function sentence(label: string): string {
   return label
-    .split(" · ")
+    .split(" – ")
     .map((part) =>
       part
         .split(" ")
         .map((w, i) => (i === 0 || /^[A-Z0-9]{2,}s?$/.test(w) ? w : w.toLowerCase()))
         .join(" "),
     )
-    .join(" · ");
+    .join(" – ");
 }
 
 export function ConsumptionUseful({
@@ -59,6 +67,7 @@ export function ConsumptionUseful({
   overrides,
   onOverride,
   onRestore,
+  read = "chart",
 }: {
   pack: UsefulPack | null;
   ambientByYear: Map<number, number>;
@@ -66,6 +75,7 @@ export function ConsumptionUseful({
   endUse: string;
   year: number;
   assume: Assume;
+  read?: SurfaceRead;
   overrides: Overrides;
   onOverride: (id: string, value: number | null) => void;
   onRestore: () => void;
@@ -84,7 +94,7 @@ export function ConsumptionUseful({
   const items = flowItems(pack, ambientByYear, sector, endUse, year, assume, o);
   const scope =
     endUse !== "all" && sector !== "all"
-      ? `${sectorLabel(sector)} · ${endUse}`
+      ? `${sectorLabel(sector)} – ${endUse}`
       : sectorLabel(sector);
 
   // One fixed scale per scope so moving the year compares heights honestly.
@@ -124,8 +134,8 @@ export function ConsumptionUseful({
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          {scenario ? "User scenario — not a DESNZ statistic · " : ""}
-          Energy used · useful and lost · {scope} · {year} · ktoe
+          {scenario ? "User scenario — not a DESNZ statistic – " : ""}
+          Energy used – useful and lost – {scope} – {year} – ktoe
         </h3>
         <SplitFlow
           key={`${sector}-${endUse}-${year}-${scenario}`}
@@ -139,10 +149,10 @@ export function ConsumptionUseful({
       {scenario && year === latest && items.some((i) => i.published) && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Share lost · published estimate and user scenario — not a DESNZ statistic · {scope}
+            Share lost – published estimate and user scenario — not a DESNZ statistic – {scope}
           </h3>
-          <ChangeRows
-            label={`Share of energy lost, published estimate and user scenario, ${scope}`}
+          <CompareRowsSurface
+            read={read}
             fromLabel="Published estimate"
             toLabel="User scenario — not a DESNZ statistic"
             rows={items
@@ -154,36 +164,53 @@ export function ConsumptionUseful({
                 to: rejectedShare(i),
               }))}
             format={fmtPct}
-          />
+          >
+            <ChangeRows
+              label={`Share of energy lost, published estimate and user scenario, ${scope}`}
+              fromLabel="Published estimate"
+              toLabel="User scenario — not a DESNZ statistic"
+              rows={items
+                .filter((i) => i.published)
+                .map((i) => ({
+                  id: i.id,
+                  label: i.label,
+                  from: rejectedShare(i.published!),
+                  to: rejectedShare(i),
+                }))}
+              format={fmtPct}
+            />
+          </CompareRowsSurface>
         </section>
       )}
 
       {!scenario && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Useful and lost over time · {sectorLabel(sector)} · {w2[0]?.year}–{latest} · Mtoe
+            Useful and lost over time – {sectorLabel(sector)} – {w2[0]?.year}–{latest} – Mtoe
           </h3>
-          <TimeChart
-            key={`useful-time-${sector}`}
-            label={`Useful and lost energy, ${sectorLabel(sector)}`}
-            series={overTime}
-            cadence="annual"
-            zero
-            marks
-            showTable={false}
-            format={fmtMtoe}
-            rules={[{ id: "year", t: year, label: String(year), active: true }]}
-          />
+          <SeriesSurface read={read} series={overTime} cadence="annual" format={fmtMtoe}>
+            <TimeChart
+              key={`useful-time-${sector}`}
+              label={`Useful and lost energy, ${sectorLabel(sector)}`}
+              series={overTime}
+              cadence="annual"
+              zero
+              marks
+              showTable={false}
+              format={fmtMtoe}
+              rules={[{ id: "year", t: year, label: String(year), active: true }]}
+            />
+          </SeriesSurface>
         </section>
       )}
 
       {!scenario && year === latest && cf.length > 0 && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Share lost under earlier and current assumptions · {latest}
+            Share lost under earlier and current assumptions – {latest}
           </h3>
-          <ChangeRows
-            label={`Share of energy lost under 2017 and ${latest} efficiency assumptions`}
+          <CompareRowsSurface
+            read={read}
             fromLabel="2017 assumptions"
             toLabel={`${latest} assumptions`}
             rows={cf.map((r) => ({
@@ -196,17 +223,33 @@ export function ConsumptionUseful({
               to: rejectedShare({ useful: r.useful_now, rejected: r.rejected_now }),
             }))}
             format={fmtPct}
-          />
+          >
+            <ChangeRows
+              label={`Share of energy lost under 2017 and ${latest} efficiency assumptions`}
+              fromLabel="2017 assumptions"
+              toLabel={`${latest} assumptions`}
+              rows={cf.map((r) => ({
+                id: r.sector,
+                label: sectorLabel(r.sector as UsefulScope),
+                from: rejectedShare({
+                  useful: r.useful_2017_efficiency,
+                  rejected: r.rejected_2017_efficiency,
+                }),
+                to: rejectedShare({ useful: r.useful_now, rejected: r.rejected_now }),
+              }))}
+              format={fmtPct}
+            />
+          </CompareRowsSurface>
         </section>
       )}
 
       {elsewhere.length > 1 && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {sentence(endUse)} across sectors · share lost · {latest}
+            {sentence(endUse)} across sectors – share lost – {latest}
           </h3>
-          <RankBars
-            label={`Share of energy lost in ${endUse}, by sector, ${latest}`}
+          <RankSurface
+            read={read}
             rows={USEFUL_SECTORS.flatMap((sec) => {
               const r = elsewhere.find((e) => e.sector === sec.id);
               return r
@@ -218,27 +261,54 @@ export function ConsumptionUseful({
                         useful: r.useful_ktoe,
                         rejected: r.rejected_ktoe,
                       }),
-                      active: sec.id === sector,
                     },
                   ]
                 : [];
             })}
             format={fmtPct}
-          />
+          >
+            <RankBars
+              label={`Share of energy lost in ${endUse}, by sector, ${latest}`}
+              rows={USEFUL_SECTORS.flatMap((sec) => {
+                const r = elsewhere.find((e) => e.sector === sec.id);
+                return r
+                  ? [
+                      {
+                        id: sec.id,
+                        label: sec.label,
+                        v: rejectedShare({
+                          useful: r.useful_ktoe,
+                          rejected: r.rejected_ktoe,
+                        }),
+                        active: sec.id === sector,
+                      },
+                    ]
+                  : [];
+              })}
+              format={fmtPct}
+            />
+          </RankSurface>
         </section>
       )}
 
       {sens.length > 0 && (
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Which assumptions matter most · fall in share lost if one efficiency were 10% better · {scope} · our calculation, not a DESNZ figure
+            Which assumptions matter most – fall in share lost if one efficiency were 10% better – {scope} – our calculation, not a DESNZ figure
           </h3>
-          <RankBars
-            key={`sens-${sector}-${endUse}-${scenario}`}
-            label={`Fall in share of energy lost if one efficiency is 10% better, ${scope}`}
+          <RankSurface
+            read={read}
             rows={sens.map((r) => ({ id: r.id, label: sentence(r.label), v: Math.abs(r.delta) }))}
             format={(v) => `${v.toFixed(1)} percentage points`}
-          />
+            valueHeader="Fall (percentage points)"
+          >
+            <RankBars
+              key={`sens-${sector}-${endUse}-${scenario}`}
+              label={`Fall in share of energy lost if one efficiency is 10% better, ${scope}`}
+              rows={sens.map((r) => ({ id: r.id, label: sentence(r.label), v: Math.abs(r.delta) }))}
+              format={(v) => `${v.toFixed(1)} percentage points`}
+            />
+          </RankSurface>
         </section>
       )}
 
@@ -246,7 +316,7 @@ export function ConsumptionUseful({
         <section className={s.panel}>
           <details open={scenario || undefined} style={{ minWidth: 0, maxWidth: "100%" }}>
             <summary className="bo-disclosure">
-              {scenario ? "Your efficiencies" : "Efficiency assumptions as a table"} · {scope} · {latest} · ktoe
+              {scenario ? "Your efficiencies" : "Efficiency assumptions as a table"} – {scope} – {latest} – ktoe
             </summary>
             <div className={t.tableWrap}>
               <table className={t.table}>
@@ -277,14 +347,14 @@ export function ConsumptionUseful({
                           <td className={t.wrap}>
                             {[sector === "all" ? sectorLabel(row.sector as UsefulScope) : null, endUse === "all" ? sentence(row.end_use) : null]
                               .filter(Boolean)
-                              .join(" · ")}
+                              .join(" – ")}
                           </td>
                         )}
                         <td className={t.wrap}>
                           {row.heading && row.heading !== row.end_use
-                            ? `${row.heading} · ${row.fuel_or_tech}`
+                            ? `${row.heading} – ${row.fuel_or_tech}`
                             : row.fuel && row.fuel !== row.fuel_or_tech
-                              ? `${row.fuel} · ${row.fuel_or_tech}`
+                              ? `${row.fuel} – ${row.fuel_or_tech}`
                               : row.fuel_or_tech}
                         </td>
                         <td className={f.num}>{fmtK(row.consumption_ktoe ?? 0)}</td>

@@ -8,7 +8,7 @@
 | sha256 | `ff374cf96c5fa18a60f4540318b03a24fc06e9b0cd6af502c9dd205dcdc4967d` |
 | ONS release | 2026-10-20. Next release 17 November 2026 |
 | Rows | 5343 = 13 × 411. 5330 final + 13 provisional |
-| Age / sex / SA | 16–64 · persons · SA · denominator = population 16–64 |
+| Age / sex / SA | 16–64 – persons – SA – denominator = population 16–64 |
 
 Spot check against the [October 2026 regional bulletin](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/october2026) Table 1, inactivity rate aged 16 to 64, June to August 2026.
 

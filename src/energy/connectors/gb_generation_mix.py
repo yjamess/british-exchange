@@ -170,8 +170,9 @@ class GbGenerationMixConnector(Connector):
                 "discharge and transmission solar may sit in OTHER until NESO splits them."
             ),
             open_questions=[
-                "Extend pin beyond 2024 or store daily grain for denser Year charts.",
-                "Optional carbon-intensity companion series from the same NESO resource.",
+                "Extend pin beyond 2024.",
+                "Half-hourly grain: Storage pack energy.gb-half-hourly "
+                "(data/energy/gb-half-hourly/) — do not duplicate pipelines.",
             ],
         )
 

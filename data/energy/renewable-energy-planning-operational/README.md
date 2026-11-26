@@ -1,7 +1,7 @@
 # Renewable energy planning — operational capacity (REPD)
 
 **Indicator:** `renewable-energy-planning-operational`  
-**Publisher:** DESNZ · Renewable Energy Planning Database (quarterly)  
+**Publisher:** DESNZ – Renewable Energy Planning Database (quarterly)  
 **Coverage:** Operational renewable (+ some storage) projects only — **not** a full UK power-station atlas.
 
 Sibling (same connector + pin, non-operational stages): `renewable-energy-planning-pipeline`.

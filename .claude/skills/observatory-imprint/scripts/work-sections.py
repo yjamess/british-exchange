@@ -7,33 +7,33 @@
 One plate per SIC 2007 section (A–T, the ONS JOBS02 industry groups), each the kit the work
 is done with, on the same floor, camera and light as the manufacturing set (manufacturing-types.py):
 
-  farming       a tractor                                   (A · farming, forestry and fishing)
-  mining        a pithead headframe with its winding wheel  (B · mining and quarrying)
-  factory       a north-light factory with three roof bays  (C · manufacturing)
-  power         a lattice pylon with three crossarms        (D · electricity and gas)
-  water         a water tower beside a wheelie bin          (E · water and waste)
-  construction  a tower crane on its base block             (F · construction)
-  retail        a shop shelving unit stocked with goods     (G · retail and wholesale)
-  transport     an articulated lorry                        (H · transport and storage)
-  hospitality   a laid table with a teapot and two cups     (I · hotels and restaurants)
-  telecoms      a telecom mast with panels and a dish       (J · information and communication)
-  finance       a safe with a dial beside a strongbox       (K · finance and insurance)
-  property      a front door in a brick wall with a sale board (L · property)
-  science       a microscope                                (M · professional and scientific)
-  admin         a filing cabinet with one drawer open       (N · administrative and support)
-  civic         a stone portico with four columns           (O · public administration and defence)
-  education     a blackboard on an easel beside books       (P · education)
-  health        a hospital bed with a raised head           (Q · health and social work)
-  recreation    a football goal with a ball                 (R · arts and recreation)
-  services      a washing machine beside a laundry basket   (S · other services)
-  household     a bucket with a mop and a broom             (T · households as employers)
+  farming       a tractor                                   (A – farming, forestry and fishing)
+  mining        a pithead headframe with its winding wheel  (B – mining and quarrying)
+  factory       a north-light factory with three roof bays  (C – manufacturing)
+  power         a lattice pylon with three crossarms        (D – electricity and gas)
+  water         a water tower beside a wheelie bin          (E – water and waste)
+  construction  a tower crane on its base block             (F – construction)
+  retail        a shop shelving unit stocked with goods     (G – retail and wholesale)
+  transport     an articulated lorry                        (H – transport and storage)
+  hospitality   a laid table with a teapot and two cups     (I – hotels and restaurants)
+  telecoms      a telecom mast with panels and a dish       (J – information and communication)
+  finance       a safe with a dial beside a strongbox       (K – finance and insurance)
+  property      a front door in a brick wall with a sale board (L – property)
+  science       a microscope                                (M – professional and scientific)
+  admin         a filing cabinet with one drawer open       (N – administrative and support)
+  civic         a stone portico with four columns           (O – public administration and defence)
+  education     a blackboard on an easel beside books       (P – education)
+  health        a hospital bed with a raised head           (Q – health and social work)
+  recreation    a football goal with a ball                 (R – arts and recreation)
+  services      a washing machine beside a laundry basket   (S – other services)
+  household     a bucket with a mop and a broom             (T – households as employers)
 
 Illustrative specimens only — plate area is NOT jobs or share. Numbers live in the UI.
 No people, no logos, no crowns, no real brands.
 
 Motion loops (seamless, frame 0 = the still) for the kit that moves:
-  mining cage winds up and down · crane slews and lifts · safe handle turns · drawer slides ·
-  bed head rises · washing tumbles · chimney smoke · tractor and lorry exhaust · teapot steam.
+  mining cage winds up and down – crane slews and lifts – safe handle turns – drawer slides ·
+  bed head rises – washing tumbles – chimney smoke – tractor and lorry exhaust – teapot steam.
 The rest stay still plates.
 
 Usage:

@@ -1,0 +1,37 @@
+indicator_id: population-by-uk-nation
+title: Population by UK nation
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatestimeseriesdataset
+series_id: ENPOP/WAPOP/SCPOP/NIPOP/UKPOP mid-year estimates
+geography: UK nations + UK total
+frequency: annual
+unit: persons (mid-year estimate)
+definition: Official mid-year usually resident population estimates for the UK and
+  constituent countries (30 June reference).
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.population_by_uk_nation
+curated_path: curated/observations.csv
+update_cadence: annual (ONS / NRS / NISRA mid-year estimates)
+raw_evidence:
+- path: raw/2026-11-18/pop.csv
+  retrieved_at: '2026-11-18T20:11:21.662862+00:00'
+  checksum_sha256: 741388ee347534b37096120a46a76cb02fbb2c15008b21c466873f8ae2c01d4b
+  content_type: text/csv;charset=utf-8
+  official_release_date: '2026-10-01'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatestimeseriesdataset/current/pop.csv
+transformations: Parse ONS pop.csv; keep nation CDIDs + UKPOP; period fixed to mid-year
+  date; G1 notes dims (boundary_version=CTRY).
+revision_notes: Re-pinned pop.csv under data/people/; release 2026-10-01.
+caveats: Scotland rebases may lag UK compilation in some vintages — see ONS notices.
+  Compiled from ONS / NRS / NISRA; nation methods differ. GBPOP and EWPOP exist in
+  the same file but are not emitted here (UK ≠ GB ≠ England and Wales). Transferred
+  from Regions to People 01 on 2026-11-18.
+status_note: ''
+related_indicator_ids:
+- uk-population-estimate
+open_questions: []
+notion_registry_url: https://app.notion.com/40d654717685818d9252d9c2b2b9d7b4
+schema_version: '1.0'

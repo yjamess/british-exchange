@@ -99,7 +99,7 @@ class AsheRegionIndustryEarningsConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=SOURCE_LANDING_URL,
-            series_id="ASHE Table 5 · work region × SIC 2007 section · weekly pay gross · median",
+            series_id="ASHE Table 5 – work region × SIC 2007 section – weekly pay gross – median",
             geography="English regions + Wales + Scotland (workplace); UK industry via Table 4",
             frequency="annual",
             unit="£ per week gross (median)",

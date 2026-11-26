@@ -535,7 +535,7 @@ def main() -> int:
 
     lines: list[str] = []
     lines.append(
-        "# QA report — Economy 06 Scotland income-tax bands 2017–22 · 2026-11-15"
+        "# QA report — Economy 06 Scotland income-tax bands 2017–22 – 2026-11-15"
     )
     lines.append("")
     lines.append("## Scope")

@@ -69,7 +69,7 @@ export function AsciiField({
   source,
   sourceOptions,
   ramp = "density",
-  phrase = "BRITAIN EXCHANGE · ",
+  phrase = "BRITAIN EXCHANGE – ",
   fg,
   accent,
   bg,

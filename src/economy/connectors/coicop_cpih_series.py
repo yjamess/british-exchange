@@ -47,7 +47,7 @@ def _spec(div: str, series_id: str, indicator_id: str, label: str) -> OnsSeriesS
     )
     return OnsSeriesSpec(
         indicator_id=indicator_id,
-        title=f"CPIH inflation · {label}",
+        title=f"CPIH inflation – {label}",
         series_id=series_id,
         dataset_id="MM23",
         landing_url=(

@@ -69,7 +69,7 @@ export default function UiMotionLab() {
   return (
     <BrandRoot>
       <main className={`bo-wrap ${s.page}`}>
-        <p className="bo-label">Lab · UI motion</p>
+        <p className="bo-label">Lab – UI motion</p>
         <h1 className="bo-d2">Flicker figures and instrument menus</h1>
         <p className={s.lede}>
           Airport-board scramble for digits; the listbox hover is the solid ink block.
@@ -132,8 +132,8 @@ export default function UiMotionLab() {
           </div>
           <div className={s.live}>
             <p className="bo-label">
-              {MEASURES.find((m) => m.id === measure)?.label} ·{" "}
-              {PLACES.find((p) => p.id === place)?.label} ·{" "}
+              {MEASURES.find((m) => m.id === measure)?.label} –{" "}
+              {PLACES.find((p) => p.id === place)?.label} –{" "}
               {PERIODS.find((p) => p.id === period)?.label}
             </p>
             <FlickerFigure

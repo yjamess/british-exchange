@@ -10,7 +10,7 @@ export function CrownMark() {
 ':::::'
  ||||| 
  ''''' `}</pre>
-      <span className={styles.label}>Crown mark · reserved</span>
+      <span className={styles.label}>Crown mark – reserved</span>
     </div>
   );
 }

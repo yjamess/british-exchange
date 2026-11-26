@@ -17,10 +17,12 @@ import s from "./instrument.module.css";
  *   an empty 128px strip is what makes charts look shorter than the frame.
  * - clean observed lines with no decorative area; only supplied statistical range bands are drawn
  * - bars solid ink; provisional bars and stack layers use pen hatching or the muted chart tones
- * - dotted = provisional · dashed = gap between observations (not observed; default)
+ * - dotted = provisional – dashed = gap between observations (not observed; default)
  * - on a line, the latest point of the first series is an open ink ring. Bars do not get the ring:
  *   the last column is already that period. No Signal red in charts.
- * - pointer + keyboard inspection (←/→, Home/End, Esc) and an exact-value table
+ * - pointer + keyboard inspection (←/→, Home/End, Esc)
+ * - Exact values live on the explorer **Data** view (or a Chart | Table view tab / MenuControl),
+ *   never as Chart | Table tabs on this instrument. `showTable` defaults off; leave it off.
  * - motion (default on, `motion={false}` to opt out; see ./motion.ts): lines are printed by a carriage
  *   and columns set one after another on first view; axes travel when the domain changes.
  *   Inspection snaps to the observation (no glide); readout values change at once. Reduced motion: final state.
@@ -43,7 +45,8 @@ export function assignSeriesSlots(previous: Map<string, number>, ids: string[], 
 }
 /** Stack layers — distinct solids so SeriesLegend swatches match the plot (hatch is for provisional bars only). */
 const LAYERS = SERIES_TONES;
-/** Square marks at observations only when they can be told apart; dense series stay a clean line. */
+/** Open rings at observations only when they can be told apart; dense series stay a clean line.
+ * Chart rings (docs/visual-identity.md › Charts › Rings) — map places use squares; charts use rings. */
 const MAX_MARKS = 60;
 /** Above this, end-of-line leaders become spaghetti — use a compact legend instead. */
 const MAX_END_LEADERS = 5;
@@ -158,13 +161,16 @@ export function TimeChart({
   periodLabel,
   rules,
   motion = true,
-  showTable = true,
+  showTable = false,
   leaders,
   seriesTones,
 }: {
   /** Optional comparison palette (design-lab studies); defaults retain the live identity. */
   seriesTones?: readonly string[];
-  /** Disable only when the enclosing explorer provides a dedicated accessible Data view. */
+  /**
+   * @deprecated Do not turn on. Exact values belong on the explorer Data view (or a Chart |
+   * Table control outside the plot). Default is false — site-wide, all sectors.
+   */
   showTable?: boolean;
   series: ChartSeries[];
   /** Draw-on, retime and guide glide (default on). */
@@ -223,17 +229,19 @@ export function TimeChart({
     ? "var(--bo-chart-reference)" : tones[(slots.current.get(id) ?? 0) % tones.length];
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(760);
-  const [tableOpen, setTableOpen] = useState(false);
+  const [mode, setMode] = useState<"chart" | "table">("chart");
   const [cursor, setCursor] = useState<number | null>(null);
   const uid = useId().replace(/:/g, "");
+  const showChart = !showTable || mode === "chart";
 
   useEffect(() => {
+    if (!showChart) return;
     const el = wrap.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setWidth(Math.max(280, Math.round(e.contentRect.width))));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [showChart]);
 
   // Stacks always plot 0–1 shares; label the axis as percent unless the caller overrides.
   const axisFmt =
@@ -247,7 +255,11 @@ export function TimeChart({
   const useLeaders = leaders === true;
   const showEndLeaders = useLeaders && kind === "line" && !narrow;
   const showSideLatest = false;
-  const showLegend = kind === "line" || kind === "stack" ? !showEndLeaders && series.length >= 1 : multi;
+  // A lone line still needs a legend when a range band is drawn — otherwise the dots have no key.
+  const showLegend =
+    kind === "line" || kind === "stack"
+      ? !showEndLeaders && (series.length >= 1 || Boolean(band))
+      : multi;
   const M = chartMargins(
     width,
     kind,
@@ -369,8 +381,75 @@ export function TimeChart({
 
   const isLine = kind === "line";
 
+  const exactTable = (
+    <div className={t.tableWrap} style={{ minHeight: height }}>
+      <table className={t.table}>
+        <caption>{label}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Period</th>
+            {series.map((sr) => (
+              <th scope="col" key={sr.id}>
+                {/* Caption already names a lone series — don't repeat it in the header. */}
+                {series.length === 1 ? "Value" : sr.label}
+              </th>
+            ))}
+            {band && <th scope="col">{band.loLabel}</th>}
+            {band && <th scope="col">{band.hiLabel}</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {times.map((tm) => {
+            const lo = band?.lo.find((p) => p.t === tm);
+            const hi = band?.hi.find((p) => p.t === tm);
+            return (
+              <tr key={tm}>
+                <th scope="row">{period(tm)}</th>
+                {series.map((sr, i) => {
+                  const p = lookup[i]!.get(tm);
+                  return (
+                    <td key={sr.id}>
+                      {p
+                        ? `${format(p.v)}${p.provisional ? " – provisional" : ""}`
+                        : "Not available"}
+                    </td>
+                  );
+                })}
+                {band && <td>{lo ? format(lo.v) : "Not available"}</td>}
+                {band && <td>{hi ? format(hi.v) : "Not available"}</td>}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <figure className={s.figure}>
+      {showTable && (
+        <div className={s.mode} role="tablist" aria-label={`${label} display`}>
+          {(
+            [
+              ["chart", "Chart"],
+              ["table", "Table"],
+            ] as const
+          ).map(([id, name]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={mode === id}
+              className={s.modeTab}
+              onClick={() => setMode(id)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {showChart ? (
+        <>
       <div
         ref={wrap}
         className={s.plot}
@@ -562,7 +641,7 @@ export function TimeChart({
                 const mid = top + 7;
                 return (
                   <g key={`end-${key}`} className={s.latest}>
-                    <title>{`${name} · ${format(last.v)} · ${period(last.t)}`}</title>
+                    <title>{`${name} – ${format(last.v)} – ${period(last.t)}`}</title>
                     <path
                       d={`M${x(last.t) + 7} ${py}L${lx - 6} ${multi || i === -1 ? mid : top + 22}`}
                       className={s.leader}
@@ -585,7 +664,7 @@ export function TimeChart({
                         </text>
                         <text y={43} className={s.tick}>
                           {period(last.t)}
-                          {last.provisional ? " · provisional" : ""}
+                          {last.provisional ? " – provisional" : ""}
                         </text>
                       </g>
                     )}
@@ -603,7 +682,7 @@ export function TimeChart({
               </text>
               <text y={43} className={s.tick}>
                 {period(latest.t)}
-                {latest.provisional ? " · provisional" : ""}
+                {latest.provisional ? " – provisional" : ""}
               </text>
             </g>
           )}
@@ -622,7 +701,7 @@ export function TimeChart({
           )}
         </svg>
 
-        {tc !== undefined && readoutRows.length > 0 && (
+        {tc !== undefined && (readoutRows.length > 0 || band) && (
           <ReadoutCard
             head={period(tc)}
             style={{ left: Math.max(0, Math.min(x(tc) + 12, width - 340)) }}
@@ -630,14 +709,36 @@ export function TimeChart({
               ...readoutRows.map((r) => ({
                 id: r.id,
                 label: r.label,
+                // Keep the line swatch when a range band is present — England stays electric blue
+                // beside the lavender stipple edges.
                 tone:
-                  series.length > 1
+                  series.length > 1 || band
                     ? kind === "stack"
                       ? layers[r.i % layers.length]
                       : toneFor(r.id)
                     : undefined,
-                value: `${!r.p ? "Not available" : kind === "stack" ? `${format(r.p.v)} · ${((r.p.v / (stackTotals[idx!] || 1)) * 100).toFixed(1)}%` : format(r.p.v)}${!inspect && r.p?.provisional ? " · provisional" : ""}`,
+                value: `${!r.p ? "Not available" : kind === "stack" ? `${format(r.p.v)} – ${((r.p.v / (stackTotals[idx!] || 1)) * 100).toFixed(1)}%` : format(r.p.v)}${!inspect && r.p?.provisional ? " – provisional" : ""}`,
               })),
+              ...(band
+                ? (() => {
+                    const lo = band.lo.find((p) => p.t === tc);
+                    const hi = band.hi.find((p) => p.t === tc);
+                    return [
+                      {
+                        id: "band-lo",
+                        label: band.loLabel,
+                        pattern: "stipple" as const,
+                        value: lo ? format(lo.v) : "Not available",
+                      },
+                      {
+                        id: "band-hi",
+                        label: band.hiLabel,
+                        pattern: "stipple" as const,
+                        value: hi ? format(hi.v) : "Not available",
+                      },
+                    ];
+                  })()
+                : []),
               ...(inspect?.(tc) ?? []).map((row, i) => ({ ...row, id: `inspect-${i}` })),
             ]}
           />
@@ -646,69 +747,41 @@ export function TimeChart({
 
       {showLegend && (
         <SeriesLegend
-          dense={manySeries || series.length > 4}
-          items={(kind === "stack" ? [...series].map((sr, i) => ({ sr, i })).reverse() : series.map((sr, i) => ({ sr, i }))).map(
-            ({ sr, i }) => {
-              const last = sr.points.at(-1);
-              const tone = kind === "stack" ? layers[i % layers.length]! : toneFor(sr.id);
-              return {
-                id: sr.id,
-                label: sr.label,
-                tone,
-                value: last ? format(last.v) : undefined,
-              };
-            },
-          )}
+          dense={manySeries || series.length > 4 || Boolean(band)}
+          items={[
+            ...(kind === "stack" ? [...series].map((sr, i) => ({ sr, i })).reverse() : series.map((sr, i) => ({ sr, i }))).map(
+              ({ sr, i }) => {
+                const last = sr.points.at(-1);
+                const tone = kind === "stack" ? layers[i % layers.length]! : toneFor(sr.id);
+                return {
+                  id: sr.id,
+                  label: sr.label,
+                  tone,
+                  value: last ? format(last.v) : undefined,
+                };
+              },
+            ),
+            ...(band
+              ? [
+                  {
+                    id: "band",
+                    label: "Spread of local authorities",
+                    tone: "var(--bo-chart-band, var(--bo-lavender))",
+                    mark: "band" as const,
+                    value: (() => {
+                      const lo = band.lo.at(-1);
+                      const hi = band.hi.at(-1);
+                      return lo && hi ? `${format(lo.v)}–${format(hi.v)}` : undefined;
+                    })(),
+                  },
+                ]
+              : []),
+          ]}
         />
       )}
-
-      {showTable && (
-        <details className={s.exact} onToggle={(event) => setTableOpen(event.currentTarget.open)}>
-          <summary className="bo-disclosure">Exact values · selected series and period</summary>
-          {tableOpen && (
-            <div className={t.tableWrap}>
-              <table className={t.table}>
-                <caption>{label}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Period</th>
-                    {series.map((sr) => (
-                      <th scope="col" key={sr.id}>
-                        {/* Caption already names a lone series — don't repeat it in the header. */}
-                        {series.length === 1 ? "Value" : sr.label}
-                      </th>
-                    ))}
-                    {band && <th scope="col">{band.loLabel}</th>}
-                    {band && <th scope="col">{band.hiLabel}</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {times.map((tm) => {
-                    const lo = band?.lo.find((p) => p.t === tm);
-                    const hi = band?.hi.find((p) => p.t === tm);
-                    return (
-                      <tr key={tm}>
-                        <th scope="row">{period(tm)}</th>
-                        {series.map((sr, i) => {
-                          const p = lookup[i]!.get(tm);
-                          return (
-                            <td key={sr.id}>
-                              {p
-                                ? `${format(p.v)}${p.provisional ? " · provisional" : ""}`
-                                : "Not available"}
-                            </td>
-                          );
-                        })}
-                        {band && <td>{lo ? format(lo.v) : "Not available"}</td>}
-                        {band && <td>{hi ? format(hi.v) : "Not available"}</td>}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </details>
+        </>
+      ) : (
+        exactTable
       )}
     </figure>
   );
@@ -784,7 +857,7 @@ export function RankBars({
       })}
       {reference && (
         <figcaption className="bo-label">
-          Dashed line · {reference.label} {format(reference.v)}
+          Dashed line – {reference.label} {format(reference.v)}
         </figcaption>
       )}
     </figure>

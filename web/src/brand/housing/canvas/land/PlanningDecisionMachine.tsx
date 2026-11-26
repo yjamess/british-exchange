@@ -82,8 +82,8 @@ export function planningFoot(
     ],
     source:
       period != null
-        ? `MHCLG · Live Table P120 · England district planning authorities · ${period}`
-        : "MHCLG · Live Table P120 · England district planning authorities",
+        ? `MHCLG – Live Table P120 – England district planning authorities – ${period}`
+        : "MHCLG – Live Table P120 – England district planning authorities",
     dataHref: "/data#planning-decisions-granted",
   };
 }
@@ -128,7 +128,7 @@ export function PlanningDecisionMachine({ planning, quarterIndex, focus, onFocus
     <div className={gen.stack}>
       <section className={gen.panel}>
         <h3 className={xc.stageTitle}>
-          Applications in the quarter · England · {period}
+          Applications in the quarter – England – {period}
         </h3>
         <div className={s.machine}>
           <div className={s.flow}>
@@ -157,14 +157,14 @@ export function PlanningDecisionMachine({ planning, quarterIndex, focus, onFocus
           </div>
           {grantRate != null && (
             <p className={s.metaLine}>
-              Share of decisions granted · <span className="bo-fig">{grantRate.toFixed(0)}%</span>
+              Share of decisions granted – <span className="bo-fig">{grantRate.toFixed(0)}%</span>
             </p>
           )}
         </div>
       </section>
 
       <section className={gen.panel}>
-        <h3 className={xc.stageTitle}>Received, decided and granted · quarterly</h3>
+        <h3 className={xc.stageTitle}>Received, decided and granted – quarterly</h3>
         <TimeChart
           series={chartSeries}
           cadence="quarterly"

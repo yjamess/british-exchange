@@ -64,33 +64,11 @@
   cursor: ew-resize;
   touch-action: pan-y;
 }
-/* Reading legend: every fuel, in stack order, with its value for the selected year. */
-.legend {
-  list-style: none;
-  margin: 0 0 var(--bo-s3);
-  padding: 0 0 var(--bo-s3);
-  border-bottom: var(--bo-hair);
+/* MixLines: plot then SeriesLegend (same stack gap as TimeChart .figure). */
+.mixFigure {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.5rem 1.25rem;
-}
-.legend li {
-  display: grid;
-  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem;
-  font: 400 0.8125rem/1.2 var(--bo-f-body);
-  color: var(--bo-union);
-}
-.legendName {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.legendValue {
-  font: 500 0.75rem var(--bo-f-data);
-  font-variant-numeric: tabular-nums;
-  color: var(--bo-ink);
+  gap: var(--bo-s3);
+  min-width: 0;
 }
 /* Thin bands that cannot hold in-plot type — named under the fixed frame, not on the axis. */
 .streamKey {
@@ -500,11 +478,6 @@ button.row:hover,
   stroke: var(--bo-ink);
   stroke-width: 1.25;
   stroke-dasharray: 5 4;
-}
-.lineSwatch {
-  width: 0.75rem;
-  height: 0;
-  border-top-width: 2.5px;
 }
 .endLabel polyline {
   fill: none;

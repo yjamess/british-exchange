@@ -13,7 +13,7 @@ import { ObservatoryLab } from "./ObservatoryLab";
 import { loadCatalogue, loadFigure, type SeriesRecord } from "./lib/record";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "The Record · British Observatory" };
+export const metadata: Metadata = { title: "The Record – British Observatory" };
 
 const condensed = Sofia_Sans_Extra_Condensed({
   subsets: ["latin"],

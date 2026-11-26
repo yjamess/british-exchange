@@ -25,7 +25,7 @@ Honesty: nominal / uplifted nominal, a single working-day snapshot; not PSND;
 not market-value ownership.
 
 Run: ``uv run python -m economy.connectors.dmo_gilts_in_issue``
-Refs: https://xlrd.readthedocs.io/ · https://docs.python.org/3/library/re.html
+Refs: https://xlrd.readthedocs.io/ – https://docs.python.org/3/library/re.html
 """
 
 from __future__ import annotations

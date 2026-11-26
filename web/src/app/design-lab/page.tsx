@@ -18,21 +18,21 @@ const PLATES = [
     label: "Energy",
     href: "/energy",
     lane: "xerox" as const,
-    kicker: "Fuel · industry · prices",
+    kicker: "Fuel – industry – prices",
     tilt: -6,
   },
   {
     label: "Economy",
     href: "/economy",
     lane: "stipple" as const,
-    kicker: "GDP · CPI · labour",
+    kicker: "GDP – CPI – labour",
     tilt: 2,
   },
   {
     label: "Housing",
     href: "/housing",
     lane: "manual" as const,
-    kicker: "Prices · stock · rent",
+    kicker: "Prices – stock – rent",
     tilt: 7,
   },
 ] as const;
@@ -43,7 +43,7 @@ export default function DesignLabPage() {
       <LabBritainMap />
 
       <main className={styles.shell}>
-        <p className={styles.kicker}>Design lab · homepage test</p>
+        <p className={styles.kicker}>Design lab – homepage test</p>
 
         <div className={styles.left}>
           <p className={styles.brand}>Britain Exchange</p>
@@ -84,6 +84,21 @@ export default function DesignLabPage() {
           </Link>
           <Link href="/design-lab/dark-moments" className={styles.back}>
             Dark moments: Union, night, film →
+          </Link>
+          <Link href="/design-lab/beneath" className={styles.back}>
+            Beneath the explorer: evidence + reference →
+          </Link>
+          <Link href="/design-lab/housing-inspo" className={styles.back}>
+            Visual lab · Housing inspiration board →
+          </Link>
+          <Link href="/design-lab/housing-sketchbook" className={styles.back}>
+            Visual lab – Housing sketchbook 01 →
+          </Link>
+          <Link href="/design-lab/people-sketchbook" className={styles.back}>
+            Visual lab – People sketchbook 01 →
+          </Link>
+          <Link href="/design-lab/energy-inspo" className={styles.back}>
+            Visual lab · Energy inspiration board →
           </Link>
         </div>
       </main>

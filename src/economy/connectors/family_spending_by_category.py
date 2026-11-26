@@ -268,7 +268,7 @@ class FamilySpendingByCategoryConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=WB1_LANDING_URL,
-            series_id="Family Spending workbook 1 · Table 4.1 · FYE 2025",
+            series_id="Family Spending workbook 1 – Table 4.1 – FYE 2025",
             geography="United Kingdom (K02000001); private households (LCF)",
             frequency="annual (financial year; calendar years 2006–2014)",
             unit="£ per week (household average, FYE 2025 prices)",

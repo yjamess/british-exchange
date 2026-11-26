@@ -16,9 +16,9 @@
 - Editions:
   - **2026 provisional** — `raw/2026-11-11/ashetable12026provisional.zip` sha256 `b0143def67e3863a34421608608f63b77b7eebd8fbbd5f2109d6811eb184351d`
   - **2025 revised** — `raw/2026-11-11/ashetable12025revised.zip` sha256 `688dcfe4c07dd7e6235c5dad8683107b2e83fcc1ae959d3ed1703317d19867ae`
-- Retrieval date: 2026-11-11 · ONS release: 22 Oct 2026
+- Retrieval date: 2026-11-11 – ONS release: 22 Oct 2026
 - Curated: **72** observations (2 editions × All / Full-Time / Part-Time × median/mean/p10–p90)
-- Cloud: release_id=**220** · Storage archive pushed (`--keep-local`)
+- Cloud: release_id=**220** – Storage archive pushed (`--keep-local`)
 
 ## Checks
 

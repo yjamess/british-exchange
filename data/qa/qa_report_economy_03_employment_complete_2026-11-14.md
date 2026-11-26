@@ -1,8 +1,8 @@
-# QA report — Economy 03 employment completion · 2026-11-14
+# QA report — Economy 03 employment completion – 2026-11-14
 
 ## Scope
 
-- Tasks: EC-VAL-03-INAC · EC-VAL-03-HOURS · EC-VAL-03-VAC · EC-VAL-03-JOBS
+- Tasks: EC-VAL-03-INAC – EC-VAL-03-HOURS – EC-VAL-03-VAC – EC-VAL-03-JOBS
 - Handover: `docs/handover-economy-03-employment-complete.md`
 - Script: `validation.qa_economy_03_employment_complete_2026_11_14`
 - Vintage: LMS / Vacancy Survey release window **2026-10-19** (next LMS 17 Nov 2026)
@@ -105,7 +105,7 @@ jobs not people; industry sections remain out of scope.
 
 - **Verdict: pass** (82 pass / 0 warn / 0 fail)
 - Recommend Orchestrator **Ready** flip + cloud load for all eleven series.
-- Out of scope / Blocked: discouraged levels · JOBS02 industry · underemployment · geography atlas.
+- Out of scope / Blocked: discouraged levels – JOBS02 industry – underemployment – geography atlas.
 - Re-pin after **17 Nov 2026** LMS.
 
 ## Blockers

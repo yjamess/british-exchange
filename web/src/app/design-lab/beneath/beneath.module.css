@@ -1,0 +1,131 @@
+/* Lab: beneath the explorer — evidence band (paper). The reference band is the shared brand ReferenceBand. */
+
+.page { background: var(--bo-paper); color: var(--bo-text); font-family: var(--bo-f-body); }
+
+.labBar {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 52px; border-bottom: 1px solid var(--bo-ink); background: var(--bo-paper);
+  position: sticky; top: 0; z-index: 20;
+}
+.labSwitch { display: flex; }
+.labSwitch button {
+  border: 1px solid var(--bo-ink); margin-left: -1px; background: var(--bo-paper); color: var(--bo-ink);
+  padding: 8px 12px; font: var(--bo-t-ui) var(--bo-f-body); cursor: pointer;
+}
+.labSwitch button[aria-pressed="true"], .labSwitch button:hover { background: var(--bo-ink); color: var(--bo-paper); }
+.labSwitch button:focus-visible, .short:focus-visible, .open:focus-visible, .node:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 3px; }
+
+/* ——— evidence band ——— */
+.evidence { max-width: 1320px; margin: 0 auto; padding: 72px 52px 96px; }
+.evHead { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px 32px; margin-bottom: 40px; }
+.evHead > :first-child { grid-column: 1 / -1; }
+.evTitle { font: 400 var(--bo-t-d3) / 1.05 var(--bo-f-head); color: var(--bo-ink); margin: 0; }
+.evContext { margin: 0; font: 500 var(--bo-t-label) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.08em; display: flex; gap: 6px; align-items: center; }
+.evContext b { background: var(--bo-ink); color: var(--bo-paper); padding: 5px 8px; font-weight: 500; }
+
+.q, .leadQ, .shortQ { font-family: var(--bo-f-head); font-weight: 400; color: var(--bo-ink); margin: 0; }
+.q { font-size: var(--bo-t-ed-m); line-height: 1.15; margin: 6px 0 6px; }
+.sub { font-size: var(--bo-t-note); line-height: 1.45; margin: 0 0 10px; max-width: 30ch; }
+.leadQ { font-size: var(--bo-t-ed-l); line-height: 1.08; margin: 8px 0 12px; }
+.shortQ { font-size: var(--bo-t-ed-m); line-height: 1.2; }
+.unit { font: var(--bo-t-note) var(--bo-f-body); color: var(--bo-text); }
+
+.coverage { display: inline-flex; align-items: center; gap: 8px; font: 500 var(--bo-t-label) var(--bo-f-data); letter-spacing: 0.04em; color: var(--bo-text); }
+.coverage i { width: 9px; height: 9px; border: 1px solid var(--bo-ink); flex: none; }
+.coverage[data-state="exact"] i { background: var(--bo-ink); }
+.coverage[data-state="nearest"] i { background: linear-gradient(135deg, transparent 50%, var(--bo-ink) 50%); }
+.coverage[data-state="national"] i { background: var(--bo-paper); }
+
+.open { display: inline-flex; flex-direction: column; color: var(--bo-ink); text-decoration: none; font: var(--bo-t-ui) var(--bo-f-body); }
+.open:hover { text-decoration: underline; text-underline-offset: 4px; }
+.openMain { white-space: nowrap; }
+.figure { display: flex; align-items: baseline; gap: 10px; }
+.key2 { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+.key2 i { width: 14px; border-top: 2px solid var(--bo-ink); }
+.key2 i[data-second] { border-top-color: var(--bo-chart-2); }
+.openKeep { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.08em; color: var(--bo-text); margin-top: 4px; }
+
+.mini { display: block; width: 100%; overflow: visible; touch-action: none; }
+.miniBase { stroke: var(--bo-ink-20); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.miniLine { fill: none; stroke: var(--bo-ink); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+.miniLine2 { fill: none; stroke: var(--bo-chart-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.miniGuide { stroke: var(--bo-ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+.bands { display: flex; gap: 2px; height: 72px; }
+.band { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; min-width: 0; border-top: 1px solid var(--bo-ink); }
+.bandFill { position: absolute; inset: 0; background-image: radial-gradient(var(--bo-ink) 0.9px, transparent 1.2px); background-size: 4px 4px; }
+.band:nth-child(2) .bandFill { background: var(--bo-ink); }
+.bandLabel, .bandValue { position: relative; background: var(--bo-paper); align-self: flex-start; padding: 1px 4px; white-space: nowrap; }
+.bandLabel { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; }
+.bandValue { font-size: var(--bo-t-fig-s); color: var(--bo-ink); }
+
+.readout { display: flex; flex-direction: column; gap: 4px; }
+.readoutRow { display: flex; flex-direction: column; }
+.readoutFig { font-size: var(--bo-t-stat); line-height: 1; color: var(--bo-ink); }
+.readoutFig[data-second] { font-size: var(--bo-t-fig); color: var(--bo-text); }
+
+/* A – shared clock */
+.clock { border-top: 1px solid var(--bo-ink); }
+.clockAxis, .clockRow { display: grid; grid-template-columns: minmax(220px, 3fr) 6fr minmax(180px, 3fr); gap: 32px; }
+.clockAxis { padding: 10px 0; border-bottom: 1px solid var(--bo-ink-20); position: sticky; top: 45px; background: var(--bo-paper); z-index: 2; }
+.clockTicks { display: flex; justify-content: space-between; font: 500 var(--bo-t-label) var(--bo-f-data); }
+.clockTicks span:nth-child(2) { background: var(--bo-ink); color: var(--bo-paper); padding: 0 6px; min-width: 1ch; }
+.clockTicks span:nth-child(2):empty { background: none; }
+.clockRow { padding: 26px 0; border-bottom: 1px solid var(--bo-ink-20); align-items: start; }
+.clockHead { display: flex; flex-direction: column; align-items: flex-start; }
+.clockPlot { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; }
+.clockSide { display: flex; flex-direction: column; gap: 14px; padding-top: 14px; }
+
+/* B – spread */
+.spread { display: grid; grid-template-columns: 7fr 5fr; gap: 0; border-top: 1px solid var(--bo-ink); }
+.lead { padding: 32px 40px 32px 0; border-right: 1px solid var(--bo-ink); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.leadPlot { width: 100%; margin: 28px 0 8px; }
+.leadAxis { display: flex; justify-content: space-between; font: 500 var(--bo-t-label) var(--bo-f-data); margin-top: 8px; }
+.leadFoot { width: 100%; display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 12px 0 20px; border-bottom: 1px solid var(--bo-ink-20); margin-bottom: 16px; }
+.column { list-style: none; margin: 0; padding: 0; }
+.column li + li { border-top: 1px solid var(--bo-ink-20); }
+.short {
+  width: 100%; text-align: left; background: var(--bo-paper); border: 0; cursor: pointer; color: inherit;
+  display: grid; grid-template-columns: 1fr 120px; grid-template-areas: "l l" "q p" "c p"; gap: 4px 20px; padding: 20px 0 20px 32px;
+}
+.short > :nth-child(1) { grid-area: l; }
+.short > :nth-child(2) { grid-area: q; }
+.short > :nth-child(3) { grid-area: p; align-self: center; }
+.short > :nth-child(4) { grid-area: c; }
+.short:hover { background: var(--bo-ink); color: var(--bo-paper); }
+.short:hover .shortQ, .short:hover .coverage, .short:hover :global(.bo-label) { color: var(--bo-paper); }
+.short:hover .miniLine { stroke: var(--bo-paper); }
+.short:hover .coverage i { border-color: var(--bo-paper); }
+.shortPlot .bands { height: 36px; }
+.shortPlot .bandLabel, .shortPlot .bandValue { display: none; }
+
+/* C – constellation */
+.constellation { display: grid; grid-template-columns: 7fr 5fr; gap: 40px; border-top: 1px solid var(--bo-ink); padding-top: 24px; align-items: start; }
+.web { width: 100%; height: auto; overflow: visible; }
+.web text { font: 500 var(--bo-t-label) var(--bo-f-data); fill: var(--bo-text); letter-spacing: 0.03em; }
+.orbit { fill: none; stroke: var(--bo-ink-20); stroke-dasharray: 2 5; }
+.edge { stroke: var(--bo-ink-40); stroke-width: 1; }
+.edgeOn { stroke: var(--bo-ink); stroke-width: 2; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 1.25; }
+.node[data-state="exact"] rect { fill: var(--bo-ink); }
+.half { fill: var(--bo-ink); pointer-events: none; }
+.node[data-on] rect { stroke-width: 3; }
+.node[data-on] text { fill: var(--bo-ink); }
+.node:focus-visible rect { stroke: var(--bo-signal); stroke-width: 3; }
+.core { fill: var(--bo-ink); }
+.coreText { fill: var(--bo-paper) !important; font: 400 16px var(--bo-f-head) !important; }
+.coreSub { fill: var(--bo-paper) !important; font-size: 9px !important; text-transform: uppercase; }
+.detail { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 0 0 32px; border-left: 1px solid var(--bo-ink); }
+.key { display: flex; flex-wrap: wrap; gap: 16px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--bo-ink-20); }
+
+@media (max-width: 900px) {
+  .labBar, .evidence { padding-left: 16px; padding-right: 16px; }
+  .evHead { grid-template-columns: 1fr; }
+  .clockAxis { display: none; }
+  .clockRow { grid-template-columns: 1fr; gap: 12px; }
+  .spread, .constellation { grid-template-columns: 1fr; }
+  .lead { border-right: 0; padding-right: 0; }
+  .short { padding-left: 0; }
+  .detail { border-left: 0; padding-left: 0; border-top: 1px solid var(--bo-ink); padding-top: 20px; }
+    }

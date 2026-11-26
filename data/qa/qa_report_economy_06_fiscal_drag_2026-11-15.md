@@ -1,4 +1,4 @@
-# QA report — Economy 06 fiscal-drag examples · 2026-11-15
+# QA report — Economy 06 fiscal-drag examples – 2026-11-15
 
 ## Scope
 

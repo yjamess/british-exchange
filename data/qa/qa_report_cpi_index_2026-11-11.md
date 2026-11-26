@@ -10,7 +10,7 @@
 - Raw: `raw/2026-11-04/d7bt_mm23.json`
 - Curated: `curated/observations.csv` (465 monthly rows, 1988-01 → 2026-09)
 - Connector (not re-run): `economy.connectors.cpi_index`
-- Official: [ONS D7BT / MM23](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23) · [Consumer price inflation, UK: September 2026](https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026)
+- Official: [ONS D7BT / MM23](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23) – [Consumer price inflation, UK: September 2026](https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026)
 - Distinct twins: `cpi-inflation` (D7G7, annual rate) and `cpih-index` (L522, CPIH). Not duplicated here.
 - First formal QA for this indicator. Economy self-check (`data/economy/cpi-index/validation_notes.md`) is not counted as Validation.
 

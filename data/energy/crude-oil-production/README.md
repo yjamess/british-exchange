@@ -2,7 +2,7 @@
 
 **Registry:** [Crude oil production](https://app.notion.com/411654717685812d92a6d647e28cd8a3) (Status: Validation)  
 **`indicator_id`:** `crude-oil-production`  
-**Owner:** Energy (DESNZ) · Domain 04 Oil, Gas & Fossil Fuels  
+**Owner:** Energy (DESNZ) – Domain 04 Oil, Gas & Fossil Fuels  
 **Gate 1 inventory:** [`../oil-gas-fossil-fuels/`](../oil-gas-fossil-fuels/)
 
 ## Source

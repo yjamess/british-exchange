@@ -2,9 +2,9 @@
 
 Derived 2026-11-14 from the words that actually appear on the Housing pages (labels, menus, figure captions, stage meta and Notes feet). This is the first sector pass for the shared terms registry; see `docs/work-plan.md` › GLOSS-01..03. **Live copy:** `data/glossary/terms.yaml` is the pinned registry (edit there; this file is the derivation record).
 
-**Pattern found.** The Notes feet already define most of these carefully ("Nominal means pounds of that month…", "A Category 1 hazard is…"). The labels, menus and captions above the plot do not: `AFF1 workplace median`, `UK HPI view`, `EHS modelled · not EPC register`, `PIPR`, `FCA · PRA · MLAR`, `2-year fixed, 75% LTV`. A stranger meets the acronym before the definition. The `Term` marker closes that gap; the copy pass expands the worst labels outright.
+**Pattern found.** The Notes feet already define most of these carefully ("Nominal means pounds of that month…", "A Category 1 hazard is…"). The labels, menus and captions above the plot do not: `AFF1 workplace median`, `UK HPI view`, `EHS modelled – not EPC register`, `PIPR`, `FCA – PRA – MLAR`, `2-year fixed, 75% LTV`. A stranger meets the acronym before the definition. The `Term` marker closes that gap; the copy pass expands the worst labels outright.
 
-Each row: short form · full name · one-sentence plain definition for the popover · where it appears. Long method notes stay in the Notes foot and on the glossary page.
+Each row: short form – full name – one-sentence plain definition for the popover – where it appears. Long method notes stay in the Notes foot and on the glossary page.
 
 ## Publishers and datasets
 
@@ -119,8 +119,8 @@ Bare acronyms in menus, captions and meta, where a marker alone is not enough:
 
 - `AFF1 workplace median` → "Price to earnings, workplace median"
 - `UK HPI view` / `UK HPI sales volume` → "Average price (UK House Price Index)" / "Sales (UK House Price Index)"
-- `EHS modelled · not EPC register` → "Survey estimate, not the certificate register"
-- `FCA · PRA · MLAR · residential mortgages` → keep as source line, add marker on MLAR
+- `EHS modelled – not EPC register` → "Survey estimate, not the certificate register"
+- `FCA – PRA – MLAR – residential mortgages` → keep as source line, add marker on MLAR
 - `2-year fixed, 75% LTV` → "2-year fixed, 75% loan-to-value"
 - `Category 1 hazard` → keep, marker on first use
 - `Non-decent` → keep, marker on first use

@@ -42,29 +42,29 @@ LANDMARK_LAYERS: dict[str, dict[str, str]] = {
     "2019-20": {
         "url": "https://services7.arcgis.com/VGCbpEKWinc6NIRs/arcgis/rest/services/England_Green_Belt_2019_20_WGS84/FeatureServer/0/query",
         "label": "2019 to 2020",
-        "source": "ArcGIS mirror · England_Green_Belt_2019_20_WGS84",
+        "source": "ArcGIS mirror – England_Green_Belt_2019_20_WGS84",
     },
     "2020-21": {
         "url": "https://services3.arcgis.com/y0Mj0TLNFif07RwB/arcgis/rest/services/England_Green_Belt_2020_21_BNG/FeatureServer/0/query",
         "label": "2020 to 2021",
-        "source": "ArcGIS mirror · England_Green_Belt_2020_21_BNG",
+        "source": "ArcGIS mirror – England_Green_Belt_2020_21_BNG",
     },
     "2021-22": {
         "url": "https://services-eu1.arcgis.com/HjAvQN87vx7Tu17k/arcgis/rest/services/England_Green_Belt_2021_22/FeatureServer/0/query",
         "label": "2021 to 2022",
-        "source": "ArcGIS mirror · England_Green_Belt_2021_22",
+        "source": "ArcGIS mirror – England_Green_Belt_2021_22",
     },
     # England_Green_Belt_2022 (MHCLG ArcGIS) is the same 31 March 2022 boundary as 2021-22:
     # identical 185 features and geometry at the 2026-11-10 build. Not shipped twice.
     "2023-24": {
         "url": "https://services.arcgis.com/SHfL2d6KOPvYAtDV/arcgis/rest/services/England_Green_Belt_2023_24/FeatureServer/0/query",
         "label": "2023 to 2024",
-        "source": "ArcGIS mirror · England_Green_Belt_2023_24",
+        "source": "ArcGIS mirror – England_Green_Belt_2023_24",
     },
     "2024-25": {
         "url": "https://services5.arcgis.com/kV5KHzLidtriWGrI/arcgis/rest/services/England_Green_Belt_2024_25_WGS84/FeatureServer/0/query",
         "label": "2024 to 2025",
-        "source": "ArcGIS mirror · England_Green_Belt_2024_25_WGS84",
+        "source": "ArcGIS mirror – England_Green_Belt_2024_25_WGS84",
     },
 }
 
@@ -204,7 +204,7 @@ def build_england(client: httpx.Client) -> dict[str, Any]:
     return {
         "outline": {"type": encoded["type"], "c": _coarsen(encoded["c"])},
         "bbox": [round(v, 3) for v in geom.bounds],
-        "source": "ONS · Countries (December 2024) Boundaries UK BUC · OGL v3.0",
+        "source": "ONS – Countries (December 2024) Boundaries UK BUC – OGL v3.0",
         "url": ENGLAND_URL.rsplit("/query", 1)[0],
     }
 
@@ -239,7 +239,7 @@ def build_year(
                 "landing": DATASET_LANDING,
                 "layer": meta["source"],
                 "url": meta["url"].rsplit("/query", 1)[0],
-                "licence": "OGL v3.0 · Contains OS data © Crown copyright",
+                "licence": "OGL v3.0 – Contains OS data © Crown copyright",
                 "retrieved": datetime.now(timezone.utc).isoformat(),
             },
             "notes": [

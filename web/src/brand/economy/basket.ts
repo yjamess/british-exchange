@@ -3,7 +3,7 @@
 /**
  * Everyday basket — state for the price-tag wall (brief 04, The British Basket).
  *
- * The shelf: what's on the wall is chosen by Show (Featured · Your basket · All items · one ONS
+ * The shelf: what's on the wall is chosen by Show (Featured – Your basket – All items – one ONS
  * group) and a search box. Any item can join the basket with +. Year menus compare January
  * prices (all items have them); Play the months steps To through every month, using each basket
  * item's monthly series (featured items arrive with the page, others are fetched on joining).
@@ -283,12 +283,12 @@ export function useBasket(rows: Observation[], params: URLSearchParams) {
     const change = t.from > 0 ? (t.to / t.from - 1) * 100 : null;
     return [
       {
-        label: `Your basket · ${from ? monthLabel(from) : "—"}`,
+        label: `Your basket – ${from ? monthLabel(from) : "—"}`,
         value: t.items ? fmtPrice(t.from) : "—",
         note: t.items ? `${t.items} item${t.items === 1 ? "" : "s"}` : "Add items with +",
       },
       {
-        label: `Your basket · ${figTo ? monthLabel(figTo) : "—"}`,
+        label: `Your basket – ${figTo ? monthLabel(figTo) : "—"}`,
         value: t.items ? fmtPrice(t.to) : "—",
         note: "Same items, same quantities",
       },

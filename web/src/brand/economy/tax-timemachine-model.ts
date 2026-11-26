@@ -42,9 +42,9 @@ export const TIME_MACHINE_FOCUS_OPTIONS: { value: TimeMachineFocus; label: strin
 
 /** Plain menu labels — avoid publisher acronyms in menus (visual-identity Terms rule). */
 const FISCAL_DRAG_MENU_LABELS: Record<string, string> = {
-  ewni_awe_scaled: "England, Wales & NI · average weekly earnings path",
-  ewni_near_higher: "England, Wales & NI · near higher-rate threshold",
-  scotland_awe_scaled: "Scotland · average weekly earnings path",
+  ewni_awe_scaled: "England, Wales & NI – average weekly earnings path",
+  ewni_near_higher: "England, Wales & NI – near higher-rate threshold",
+  scotland_awe_scaled: "Scotland – average weekly earnings path",
 };
 
 export { TAX_MACHINE_JURISDICTIONS as TIME_MACHINE_JURISDICTIONS };

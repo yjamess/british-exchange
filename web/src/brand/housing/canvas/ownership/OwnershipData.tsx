@@ -34,7 +34,7 @@ export function ownershipDataFoot(): {
       "Quoted mortgage rates are the Economy series already used on Affordability.",
       "Contains HM Land Registry data © Crown copyright and database right 2026. This data is licensed under the Open Government Licence v3.0.",
     ],
-    source: "HM Land Registry · FCA · PRA · MLAR · ONS · Wealth and Assets Survey · Bank of England",
+    source: "HM Land Registry – FCA – PRA – MLAR – ONS – Wealth and Assets Survey – Bank of England",
     dataHref: "/data",
   };
 }
@@ -70,14 +70,14 @@ export function OwnershipData({ ownership }: { ownership: Own }) {
       {hasTitles && (
         <>
           <section className={gen.panel}>
-            <h3 className={t.stageTitle}>Titles held by companies by local authority · England and Wales · {month}</h3>
+            <h3 className={t.stageTitle}>Titles held by companies by local authority – England and Wales – {month}</h3>
             <div className={t.tableWrap}>
               <table className={t.table} aria-label="Titles held by companies by local authority">
                 <thead>
                   <tr>
                     <th scope="col">Local authority</th>
-                    <th scope="col">UK companies · titles</th>
-                    <th scope="col">Overseas companies · titles</th>
+                    <th scope="col">UK companies – titles</th>
+                    <th scope="col">Overseas companies – titles</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -94,14 +94,14 @@ export function OwnershipData({ ownership }: { ownership: Own }) {
           </section>
 
           <section className={gen.panel}>
-            <h3 className={t.stageTitle}>Titles held by companies by type of owner · England and Wales · {month}</h3>
+            <h3 className={t.stageTitle}>Titles held by companies by type of owner – England and Wales – {month}</h3>
             <div className={t.tableWrap}>
               <table className={t.table} aria-label="Titles held by companies by type of owner">
                 <thead>
                   <tr>
                     <th scope="col">Type of owner</th>
-                    <th scope="col">UK companies · titles</th>
-                    <th scope="col">Overseas companies · titles</th>
+                    <th scope="col">UK companies – titles</th>
+                    <th scope="col">Overseas companies – titles</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -119,7 +119,7 @@ export function OwnershipData({ ownership }: { ownership: Own }) {
 
           {titles.overseas.countries.length > 0 && (
             <section className={gen.panel}>
-              <h3 className={t.stageTitle}>Titles held by overseas companies by country of registration · {month}</h3>
+              <h3 className={t.stageTitle}>Titles held by overseas companies by country of registration – {month}</h3>
               <div className={t.tableWrap}>
                 <table className={t.table} aria-label="Titles held by overseas companies by country of registration">
                   <thead>
@@ -145,16 +145,16 @@ export function OwnershipData({ ownership }: { ownership: Own }) {
 
       {estates.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Residential property in estates · UK · by tax year of death</h3>
+          <h3 className={t.stageTitle}>Residential property in estates – UK – by tax year of death</h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-label="Residential property in estates reported to HMRC">
               <thead>
                 <tr>
                   <th scope="col">Tax year of death</th>
                   <th scope="col">Estates covered</th>
-                  <th scope="col">Residential property · £ million</th>
+                  <th scope="col">Residential property – £ million</th>
                   <th scope="col">Estates holding it</th>
-                  <th scope="col">All assets · £ million</th>
+                  <th scope="col">All assets – £ million</th>
                 </tr>
               </thead>
               <tbody>
@@ -175,13 +175,13 @@ export function OwnershipData({ ownership }: { ownership: Own }) {
 
       {stock.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Residential mortgage balances outstanding · UK</h3>
+          <h3 className={t.stageTitle}>Residential mortgage balances outstanding – UK</h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-label="Residential mortgage balances outstanding">
               <thead>
                 <tr>
                   <th scope="col">Period</th>
-                  <th scope="col">Balances · £ million</th>
+                  <th scope="col">Balances – £ million</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,13 +199,13 @@ export function OwnershipData({ ownership }: { ownership: Own }) {
 
       {advances.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Gross mortgage advances · UK</h3>
+          <h3 className={t.stageTitle}>Gross mortgage advances – UK</h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-label="Gross mortgage advances">
               <thead>
                 <tr>
                   <th scope="col">Period</th>
-                  <th scope="col">Advances · £ million</th>
+                  <th scope="col">Advances – £ million</th>
                 </tr>
               </thead>
               <tbody>
@@ -223,19 +223,20 @@ export function OwnershipData({ ownership }: { ownership: Own }) {
 
       {median.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Median household net property wealth · Great Britain</h3>
+          <h3 className={t.stageTitle}>Median household net property wealth – Great Britain</h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-label="Median household net property wealth">
               <thead>
                 <tr>
                   <th scope="col">Survey window</th>
-                  <th scope="col">Median · £</th>
+                  <th scope="col">Median – £</th>
                 </tr>
               </thead>
               <tbody>
-                {median.map((p) => (
-                  <tr key={p.t}>
-                    <th scope="row">{fmtT(p.t, "annual")}</th>
+                {/* Label each survey window start to end: two windows can begin in the same year. */}
+                {ownership.medianWindows.map((p) => (
+                  <tr key={`${p.t}-${p.label}`}>
+                    <th scope="row">{p.label}</th>
                     <td>{fmt.gbp(p.v)}</td>
                   </tr>
                 ))}

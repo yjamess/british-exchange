@@ -4,7 +4,7 @@ import { fetchIndicator, fetchObservations, type Observation } from "@/lib/api";
 import { ChartMotionLab, type LabData } from "./ChartMotionLab";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Chart motion · Design lab" };
+export const metadata: Metadata = { title: "Chart motion – Design lab" };
 
 /** "YYYY-MM-DD" → fractional year (month resolution). */
 const toT = (iso: string) => {
@@ -56,9 +56,9 @@ async function load(): Promise<LabData | null> {
     const comp = completions.observations.filter((r) => r.dimensions?.series === "all-completions");
 
     return {
-      line: { label: hpiMeta.title, points: pts(hpi.observations), source: `${hpiMeta.publisher} · ${hpiMeta.series_id}` },
-      ranks: { rows: ranks, source: `${regMeta.publisher} · ${regMeta.title}` },
-      columns: { points: pts(comp).slice(-40), source: `${compMeta.publisher} · ${compMeta.title} · England, all tenures` },
+      line: { label: hpiMeta.title, points: pts(hpi.observations), source: `${hpiMeta.publisher} – ${hpiMeta.series_id}` },
+      ranks: { rows: ranks, source: `${regMeta.publisher} – ${regMeta.title}` },
+      columns: { points: pts(comp).slice(-40), source: `${compMeta.publisher} – ${compMeta.title} – England, all tenures` },
     };
   } catch {
     return null;

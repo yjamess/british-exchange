@@ -1,6 +1,6 @@
 # Economy Domain 10 — symmetric-target pledge scoring rule
 
-**Date:** 2026-11-17 · **Owner:** Orchestrator (Domain 10)  
+**Date:** 2026-11-17 – **Owner:** Orchestrator (Domain 10)  
 **Status:** Filed — **not** implemented in the scorer. Pledges stay unscored until an owner accepts this rule and the scorer gains a two-sided path.
 
 ## Problem

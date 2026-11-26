@@ -16,7 +16,7 @@ Honesty: figures are net of government holdings, only part of the index-linked
 uplift appears in redemptions, this is not a sales forecast, and it is not PSND.
 
 Run: ``uv run python -m economy.connectors.dmo_gilt_future_redemptions``
-Refs: https://xlrd.readthedocs.io/ · https://docs.python.org/3/library/re.html
+Refs: https://xlrd.readthedocs.io/ – https://docs.python.org/3/library/re.html
 """
 
 from __future__ import annotations

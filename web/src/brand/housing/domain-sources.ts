@@ -1,7 +1,7 @@
 /** Server data boundary. A domain must declare its dependencies, including cross-domain series. */
 export const DOMAIN_SOURCES = {
   prices: ["uk-average-house-price", "house-prices-by-region", "uk-hpi-measures", "cpi-index"],
-  renting: ["private-rental-price-index", "private-rental-prices", "social-housing-lettings"],
+  renting: ["private-rental-price-index", "private-rental-prices", "social-housing-lettings", "social-letting-rents"],
   affordability: ["uk-average-house-price", "house-prices-by-region", "house-price-to-earnings-ratio", "housing-purchase-affordability", "mortgage-rate-2yr-fixed", "rent-to-earnings-ratio", "private-rental-prices", "concealed-households"],
   stock: ["dwelling-stock-by-tenure", "dwelling-stock-by-region", "dwelling-stock-by-district", "dwelling-type", "vacant-dwellings", "second-homes"],
   supply: ["housing-completions", "housing-starts", "net-additional-dwellings", "net-additions-by-authority", "affordable-housing-supply", "planning-decisions-granted", "dwelling-stock-by-tenure", "dwelling-stock-by-region", "dwelling-stock-by-district"],

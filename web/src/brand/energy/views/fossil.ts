@@ -28,7 +28,7 @@ export const fossilViews = {
       id: "extraction",
       label: "Extraction",
       instrument: "The extraction century",
-      params: ["year", "fuel"],
+      params: ["year", "fuel", "read"],
       evidence: {
         source: ENERGY_SOURCE.fossilsFuels,
         definition: "UK crude oil, gas, coal and primary energy production over the long published span.",
@@ -42,7 +42,7 @@ export const fossilViews = {
       id: "gap",
       label: "Gap",
       instrument: "The production gap",
-      params: ["year"],
+      params: ["year", "read"],
       evidence: {
         source: ENERGY_SOURCE.fossilsGap,
         definition: "Domestic primary production set beside imports — the production gap, not a balance-sheet residual.",
@@ -56,7 +56,7 @@ export const fossilViews = {
       id: "reserves",
       label: "Reserves",
       instrument: "What's left",
-      params: ["year"],
+      params: ["year", "read"],
       evidence: {
         source: ENERGY_SOURCE.fossilsReserves,
         definition: "Historic oil and gas reserves and contingent resources as published by NSTA.",

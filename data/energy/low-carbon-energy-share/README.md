@@ -1,7 +1,7 @@
 # Low carbon energy share
 
 **`indicator_id`:** `low-carbon-energy-share`  
-**Owner:** Energy (DESNZ) · Domain 05 Resilience Test  
+**Owner:** Energy (DESNZ) – Domain 05 Resilience Test  
 **Status:** **Ready** (Validation 2026-11-08 — `data/qa/qa_report_low_carbon_energy_share_2026-11-08.md`)
 
 ## Source

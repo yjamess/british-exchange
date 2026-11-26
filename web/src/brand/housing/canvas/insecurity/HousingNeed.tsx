@@ -2,17 +2,17 @@
 
 /**
  * Domain 08 — Waiting for a Home.
- * Register vs lettings at one shared dot scale, then history charts.
+ * Register (stock) and lettings (flow) counted out in squares at one scale, then history charts.
  * Year control lives in HousingExplorer. Never imply a waiting time from register ÷ lettings.
  */
 
 import { useMemo } from "react";
+import { BlockSquares, type SquareBlock } from "../../../instrument/BlockSquares";
 import { EmptyStage, explorerClasses as t } from "../../..";
 import { fmt, fmtFY } from "../../../data";
 import { TimeChart } from "../../../instrument/TimeChart";
 import type { HousingV1 } from "../../load";
 import { fyLabel } from "./periods";
-import s from "./insecurity.module.css";
 import gen from "../../../energy/generation.module.css";
 
 type Ins = HousingV1["insecurity"];
@@ -22,49 +22,7 @@ type Props = {
   year: number | null;
 };
 
-const PER_DOT = 1000;
-const COLS = 30;
-const CELL = 9;
-
-type Fill = "solid" | "screen" | "open";
-
-function DotGrid({
-  parts,
-  label,
-}: {
-  parts: { n: number; fill: Fill }[];
-  label: string;
-}) {
-  const total = parts.reduce((a, p) => a + p.n, 0);
-  const rows = Math.max(1, Math.ceil(total / COLS));
-  const W = COLS * CELL;
-  const H = rows * CELL;
-  const dots = [];
-  let i = 0;
-  for (const p of parts) {
-    for (let k = 0; k < p.n; k++, i++) {
-      const cx = (i % COLS) * CELL + CELL / 2;
-      const cy = Math.floor(i / COLS) * CELL + CELL / 2;
-      dots.push(
-        p.fill === "open" ? (
-          <circle key={i} cx={cx} cy={cy} r={2.9} fill="var(--bo-paper)" stroke="var(--bo-ink)" strokeWidth={1} />
-        ) : p.fill === "screen" ? (
-          <g key={i}>
-            <circle cx={cx} cy={cy} r={3.4} fill="none" stroke="var(--bo-ink)" strokeWidth={0.8} />
-            <circle cx={cx} cy={cy} r={1.3} fill="var(--bo-ink)" />
-          </g>
-        ) : (
-          <circle key={i} cx={cx} cy={cy} r={3.4} fill="var(--bo-ink)" />
-        ),
-      );
-    }
-  }
-  return (
-    <svg className={s.dotGrid} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ maxWidth: W * 1.4 }}>
-      {dots}
-    </svg>
-  );
-}
+const PER_SQUARE = 1000; // households per square
 
 export function needYearOptions(insecurity: Ins): { value: string; label: string; year: number }[] {
   const registerByYear = new Map(insecurity.waitingList.map((p) => [Math.floor(p.t + 1e-6), p.v]));
@@ -74,7 +32,7 @@ export function needYearOptions(insecurity: Ins): { value: string; label: string
     .sort((a, b) => b - a)
     .map((y) => ({
       value: String(y),
-      label: `31 Mar ${y} · lettings ${fyLabel(y - 1)}`,
+      label: `31 Mar ${y} – lettings ${fyLabel(y - 1)}`,
       year: y,
     }));
 }
@@ -92,7 +50,7 @@ export function needFoot(insecurity: Ins, year: number | null): {
     definition:
       "Housing registers are a stock on 31 March. New social lettings are a flow over the financial year ending that day. They measure different things.",
     method: [
-      "Drawn at the same scale (1 dot = 1,000 households, rounded) so sizes can be compared — never divided into a waiting time.",
+      "Registers and lettings are counted out at the same scale (one square = 1,000 households, rounded) so their sizes can be compared. One is never divided by the other to make a waiting time.",
       "Register changes partly reflect who councils allow onto lists.",
       "Some lettings go to existing social tenants; some go to households never on a register.",
       concealed != null
@@ -101,8 +59,8 @@ export function needFoot(insecurity: Ins, year: number | null): {
     ].filter(Boolean),
     source:
       y != null
-        ? `MHCLG · housing registers · social housing lettings · England · 31 March ${y}`
-        : "MHCLG · housing registers · social housing lettings · England",
+        ? `MHCLG – housing registers – social housing lettings – England – 31 March ${y}`
+        : "MHCLG – housing registers – social housing lettings – England",
   };
 }
 
@@ -128,6 +86,37 @@ export function HousingNeed({ insecurity, year }: Props) {
     () => [{ id: "register", label: "Households on registers", points: insecurity.waitingList }],
     [insecurity.waitingList],
   );
+  const blocks = useMemo((): SquareBlock[] => {
+    if (y == null || register == null || !lets) return [];
+    const fy = fyLabel(y - 1);
+    return [
+      {
+        id: "register",
+        caption: `On housing registers – 31 March ${y}`,
+        head: `31 Mar ${y}`,
+        parts: [{ id: "register", label: "On housing registers", v: register, print: "solid" }],
+        readout: [{ id: "register", label: "Households on registers", value: fmt.count(register), pattern: "solid" }],
+      },
+      {
+        id: "lettings",
+        caption: `New social lettings – ${fy}`,
+        head: fy,
+        parts: [
+          { id: "social", label: "Let at social rent", v: lets.social, print: "solid" },
+          { id: "affordable", label: "Let at affordable rent", v: lets.affordable, print: "hatch" },
+          { id: "intermediate", label: "Let at intermediate rent", v: lets.intermediate, print: "paper" },
+        ],
+        readout: [
+          { id: "social", label: "Social rent", value: fmt.count(lets.social), pattern: "solid" },
+          { id: "affordable", label: "Affordable rent", value: fmt.count(lets.affordable), pattern: "hatch" },
+          { id: "intermediate", label: "Intermediate rent", value: fmt.count(lets.intermediate), pattern: "paper" },
+          { id: "total", label: "All new lettings", value: fmt.count(lets.total) },
+          { id: "general", label: "Of which general needs", value: fmt.count(lets.generalNeeds) },
+          { id: "supported", label: "Of which supported housing", value: fmt.count(lets.supported) },
+        ],
+      },
+    ];
+  }, [y, register, lets]);
   const lettingsSeries = useMemo(
     () => [{ id: "lettings", label: "New social lettings", points: insecurity.lettings }],
     [insecurity.lettings],
@@ -141,63 +130,21 @@ export function HousingNeed({ insecurity, year }: Props) {
     );
   }
 
-  const rd = (v: number) => Math.round(v / PER_DOT);
-
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Register and lettings · England · {y}</h3>
-        <div className={s.inventory}>
-          <section className={s.section} aria-label="Housing registers">
-            <p className={s.name}>On housing registers · 31 March {y}</p>
-            <p className={s.big}>
-              <span className="bo-fig">{fmt.count(register)}</span>
-              <span>households listed with local authorities</span>
-            </p>
-            <DotGrid
-              parts={[{ n: rd(register), fill: "solid" }]}
-              label={`${fmt.count(register)} households on housing registers, 31 March ${y}. One dot per 1,000.`}
-            />
-          </section>
-
-          <span className={s.neq} aria-label="is not the same as">
-            ≠
-          </span>
-
-          <section className={s.section} aria-label="New social lettings">
-            <p className={s.name}>New social lettings · {fyLabel(y - 1)}</p>
-            <p className={s.big}>
-              <span className="bo-fig">{fmt.count(lets.total)}</span>
-              <span>new tenancies in the year</span>
-            </p>
-            <DotGrid
-              parts={[
-                { n: rd(lets.social), fill: "solid" },
-                { n: rd(lets.affordable), fill: "screen" },
-                { n: rd(lets.intermediate), fill: "open" },
-              ]}
-              label={`${fmt.count(lets.total)} new social lettings in ${fyLabel(y - 1)}. One dot per 1,000.`}
-            />
-            <ul className={s.key} aria-label="Lettings key">
-              <li>
-                <span className={s.keySwatch} data-fill="solid" aria-hidden /> Social rent {fmt.count(lets.social)}
-              </li>
-              <li>
-                <span className={s.keySwatch} data-fill="screen" aria-hidden /> Affordable rent {fmt.count(lets.affordable)}
-              </li>
-              <li>
-                <span className={s.keySwatch} data-fill="open" aria-hidden /> Intermediate rent {fmt.count(lets.intermediate)}
-              </li>
-            </ul>
-            <p className={s.metaLine}>
-              General needs {fmt.count(lets.generalNeeds)} · supported housing {fmt.count(lets.supported)}
-            </p>
-          </section>
-        </div>
+        <h3 className={t.stageTitle}>Waiting and newly let – England – {y}</h3>
+        <BlockSquares
+          blocks={blocks}
+          per={PER_SQUARE}
+          unit="1,000 households"
+          head={String(y)}
+          label={`${fmt.count(register)} households on housing registers on 31 March ${y}; ${fmt.count(lets.total)} new social lettings in ${fyLabel(y - 1)}. One square per 1,000.`}
+        />
       </section>
 
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Registers over time · stock on 31 March</h3>
+        <h3 className={t.stageTitle}>Registers over time – stock on 31 March</h3>
         <TimeChart
           series={registerSeries}
           cadence="annual"
@@ -209,7 +156,7 @@ export function HousingNeed({ insecurity, year }: Props) {
       </section>
 
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Lettings over time · financial years</h3>
+        <h3 className={t.stageTitle}>Lettings over time – financial years</h3>
         <TimeChart
           series={lettingsSeries}
           cadence="annual"

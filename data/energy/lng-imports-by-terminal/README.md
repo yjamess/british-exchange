@@ -1,7 +1,7 @@
 # LNG imports by terminal
 
 **`indicator_id`:** `lng-imports-by-terminal`  
-**Owner:** Energy (DESNZ) · Gate 3 Imports Lifelines  
+**Owner:** Energy (DESNZ) – Gate 3 Imports Lifelines  
 **Status:** **Ready** (Validation 2026-11-07 — `data/qa/qa_report_lng_imports_by_terminal_2026-11-07.md`)
 
 ## Source

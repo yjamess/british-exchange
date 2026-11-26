@@ -1,6 +1,6 @@
 # QA report — household-net-property-wealth
 
-Date: 2026-11-10 · Validation agent · release: ONS property wealth tables, July 2006 to June 2016 and April 2014 to March 2022 edition, released 24 January 2025
+Date: 2026-11-10 – Validation agent – release: ONS property wealth tables, July 2006 to June 2016 and April 2014 to March 2022 edition, released 24 January 2025
 
 Independent re-read of the pinned workbook `raw/2026-11-05/propertywealthtables.xlsx` (openpyxl, labels and round headers parsed here, no Housing connector code), compared with every observation in the current Postgres release. Headline medians from the Domain 09 brief (docs/agent-kickoff-ownership.md); the ONS *Total wealth in Great Britain: April 2020 to March 2022* bulletin (24 January 2025, fetched 2026-11-10) gives the 40% property share but no median, so the medians are confirmed against the brief and Table 3.8 only.
 

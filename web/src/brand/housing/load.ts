@@ -199,6 +199,8 @@ export type HousingV1 = {
   cashMortgage: Line[];
   /** UK average deflated to latest CPI (£). Empty until cpi-index is Ready. */
   priceReal: Pt[];
+  /** CPI month whose pounds `priceReal` is expressed in (last CPI observation). */
+  priceRealBase: number | null;
   sales: Pt[];
   regions: { code: string; name: string; points: Pt[] }[];
   /** England average price (house-prices-by-region E92000001), monthly from 1995. Kept out of `regions` (hero ridges). */
@@ -345,12 +347,12 @@ export type HousingV1 = {
   /** Domain 05 — England net additions components (financial year). */
   supplyNet: {
     years: number[];
-    net: number[];
-    newBuild: number[];
-    conversions: number[];
-    changeOfUse: number[];
-    otherGains: number[];
-    demolitions: number[];
+    net: (number | null)[];
+    newBuild: (number | null)[];
+    conversions: (number | null)[];
+    changeOfUse: (number | null)[];
+    otherGains: (number | null)[];
+    demolitions: (number | null)[];
   };
   /** Domain 05 — Supply Machine ledger: England + regions, years with published components. */
   supplyMachine: {
@@ -456,6 +458,11 @@ export type HousingV1 = {
       v: Partial<Record<PathwayKey, number | null>>;
       ta: number | null;
     }[];
+    /**
+     * CORE weekly rent of new lettings (£, net of service charges), financial year starting t.
+     * series = rent type × needs × landlord (e.g. sr-general-needs-prp) or total; England + regions.
+     */
+    lettingRents: { code: string; name: string; series: string; stat: "mean" | "median"; points: Pt[] }[];
     /** CORE new lettings by rent and needs type (flow, financial year starting t). */
     lettingsBreakdown: {
       t: number;
@@ -523,6 +530,8 @@ export type HousingV1 = {
       roughSleepingMonth: number | null;
       /** TA9 England — households placed outside their authority (latest stock). */
       outOfAreaEngland: number | null;
+      /** Period of `outOfAreaEngland` (quarter-end stock). */
+      outOfAreaEnglandT: number | null;
     };
   };
   /** Domain 09 — legal and financial ownership. Stocks and flows stay on separate series. */
@@ -546,6 +555,10 @@ export type HousingV1 = {
     /** ONS Wealth and Assets Survey. Pounds, all households. */
     p25AllHouseholds: Pt[];
     medianAllHouseholds: Pt[];
+    /** Same median, one row per survey window with its own label ("Apr 2014–Mar 2016"). */
+    medianWindows: { t: number; label: string; v: number }[];
+    /** Survey window of the wealth-band distribution, e.g. "Apr 2020–Mar 2022" ("" when unknown). */
+    wealthWindow: string;
     p75AllHouseholds: Pt[];
     /** Table 3.9, £ billion. */
     aggregateNet: Pt[];
@@ -764,7 +777,8 @@ function realPrices(nominal: Pt[], cpi: Pt[]): Pt[] {
   return nominal.flatMap((p) => {
     const c = byCpi.get(Math.round(p.t * 12));
     if (c == null || c === 0) return [];
-    return [{ t: p.t, v: p.v * (latest.v / c) }];
+    // Provisional HPI months stay provisional once deflated.
+    return [{ t: p.t, v: p.v * (latest.v / c), ...(p.provisional ? { provisional: true } : {}) }];
   });
 }
 
@@ -774,7 +788,9 @@ function annualChange(index: Pt[]): Pt[] {
   return index.flatMap((p) => {
     const prev = by.get(Math.round(p.t * 12) - 12);
     if (!prev) return [];
-    return [{ t: p.t, v: (p.v / prev.v - 1) * 100 }];
+    // A change built on a provisional month (either end) is provisional too.
+    const provisional = Boolean(p.provisional || prev.provisional);
+    return [{ t: p.t, v: (p.v / prev.v - 1) * 100, ...(provisional ? { provisional } : {}) }];
   });
 }
 
@@ -911,6 +927,8 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
     load("household-net-property-wealth"),
     load("corporate-owned-titles"),
     load("estates-residential-property"),
+    // Renting › Social rent: CORE weekly rent of new lettings, England + regions.
+    load("social-letting-rents"),
   ]);
   const [
     price,
@@ -979,6 +997,7 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
     propertyWealth,
     corporateTitles,
     estatesProperty,
+    lettingRentsLoad,
   ] = loaded;
 
   const sources: Record<string, Source> = {};
@@ -1362,12 +1381,13 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
   const atT = (pts: Pt[], t: number) => pts.find((p) => Math.abs(p.t - t) < 1e-6)?.v ?? null;
   const supplyNet = {
     years: supplyYears,
-    net: supplyYears.map((t) => atT(netPts, t) ?? 0),
-    newBuild: supplyYears.map((t) => atT(newBuildPts, t) ?? 0),
-    conversions: supplyYears.map((t) => atT(convPts, t) ?? 0),
-    changeOfUse: supplyYears.map((t) => atT(couPts, t) ?? 0),
-    otherGains: supplyYears.map((t) => atT(otherPts, t) ?? 0),
-    demolitions: supplyYears.map((t) => atT(demoPts, t) ?? 0),
+    // Missing years stay null (no zero-fill): a blank is not a published zero.
+    net: supplyYears.map((t) => atT(netPts, t)),
+    newBuild: supplyYears.map((t) => atT(newBuildPts, t)),
+    conversions: supplyYears.map((t) => atT(convPts, t)),
+    changeOfUse: supplyYears.map((t) => atT(couPts, t)),
+    otherGains: supplyYears.map((t) => atT(otherPts, t)),
+    demolitions: supplyYears.map((t) => atT(demoPts, t)),
   };
 
   // Domain 05 — Supply Machine ledger: every LT118 term per place and year, nulls kept (no zero-fill).
@@ -1683,6 +1703,7 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
     firstTimeBuyer,
     cashMortgage,
     priceReal: realPrices(pricePts, cpiPts),
+    priceRealBase: cpiPts.at(-1)?.t ?? null,
     sales: toPts(seriesRows(hpiRows, "sales-volume")),
     regions,
     englandPrice: toPts(englandRows).filter((p) => p.t >= 1995),
@@ -2186,6 +2207,17 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
           ];
         })
         .sort((a, b) => a.t - b.t);
+      const rentGroups = new Map<string, { code: string; name: string; series: string; stat: "mean" | "median"; points: Pt[] }>();
+      for (const r of lettingRentsLoad?.rows ?? []) {
+        if (r.value === null) continue;
+        const series = dimSeries(r);
+        const stat = /stat=([^;]+)/.exec(r.notes ?? "")?.[1] === "median" ? "median" : "mean";
+        const key = `${r.geography_code}|${series}|${stat}`;
+        const g = rentGroups.get(key) ?? { code: r.geography_code, name: r.geography_label, series, stat, points: [] };
+        g.points.push({ t: Number(r.period_start.slice(0, 4)), v: r.value });
+        rentGroups.set(key, g);
+      }
+      const lettingRents = [...rentGroups.values()].map((g) => ({ ...g, points: g.points.sort((a, b) => a.t - b.t) }));
       const taHouseholds = toPts(taHhEng?.rows ?? []);
       const taChildren = toPts(taChildEng?.rows ?? []);
       const roughSleeping = toPts(roughEng?.rows ?? []);
@@ -2247,6 +2279,7 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
         taPlaces,
         pathwayPlaces,
         lettingsBreakdown,
+        lettingRents,
         taByType: taByTypeLines,
         taDurationBands,
         taDurationUnder6,
@@ -2298,6 +2331,8 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
           homelessnessSpendGross: last(seriesPts(taSpend, "homelessness-total-gross")),
           roughSleepingMonth: last(toPts(roughMonth?.rows ?? [])),
           outOfAreaEngland: last(toPts((taOutOfArea?.rows ?? []).filter((r) => r.geography_code === "E92000001"))),
+          outOfAreaEnglandT:
+            toPts((taOutOfArea?.rows ?? []).filter((r) => r.geography_code === "E92000001")).at(-1)?.t ?? null,
         },
       };
     })(),
@@ -2319,6 +2354,16 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
       const bandOf = (row: Observation) =>
         row.dimensions?.category || /band=([^;]+)/.exec(row.notes ?? "")?.[1] || "";
       const wealthRows = propertyWealth?.rows ?? [];
+      const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const monthYear = (iso: string) => `${MON[Number(iso.slice(5, 7)) - 1] ?? ""} ${iso.slice(0, 4)}`.trim();
+      const windowOf = (row: Observation) =>
+        row.period_end ? `${monthYear(row.period_start)}–${monthYear(row.period_end)}` : monthYear(row.period_start);
+      const medianWindows = wealthRows
+        .filter((r) => dimSeries(r) === "median-all-households" && r.value != null)
+        .sort((a, b) => a.period_start.localeCompare(b.period_start))
+        .map((r) => ({ t: toT(r.period_start), label: windowOf(r), v: r.value as number }));
+      const bandRow = wealthRows.find((r) => dimSeries(r) === "age-all-persons" && bandOf(r) !== "" && r.value != null);
+      const wealthWindow = bandRow ? windowOf(bandRow) : "";
       const ages: { id: string; label: string }[] = [
         { id: "age-all-persons", label: "All people" },
         { id: "age-under-16", label: "Under 16" },
@@ -2374,6 +2419,8 @@ async function buildHousing(scope: HousingScope): Promise<{ data: HousingV1; com
         ],
         p25AllHouseholds: seriesPts(propertyWealth, "p25-all-households"),
         medianAllHouseholds,
+        medianWindows,
+        wealthWindow,
         p75AllHouseholds: seriesPts(propertyWealth, "p75-all-households"),
         aggregateNet: seriesPts(propertyWealth, "aggregate-net"),
         ageDistribution: ages.map((age) => ({

@@ -67,8 +67,8 @@ These are the checks the owner kept asking for after each Housing domain polish.
 | ID | Fail when | Scan |
 |----|-----------|------|
 | **S1** Source | Smashed publisher (`MHCLG Live…`); trailing `·`; slash geography; missing geography; academic citation on a chart foot | `rg -n --glob '*.{tsx,ts}' 'source:\s*[`"\x27]\|source:\s*$' …` then spot-check; also `rg 'source:.*[`"\x27](MHCLG\|ONS\|DESNZ\|HMRC\|FCA\|HM Land Registry\|Bank of England\|Planning Inspectorate) [A-Za-z]'` and `rg 'source:.*( / \|collection dumps\|\?\? "")'` |
-| **S2** Notes | Second Notes; Coverage strip; body method/jargon; **stage-body lede** restating definition/method | `rg 'FigureRecord\|SourceLine\|<Stage\|Coverage'` · `rg '(Exchange calculation\|hatched means\|coefficient\|Note [0-9]\|W[0-9]\b)'` · body `className=.*(lede\|intro\|blurb)` outside Notes |
-| **S3** Controls | Place/measure/period/search/breakdown only inside Stage (camera +/−/⌂ on map OK); in-stage measure tabs | `rg 'ControlRow\|MenuControl\|SearchControl\|PeriodControl'` · suspect in-body `role="tablist"\|setMeasure\|onChange.*measure` inside canvas view files (not Explorer) |
+| **S2** Notes | Second Notes; Coverage strip; body method/jargon; **stage-body lede** restating definition/method | `rg 'FigureRecord\|SourceLine\|<Stage\|Coverage'` – `rg '(Exchange calculation\|hatched means\|coefficient\|Note [0-9]\|W[0-9]\b)'` – body `className=.*(lede\|intro\|blurb)` outside Notes |
+| **S3** Controls | Place/measure/period/search/breakdown only inside Stage (camera +/−/⌂ on map OK); in-stage measure tabs | `rg 'ControlRow\|MenuControl\|SearchControl\|PeriodControl'` – suspect in-body `role="tablist"\|setMeasure\|onChange.*measure` inside canvas view files (not Explorer) |
 | **S4** Empty | Catalogue dump / `data/….json` on screen; peers use `EmptyStage`, this view does not | `rg 'EmptyStage\|Ready catalogue\|data/[a-z0-9_./-]+\.json'` |
 | **S5** Charts | `leaders={true}` gutter on framed stage; `FIG. n` titles; Data body as link list not titled panels | `rg 'stageTitle\|SeriesLegend\|leaders=\{true\}\|FIG\.\s*[0-9]\|Ready catalogue'` |
 | **S6** Map keys | Key swatch `url(#…)` without local `<defs><pattern>` in that SVG | `rg 'url\(#\|<pattern\|Map key\|swatch'` — open each hit |
@@ -76,9 +76,9 @@ These are the checks the owner kept asking for after each Housing domain polish.
 | **S8** Signal / ink | Signal on prose; opacity washes; new `tokens.css` sector palette | `rg 'bo-signal\|opacity:\s*0\.\|tokens\.css'` |
 | **S9** URL / Reset | Filter not in URL while peers sync; Reset misses a control | `rg 'setQuery\|searchParams\|ResetButton'` |
 | **S10** Docs lock | Identity / explorer-stage / domain-view / `formatSource` disagree | Read those four; no code scan |
-| **S11** Energy frame pack | View still needs the Housing 2026-11-10 polish pack: outer `ControlRow` · body ledes gone · one `FigureRecord` foot · `EmptyStage` · Data/Transactions as titled panels · FigureStrip ≤ 3 | Per domain × view against `docs/work-plan.md` “Energy frame” review bullets; spot-check Explorer + view file |
+| **S11** Energy frame pack | View still needs the Housing 2026-11-10 polish pack: outer `ControlRow` – body ledes gone – one `FigureRecord` foot – `EmptyStage` – Data/Transactions as titled panels – FigureStrip ≤ 3 | Per domain × view against `docs/work-plan.md` “Energy frame” review bullets; spot-check Explorer + view file |
 
-Grammar reminder (S1): `Publisher · series · [Boundaries: …] · geography · [period]`.
+Grammar reminder (S1): `Publisher – series – [Boundaries: …] – geography – [period]`.
 
 ### Product honesty & wiring (Housing Gate 2 / polish)
 
@@ -89,7 +89,7 @@ Repeated product checks — not dataset QA, but “is the Explorer honest and wi
 | **S12** Follow | Ready domain/view has no primary Follow edge while peers do | `web/src/brand/connections/housing.ts` (or sector connections) vs live views in `sector-pages` / `model.tsx`; run connections tests if present |
 | **S13** Labelled gaps | Gap is closed in work-plan / gap-hunt docs but UI Notes/stage never says so; or UI implies data that the gap says is unavailable | Diff `docs/domain*-gap-hunt-*.md` + polish table ↔ `rg -n 'labelled gap\|not published\|not in these\|stay.*gap' web/src/brand/<sector>` |
 | **S14** Stocks ≠ flows | Stage/Notes/figures add a stock to a flow, or draw them as one series without labels | Spot-check Mortgage / Supply / Insecurity / Ownership feet for “stock” / “flow” / “net additions” / “approvals”; fail if copy invites summing unlike quantities |
-| **S15** Atlas chrome | District/LA choropleth peers (Displacement, Who owns, Quality Geography, Supply Geography) but this map lacks AreaMap + readout + `MapLegend` + `area` URL + authority `SearchControl` without a documented reason | `rg 'AreaMap\|MapLegend\|onArea\|Find an authority' web/src/brand/<sector>` · compare map views |
+| **S15** Atlas chrome | District/LA choropleth peers (Displacement, Who owns, Quality Geography, Supply Geography) but this map lacks AreaMap + readout + `MapLegend` + `area` URL + authority `SearchControl` without a documented reason | `rg 'AreaMap\|MapLegend\|onArea\|Find an authority' web/src/brand/<sector>` – compare map views |
 | **S16** Domain sources | Explorer `load` for a domain uses a series id not listed in `DOMAIN_SOURCES[domain]` (or sector equivalent) | `domain-sources.ts` vs `load.ts` / `loadFiltered(` / `sourceAllowed` |
 | **S17** Cloud Ready | Ready series or pack still required from laptop `data/` for production UI; `store=files` fallback on Ready path | `rg 'store=files\|readFile\|data/housing/\|data/energy/' web/src` (API client + loaders); Ready must come from API / Storage packs |
 
@@ -97,8 +97,8 @@ Repeated product checks — not dataset QA, but “is the Explorer honest and wi
 
 Code review alone missed every one of these: a menu can be wired, styled and in the URL
 and still open on an empty chart. **Build a menu table first**, one row per control:
-domain › view · label · URL key · default · options source (hard-coded / derived) ·
-what it drives (lines · stack · RankBars · ChangeRows · map · table · layout switch ·
+domain › view – label – URL key – default – options source (hard-coded / derived) ·
+what it drives (lines – stack – RankBars – ChangeRows – map – table – layout switch ·
 one-place instrument). Then check each row against the **served** data — local API
 `/indicators/<id>/observations?limit=10000` (`dimensions`, `period_start`,
 `available_dimensions`), `/packs/<id>`, or Postgres current release — never the
@@ -149,15 +149,15 @@ Do not re-litigate S1–S27 here. Check what sweeps miss:
 
 Canonical vs forks: prefer locked docs when Housing and Energy disagree.
 
-Energy domains (B/C hint): Generation · Use · Prices · Oil & gas · Imports · Low carbon · Networks · Output · Jobs · Policy — verify views against the canvas, not memory.
+Energy domains (B/C hint): Generation – Use – Prices – Oil & gas – Imports – Low carbon – Networks – Output – Jobs – Policy — verify views against the canvas, not memory.
 
 ## Procedure & output
 
 1. Announce mode + inventory.
 2. Run **S1–S17** (S12–S17 N/A only when the sector truly has no Follow registry / no gaps / no maps / no domain-sources file — say so), then build the menu table and run **S18–S27** against served data.
 3. Modes A/B/C: domain × view matrix (shell slots only) + browser sample.
-4. Classify: system inconsistency · intentional variation · possible improvement · not inspected.
-5. Priority: **P0** blocks Gate/expansion · **P1** before finish/next sector (incl. sweep fails) · **P2** polish.
+4. Classify: system inconsistency – intentional variation – possible improvement – not inspected.
+5. Priority: **P0** blocks Gate/expansion – **P1** before finish/next sector (incl. sweep fails) – **P2** polish.
 6. Report and stop.
 
 **Report**
@@ -166,20 +166,20 @@ Energy domains (B/C hint): Generation · Use · Prices · Oil & gas · Imports �
 2. Coverage + Not inspected.
 3. Sweep table (S1–S27) + the menu table (one row per control).
 4. What’s consistent.
-5. Inconsistency matrix (ID · where · issue · canonical · P0–P2 · file).
+5. Inconsistency matrix (ID – where – issue – canonical – P0–P2 – file).
 6. Intentional variations to keep (incl. labelled gaps kept as gaps).
 7. Minimal fix plan — **do not implement**.
 8. Gate ticks below.
 
 ## Gate ticks
 
-**A** — Sweeps clean (or triaged) · shell/type coherent across Housing · unique graphics free · desktop+mobile · S10 docs agree · findings documented.
+**A** — Sweeps clean (or triaged) – shell/type coherent across Housing – unique graphics free – desktop+mobile – S10 docs agree – findings documented.
 
-**B** — Sweeps on finishing tree · Explorer slots match Consumption/Housing · custom instrument one ink if any · URL+Reset · EmptyStage · Follow where Ready · no P0/P1 vs references · exceptions listed.
+**B** — Sweeps on finishing tree – Explorer slots match Consumption/Housing – custom instrument one ink if any – URL+Reset – EmptyStage – Follow where Ready – no P0/P1 vs references – exceptions listed.
 
-**C** — Sweeps on each tree · shared shell · no pigment/tab fork · drift triaged to one canonical each.
+**C** — Sweeps on each tree – shared shell – no pigment/tab fork – drift triaged to one canonical each.
 
-**S** — S1–S27 done · menu table attached · each Fail has file + canonical · no edits.
+**S** — S1–S27 done – menu table attached – each Fail has file + canonical – no edits.
 
 ### Housing Gate 2 / Energy-frame close (Mode S or A after polish)
 

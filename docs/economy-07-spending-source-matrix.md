@@ -1,4 +1,4 @@
-# Source matrix — Economy Domain 07 · Where spending goes + DEL vs AME
+# Source matrix — Economy Domain 07 – Where spending goes + DEL vs AME
 
 **Date:** 2026-11-15  
 **Owner:** Economy (discovery only — **no ingest this pass**)  

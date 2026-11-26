@@ -13,7 +13,7 @@ import { loadTickerStat, type TickerStat } from "@/lib/latest";
 import { ImprintLab, type LabData } from "./ImprintLab";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Imprint lab · Britain Exchange" };
+export const metadata: Metadata = { title: "Imprint lab – Britain Exchange" };
 
 async function loadTitles(): Promise<string[]> {
   try {

@@ -308,7 +308,7 @@ class EhsHouseholdConnector(Connector):
             indicator_id=self._id,
             title=self.title,
             sector="housing-land",
-            publisher="MHCLG · English Housing Survey",
+            publisher="MHCLG – English Housing Survey",
             source_url=ANNEX_QUALITY_2024_25,
             series_id=self.series_id,
             geography="England (E92000001) — household sample survey estimates",

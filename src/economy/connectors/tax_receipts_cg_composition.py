@@ -16,7 +16,7 @@ Approach (beginner-friendly):
 
 Best practices: pathlib, type hints, fail loudly — never invent silent residuals
 or mix HMRC cash under AHHY/MF6P.
-Refs: https://docs.python.org/3/library/pathlib.html · typing docs · PEP 8.
+Refs: https://docs.python.org/3/library/pathlib.html – typing docs – PEP 8.
 """
 
 from __future__ import annotations

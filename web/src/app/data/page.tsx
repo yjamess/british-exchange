@@ -7,7 +7,7 @@ import { fetchIndicators, type IndicatorListItem } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Data · British Exchange",
+  title: "Data – British Exchange",
   description:
     "Every dataset on the British Exchange: what it measures, where it comes from, how fresh it is, and where to explore it. Search in everyday words.",
 };

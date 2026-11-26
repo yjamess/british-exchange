@@ -1,10 +1,10 @@
-# Validation kickoff — Economy 07 · real-terms pins (EC-VAL-07C)
+# Validation kickoff — Economy 07 – real-terms pins (EC-VAL-07C)
 
-**Owner:** Validation · **Date:** 2026-11-15  
-**Domain:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Owner:** Validation – **Date:** 2026-11-15  
+**Domain:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Handover:** [handover-economy-07-real-pin.md](handover-economy-07-real-pin.md)  
 **Economy kickoff:** [agent-kickoff-economy-07-real-pin.md](agent-kickoff-economy-07-real-pin.md)  
-**Registry:** [Real DEL / AME](https://app.notion.com/p/419654717685815ba4c7d9d669dd661b) · [Real TES / COFOG](https://app.notion.com/p/4196547176858116bd53d358fb541942) (Validation)
+**Registry:** [Real DEL / AME](https://app.notion.com/p/419654717685815ba4c7d9d669dd661b) – [Real TES / COFOG](https://app.notion.com/p/4196547176858116bd53d358fb541942) (Validation)
 
 ## Scope
 
@@ -25,7 +25,7 @@ Read-only cross-check vs nominal Ready siblings `tme-del-ame` / Table 4.2 spots 
 | R2 | Resource DEL 2025-26 = **496,670** (price-base = nominal); Total DEL is published row, not resource+capital rebuild |
 | R3 | Table 4.3 Health 2024-25 = **250.8** £bn vs workbook; vs nominal Table 4.2 Health **242.4** as context only |
 | R4 | 2025-26 real = nominal for curated Table 4.3 series that have a Table 4.2 twin (price-base year) |
-| R5 | Manifests: 2025-26 prices · ONS GDP deflator note · **not** monthly EBFT · no Exchange-derived deflator of EBFT |
+| R5 | Manifests: 2025-26 prices – ONS GDP deflator note – **not** monthly EBFT – no Exchange-derived deflator of EBFT |
 | R6 | 2025-26 `estimated`; no plan years; £m and £bn packages not mixed |
 | R7 | Raw sha256 ↔ manifests; no OSCAR; no residual function invented for leaf gaps |
 | C-extra | Row counts ~20 and ~322; of-which skipped documented |

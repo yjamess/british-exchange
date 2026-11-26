@@ -211,7 +211,7 @@ def main() -> int:
     checks.append(
         (
             "C8",
-            "Licence / attribution (CC BY 4.0 · © SSEN Distribution)",
+            "Licence / attribution (CC BY 4.0 – © SSEN Distribution)",
             "pass" if c8 else "fail",
             "Portal Rights for Overhead Lines remain confirm-on-republish (Energy open Q).",
         )
@@ -231,8 +231,8 @@ def main() -> int:
 
 ## Scope
 - Indicator: `{INDICATOR_ID}` (SSEN Distribution DNO Invisible Grid pilot)
-- Raw: `{SUBS_RAW.relative_to(ROOT)}` · `{OHL_RAW.relative_to(ROOT)}`
-- Curated: `{CURATED.relative_to(ROOT)}` ({len(curated_rows)} rows) · `{SPATIAL_META.relative_to(ROOT)}`
+- Raw: `{SUBS_RAW.relative_to(ROOT)}` – `{OHL_RAW.relative_to(ROOT)}`
+- Curated: `{CURATED.relative_to(ROOT)}` ({len(curated_rows)} rows) – `{SPATIAL_META.relative_to(ROOT)}`
 - Pack (UI): `energy.ssen-dno-atlas` / `energy.ssen-dno-spatial-meta` (Storage)
 - Manifest / notes: `manifest.yaml`, `validation_notes.md`, `README.md`
 - Connector (read-only rebuild): `src/energy/connectors/ssen_dno_pilot.py`

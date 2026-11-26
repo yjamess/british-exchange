@@ -87,13 +87,13 @@ export function PoundBuys({ worth, measure }: { worth: PoundWorth; measure: stri
   return (
     <div className={s.cards}>
       <Card
-        title={`£1 today, in ${worth.year} money · ${measure}`}
+        title={`£1 today, in ${worth.year} money – ${measure}`}
         summary={`£1 in ${now} would have bought what ${then} bought in ${worth.year}.`}
         left={{ label: now }}
         right={{ value: then, label: `${worth.year} money`, coins: makeChange(thenPence) }}
       />
       <Card
-        title={`£1 in ${worth.year}, in today's money · ${measure}`}
+        title={`£1 in ${worth.year}, in today's money – ${measure}`}
         summary={`What £1 bought in ${worth.year} costs ${today} in ${now}.`}
         left={{ label: String(worth.year) }}
         right={{ value: today, label: `${now} money`, coins: makeChange(nowPence) }}

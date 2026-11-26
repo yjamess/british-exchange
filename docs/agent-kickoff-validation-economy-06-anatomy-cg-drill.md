@@ -1,6 +1,6 @@
-# Validation kickoff — Economy 06 · tax-receipts-cg-composition (EC-VAL-06B-DRILL)
+# Validation kickoff — Economy 06 – tax-receipts-cg-composition (EC-VAL-06B-DRILL)
 
-**Owner:** Validation · **Date:** 2026-11-15  
+**Owner:** Validation – **Date:** 2026-11-15  
 **Handover:** [handover-economy-06-anatomy-cg-drill.md](handover-economy-06-anatomy-cg-drill.md)  
 **Economy kickoff:** [agent-kickoff-economy-06-anatomy-cg-drill.md](agent-kickoff-economy-06-anatomy-cg-drill.md)  
 **Registry:** https://app.notion.com/p/41965471768581ceb258cd766de891cb (Validation)  

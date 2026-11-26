@@ -4,9 +4,9 @@
 
 | Check | Result |
 |-------|--------|
-| Pin | `raw/2026-11-14/lf2i_lms.json` · sha256 `a6d06fc302d587b4b25fa818a58e52e9311480d50e2b43ce9778e139b9a61545` |
+| Pin | `raw/2026-11-14/lf2i_lms.json` – sha256 `a6d06fc302d587b4b25fa818a58e52e9311480d50e2b43ce9778e139b9a61545` |
 | Spot | 2026-07 = **1,675** thousand — matches bulletin aged 16–64 unemployment level |
-| Rows | 666 · provisional = latest month only |
+| Rows | 666 – provisional = latest month only |
 
 ## Caveats
 

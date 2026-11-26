@@ -1,7 +1,7 @@
-# National DNO topology — Blocked (national) · SSEN pilot open
+# National DNO topology — Blocked (national) – SSEN pilot open
 
 **Date:** 2026-11-07 (updated 2026-11-09)  
-**Domain:** 07 Power Networks · Gate 3 gated item
+**Domain:** 07 Power Networks – Gate 3 gated item
 
 ## Why national remains Blocked
 
@@ -18,7 +18,7 @@ Product owner dropped SEPD + SHEPD open assets into `data/energy/ssen-dno-pilot/
 | Layer | Status | Notes |
 |-------|--------|-------|
 | Substations + overhead lines | **Ready** (QA 2026-11-09) | indicator `ssen-distribution-network-atlas` |
-| Lean display atlas | Pack `energy.ssen-dno-atlas` | Primary/Grid/Switching + EHV/EHV+ only · UI `&view=grid` |
+| Lean display atlas | Pack `energy.ssen-dno-atlas` | Primary/Grid/Switching + EHV/EHV+ only – UI `&view=grid` |
 | Raw CSVs | Supabase `bx-data-archive` | Pull for Validation; archive remains source of truth |
 | Underground cables | Absent | Label overhead-only |
 | Licence-area boundaries | Still to pin | Optional clip layer (SSEN open) |

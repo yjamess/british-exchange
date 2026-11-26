@@ -1,8 +1,8 @@
-# QA report — Economy Domain 06 Gate 4 roll-up · 2026-11-15
+# QA report — Economy Domain 06 Gate 4 roll-up – 2026-11-15
 
 ## Scope
 
-- Domain: [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)
+- Domain: [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)
 - Structural audit: `docs/gate4-audit-economy-06-tax.md`
 - Deepen: Anatomy matrix + Tax Machine statute pin (2026-11-15)
 - Does not re-ingest AHHY; does not approve Tax Machine UI.
@@ -11,8 +11,8 @@
 
 | Report | Verdict |
 |--------|---------|
-| `qa_report_economy_06_tax_receipts_2026-11-14.md` | Pass — AHHY Ready · cloud 54 |
-| `qa_report_economy_06_tax_machine_2026-11-15.md` | Pass 25/0/0 — Ready · registry row created |
+| `qa_report_economy_06_tax_receipts_2026-11-14.md` | Pass — AHHY Ready – cloud 54 |
+| `qa_report_economy_06_tax_machine_2026-11-15.md` | Pass 25/0/0 — Ready – registry row created |
 
 ## Method checks carried forward
 
@@ -30,4 +30,4 @@
 
 ## Blockers
 
-- None for Gate 4 on What Britain Raises · Data · EmptyStage honesty.
+- None for Gate 4 on What Britain Raises – Data – EmptyStage honesty.

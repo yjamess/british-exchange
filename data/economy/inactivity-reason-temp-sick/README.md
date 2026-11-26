@@ -1,6 +1,6 @@
 # inactivity-reason-temp-sick (LF67)
 
-**Owner:** Economy · Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
+**Owner:** Economy – Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
 **Registry:** https://app.notion.com/p/41865471768581e2aec5c0318c86518d
 
 ## Raw evidence

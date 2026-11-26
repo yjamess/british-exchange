@@ -73,7 +73,7 @@ export function CatalogueDossier({
                     </a>
                     <span className={s.destNote}>
                       {ev.publisher}
-                      {ev.date ? ` · ${ev.date}` : ""} · {ev.finding}
+                      {ev.date ? ` – ${ev.date}` : ""} – {ev.finding}
                     </span>
                   </li>
                 ))}

@@ -1,8 +1,8 @@
 # Effects of taxes and benefits (tax burden)
 
 **Indicator:** `effects-of-taxes-and-benefits`  
-**Domain:** 06 · Taxation & Revenue — **Who Bears the Tax Burden?**  
-**Status:** Validation-ready (not Ready) · no frontend
+**Domain:** 06 – Taxation & Revenue — **Who Bears the Tax Burden?**  
+**Status:** Validation-ready (not Ready) – no frontend
 
 ## What this is
 

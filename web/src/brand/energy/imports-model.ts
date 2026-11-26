@@ -1,7 +1,7 @@
 /**
  * Domain 05 — Energy Imports & Security helpers (client-safe).
  * Flagship Study D: Lifelines Map = measured partner / terminal ranks (no invented routes).
- * Supporting: Resilience · Connectors (ET 5.6 GWh) · Gross trade.
+ * Supporting: Resilience – Connectors (ET 5.6 GWh) – Gross trade.
  * Net ≠ gross. GWh ≠ ktoe ≠ thousand tonnes. Dependency ≠ resilience score.
  */
 
@@ -277,8 +277,8 @@ export function fmtMw(v: number): string {
 /** Built interconnectors: current firm import TEC (MW) at the register pin. */
 export function interconnectorBuiltCapacityRanks(
   rows: Observation[],
-): { id: string; label: string; value: number; exportMw: number | null }[] {
-  const out: { id: string; label: string; value: number; exportMw: number | null }[] = [];
+): { id: string; label: string; value: number; exportMw: number | null; site: string | null }[] {
+  const out: { id: string; label: string; value: number; exportMw: number | null; site: string | null }[] = [];
   for (const r of rows) {
     if (r.value == null || !Number.isFinite(Number(r.value))) continue;
     const n = noteMap(r.notes ?? "");
@@ -295,6 +295,7 @@ export function interconnectorBuiltCapacityRanks(
       label,
       value: Number(r.value),
       exportMw,
+      site: n.connection_site?.trim() || null,
     });
   }
   out.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
@@ -371,7 +372,7 @@ export function interconnectorSeries(
   const filtered = interconnectorRows(rows, corridor, flow);
   return {
     id: `ic-${corridor}-${flow}`,
-    label: `${corridor} · ${flow}`,
+    label: `${corridor} – ${flow}`,
     points: filtered.map((r) => ({
       t: toT(r.period_start),
       v: Number(r.value),
@@ -399,7 +400,7 @@ export function interconnectorAnnualSeries(
   const years = [...byYear.keys()].sort((a, b) => a - b);
   return {
     id: `ic-annual-${corridor}-${flow}`,
-    label: `${corridor} · ${flow} · annual`,
+    label: `${corridor} – ${flow} – annual`,
     points: years.map((t) => {
       const cell = byYear.get(t)!;
       return { t, v: cell.v, provisional: cell.provisional };

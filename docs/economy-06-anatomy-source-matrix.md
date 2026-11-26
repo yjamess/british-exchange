@@ -1,4 +1,4 @@
-# Source matrix — Economy Domain 06 · Anatomy of Revenue (reconcile discovery)
+# Source matrix — Economy Domain 06 – Anatomy of Revenue (reconcile discovery)
 
 **Date:** 2026-11-15  
 **Owner:** Economy (discovery only — **no component ingest this pass**)  
@@ -152,7 +152,7 @@ HMRC bulletin (21 Oct 2026): FYTD Apr–Sep 2026 cash tax+NICs = **£467.3bn**. 
 
 1. **Package (recommended):** `tax-receipts-composition` (multi-series, `series=<CDID>` notes) sourced from **Appendix D Time Series** + matching PUSF `/data` JSON, with documented identity  
    `MF6P + AIIH + NMHM + AHGR = AHHY`  
-   and optional drill-down leaves **LIBR · AIIH · NZGF · CPRN · NMHM · other (documented)**.
+   and optional drill-down leaves **LIBR – AIIH – NZGF – CPRN – NMHM – other (documented)**.
 2. **Chart total:** always **AHHY** (already Ready) — never JW2O, never HMRC cash FYTD.
 3. **Notes:** accruals / time-adjusted cash; AHGR may require workbook column until a public timeseries URL exists; drop provisional latest month.
 4. **Do not** ship HMRC cash composition as the first Anatomy instrument if the stated aggregate is AHHY.

@@ -1,6 +1,6 @@
 # QA hand-off — electricity-generation-long-run (2026-11-06)
 
-**From:** Energy · **To:** Validation · **Registry:** add row (Status → Validation). Not Ready.
+**From:** Energy – **To:** Validation – **Registry:** add row (Status → Validation). Not Ready.
 
 | Item | Value |
 |------|-------|
@@ -30,4 +30,4 @@ Because the total matches ET 5.1, the fuel columns appear to omit a category fro
 
 ## Sample for Validation
 
-Coal 1950 52.181 TWh · Oil 1984 91.762 · Natural gas 2000 148.077 · Nuclear 1995 (check vs DUKES) · Wind/wave/solar/hydro 2025 106.581 · Total 2025 293.562.
+Coal 1950 52.181 TWh – Oil 1984 91.762 – Natural gas 2000 148.077 – Nuclear 1995 (check vs DUKES) – Wind/wave/solar/hydro 2025 106.581 – Total 2025 293.562.

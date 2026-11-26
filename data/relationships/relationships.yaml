@@ -1,0 +1,211 @@
+# Indicator relationship registry (pin).
+# Postgres `indicator_relationship` is the cloud source of truth after load:
+#   uv run python -m britain_exchange.relationships
+#
+# presentation_band:
+#   comparison — two series on one chart with a defensible shared scale
+#   derived    — a calculated ratio / burden that uses the primary measure
+#   context    — background that situates the reading; never implies causation
+#
+# value_reading may include {value} for the formatted figure.
+
+relationships:
+  # —— Housing › Prices pilot (source: UK average house price) ——
+
+  - relationship_id: housing.price->price-to-earnings
+    source_indicator_id: uk-average-house-price
+    target_indicator_id: house-price-to-earnings-ratio
+    relationship_type: derived
+    presentation_band: derived
+    direction: directed
+    explanation: >-
+      Official affordability: England’s middle house price divided by middle
+      full-time workplace earnings. This is the price-to-earnings reading of
+      the house-price series — not a household’s budget.
+    geo_compatibility: england_only
+    temporal_compatibility: annual_vs_monthly
+    dimension_compatibility: none
+    limitations: >-
+      England only (not UK). Workplace-based earnings (April ASHE), not residence
+      or household income. House prices are year ending September.
+    preferred_visualisation: line
+    editorial_priority: 10
+    status: ready
+    destination_pathname: /housing
+    destination_domain: affordability
+    destination_view: history
+    retain: [from, to]
+    observation_params:
+      geography_code: E92000001
+    sector_label: Housing & Land
+    question: How many years of pay does the middle house cost?
+    measure_title: House price to earnings
+    unit_label: times median workplace earnings
+    coverage_place: England
+    value_reading: >-
+      The middle house price is {value} times middle full-time workplace earnings.
+    owner_agent: orchestrator
+
+  - relationship_id: housing.price->cpi
+    source_indicator_id: uk-average-house-price
+    target_indicator_id: cpi-index
+    relationship_type: comparative
+    presentation_band: comparison
+    direction: directed
+    explanation: >-
+      House prices and consumer prices on one chart, both rebased to 100 at the
+      start of the period you are viewing. Parallel moves are not evidence that
+      one drove the other.
+    geo_compatibility: national_only
+    temporal_compatibility: monthly
+    dimension_compatibility: none
+    limitations: >-
+      CPI is a basket of goods and services, not dwellings. The shared index is
+      a presentation scale only.
+    preferred_visualisation: pair
+    editorial_priority: 20
+    status: ready
+    destination_pathname: /economy
+    destination_domain: inflation
+    destination_view: history
+    retain: [from, to]
+    observation_params: {}
+    sector_label: Economy & Public Finance
+    question: Have house prices outpaced consumer prices?
+    measure_title: House prices and CPI
+    unit_label: index, period start = 100
+    coverage_place: United Kingdom
+    value_reading: >-
+      House prices stand at {value} on a shared index (period start = 100); CPI is the second line.
+    owner_agent: orchestrator
+
+  - relationship_id: housing.price->rent-to-earnings
+    source_indicator_id: uk-average-house-price
+    target_indicator_id: rent-to-earnings-ratio
+    relationship_type: derived
+    presentation_band: derived
+    direction: directed
+    explanation: >-
+      A sister burden to price-to-earnings: England’s average private rent as a
+      multiple of workplace earnings. Same earnings family; different housing cost.
+    geo_compatibility: england_only
+    temporal_compatibility: annual
+    dimension_compatibility: none
+    limitations: >-
+      Derived by British Exchange from England PIPR September rent and AFF1
+      earnings — not a published ONS rent-to-income statistic.
+    preferred_visualisation: line
+    editorial_priority: 30
+    status: ready
+    destination_pathname: /housing
+    destination_domain: affordability
+    destination_view: rent
+    retain: [from, to]
+    observation_params:
+      geography_code: E92000001
+    sector_label: Housing & Land
+    question: How does rent compare with workplace pay?
+    measure_title: Rent to earnings
+    unit_label: "% of median workplace earnings"
+    coverage_place: England
+    value_reading: >-
+      A year’s average private rent is {value} of middle full-time workplace earnings.
+    owner_agent: orchestrator
+
+  - relationship_id: housing.price->mortgage-rate
+    source_indicator_id: uk-average-house-price
+    target_indicator_id: mortgage-rate-2yr-fixed
+    relationship_type: contextual
+    presentation_band: context
+    direction: directed
+    explanation: >-
+      Background for buyers: the quoted cost of a typical new fixed-rate mortgage.
+      It is not a repayment amount and does not change the published house-price series.
+    geo_compatibility: national_only
+    temporal_compatibility: monthly
+    dimension_compatibility: none
+    limitations: >-
+      Quoted two-year fixed rate at 75% loan-to-value. Not a household’s actual
+      mortgage, fees, or ability to borrow.
+    preferred_visualisation: line
+    editorial_priority: 40
+    status: ready
+    destination_pathname: /housing
+    destination_domain: affordability
+    destination_view: experiment
+    retain: [from, to]
+    observation_params: {}
+    sector_label: Housing & Land
+    question: What does a typical new mortgage quote cost?
+    measure_title: Two-year fixed mortgage rate
+    unit_label: "% a year"
+    coverage_place: United Kingdom
+    value_reading: >-
+      A typical quoted two-year fixed rate (75% loan-to-value) is {value} a year.
+    owner_agent: orchestrator
+
+  - relationship_id: housing.price->private-rent
+    source_indicator_id: uk-average-house-price
+    target_indicator_id: private-rental-prices
+    relationship_type: contextual
+    presentation_band: context
+    direction: directed
+    explanation: >-
+      Background from the rental market. Average private rent is a different
+      publication from house prices — useful context, not a substitute series.
+    geo_compatibility: national_only
+    temporal_compatibility: monthly
+    dimension_compatibility: series_filter
+    limitations: >-
+      UK PIPR average monthly rent. Scotland and Northern Ireland use different
+      tenancy coverage — compare with care.
+    preferred_visualisation: line
+    editorial_priority: 50
+    status: ready
+    destination_pathname: /housing
+    destination_domain: renting
+    destination_view: history
+    retain: [from, to]
+    observation_params:
+      geography_code: K02000001
+      series: average-rent
+    sector_label: Housing & Land
+    question: What is average private rent?
+    measure_title: Average private rent
+    unit_label: £ per month
+    coverage_place: United Kingdom
+    value_reading: >-
+      The UK average private rent is {value} a month.
+    owner_agent: orchestrator
+
+  - relationship_id: housing.price->nominal-earnings
+    source_indicator_id: uk-average-house-price
+    target_indicator_id: nominal-earnings
+    relationship_type: denominator
+    presentation_band: context
+    direction: directed
+    explanation: >-
+      Background on pay. Average weekly earnings are one of the inputs behind
+      affordability ratios; they are not themselves a house-price measure.
+    geo_compatibility: gb_only
+    temporal_compatibility: monthly
+    dimension_compatibility: none
+    limitations: >-
+      ONS Average Weekly Earnings cover Great Britain only (not Northern Ireland).
+      Regular pay per employee, not household income or ASHE medians used in AFF1.
+    preferred_visualisation: line
+    editorial_priority: 60
+    status: ready
+    destination_pathname: /economy
+    destination_domain: wages
+    destination_view: history
+    retain: [from, to]
+    observation_params: {}
+    sector_label: Economy & Public Finance
+    question: How has average weekly pay moved?
+    measure_title: Average weekly earnings
+    unit_label: £ per week, cash
+    coverage_place: Great Britain
+    value_reading: >-
+      Average weekly regular pay is {value} (cash terms, Great Britain).
+    owner_agent: orchestrator

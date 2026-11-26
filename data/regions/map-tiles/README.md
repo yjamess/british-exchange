@@ -5,7 +5,7 @@
 | File (`curated/`) | What | Size |
 |---|---|---|
 | `boundaries.pmtiles` | ONS December 2025 boundaries. Layers `lad` (361 local authorities, BFC full resolution), `rgn` (9 English regions, BFC), `ctry` (4 UK countries, BGC 20 m). Each feature: `code`, `name` | 17.4 MB |
-| `gb-basemap.pmtiles` | OpenStreetMap via the Protomaps daily build, clipped to GB + NI + North Sea (−11…4.5°E, 49.4…61.6°N), zoom 0–10, layers earth · water · roads · boundaries · places only | 18.1 MB |
+| `gb-basemap.pmtiles` | OpenStreetMap via the Protomaps daily build, clipped to GB + NI + North Sea (−11…4.5°E, 49.4…61.6°N), zoom 0–10, layers earth – water – roads – boundaries – places only | 18.1 MB |
 | `places.json` | Per code: name, level, lon/lat bounds, ONS internal point (label anchor). Copied into `web/src/brand/map/places.json` | 47 KB |
 | `source.json` | Publishers, service URLs, retrieval times, checksums, licences, attribution | — |
 

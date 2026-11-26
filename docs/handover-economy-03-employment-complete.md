@@ -1,7 +1,7 @@
-# Handover — Economy Domain 03 · Employment completion (EC-G2-03b)
+# Handover — Economy Domain 03 – Employment completion (EC-G2-03b)
 
-**Gate:** G2 evidence for remaining experiences · **Wave:** B · **Owner:** Economy · **Date:** 2026-11-14  
-**Notion plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Gate:** G2 evidence for remaining experiences – **Wave:** B – **Owner:** Economy – **Date:** 2026-11-14  
+**Notion plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
 **Prior handover:** [handover-economy-03-employment.md](handover-economy-03-employment.md)  
 **Kickoff:** [agent-kickoff-economy-03-employment-complete.md](agent-kickoff-economy-03-employment-complete.md)  
 **Work plan:** EC-G2-03b
@@ -20,7 +20,7 @@
 | **The Demand for Labour** | **Evidence shipped** — `uk-vacancies` (AP2Y); spot matches Oct 2026 bulletin |
 | **The Geography of Employment** | **Planned-not-ready** — Regions ownership open; no LA atlas; no national regional-rate ingest this pass |
 
-**Recommended Validation tasks:** `EC-VAL-03-INAC` (reason pack) · `EC-VAL-03-HOURS` · `EC-VAL-03-VAC` · `EC-VAL-03-JOBS` (workforce jobs + FT/PT).
+**Recommended Validation tasks:** `EC-VAL-03-INAC` (reason pack) – `EC-VAL-03-HOURS` – `EC-VAL-03-VAC` – `EC-VAL-03-JOBS` (workforce jobs + FT/PT).
 
 ---
 
@@ -28,7 +28,7 @@
 
 ### Outside the Workforce — reason levels (must-ship)
 
-All UK · 16–64 · SA · thousands · LMS · release **2026-10-19** · retrieved **2026-11-14** · provisional = latest month only.
+All UK – 16–64 – SA – thousands – LMS – release **2026-10-19** – retrieved **2026-11-14** – provisional = latest month only.
 
 | Indicator | CDID | Spot 2026-07 | Rows | Registry |
 |-----------|------|--------------|------|----------|
@@ -39,7 +39,7 @@ All UK · 16–64 · SA · thousands · LMS · release **2026-10-19** · retriev
 | `inactivity-reason-retired` | LF6B | 1,080 | 400 | [row](https://app.notion.com/p/41865471768581e7a232f1f1ea7afc01) |
 | `inactivity-reason-other` | LF6D | 1,044 | 400 | [row](https://app.notion.com/p/418654717685811c97bcde11b151f43e) |
 
-**Reconciliation (Jul 2026):** sum reasons = **9,060** · LF2M = **9,091** · residual = **31**. Residual ≈ discouraged share (LF77 ≈ 0.3% ≈ 27) + rounding. See `data/economy/inactivity-reason-pack/reconciliation_notes.md`.
+**Reconciliation (Jul 2026):** sum reasons = **9,060** – LF2M = **9,091** – residual = **31**. Residual ≈ discouraged share (LF77 ≈ 0.3% ≈ 27) + rounding. See `data/economy/inactivity-reason-pack/reconciliation_notes.md`.
 
 **Discouraged gap:** LF77 is **% only**; no all-persons 000s SA twin found. LF8B is wants-job subset only. **Do not** invent levels from % × LF2M.
 
@@ -58,11 +58,11 @@ uv run python -m economy.connectors.inactivity_reason_other
 
 | Indicator | CDID | Spot | Unit / note | Registry |
 |-----------|------|------|-------------|----------|
-| `average-actual-weekly-hours` | YBUV | 2026-07 = **32.0** | Hours/week SA · main & 2nd job | [row](https://app.notion.com/p/418654717685812287abf07322e3768b) |
-| `employment-full-time` | YCBE | 2026-07 = **25,865** | Thousands · **16+** SA | [row](https://app.notion.com/p/41865471768581eaaaf9edcb2290a45e) |
-| `employment-part-time` | YCBH | 2026-07 = **8,713** | Thousands · **16+** SA | [row](https://app.notion.com/p/4186547176858154973ad2cf13766489) |
-| `uk-vacancies` | AP2Y | 2026-08 = **691** | Thousands SA · Vacancy Survey | [row](https://app.notion.com/p/41865471768581c4b9dcc8143efc237b) |
-| `workforce-jobs` | DYDC | 2026 Q2 = **36,734** | Thousands jobs SA · quarterly | [row](https://app.notion.com/p/41865471768581c38bcafcb0c97f907e) |
+| `average-actual-weekly-hours` | YBUV | 2026-07 = **32.0** | Hours/week SA – main & 2nd job | [row](https://app.notion.com/p/418654717685812287abf07322e3768b) |
+| `employment-full-time` | YCBE | 2026-07 = **25,865** | Thousands – **16+** SA | [row](https://app.notion.com/p/41865471768581eaaaf9edcb2290a45e) |
+| `employment-part-time` | YCBH | 2026-07 = **8,713** | Thousands – **16+** SA | [row](https://app.notion.com/p/4186547176858154973ad2cf13766489) |
+| `uk-vacancies` | AP2Y | 2026-08 = **691** | Thousands SA – Vacancy Survey | [row](https://app.notion.com/p/41865471768581c4b9dcc8143efc237b) |
+| `workforce-jobs` | DYDC | 2026 Q2 = **36,734** | Thousands jobs SA – quarterly | [row](https://app.notion.com/p/41865471768581c38bcafcb0c97f907e) |
 
 ```bash
 uv run python -m economy.connectors.average_actual_weekly_hours

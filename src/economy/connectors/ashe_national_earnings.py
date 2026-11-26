@@ -94,7 +94,7 @@ class AsheNationalEarningsConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=SOURCE_LANDING_URL,
-            series_id="ASHE Table 1 · weekly pay gross · percentiles",
+            series_id="ASHE Table 1 – weekly pay gross – percentiles",
             geography="United Kingdom (K02000001)",
             frequency="annual",
             unit="£ per week gross (median / mean / percentiles)",

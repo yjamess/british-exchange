@@ -1,7 +1,7 @@
-# Handover — Economy Domain 06 · The Tax Gap (HMRC Measuring tax gaps)
+# Handover — Economy Domain 06 – The Tax Gap (HMRC Measuring tax gaps)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §F  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §F  
 **Kickoff:** [agent-kickoff-economy-06-tax-gap.md](agent-kickoff-economy-06-tax-gap.md)  
 **Parent handover:** [handover-economy-06-tax.md](handover-economy-06-tax.md)  
 **Work plan:** `EC-G2-06F`  
@@ -54,7 +54,7 @@ HMRC collected an implied **93.6%** of theoretical liabilities in this estimate 
 
 ## Tax types / categories covered
 
-### By tax type (Tables 1.1 % · 1.2 £bn) — 2005–06 → 2024–25
+### By tax type (Tables 1.1 % – 1.2 £bn) — 2005–06 → 2024–25
 
 | Tax (HMRC label) | Components curated (examples) |
 |------------------|-------------------------------|
@@ -138,7 +138,7 @@ Full list: `curated/methodology_breaks.json`.
 
 ## Self-QA summary (Economy)
 
-Overall: **pass** (`validation_report.md` · `curated/self_qa.json`).
+Overall: **pass** (`validation_report.md` – `curated/self_qa.json`).
 
 - Xlsx checksum matches manifest  
 - Headline £59.2bn / 6.4% / theoretical £924.4bn  

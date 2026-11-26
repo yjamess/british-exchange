@@ -6,7 +6,7 @@ import { HousingCanvasLab } from "./HousingCanvasLab";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Housing canvas · Design lab",
+  title: "Housing canvas – Design lab",
   description: "Lab: photo-plate index rail + instrument-frame canvas for Housing & Land. Not production.",
 };
 

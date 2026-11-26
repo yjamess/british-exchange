@@ -5,12 +5,12 @@
 """Energy Field Guide specimen plates + motion atlases — matched set for Domain 06.
 
 One plate per Field Guide technology, each a recognisable British scene:
-  offshore   turbine on monopile + transition piece, farm behind, sea      · rotors turn, sea drifts
-  onshore    turbine on a hilltop over field patchwork, ridge turbines     · rotors turn
-  solar      ground-mounted rows with cell grids, mown grass               · a cloud shadow passes
-  hydro      curved concrete dam across a valley, reservoir, spillway      · spillway + river flow
-  bioenergy  storage domes, conveyor, boiler house, tall stack            · plume drifts
-  nuclear    reactor dome + turbine hall + vent stack on the coast        · sea drifts
+  offshore   turbine on monopile + transition piece, farm behind, sea      – rotors turn, sea drifts
+  onshore    turbine on a hilltop over field patchwork, ridge turbines     – rotors turn
+  solar      ground-mounted rows with cell grids, mown grass               – a cloud shadow passes
+  hydro      curved concrete dam across a valley, reservoir, spillway      – spillway + river flow
+  bioenergy  storage domes, conveyor, boiler house, tall stack            – plume drifts
+  nuclear    reactor dome + turbine hall + vent stack on the coast        – sea drifts
 
 Same light, ground and screen, so forms compare as illustrative specimens —
 plate area is NOT capacity. Numbers live in the UI.

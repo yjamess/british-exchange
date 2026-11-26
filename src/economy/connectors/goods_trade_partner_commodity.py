@@ -173,7 +173,7 @@ class GoodsTradePartnerCommodityConnector(Connector):
             publisher="HMRC",
             source_url=LANDING,
             series_id="OTS-Country-SITC1",
-            geography="United Kingdom · partner countries (ISO 3166-1 alpha-2)",
+            geography="United Kingdom – partner countries (ISO 3166-1 alpha-2)",
             frequency="annual",
             unit="£ million current prices (customs / OTS)",
             definition=(
@@ -476,7 +476,7 @@ UK goods **imports and exports by partner country × SITC section (0–9)**.
 ## Source
 
 - Publisher: HMRC Overseas Trade Statistics (customs / physical movement)
-- API: [{LANDING}]({LANDING}) · `GET {API}/OTS`
+- API: [{LANDING}]({LANDING}) – `GET {API}/OTS`
 - Aggregation: OData `$apply=groupby((CountryId,SITC/Sitc1Code), sum(Value))`
 
 ## Run
@@ -516,11 +516,11 @@ uv run python -m britain_exchange.archive_data push \\
     qa.write_text(
         f"""# Validation notes — {INDICATOR_ID}
 
-**Status:** Ingested · awaiting Validation agent QA before Ready.
+**Status:** Ingested – awaiting Validation agent QA before Ready.
 
 ## Checks for Validation
 
-1. **Turkey 2025 exports top section** — connector spot: sitc1=`{tr_top.get("sitc1")}` · {tr_top.get("label")} · £{tr_top.get("value")}m. Re-query API for CountryId 52, 202501–202512, FlowTypeId 2|4, groupby Sitc1Code; convert GBP÷1e6.
+1. **Turkey 2025 exports top section** — connector spot: sitc1=`{tr_top.get("sitc1")}` – {tr_top.get("label")} – £{tr_top.get("value")}m. Re-query API for CountryId 52, 202501–202512, FlowTypeId 2|4, groupby Sitc1Code; convert GBP÷1e6.
 2. **France 2025 food (SITC 0) exports** — should be ~£2.3bn order of magnitude (API Jan–Dec 2025 Non-EU+EU).
 3. **Coverage** — years {pack.get("years")}; latest coverage `{pack.get("coverage")}`.
 4. **No GB partner rows**; ISO2 only.
@@ -533,7 +533,7 @@ uv run python -m britain_exchange.archive_data push \\
 """,
         encoding="utf-8",
     )
-    print(f"Done · {len(observations)} rows → {curated}", flush=True)
+    print(f"Done – {len(observations)} rows → {curated}", flush=True)
 
 
 if __name__ == "__main__":

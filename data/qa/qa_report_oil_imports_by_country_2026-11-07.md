@@ -5,7 +5,7 @@
 - Manifest: `data/energy/oil-imports-by-country/manifest.yaml`
 - Raw (pinned): `data/energy/oil-imports-by-country/raw/2026-11-07/DUKES_3.7.xlsx`
 - Curated: `data/energy/oil-imports-by-country/curated/observations.csv` (896 rows)
-- Connector (read-only): `src/energy/connectors/oil_imports_by_country.py` · module `energy.connectors.oil_imports_by_country`
+- Connector (read-only): `src/energy/connectors/oil_imports_by_country.py` – module `energy.connectors.oil_imports_by_country`
 - Energy hand-off: `data/energy/oil-imports-by-country/validation_notes.md`
 - Gate 3 B1: Imports Lifelines (sibling packages: `lng-imports-by-terminal`, `gas-trade-by-partner`)
 

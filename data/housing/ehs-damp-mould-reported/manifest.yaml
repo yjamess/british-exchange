@@ -1,7 +1,7 @@
 indicator_id: ehs-damp-mould-reported
 title: EHS resident-reported condensation, damp or mould
 sector: housing-land
-publisher: MHCLG · English Housing Survey
+publisher: MHCLG – English Housing Survey
 source_url: https://www.gov.uk/government/statistics/annex-tables-for-english-housing-survey-2024-to-2025-headline-findings-on-housing-quality-and-energy-efficiency
 series_id: EHS 2024-25 annex AT1.11
 geography: England (E92000001) — household sample survey estimates

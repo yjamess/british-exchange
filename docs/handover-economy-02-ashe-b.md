@@ -1,6 +1,6 @@
-# Handover — EC-02-ASHE-B · Wages ASHE data completion
+# Handover — EC-02-ASHE-B – Wages ASHE data completion
 
-**Date:** 2026-11-11 · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
+**Date:** 2026-11-11 – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
 **Task:** Multi-edition Table 1 + 7; new Table 4 (all sections) + Table 5 (region × section)  
 **No frontend edits.**
 
@@ -81,8 +81,8 @@ Economy `ashe-industry-earnings` loads **all SIC 2007 sections A–U** (includin
 
 | Series | Spot |
 |--------|------|
-| National All median | 2026 **£673.1** · 2025 **£641.7** |
+| National All median | 2026 **£673.1** – 2025 **£641.7** |
 | National Part-Time median | 2026 **£288.1** |
-| Regional FT London | 2026 **£1038.1** · 2025 **£959.5** |
-| Industry FT Manufacturing (C) | 2026 **£808.6** · 2025 **£774.0** |
+| Regional FT London | 2026 **£1038.1** – 2025 **£959.5** |
+| Industry FT Manufacturing (C) | 2026 **£808.6** – 2025 **£774.0** |
 | Region×industry London FT Manufacturing (C) | 2026 **£947.2** |

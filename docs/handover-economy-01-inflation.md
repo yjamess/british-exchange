@@ -1,7 +1,7 @@
-# Handover — Economy Domain 01 · Inflation & Prices (Wave A, Gate 2)
+# Handover — Economy Domain 01 – Inflation & Prices (Wave A, Gate 2)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-11
-**Notion plan:** [01 · Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)
+**Author:** Economy domain subagent – **Date:** 2026-11-11
+**Notion plan:** [01 – Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)
 **Kickoff:** [agent-kickoff-economy-01-inflation.md](agent-kickoff-economy-01-inflation.md)
 **Overlap matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)
 **Scope of this pass:** datasets + Notion only. No frontend, no `sector-pages.ts`, no brand edits.
@@ -21,7 +21,7 @@
 | `cpi-index` | **D7BT** / MM23 | CPI all items, **index** (2015=100) | index | 465 | 1988-01 → 2026-09 | **144.1** |
 | `cpih-index` | **L522** / MM23 | CPIH all items, **index** (2015=100) | index | 465 | 1988-01 → 2026-09 | **144.0** |
 
-All: United Kingdom `K02000001` · monthly · OGL v3.0 · ONS release **2026-10-20** · `observation_status=provisional`.
+All: United Kingdom `K02000001` – monthly – OGL v3.0 – ONS release **2026-10-20** – `observation_status=provisional`.
 **CPI ≠ CPIH.** D7G7/D7BT are CPI; L522 is CPIH (includes owner-occupiers' housing costs).
 
 ### 1.2 Paths, connectors, checksums
@@ -122,7 +122,7 @@ CDIDs above are only as confirmed by the live fetch; no mapping beyond those fiv
 
 ## 3. Notion plan summary
 
-Matured on [01 · Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c).
+Matured on [01 – Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c).
 
 - **Question (provisional, lock at end of G2):** How fast are prices rising in Britain, what does money buy, and how do CPI and CPIH differ?
 - **Flagship (planned):** *The Changing Price of Britain* — CPI / CPIH history with an explicit measure switch; Notes foot carries basket/weight caveats.

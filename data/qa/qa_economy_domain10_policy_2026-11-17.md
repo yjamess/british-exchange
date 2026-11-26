@@ -1,8 +1,8 @@
-# QA report — Economy Domain 10 Economic Policy · 2026-11-17
+# QA report — Economy Domain 10 Economic Policy – 2026-11-17
 
 **Owner:** Validation (scheduled by Orchestrator 10)  
-**Inputs frozen:** `data/economy/economic-policy/events.json` · `pledges.json` · packs `economy.policy-events` · `economy.policy-pledges` (Storage re-pushed same day)  
-**Loader:** `britain_exchange.policy_event.load_policy_registry` · tests `tests/test_economy_policy_events.py` + `tests/test_policy_events.py` (32 passed)
+**Inputs frozen:** `data/economy/economic-policy/events.json` – `pledges.json` – packs `economy.policy-events` – `economy.policy-pledges` (Storage re-pushed same day)  
+**Loader:** `britain_exchange.policy_event.load_policy_registry` – tests `tests/test_economy_policy_events.py` + `tests/test_policy_events.py` (32 passed)
 
 ## Scope
 
@@ -13,7 +13,7 @@
 
 | ID | Check | Result | Notes |
 |----|-------|--------|-------|
-| C1 | Loader + unit tests | **pass** | 26 events · 5 eras · 15 relationships; 32 tests green |
+| C1 | Loader + unit tests | **pass** | 26 events – 5 eras – 15 relationships; 32 tests green |
 | C2 | BoE Act 1946 assent | **pass** | legislation.gov.uk introduction: 14 February 1946 |
 | C3 | BoE Act 1946 appointed day | **warn** | Register: 1 March 1946 via BoE Annual Report 1947 + DMO. SR&O 1946/237 not on legislation.gov.uk in this pass — honesty note already on the commencement row |
 | C4 | WRA 2012 assent | **pass** | legislation.gov.uk: 8 March 2012 |

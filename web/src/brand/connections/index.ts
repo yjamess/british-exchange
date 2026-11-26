@@ -1,7 +1,7 @@
 /**
  * British Exchange connections — typed Explorer edges.
  * Contract: docs/connections-contract.md
- * Chrome: FollowStep + ArrivalFrom electric tab (design-lab/follow · options 1 + 4).
+ * Chrome: FollowStep + ArrivalFrom electric tab (design-lab/follow – options 1 + 4).
  */
 
 export type {
@@ -58,3 +58,4 @@ export {
 export { ArrivalFrom, FollowLink, FollowList, FollowStep } from "./FollowLink";
 export { EnergyStageFollow } from "./EnergyFollow";
 export { EconomyStageFollow } from "./EconomyFollow";
+export { WiderContext, type WiderContextProps, type WiderPlaceKind } from "./WiderContext";

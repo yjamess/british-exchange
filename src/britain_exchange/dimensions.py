@@ -72,12 +72,15 @@ def dimensions_from_notes(notes: str) -> ObservationDimensions:
     """Derive typed dimensions from structured notes."""
     parts = _split_notes(notes)
     demographic = parts.get("sex") or parts.get("demographic") or parts.get("tenure") or ""
+    # Prefer band= for age bands; age= is reserved for single year of age but
+    # also accepted when connectors used age=<band> before the band= convention.
     category = (
         parts.get("band")
         or parts.get("vehicle")
         or parts.get("classification")
         or parts.get("kind")
         or parts.get("category")
+        or parts.get("age")
         or ""
     )
     return ObservationDimensions(

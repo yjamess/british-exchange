@@ -4,9 +4,9 @@
 
 | Check | Result |
 |-------|--------|
-| Pin | `raw/2026-11-14/lf2g_lms.json` · sha256 `649acb03fd1798abfefa61e4bf035cff4e85748bc2c630672961648810319ceb` |
+| Pin | `raw/2026-11-14/lf2g_lms.json` – sha256 `649acb03fd1798abfefa61e4bf035cff4e85748bc2c630672961648810319ceb` |
 | Spot | 2026-07 = **32,823** thousand — matches bulletin A02 SA / summary table |
-| Rows | 666 · provisional = latest month only |
+| Rows | 666 – provisional = latest month only |
 | Match | Aged 16–64 SA UK — same basis as LF24 |
 
 ## Flagship role

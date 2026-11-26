@@ -102,7 +102,7 @@ def main() -> int:
         r["geography_code"] == "K02000001" and r["unit"] == "GWh" for r in curated_rows
     )
     checks.append(
-        ("C5", "Geography UK · unit GWh", "pass" if geo_ok else "fail", "K02000001")
+        ("C5", "Geography UK – unit GWh", "pass" if geo_ok else "fail", "K02000001")
     )
 
     break_ok = all(

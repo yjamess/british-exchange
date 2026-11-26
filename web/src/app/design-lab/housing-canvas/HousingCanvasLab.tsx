@@ -7,10 +7,10 @@ import s from "./housing-canvas.module.css";
 
 /**
  * Lab — the full Housing page with weight experiments as toggles:
- *   1 · page stats strip on/off (the explorer has its own figures strip)
- *   2 · stage title bar hairline vs solid ink
- *   3 · threshold band between page head and explorer: none / negative plate / data ridges
- *   4 · canvas ground: paper / light dot field (light by density, copy on paper patches)
+ *   1 – page stats strip on/off (the explorer has its own figures strip)
+ *   2 – stage title bar hairline vs solid ink
+ *   3 – threshold band between page head and explorer: none / negative plate / data ridges
+ *   4 – canvas ground: paper / light dot field (light by density, copy on paper patches)
  * Motion and menus are the brand template's (carriage, loupe, dual scramble, Base UI) — no toggle.
  * Defaults match /housing today except the ground. Not production.
  */
@@ -49,9 +49,9 @@ export function HousingCanvasLab({ data }: { data: HousingV1 }) {
   return (
     <div className={s.page}>
       <header className={s.labBar}>
-        <p className={`bo-label ${s.labTitle}`}>Design lab · Housing weight</p>
+        <p className={`bo-label ${s.labTitle}`}>Design lab – Housing weight</p>
         <Seg
-          label="1 · Page stats"
+          label="1 – Page stats"
           value={pageStats}
           options={[
             { id: true, name: "On" },
@@ -60,7 +60,7 @@ export function HousingCanvasLab({ data }: { data: HousingV1 }) {
           onChange={setPageStats}
         />
         <Seg
-          label="2 · Stage bar"
+          label="2 – Stage bar"
           value={stageBar}
           options={[
             { id: "hairline", name: "Hairline" },
@@ -69,7 +69,7 @@ export function HousingCanvasLab({ data }: { data: HousingV1 }) {
           onChange={setStageBar}
         />
         <Seg
-          label="3 · Threshold"
+          label="3 – Threshold"
           value={threshold}
           options={[
             { id: "none", name: "None" },
@@ -79,7 +79,7 @@ export function HousingCanvasLab({ data }: { data: HousingV1 }) {
           onChange={setThreshold}
         />
         <Seg
-          label="4 · Ground"
+          label="4 – Ground"
           value={ground}
           options={[
             { id: "paper", name: "Paper" },

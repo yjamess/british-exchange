@@ -1,28 +1,30 @@
 "use client";
 
 /**
- * Domain 07 — Inside the home. The signature visual: an engraved 3D cutaway of a British home
- * that opens into selectable layers (energy, damp and mould, safety, space, physical condition).
- *
- * Select a feature → the panel shows the estimate, one sentence of definition, a short evidence
- * line (type and sample), then the comparisons and the trend. Coverage, caveats and the source
- * live in the stage record.
- * Filters follow the feature and only offer what the English Housing Survey publishes:
- *   archetype (dwelling age / type / floor area)  ⟂  area (England · regions · survey areas)
- *   tenure, period — narrowed to the cells that exist for the current selection.
- * Nothing is estimated for a finer level. The drawing does not describe any particular property.
+ * Domain 07 — Inside the home.
+ * Explorer shell: ControlRow menus → stack (cutaway + RankBars + trend).
+ * The engraved house stays as the signature instrument; comparisons and trend
+ * sit under it as full-width panels — not a second column. Method and survey
+ * jargon live in References. The full feature table is on Quality › Data.
  */
 
-import { ReadoutCard } from "../../../instrument/ReadoutCard";
 import { useEffect, useMemo, useState } from "react";
-import { ChipToggles, ControlRow, DualScramble, DUAL_DIGITS, EmptyStage, MenuControl, RankBars, ResetButton, TimeChart, explorerClasses as tc } from "../../..";
+import {
+  ControlRow,
+  EmptyStage,
+  MenuControl,
+  RankBars,
+  ResetButton,
+  TimeChart,
+  explorerClasses as tc,
+} from "../../..";
+import gen from "../../../energy/generation.module.css";
 import { HomeCutaway3D } from "./cutaway/HomeCutaway3D";
 import { BASIS, FEATURES, LAYERS, TENURES } from "./cutaway/features";
 import { ENGLAND, archetypesOf, areasOf, caveatsOf, prettyCat, slice, type Breakdown, type Cell } from "./cutaway/evidence";
 import type { Evidence } from "./cutaway/useEvidence";
-import { BasisTag, UnavailableControl } from "./parts";
+import { UnavailableControl } from "./parts";
 import type { InsideState, QualityFoot } from "./state";
-import q from "../plate.module.css";
 import h from "./insideHomes.module.css";
 
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${v.toFixed(1)}%`);
@@ -39,10 +41,7 @@ function periodLabel(c: Cell | undefined, year: number | null): string {
   return year != null ? String(year) : "—";
 }
 
-export function insideHomesFoot(
-  state: InsideState,
-  evidence: Evidence | null,
-): QualityFoot {
+export function insideHomesFoot(state: InsideState, evidence: Evidence | null): QualityFoot {
   const cells = evidence?.cells ?? [];
   const feature = FEATURES.find((f) => f.id === state.feature) ?? FEATURES[0]!;
   const archetypes = archetypesOf(cells, feature.ind, feature.series);
@@ -67,13 +66,22 @@ export function insideHomesFoot(
     definition: `${feature.definition}${feature.periodNote ? ` ${feature.periodNote}.` : ""}`,
     method: [
       years.length > 0
-        ? `Coverage. ${scope} · ${years[0]}–${years[years.length - 1]} · ${tenuresHere.map((x) => x.label).join(", ")}.`
+        ? `Coverage. ${scope} – ${years[0]}–${years[years.length - 1]} – ${tenuresHere.map((x) => x.label).join(", ")}.`
         : "",
       BASIS[feature.basis].note,
+      cell?.n
+        ? `${cell.n.toLocaleString("en-GB")} surveyed – unweighted base, not a confidence interval.`
+        : feature.basis === "survey-estimate" || feature.basis === "survey-response"
+          ? "No confidence interval is published for this cell."
+          : "",
+      cell?.status === "suppressed" ? "Suppressed in the source: fewer than five surveyed dwellings." : "",
+      cell?.status === "missing" ? "Not collected for this period (COVID-19)." : "",
+      feature.companion?.note ?? "",
       ...caveats,
       "The cutaway is illustrative. It does not describe any particular property.",
+      "The full feature table is on Data.",
     ].filter(Boolean),
-    source: `${src?.publisher ?? "MHCLG · English Housing Survey"} · ${feature.table} · England`,
+    source: `${src?.publisher ?? "MHCLG – English Housing Survey"} – ${feature.table} – England`,
     dataHref: `/data#${feature.ind}`,
   };
 }
@@ -129,7 +137,10 @@ export function InsideHomesControls({ state, onChange, evidence, failed }: Share
           onChange={(v) => onChange({ archetype: v, ...(v ? { area: ENGLAND } : {}) })}
         />
       ) : (
-        <UnavailableControl label="Dwelling archetype" reason={evidence ? "Not published for this measure" : failed ? "Evidence unavailable" : "Loading…"} />
+        <UnavailableControl
+          label="Dwelling archetype"
+          reason={evidence ? "Not published for this measure" : failed ? "Evidence unavailable" : "Loading…"}
+        />
       )}
       {areas.length > 0 ? (
         <MenuControl
@@ -139,7 +150,7 @@ export function InsideHomesControls({ state, onChange, evidence, failed }: Share
           onChange={(v) => onChange({ area: v, ...(v !== ENGLAND ? { archetype: "" } : {}) })}
         />
       ) : (
-        <UnavailableControl label="Area" reason={`England${evidence ? " · regions not published" : ""}`} />
+        <UnavailableControl label="Area" reason={`England${evidence ? " – regions not published" : ""}`} />
       )}
       {tenuresHere.length > 0 ? (
         <MenuControl
@@ -203,9 +214,7 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
 
   const cells = useMemo(() => payload?.cells ?? [], [payload]);
   const feature = FEATURES.find((f) => f.id === active) ?? FEATURES[0]!;
-  const layer = LAYERS.find((l) => l.id === feature.layer)!;
 
-  // Options for this feature (published only). Archetype and area are never crossed in the source.
   const archetypes = useMemo(() => archetypesOf(cells, feature.ind, feature.series), [cells, feature]);
   const areas = useMemo(() => areasOf(cells, feature.ind, feature.series), [cells, feature]);
   const arch = archetypes.some((a) => a.value === archetype) ? archetype : "";
@@ -218,12 +227,18 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
   const tenuresHere = TENURES.filter((t) => atYear.some((c) => c.tenure === t.id));
   const t = tenuresHere.some((x) => x.id === tenure) ? tenure : (tenuresHere[0]?.id ?? "all-tenures");
   const cell = atYear.find((c) => c.tenure === t);
+  const tenureLabel = TENURES.find((x) => x.id === t)?.label ?? "All tenures";
+  const scope = arch
+    ? archetypes.find((a) => a.value === arch)?.label
+    : ar === ENGLAND
+      ? "England"
+      : areas.find((a) => a.value === ar)?.label;
 
-  // Annotation values: each feature, all dwellings in the chosen area, chosen tenure (or all), latest year ≤ chosen year.
   const annValues = useMemo(() => {
     const out: Record<string, string> = {};
     for (const f of FEATURES) {
-      const s = slice(cells, f.ind, f.series, { archetype: "", area: ar });
+      // The house shows the chosen archetype (or area); no silent fallback to all dwellings.
+      const s = slice(cells, f.ind, f.series, { archetype: arch ?? "", area: ar });
       const ys = [...new Set(s.filter((c) => c.v != null).map((c) => c.year))].filter((yy) => y == null || yy <= y).sort((a, b) => a - b);
       const yy = ys[ys.length - 1];
       const at = s.filter((c) => c.year === yy);
@@ -231,19 +246,13 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
       out[f.id] = payload ? cellText(c) : "…";
     }
     return out;
-  }, [cells, payload, ar, t, y]);
+  }, [cells, payload, arch, ar, t, y]);
 
-  // Comparison: siblings of the current breakdown (or tenures when there is none).
   const compare = useMemo(() => {
     if (y == null)
       return {
         title: "",
-        rows: [] as {
-          id: string;
-          label: string;
-          v: number;
-          active?: boolean;
-        }[],
+        rows: [] as { id: string; label: string; v: number; active?: boolean }[],
       };
     if (arch) {
       const [bk] = arch.split(":") as [Breakdown];
@@ -262,7 +271,7 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
         )
         .map((c) => ({
           id: c.cat,
-          label: prettyCat(c.bk, c.cat).replace(/^[^·]+· /, ""),
+          label: prettyCat(c.bk, c.cat).replace(/^[^–]+– /, ""),
           v: c.v!,
           active: `${c.bk}:${c.cat}` === arch,
         }));
@@ -293,7 +302,6 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
     return { title: "By tenure", rows };
   }, [cells, feature, arch, ar, archetypes, areas, atYear, t, y]);
 
-  // Type split: same slice, other series of the indicator.
   const typeRows = useMemo(() => {
     if (!feature.types || y == null) return [];
     return feature.types.items.flatMap((it) => {
@@ -312,7 +320,6 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
       area: ENGLAND,
     });
     const ys = [...new Set(s.filter((c) => c.v != null).map((c) => c.year))].sort((a, b) => a - b);
-    // A different measure with its own periods: show its latest published figure, labelled with its own period.
     const yy = ys.at(-1);
     const at = s.filter((c) => c.year === yy);
     return at.find((c) => c.tenure === t) ?? at.find((c) => c.tenure === "all-tenures") ?? null;
@@ -326,14 +333,29 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
         .map((c) => ({ t: c.year, v: c.v! })),
     [sl, t],
   );
-  const scope = arch ? archetypes.find((a) => a.value === arch)?.label : ar === ENGLAND ? "England" : areas.find((a) => a.value === ar)?.label;
+
+  if (failed) {
+    return <EmptyStage label="In preparation">The survey tables could not be loaded. No estimated figures.</EmptyStage>;
+  }
+  if (!payload) {
+    return <EmptyStage label="Loading">Loading the survey evidence…</EmptyStage>;
+  }
 
   return (
-    <div className={q.root}>
-      <div className={q.plate}>
-        <div className={`${q.plateMain} ${q.plateFlush}`}>
+    <div className={gen.stack}>
+      <section className={gen.panel}>
+        <h3 className={tc.stageTitle}>
+          {feature.label} – {scope} – {tenureLabel} – {periodLabel(cell, y)}
+        </h3>
+        <div className={h.cutaway}>
           {webgl && !mobile && (
-            <HomeCutaway3D features={FEATURES} values={annValues} active={active} onSelect={setActive} onUnavailable={() => setWebgl(false)} />
+            <HomeCutaway3D
+              features={FEATURES}
+              values={annValues}
+              active={active}
+              onSelect={setActive}
+              onUnavailable={() => setWebgl(false)}
+            />
           )}
           {webgl && mobile && (
             <>
@@ -353,7 +375,12 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
               <ul className={h.details} aria-label="Architectural details">
                 {FEATURES.map((f) => (
                   <li key={f.id}>
-                    <button type="button" className={h.detail} aria-pressed={active === f.id} onClick={() => setActive(f.id)}>
+                    <button
+                      type="button"
+                      className={h.detail}
+                      aria-pressed={active === f.id}
+                      onClick={() => setActive(f.id)}
+                    >
                       {/* In-memory stills of the 3D scene (data URLs) — next/image cannot optimise these. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {stills?.[f.id] ? <img src={stills[f.id]} alt="" /> : <span className={h.detailBlank} />}
@@ -367,139 +394,89 @@ export function InsideHomes({ state, onChange, evidence, failed }: Shared) {
             </>
           )}
           {!webgl && (
-            <div className={h.fallback}>
-              <ChipToggles
-                label="Features"
-                selected={[active]}
-                onToggle={setActive}
-                options={FEATURES.map((f) => ({ value: f.id, label: `${f.label} · ${annValues[f.id]}` }))}
-              />
+            <EmptyStage label="Drawing unavailable">
+              The house drawing needs WebGL. Use Feature in the menus above.
+            </EmptyStage>
+          )}
+          {webgl && (
+            <div className={h.legend}>
+              <span className="bo-label">Layers</span>
+              <ul aria-label="Layers">
+                {LAYERS.map((l) => (
+                  <li key={l.id}>
+                    <span className={h.swatch} data-pattern={l.pattern} style={{ ["--tone" as string]: l.tone }} aria-hidden="true" />
+                    {l.label}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
-          <div className={h.legend}>
-            <span className="bo-label">Layers</span>
-            <ul aria-label="Layers">
-              {LAYERS.map((l) => (
-                <li key={l.id}>
-                  <span className={h.swatch} data-pattern={l.pattern} style={{ ["--tone" as string]: l.tone }} aria-hidden="true" />
-                  {l.label}
-                  <span className={h.patternName}>{l.pattern}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
+      </section>
 
-        {/* Research panel */}
-        <aside className={q.panel} aria-live="polite" aria-label={`${feature.label} evidence`}>
-          <p className="bo-label">
-            {layer.label} <span aria-hidden="true">/</span> {feature.label}
-          </p>
+      {compare.rows.length > 1 && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            {feature.label} – {compare.title.toLowerCase()} – {periodLabel(cell, y)}
+          </h3>
+          <RankBars
+            label={`${feature.label} ${compare.title.toLowerCase()}`}
+            rows={compare.rows}
+            format={(v) => `${v.toFixed(1)}%`}
+            onSelect={(id) => {
+              if (arch) {
+                const [bk] = arch.split(":") as [Breakdown];
+                onChange({ archetype: `${bk}:${id}` });
+              } else if (ar !== ENGLAND) {
+                onChange({ area: id });
+              } else {
+                onChange({ tenure: id });
+              }
+            }}
+          />
+        </section>
+      )}
 
-          {failed ? (
-            <EmptyStage label="In preparation">The survey tables could not be loaded. No estimated figures.</EmptyStage>
-          ) : !payload ? (
-            <EmptyStage label="Loading">Loading the survey evidence…</EmptyStage>
-          ) : (
-            <>
-              <ReadoutCard placement="inline" head={`${feature.label} · ${periodLabel(cell, y)}`} rows={[
-                { label: feature.unit, value: <DualScramble text={cellText(cell)} chars={DUAL_DIGITS} trigger="manual" duration={0.7} /> },
-                { label: "Tenure", value: TENURES.find((x) => x.id === t)?.label ?? "Not available" },
-                { label: "Scope", value: scope },
-              ]} />
-              {cell?.status === "suppressed" && <p className={h.flag}>Suppressed in the source: fewer than five surveyed dwellings.</p>}
-              {cell?.status === "missing" && <p className={h.flag}>Not collected for this period (COVID-19).</p>}
-              <p className={q.body}>
-                {feature.definition}
-                {feature.periodNote ? ` ${feature.periodNote}.` : ""}
-              </p>
-              <BasisTag
-                basis={feature.basis}
-                note={
-                  cell?.n
-                    ? `${cell.n.toLocaleString("en-GB")} surveyed · unweighted base, not a confidence interval.`
-                    : feature.basis === "survey-estimate" || feature.basis === "survey-response"
-                      ? "No confidence interval is published for this cell."
-                      : undefined
-                }
-              />
+      {typeRows.length > 0 && feature.types && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            {feature.types.title} – {tenureLabel} – {periodLabel(cell, y)}
+          </h3>
+          <RankBars label={`${feature.label}: ${feature.types.title}`} rows={typeRows} format={(v) => `${v.toFixed(1)}%`} />
+        </section>
+      )}
 
-              {compare.rows.length > 1 && (
-                <section className={q.section} aria-label={compare.title}>
-                  <p className="bo-label">
-                    {compare.title} · {periodLabel(cell, y)}
-                  </p>
-                  <RankBars label={`${feature.label} ${compare.title.toLowerCase()}`} rows={compare.rows} format={(v) => `${v.toFixed(1)}%`} />
-                </section>
-              )}
-              {typeRows.length > 0 && feature.types && (
-                <section className={q.section} aria-label={feature.types.title}>
-                  <p className="bo-label">
-                    {feature.types.exclusive ? feature.types.title : `${feature.types.title} · categories can overlap`}
-                  </p>
-                  <RankBars label={`${feature.label}: ${feature.types.title}`} rows={typeRows} format={(v) => `${v.toFixed(1)}%`} />
-                </section>
-              )}
-              {companion && feature.companion && (
-                <section className={q.section} aria-label={feature.companion.label}>
-                  <p className="bo-label">{feature.companion.label}</p>
-                  <ReadoutCard placement="inline" head={periodLabel(companion, companion.year)} rows={[
-                    { label: feature.companion.unit, value: cellText(companion) },
-                  ]} />
-                  <p className={q.note}>{feature.companion.note}</p>
-                </section>
-              )}
-              {trend.length > 1 && (
-                <section className={q.section} aria-label="Trend">
-                  <p className="bo-label">
-                    Trend · {TENURES.find((x) => x.id === t)?.label} · {scope}
-                  </p>
-                  <TimeChart
-                    series={[{ id: feature.id, label: feature.tag, points: trend }]}
-                    cadence="annual"
-                    format={(v) => `${v.toFixed(1)}%`}
-                    axisFormat={(v) => `${v.toFixed(0)}%`}
-                    marks
-                    zero
-                    height={170}
-                    label={`${feature.label}, ${TENURES.find((x) => x.id === t)?.label}, ${scope}`}
-                  />
-                </section>
-              )}
-            </>
-          )}
-        </aside>
-      </div>
+      {companion && feature.companion && companion.v != null && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            {feature.companion.label} – {periodLabel(companion, companion.year)}
+          </h3>
+          <RankBars
+            label={feature.companion.label}
+            rows={[{ id: "companion", label: feature.companion.unit, v: companion.v }]}
+            format={(v) => `${v.toFixed(1)}%`}
+          />
+        </section>
+      )}
 
-      {/* Text alternative */}
-      <details className={q.disclosure}>
-        <summary className="bo-disclosure">All features as a table</summary>
-        <div className={tc.tableWrap}>
-          <table className={tc.table}>
-            <thead>
-              <tr>
-                <th scope="col">Layer</th>
-                <th scope="col">Feature</th>
-                <th scope="col">Estimate</th>
-                <th scope="col">Evidence</th>
-                <th scope="col">Table</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FEATURES.map((f) => (
-                <tr key={f.id}>
-                  <td>{LAYERS.find((l) => l.id === f.layer)!.label}</td>
-                  <th scope="row">{f.label}</th>
-                  <td>{annValues[f.id]}</td>
-                  <td>{BASIS[f.basis].label}</td>
-                  <td>{f.table}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={tc.tableNote}>u = suppressed in the source (small sample) · n/c = not collected · — = not published at this level.</p>
-      </details>
+      {trend.length > 1 && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            Trend – {feature.label} – {tenureLabel} – {scope}
+          </h3>
+          <TimeChart
+            series={[{ id: feature.id, label: feature.tag, points: trend }]}
+            cadence="annual"
+            format={(v) => `${v.toFixed(1)}%`}
+            axisFormat={(v) => `${v.toFixed(0)}%`}
+            marks
+            zero
+            height={220}
+            showTable={false}
+            label={`${feature.label}, ${tenureLabel}, ${scope}`}
+          />
+        </section>
+      )}
     </div>
   );
 }

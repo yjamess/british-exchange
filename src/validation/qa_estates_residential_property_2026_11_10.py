@@ -313,7 +313,7 @@ def main() -> int:
     lines = [
         f"# QA report — {INDICATOR}",
         "",
-        f"Date: {date.today().isoformat()} · Validation agent · release: {release['source_version']}",
+        f"Date: {date.today().isoformat()} – Validation agent – release: {release['source_version']}",
         "",
         "Independent re-read of all 12 pinned HMRC editions (Table 12.4a to July 2022, 12.3a from "
         "July 2023) with this script's own reader — zipfile + ElementTree for .ods, openpyxl for "

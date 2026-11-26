@@ -13,12 +13,12 @@ export const dynamic = "force-dynamic";
 const SECTORS = [
   { code: "EN", name: "Energy & Industry", hook: "Fuel mix, manufacturing, prices", href: "/energy" },
   { code: "EC", name: "Economy", hook: "GDP, CPI, labour, public finance", href: "/economy" },
-  { code: "HO", name: "Housing & Land", hook: "Atlas · prices · completions", href: "/housing" },
-  { code: "PE", name: "People & Society", hook: "Population · NHS · education", href: "/economy" },
-  { code: "GO", name: "Government", hook: "Legislation · turnout · DEL", href: "/economy" },
-  { code: "IN", name: "Infrastructure", hook: "Rail PPM · water companies", href: "/economy" },
-  { code: "RE", name: "Regions & Places", hook: "Nations · boundaries · layers", href: "/#map" },
-  { code: "HI", name: "History & Change", hook: "Long-run series · revisions", href: "/economy" },
+  { code: "HO", name: "Housing & Land", hook: "Atlas – prices – completions", href: "/housing" },
+  { code: "PE", name: "People & Society", hook: "Population – NHS – education", href: "/economy" },
+  { code: "GO", name: "Government", hook: "Legislation – turnout – DEL", href: "/economy" },
+  { code: "IN", name: "Infrastructure", hook: "Rail PPM – water companies", href: "/economy" },
+  { code: "RE", name: "Regions & Places", hook: "Nations – boundaries – layers", href: "/#map" },
+  { code: "HI", name: "History & Change", hook: "Long-run series – revisions", href: "/economy" },
 ] as const;
 
 export default async function HomePage() {
@@ -55,12 +55,12 @@ export default async function HomePage() {
 
       {/* Temporary accent comparison — remove after caller picks a red */}
       <aside className={styles.redCompare} aria-label="Accent red options">
-        <p className={styles.redCompareLabel}>Accent red · compare on #00103D</p>
+        <p className={styles.redCompareLabel}>Accent red – compare on #00103D</p>
         <ul className={styles.redSwatches}>
           <li className={styles.redSwatch}>
             <span className={styles.redChip} style={{ background: "#b3122e" }} />
             <span className={styles.redMeta}>
-              <strong>NOW</strong> #B3122E · current
+              <strong>NOW</strong> #B3122E – current
             </span>
             <span className={styles.redSample} style={{ color: "#b3122e", borderBottomColor: "#b3122e" }}>
               Observatory
@@ -69,7 +69,7 @@ export default async function HomePage() {
           <li className={styles.redSwatch}>
             <span className={styles.redChip} style={{ background: "#c4282e" }} />
             <span className={styles.redMeta}>
-              <strong>A</strong> #C4282E · warmer
+              <strong>A</strong> #C4282E – warmer
             </span>
             <span className={styles.redSample} style={{ color: "#c4282e", borderBottomColor: "#c4282e" }}>
               Observatory
@@ -78,7 +78,7 @@ export default async function HomePage() {
           <li className={styles.redSwatch}>
             <span className={styles.redChip} style={{ background: "#8a1528" }} />
             <span className={styles.redMeta}>
-              <strong>B</strong> #8A1528 · darker
+              <strong>B</strong> #8A1528 – darker
             </span>
             <span className={styles.redSample} style={{ color: "#8a1528", borderBottomColor: "#8a1528" }}>
               Observatory
@@ -87,7 +87,7 @@ export default async function HomePage() {
           <li className={styles.redSwatch}>
             <span className={styles.redChip} style={{ background: "#9e3540" }} />
             <span className={styles.redMeta}>
-              <strong>C</strong> #9E3540 · muted
+              <strong>C</strong> #9E3540 – muted
             </span>
             <span className={styles.redSample} style={{ color: "#9e3540", borderBottomColor: "#9e3540" }}>
               Observatory
@@ -145,7 +145,7 @@ export default async function HomePage() {
         {meta && observations ? (
           <section className={styles.proof} aria-label="Featured Ready series">
             <div className={styles.proofHead}>
-              <p className={styles.proofKicker}>Featured · Ready evidence</p>
+              <p className={styles.proofKicker}>Featured – Ready evidence</p>
               <Link href="/economy" className={styles.proofLink}>
                 Open Economy →
               </Link>

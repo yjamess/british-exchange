@@ -73,10 +73,11 @@ export function RegionMap({
   /** What the ramp counts, in sentence case. "dwellings". */
   legendUnit?: string;
   /**
-   * `panel` — capped width for side columns (Housing default).
-   * `stage` — fills the parent (Energy Geography / wider splits).
+   * `panel` — capped ~26rem for map+ranks splits (`geoSplit`).
+   * `stage` — same 26rem cap (legacy; do not use on explorer Map views).
+   * `wide` — full parent width for map-first explorers (Consumption, Prices, Manufacturing, …).
    */
-  size?: "panel" | "stage";
+  size?: "panel" | "stage" | "wide";
   /** Default: English regions. Pass `UK_NATION_SHAPES` for the four nations. */
   shapes?: RegionShape[];
   labelLines?: Record<string, string[]>;
@@ -183,13 +184,15 @@ export function RegionMap({
   const hoverData = hover ? byCode.get(hover) : undefined;
 
   return (
-    <div className={`${s.mapSurfaceRegion} ${size === "stage" ? s.mapSurfaceStage : ""}`}>
+    <div
+      className={`${s.mapSurfaceRegion} ${size === "stage" ? s.mapSurfaceStage : ""} ${size === "wide" ? s.mapSurfaceWide : ""}`}
+    >
       <div className={s.mapCaption}>
         <span>
           {hoverShape
-            ? `${hoverShape.name} · ${hoverData?.display ?? "no data"}`
+            ? `${hoverShape.name} – ${hoverData?.display ?? "no data"}`
             : selectShape
-              ? `${selectShape.name} · ${byCode.get(selectShape.code)?.display ?? "selected"}`
+              ? `${selectShape.name} – ${byCode.get(selectShape.code)?.display ?? "selected"}`
               : emptyCaption}
         </span>
       </div>

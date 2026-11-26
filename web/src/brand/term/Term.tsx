@@ -2,16 +2,18 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTerm, useTermScope } from "./GlossaryProvider";
+import { isCodeShort, termListTitle } from "./title";
 import s from "./term.module.css";
 
 /**
- * Term — the "i" marker behind an acronym or term of art.
+ * Term — the info marker behind an acronym or term of art.
  *
  *   <Term slug="hhsrs">HHSRS</Term>
  *
- * Renders the children (or the registry short form) followed by a small mono "i" in a
- * hairline circle. Click or keyboard opens a paper popover: short form, full name, one
- * sentence, "More" to the glossary. Not hover-only, so it works on touch.
+ * Renders the children (or a plain list title from the registry) followed by a superscript SVG "i"
+ * in a hairline circle (vector so it stays sharp when raised). Click or keyboard opens
+ * a paper popover: short form, full name, one sentence, "More" to the glossary. Not
+ * hover-only, so it works on touch.
  *
  * Rules (docs/work-plan.md › GLOSS-02): labels, menus, figure strip, stage meta and the Notes
  * foot only; never inside a plot; first occurrence per stage. More than three on one stage
@@ -64,8 +66,11 @@ export function Term({ slug, children, as: Tag = "span" }: { slug: string; child
     };
   }, [open]);
 
-  const text = children ?? term?.short ?? slug;
+  // Prefer plain words when no children — acronyms stay available in the popover.
+  const text = children ?? (term ? termListTitle(term) : null) ?? term?.short ?? slug;
   if (!term) return <Tag>{text}</Tag>;
+  const title = termListTitle(term);
+  const codeBeside = isCodeShort(term.short) && title !== term.short;
 
   return (
     <Tag ref={rootRef as never} className={s.term} data-open={open ? "true" : undefined}>
@@ -74,7 +79,7 @@ export function Term({ slug, children, as: Tag = "span" }: { slug: string; child
         ref={buttonRef}
         type="button"
         className={s.mark}
-        aria-label={`What ${term.short} means`}
+        aria-label={`What ${title} means`}
         aria-expanded={open}
         aria-controls={id}
         onClick={(e) => {
@@ -82,13 +87,19 @@ export function Term({ slug, children, as: Tag = "span" }: { slug: string; child
           setOpen((v) => !v);
         }}
       >
-        i
+        {/* Drawn as shapes, not a font glyph — tiny "i" letters pixelate at this size. */}
+        <svg className={s.markIcon} viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+          <circle cx="6" cy="3.25" r="1.15" />
+          <rect x="5.1" y="5.35" width="1.8" height="4.4" rx="0.55" />
+        </svg>
       </button>
       {open && (
         <div ref={panelRef} id={id} role="dialog" aria-labelledby={`${id}-name`} tabIndex={-1} className={s.panel} data-align={align}>
           <p className={s.name}>
-            <b id={`${id}-name`}>{term.short}</b>
-            {term.full_name !== term.short && <span className={s.full}>{term.full_name}</span>}
+            <b id={`${id}-name`}>{title}</b>
+            {codeBeside ? <span className={s.full}>{term.short}</span> : term.full_name !== term.short && title === term.short ? (
+              <span className={s.full}>{term.full_name}</span>
+            ) : null}
           </p>
           <p className={s.definition}>{term.definition}</p>
           <a className={s.more} href={`/glossary#${term.slug}`}>

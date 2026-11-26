@@ -8,20 +8,23 @@
 .mark {
   display: inline-grid;
   place-items: center;
-  width: 0.95em;
-  height: 0.95em;
-  margin-left: 0.3em;
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 0.1em;
   padding: 0;
-  vertical-align: 0.08em;
+  /* Footnote-style: raised like a superscript, not baseline-adjacent. */
+  vertical-align: super;
   border: 1px solid var(--bo-ink-60);
   border-radius: 50%;
   background: transparent;
   color: var(--bo-ink);
-  font: 500 0.62em/1 var(--bo-f-data);
-  font-style: normal;
-  letter-spacing: 0;
-  text-transform: none;
   cursor: pointer;
+}
+.markIcon {
+  display: block;
+  width: 0.55em;
+  height: 0.55em;
+  fill: currentColor;
 }
 .mark:hover,
 .term[data-open] .mark {

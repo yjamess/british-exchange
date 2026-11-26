@@ -1,0 +1,12 @@
+/* Busbar: one solid ink bus down the track's left edge, a feeder line per row, a square terminal at its end. */
+.busbar { gap: 0; }
+.head { border-bottom: 0; padding-bottom: 0; }
+.busName { font-family: var(--bo-f-data); font-size: var(--bo-t-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bo-ink); padding-left: var(--bo-s2); }
+.name { display: grid; gap: 2px; }
+.name small { font-family: var(--bo-f-data); font-size: var(--bo-t-micro); letter-spacing: 0.04em; color: var(--bo-text); }
+/* The bus runs the full height of each row (rows sit flush), so it reads as one continuous bar. */
+.track { position: relative; align-self: stretch; min-height: 1.5rem; margin: calc(-1 * var(--bo-s2)) 0; }
+.track::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--bo-ink); }
+.feeder { position: absolute; left: 4px; top: 50%; height: 2px; transform: translateY(-50%); background: var(--bo-ink); }
+.feeder::after { content: ""; position: absolute; right: -10px; top: 50%; width: 10px; height: 10px; transform: translateY(-50%); background: var(--bo-ink); }
+.head .busName { border-left: 4px solid var(--bo-ink); padding-top: var(--bo-s2); }

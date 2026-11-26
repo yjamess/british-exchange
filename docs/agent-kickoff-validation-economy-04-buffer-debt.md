@@ -1,4 +1,4 @@
-# Kickoff — Validation · Economy Domain 04 Buffer + Debt
+# Kickoff — Validation – Economy Domain 04 Buffer + Debt
 
 **Owner:** Validation  
 **Handover:** `docs/handover-economy-04-household-deepen.md`  
@@ -10,7 +10,7 @@
 | Indicator | Source | Path |
 |-----------|--------|------|
 | `household-financial-wealth` | ONS WAS financial wealth xlsx | `data/economy/household-financial-wealth/` |
-| `consumer-credit-outstanding` | BoE LPMBI2O · LPMVZRJ · LPMB4TS | `data/economy/consumer-credit-outstanding/` |
+| `consumer-credit-outstanding` | BoE LPMBI2O – LPMVZRJ – LPMB4TS | `data/economy/consumer-credit-outstanding/` |
 
 ## Checks
 

@@ -1,6 +1,6 @@
 # Validation notes — `electricity-interconnector-flows`
 
-**Agent:** Energy (Networks) · Wave B2  
+**Agent:** Energy (Networks) – Wave B2  
 **Date:** 2026-11-07  
 **Status requested:** Validation (not Ready)
 

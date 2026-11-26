@@ -1,6 +1,6 @@
 /**
  * Brand template — the canonical sector page. Compose:
- *   <BrandRoot> → <SectorPage> → <Explorer> (ExplorerHead · FigureStrip · ControlRow · Stage · Coverage)
+ *   <BrandRoot> → <SectorPage> → <Explorer> (ExplorerHead – FigureStrip – ControlRow – Stage – Coverage)
  * See web/src/brand/README.md and docs/visual-identity.md.
  */
 export { SectorPage, type SectorStat } from "./SectorPage";
@@ -37,5 +37,13 @@ export {
   type SourceRow,
   type ChipOption,
 } from "./Explorer";
+export {
+  ChartTableControl,
+  SeriesSurface,
+  RankSurface,
+  CompareRowsSurface,
+  asSurfaceRead,
+  type SurfaceRead,
+} from "./ChartTable";
 export { SectorTemplate } from "./SectorTemplate";
 export { SectorCanvas, SectorView } from "./SectorCanvas";

@@ -1,16 +1,18 @@
 "use client";
 
 /**
- * Domain 09 · Who owns — titles held by companies (HM Land Registry CCOD + OCOD).
- * Displacement map chrome: map + place readout (legend inside), then RankBars panels.
- * Owner and authority search live in HousingExplorer. Counts only; no title, address or name.
+ * Domain 09 – Who owns — titles held by companies (HM Land Registry CCOD + OCOD).
+ * Map-first (one choropleth). Rankings and composition sit on Map | Data — not a stack of
+ * RankBars under the map. Owner and authority search live in HousingExplorer.
+ * Counts only; no title, address or name.
  */
 
-import { ReadoutCard } from "../../../instrument/ReadoutCard";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { EmptyStage, MapLegend, explorerClasses as t } from "../../..";
 import { fmt } from "../../../data";
 import { RankBars } from "../../../instrument/TimeChart";
+import { ReadoutCard } from "../../../instrument/ReadoutCard";
+import inst from "../../../instrument/instrument.module.css";
 import { AreaMap } from "../../atlas/AreaMap";
 import { breaks, formatValue, type Area } from "../../atlas/model";
 import type { HousingV1, OwnerTitles } from "../../load";
@@ -81,6 +83,7 @@ export function whoOwnsFoot(titles: Titles, owner: Owner): {
     definition:
       "Registered titles in England and Wales held by a company or other organisation. A title is a registered piece of land or property, not a home: one title can cover a block of flats, a field, or many addresses.",
     method: [
+      "The map is the reading. Highest authorities, owner type, and freehold or leasehold (or country of registration) are under Map | Data.",
       "Owner type and country are those of the first owner named on the title.",
       "Groups on the owner-type chart combine Land Registry categories (Exchange grouping). The Data tab lists every category.",
       "Titles owned by individuals are not in these files.",
@@ -88,8 +91,7 @@ export function whoOwnsFoot(titles: Titles, owner: Owner): {
       "Unshaded places: Scotland and Northern Ireland, which have their own land registers.",
       `Contains HM Land Registry data © Crown copyright and database right ${year}. This data is licensed under the Open Government Licence v3.0.`,
     ],
-    // Source row: publisher · series · period. Licence attribution sits in Method.
-    source: `HM Land Registry · ${OWNER[owner].register} · England and Wales · ${monthLabel(titles.period)}`,
+    source: `HM Land Registry – ${OWNER[owner].register} – England and Wales – ${monthLabel(titles.period)}`,
     dataHref: "/data#corporate-owned-titles",
   };
 }
@@ -102,11 +104,16 @@ type Props = {
 };
 
 export function WhoOwns({ titles, owner, area, onArea }: Props) {
+  const [surface, setSurface] = useState<"map" | "data">("map");
   const { geometry, error } = useGeometry();
   const o = OWNER[owner];
   const data = titles[owner];
   const other = titles[owner === "uk" ? "overseas" : "uk"];
   const month = monthLabel(titles.period);
+
+  useEffect(() => {
+    setSurface("map");
+  }, [owner]);
 
   const areas: Area[] = useMemo(
     () => data.places.map((p) => ({ code: p.code, name: p.name, level: "local" as const, values: [p.v] })),
@@ -132,109 +139,139 @@ export function WhoOwns({ titles, owner, area, onArea }: Props) {
 
   return (
     <div className={gen.stack}>
-      <section className={gen.panel}>
-        <h3 className={t.stageTitle}>
-          Titles held by {o.lower} · England and Wales · {month}
-        </h3>
-        <div className={s.mapGrid}>
-          <div className={s.mapCol}>
-            {geometry ? (
-              <AreaMap
-                shapes={geometry.shapes}
-                areas={areas}
-                month={0}
-                measure={o.measure}
-                mode="price"
-                selected={area}
-                comparison=""
-                onSelect={(code) => onArea(code === area ? null : code)}
-                flow
-                compact
-                coverage="Local authorities · England and Wales"
-                mapLabel={`Map of local authorities in England and Wales, shaded by titles held by ${o.lower}.`}
-              />
-            ) : (
-              <EmptyStage label={error ? "Map unavailable" : "Loading map"}>
-                {error || "Fetching local-authority boundaries…"}
-              </EmptyStage>
-            )}
-          </div>
+      <div className={inst.mode} role="tablist" aria-label="Who owns display">
+        {(
+          [
+            ["map", "Map"],
+            ["data", "Data"],
+          ] as const
+        ).map(([id, tabLabel]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={surface === id}
+            className={inst.modeTab}
+            onClick={() => setSurface(id)}
+          >
+            {tabLabel}
+          </button>
+        ))}
+      </div>
 
-          <aside className={s.readout} aria-live="polite" aria-label="Place record">
-            <p className="bo-label">In focus</p>
-            {selected ? (
-              <>
-                <ReadoutCard placement="inline" head={`${selected.name} · ${month}`} rows={[
-                  { label: `Titles held by ${o.lower}`, value: fmt.count(selected.v) },
-                  ...(rank > 0 ? [{ label: "Rank", value: `${ordinal(rank)} of ${ranked.length}` }] : []),
-                  { label: "UK company titles", value: fmt.count((owner === "uk" ? selected : selectedOther)?.v ?? 0) },
-                  { label: "Overseas company titles", value: fmt.count((owner === "overseas" ? selected : selectedOther)?.v ?? 0) },
-                ]} />
-              </>
-            ) : (
-              <>
-                <p className={s.readoutMeta}>
-                  Select a local authority on the map or in the ranking. No place is chosen until you do.
-                </p>
-                <ReadoutCard placement="inline" head={`England and Wales · ${month}`} rows={[
-                  { label: `Titles held by ${o.lower}`, value: fmt.count(data.total) },
-                ]} />
-              </>
-            )}
-
-            <MapLegend
-              title="titles"
-              thresholds={breaks(o.measure, "price")}
-              format={(v) => formatValue(v, o.measure, "price", true)}
-            />
-          </aside>
-        </div>
-      </section>
-
-      <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Highest 20 authorities · {month}</h3>
-        <RankBars
-          label={`Titles held by ${o.lower} · highest 20 · ${month}`}
-          rows={ranked.slice(0, 20).map((r) => ({ ...r, active: r.id === area }))}
-          format={fmt.count}
-          onSelect={(id) => onArea(id === area ? null : id)}
-        />
-      </section>
-
-      <section className={gen.panel}>
-        <h3 className={t.stageTitle}>
-          Type of owner · {o.lower} · England and Wales · {month}
-        </h3>
-        <RankBars
-          label={`Titles held by ${o.lower} by type of owner · ${month}`}
-          rows={groups}
-          format={fmt.count}
-        />
-      </section>
-
-      {owner === "overseas" ? (
-        <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Where the owner is registered · highest 15 · {month}</h3>
-          <RankBars
-            label={`Titles held by overseas companies by country of registration · highest 15 · ${month}`}
-            rows={data.countries.slice(0, 15)}
-            format={fmt.count}
-          />
-        </section>
-      ) : (
+      {surface === "map" ? (
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>
-            <Term slug="freehold">Freehold</Term> and <Term slug="leasehold">leasehold</Term> · UK companies · {month}
+            Titles held by {o.lower} – England and Wales – {month}
           </h3>
-          <RankBars
-            label={`Titles held by UK companies by tenure · ${month}`}
-            rows={[
-              { id: "freehold", label: "Freehold", v: data.freehold ?? 0 },
-              { id: "leasehold", label: "Leasehold", v: data.leasehold ?? 0 },
-            ]}
-            format={fmt.count}
-          />
+          <div className={s.mapGrid}>
+            <div className={s.mapCol}>
+              {geometry ? (
+                <AreaMap
+                  shapes={geometry.shapes}
+                  areas={areas}
+                  month={0}
+                  measure={o.measure}
+                  mode="price"
+                  selected={area}
+                  comparison=""
+                  onSelect={(code) => onArea(code === area ? null : code)}
+                  flow
+                  compact
+                  coverage="Local authorities – England and Wales"
+                  mapLabel={`Map of local authorities in England and Wales, shaded by titles held by ${o.lower}.`}
+                />
+              ) : (
+                <EmptyStage label={error ? "Map unavailable" : "Loading map"}>
+                  {error || "Fetching local-authority boundaries…"}
+                </EmptyStage>
+              )}
+            </div>
+
+            <aside className={s.readout} aria-live="polite" aria-label="Place record">
+              <p className="bo-label">In focus</p>
+              {selected ? (
+                <ReadoutCard
+                  placement="inline"
+                  head={`${selected.name} – ${month}`}
+                  rows={[
+                    { label: `Titles held by ${o.lower}`, value: fmt.count(selected.v) },
+                    ...(rank > 0 ? [{ label: "Rank", value: `${ordinal(rank)} of ${ranked.length}` }] : []),
+                    {
+                      label: "UK company titles",
+                      value: fmt.count((owner === "uk" ? selected : selectedOther)?.v ?? 0),
+                    },
+                    {
+                      label: "Overseas company titles",
+                      value: fmt.count((owner === "overseas" ? selected : selectedOther)?.v ?? 0),
+                    },
+                  ]}
+                />
+              ) : (
+                <ReadoutCard
+                  placement="inline"
+                  head={`England and Wales – ${month}`}
+                  rows={[{ label: `Titles held by ${o.lower}`, value: fmt.count(data.total) }]}
+                />
+              )}
+
+              <MapLegend
+                title="titles"
+                thresholds={breaks(o.measure, "price")}
+                format={(v) => formatValue(v, o.measure, "price", true)}
+              />
+            </aside>
+          </div>
         </section>
+      ) : (
+        <div className={gen.stack}>
+          <section className={gen.panel}>
+            <h3 className={t.stageTitle}>Highest 20 authorities – {month}</h3>
+            <RankBars
+              label={`Titles held by ${o.lower} – highest 20 – ${month}`}
+              rows={ranked.slice(0, 20).map((r) => ({ ...r, active: r.id === area }))}
+              format={fmt.count}
+              onSelect={(id) => onArea(id === area ? null : id)}
+            />
+          </section>
+
+          <section className={gen.panel}>
+            <h3 className={t.stageTitle}>
+              Type of owner – {o.lower} – England and Wales – {month}
+            </h3>
+            <RankBars
+              label={`Titles held by ${o.lower} by type of owner – ${month}`}
+              rows={groups}
+              format={fmt.count}
+            />
+          </section>
+
+          {owner === "overseas" ? (
+            <section className={gen.panel}>
+              <h3 className={t.stageTitle}>Where the owner is registered – highest 15 – {month}</h3>
+              <RankBars
+                label={`Titles held by overseas companies by country of registration – highest 15 – ${month}`}
+                rows={data.countries.slice(0, 15)}
+                format={fmt.count}
+              />
+            </section>
+          ) : (
+            <section className={gen.panel}>
+              <h3 className={t.stageTitle}>
+                <Term slug="freehold">Freehold</Term> and <Term slug="leasehold">leasehold</Term> – UK
+                companies – {month}
+              </h3>
+              <RankBars
+                label={`Titles held by UK companies by tenure – ${month}`}
+                rows={[
+                  { id: "freehold", label: "Freehold", v: data.freehold ?? 0 },
+                  { id: "leasehold", label: "Leasehold", v: data.leasehold ?? 0 },
+                ]}
+                format={fmt.count}
+              />
+            </section>
+          )}
+        </div>
       )}
     </div>
   );

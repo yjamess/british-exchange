@@ -1,11 +1,11 @@
-# Kickoff — Economy Domain 07 · Real terms **pin**
+# Kickoff — Economy Domain 07 – Real terms **pin**
 
-**Notion plan:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
-**Discovery (already done):** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §E · [handover-economy-07-function.md](handover-economy-07-function.md)  
+**Notion plan:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Discovery (already done):** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §E – [handover-economy-07-function.md](handover-economy-07-function.md)  
 **Prior pins:** [handover-economy-07-function-pin.md](handover-economy-07-function-pin.md) (`tes-by-function`, `tme-del-ame`)  
 **Work plan:** `EC-G2-07C-PIN`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
-**Opened:** 2026-11-15 · Orchestrator opened pin (path already found — no second discovery)  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
+**Opened:** 2026-11-15 – Orchestrator opened pin (path already found — no second discovery)  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 
 **Question:** Can we pin official HMT real-terms spending tables (2025-26 prices) without inventing a monthly real EBFT series?

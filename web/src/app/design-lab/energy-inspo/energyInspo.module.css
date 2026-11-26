@@ -1,0 +1,31 @@
+/* Energy inspiration board — lab only; builds on ../housing-inspo/inspo.module.css. */
+.sprocket { fill: var(--bo-paper); stroke: var(--bo-ink-40); stroke-width: 0.8; }
+.glyph { fill: var(--bo-ink); }
+.glyphLine { stroke: var(--bo-ink); stroke-width: 1.6; }
+.open { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 0.8; }
+.tile { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 1; }
+.paperTxt { fill: var(--bo-paper) !important; }
+
+.cutaway { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.plateBox { position: relative; aspect-ratio: 16 / 9; }
+.plate { position: absolute; inset: 0; background: var(--bo-ink); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; }
+.tag { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; display: grid; place-items: center; background: var(--bo-paper); color: var(--bo-ink); border: 1px solid var(--bo-ink); font: 600 var(--bo-t-micro) var(--bo-f-data); }
+.key { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font: var(--bo-t-note) / 1.4 var(--bo-f-body); }
+.key b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 10px; background: var(--bo-ink); color: var(--bo-paper); font: 600 var(--bo-t-micro) var(--bo-f-data); }
+.backed { paint-order: stroke; stroke: var(--bo-paper); stroke-width: 4px; stroke-linejoin: round; }
+
+/* Round 2 */
+.glyphPlate { display: inline-block; flex: none; background: var(--bo-ink); mask-size: contain; mask-repeat: no-repeat; mask-position: center bottom; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center bottom; }
+.machines { display: grid; gap: 6px; }
+.machineRow { display: grid; grid-template-columns: 56px 1fr; align-items: end; border-bottom: 1px solid var(--bo-ink-20); padding-bottom: 4px; }
+.machineYear { font: 300 var(--bo-t-fig) var(--bo-f-fig); color: var(--bo-ink); }
+.machineRun { display: flex; flex-wrap: wrap; gap: 0 2px; }
+.machineKey { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font: 500 var(--bo-t-label) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.08em; }
+.machineKey li { display: inline-flex; align-items: flex-end; gap: 6px; }
+.annotated { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.plateSq { position: relative; aspect-ratio: 1; }
+.tag[data-on], .key li[data-on] b { background: var(--bo-ink); color: var(--bo-paper); }
+.tag { cursor: default; }
+.key li { display: flex; align-items: baseline; cursor: default; }
+.key li span { display: flex; flex-direction: column; }
+.keyFig { font: 300 var(--bo-t-fig-s) var(--bo-f-fig); color: var(--bo-ink); font-style: normal; }

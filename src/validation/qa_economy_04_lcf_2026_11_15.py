@@ -789,11 +789,11 @@ def main() -> int:
     ready = failed == 0
 
     lines = [
-        "# QA report — Economy 04 LCF Cost / Ledger · 2026-11-15",
+        "# QA report — Economy 04 LCF Cost / Ledger – 2026-11-15",
         "",
         "## Scope",
         "",
-        "- Domain: 04 · Household Finances & Living Standards — Cost of Living / Ledger",
+        "- Domain: 04 – Household Finances & Living Standards — Cost of Living / Ledger",
         "- Kickoff: `docs/agent-kickoff-validation-economy-04-lcf.md`",
         "- Handover: `docs/handover-economy-04-household-deepen.md` (Cost/Ledger section)",
         "- Packages: `family-spending-by-category` (ONS Family Spending WB1 Table 4.1),",

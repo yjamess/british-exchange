@@ -1,10 +1,10 @@
 # Kickoff — Economy Domain 03 Employment & Labour Market
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Notion plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
 **Overlap:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
-**Wave:** B · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`  
+**Wave:** B – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`  
 **Opened:** 2026-11-14 (deep brief locked on Notion; prior thin kickoff 2026-11-11 superseded)
 
 **Question (provisional):** Who is in work in Britain, who is inactive, and how has the labour market changed?
@@ -25,7 +25,7 @@ Follow the shared template. Extra for 03:
 
 | Indicator | Series | Path | Notes |
 |-----------|--------|------|-------|
-| `employment-rate` | LF24 / LMS | `data/economy/employment-rate/` | Pin 2026-11-03 · release 2026-10-19 — **re-pin** vs latest LMS |
+| `employment-rate` | LF24 / LMS | `data/economy/employment-rate/` | Pin 2026-11-03 – release 2026-10-19 — **re-pin** vs latest LMS |
 | `economic-inactivity-rate` | LF2S / LMS | `data/economy/economic-inactivity-rate/` | Same vintage — **re-pin** with LF24 |
 
 Connectors: `economy.connectors.employment_rate`, `economic_inactivity_rate` (via `labour_prices_series` specs).

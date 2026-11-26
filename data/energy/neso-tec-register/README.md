@@ -1,6 +1,6 @@
 # neso-tec-register
 
-**Owner:** Energy agent (Gate 3 B3 · Networks queue)  
+**Owner:** Energy agent (Gate 3 B3 – Networks queue)  
 **Status:** **Ready** (Validation 2026-11-07 — `data/qa/qa_report_transmission_entry_capacity_register_2026-11-07.md`)  
 **indicator_id:** `transmission-entry-capacity-register`
 

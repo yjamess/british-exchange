@@ -25,7 +25,7 @@
 
 ## Target views (Notion)
 
-**Land Explorer · Development Sites · Planning Decisions · Historical Change · Data**  
+**Land Explorer – Development Sites – Planning Decisions – Historical Change – Data**  
 Default opens **The land beneath Britain** (Anatomy / Land Explorer).
 
 | View | Needs |

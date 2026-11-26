@@ -176,7 +176,7 @@ def load_reverse(ref_dir: Path, key: str, n: int, m: np.ndarray, shape) -> tuple
         cx, cy = pcx * s, pcy * s
         t = math.radians(deg)
         ca, sa = math.cos(t), math.sin(t)
-        # output (x, y) → input: p = c_photo + R(-deg) · (x - c_plate)
+        # output (x, y) → input: p = c_photo + R(-deg) – (x - c_plate)
         return im.transform(
             (n, n),
             Image.Transform.AFFINE,

@@ -135,7 +135,7 @@ export function loadFactorSeries(
   basis: LoadBasis = "average_boe_capacity",
 ): { id: string; label: string; points: Pt[] } {
   if (!tech.loadFuel) {
-    return { id: `lf-${tech.id}`, label: `${tech.label} · load factor`, points: [] };
+    return { id: `lf-${tech.id}`, label: `${tech.label} – load factor`, points: [] };
   }
   const points = rows
     .filter((r) => {
@@ -155,7 +155,7 @@ export function loadFactorSeries(
     }));
   return {
     id: `lf-${tech.id}-${basis}`,
-    label: `${tech.label} · load factor`,
+    label: `${tech.label} – load factor`,
     points,
   };
 }
@@ -206,7 +206,7 @@ export function capacitySeries(
   const years = [...byYear.keys()].sort((a, b) => a - b);
   return {
     id: `cap-${tech.id}`,
-    label: `${tech.label} · capacity`,
+    label: `${tech.label} – capacity`,
     points: years.map((t) => ({ t, v: byYear.get(t)! })),
   };
 }
@@ -253,7 +253,7 @@ export function generationSeries(
   const years = [...byYear.keys()].filter((y) => byYear.get(y)!.months >= 4).sort((a, b) => a - b);
   return {
     id: `gen-${tech.id}`,
-    label: `${tech.label} · generation`,
+    label: `${tech.label} – generation`,
     points: years.map((t) => {
       const cur = byYear.get(t)!;
       return { t, v: cur.sum, provisional: cur.provisional };
@@ -310,7 +310,7 @@ export function plantLoadFactorSeries(
     }));
   return {
     id: `plant-lf-${generatorType.toLowerCase().replace(/\s+/g, "-")}`,
-    label: `${generatorType} · load factor`,
+    label: `${generatorType} – load factor`,
     points,
   };
 }
@@ -431,7 +431,7 @@ export function pipelinePinLabel(rows: Observation[]): string {
   const m = Number(start.slice(5, 7));
   if (!Number.isFinite(y) || !Number.isFinite(m)) return "Planning database";
   const q = Math.floor((m - 1) / 3) + 1;
-  return `Planning database · Q${q} ${y}`;
+  return `Planning database – Q${q} ${y}`;
 }
 
 export function stagesForLane(lane: PipelineLane): PipelineStage[] {

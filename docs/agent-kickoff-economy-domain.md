@@ -4,7 +4,7 @@
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
 **Overlap matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`  
-**Contract:** [connector-contract.md](connector-contract.md) · [brief.md](brief.md)
+**Contract:** [connector-contract.md](connector-contract.md) – [brief.md](brief.md)
 
 Copy this file to `docs/agent-kickoff-economy-NN-<slug>.md` and fill the domain block. One domain per subagent.
 
@@ -14,7 +14,7 @@ Copy this file to `docs/agent-kickoff-economy-NN-<slug>.md` and fill the domain 
 
 | Field | Value |
 |-------|--------|
-| Domain # / title | e.g. 01 · Inflation & Prices |
+| Domain # / title | e.g. 01 – Inflation & Prices |
 | Notion plan | URL |
 | Wave | A \| B \| C |
 | Locked question | *(provisional until end of G2)* |

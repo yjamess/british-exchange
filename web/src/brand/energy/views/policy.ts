@@ -1,7 +1,7 @@
 import { ENERGY_SOURCE } from "../citations";
 import type { DomainViews } from "./types";
 
-/** Policy: the decision ledger, and the Promise Ledger (pledges set beside published series). */
+/** Policy: Timeline + Promise & delivery (Housing is the reference for both). */
 export const policyViews = {
   domain: "policy",
   status: "ready",
@@ -9,14 +9,14 @@ export const policyViews = {
   views: [
     {
       id: "ledger",
-      label: "Ledger",
-      instrument: "The decision ledger",
+      label: "Timeline",
+      instrument: "Energy policy timeline",
       params: ["event"],
       evidence: {
         source: ENERGY_SOURCE.policy,
         definition: [
-          "The decision ledger: one chronological list of checked industrial and energy decisions.",
-          "Closed rows are electric; open a row for the catalogue card — story beside the register.",
+          "A chronological list of checked industrial and energy decisions.",
+          "Closed rows are solid electric. Open a row for the catalogue card: the story on the left, the register on the right.",
         ],
         method: [
           "Assent, commencement and programme publication dates stay separate fields.",
@@ -29,19 +29,19 @@ export const policyViews = {
     },
     {
       id: "promise",
-      label: "Promises",
-      instrument: "Promise vs delivery",
+      label: "Promise & delivery",
+      instrument: "Promises and what was published against them",
       params: ["pledge"],
       evidence: {
         source: ENERGY_SOURCE.policyPledges,
-        definition: "Energy pledges quoted from government and party documents, each set beside a published series only when both count the same thing.",
+        definition:
+          "Promises quoted from government and party documents. Where official figures count the same thing, for the same place and period, they sit beside the promise.",
         method: [
-          "A pledge is scored only when the pledge and the series share a unit and a period, and the place matches or is bounded.",
-          "Every other pledge is listed with the reason it is not scored.",
-          "A pledge and a result moving together is not evidence that the policy caused the result.",
+          "Otherwise you see the words alone. Sources sit in Notes.",
+          "Figures that rise or fall with a promise do not prove the promise caused the change.",
         ],
         geography: "United Kingdom, or Great Britain where the pledge says so",
-        period: "Date each pledge was made; delivery from the latest release",
+        period: "Date each pledge was made; figures from the latest release",
         dataHref: "/data#energy-industry",
       },
     },

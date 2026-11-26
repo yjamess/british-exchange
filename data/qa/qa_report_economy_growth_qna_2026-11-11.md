@@ -50,7 +50,7 @@
 
 ## Summary
 
-- Pass: 12 · Warn: 5 (G12 – G16) · Fail: **0**
+- Pass: 12 – Warn: 5 (G12 – G16) – Fail: **0**
 - Blockers: none for the 2026-09-29 pin
 - Recommended fixes (owner):
   1. **Orchestrator/Economy** — IHXW pre-1955 zeros → missing (G12) before the series is charted from its start. Until then UI must start IHXW at 1955 Q1.

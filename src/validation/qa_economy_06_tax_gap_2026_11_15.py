@@ -1,4 +1,4 @@
-"""Independent QA for Economy Domain 06 · hmrc-tax-gap — EC-VAL-06F.
+"""Independent QA for Economy Domain 06 – hmrc-tax-gap — EC-VAL-06F.
 
 Approach (beginner-friendly):
 1. Freeze disk inputs — recompute sha256 of raw files vs manifest + SHA256SUMS.
@@ -15,7 +15,7 @@ Run::
 
     PYTHONPATH=src uv run python -m validation.qa_economy_06_tax_gap_2026_11_15
 
-Refs: pathlib · typing · hashlib · zipfile · xml.etree — docs.python.org.
+Refs: pathlib – typing – hashlib – zipfile – xml.etree — docs.python.org.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ SSML = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 NS = {"m": SSML}
 
-# Published MTG 2026 · tax year 2024–25 anchors (bulletin / online tables).
+# Published MTG 2026 – tax year 2024–25 anchors (bulletin / online tables).
 EXPECTED = {
     "total_gap_gbp_bn": 59.2,
     "total_gap_pct": 6.4,
@@ -774,7 +774,7 @@ def write_report(checks: list[Check], row_count: int) -> None:
     ready = "yes" if verdict == "pass" else "no — blockers below"
 
     lines = [
-        "# QA report — Economy 06 hmrc-tax-gap · 2026-11-15",
+        "# QA report — Economy 06 hmrc-tax-gap – 2026-11-15",
         "",
         "## Scope",
         "",
@@ -783,8 +783,8 @@ def write_report(checks: list[Check], row_count: int) -> None:
         "- Handover: `docs/handover-economy-06-tax-gap.md`",
         "- Kickoff: `docs/agent-kickoff-validation-economy-06-tax-gap.md`",
         "- Script: `validation.qa_economy_06_tax_gap_2026_11_15`",
-        "- Vintage: Measuring tax gaps **2026** edition · tax year **2024–25** · "
-        "release **2026-06-23** · raw `2026-11-15`",
+        "- Vintage: Measuring tax gaps **2026** edition – tax year **2024–25** – "
+        "release **2026-06-23** – raw `2026-11-15`",
         "",
         "## Independence",
         "",

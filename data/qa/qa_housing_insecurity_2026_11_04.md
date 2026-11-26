@@ -1,4 +1,4 @@
-# QA — Housing Domain 08 Housing Insecurity · 2026-11-04
+# QA — Housing Domain 08 Housing Insecurity – 2026-11-04
 
 **Owner:** Validation (spot checks)  
 **Scope:** England H-CLIC/TA headlines, rough sleeping, MoJ, Table 600/CORE, Census concealed, devolved TA stubs.  

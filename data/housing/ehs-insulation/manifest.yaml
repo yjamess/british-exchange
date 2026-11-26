@@ -1,7 +1,7 @@
 indicator_id: ehs-insulation
 title: EHS insulation measures
 sector: housing-land
-publisher: MHCLG · English Housing Survey
+publisher: MHCLG – English Housing Survey
 source_url: https://www.gov.uk/government/statistical-data-sets/energy-performance
 series_id: DA6201 / DA6202 Insulation — dwellings / areas (+ annex AT2.9)
 geography: England (E92000001); ONS regions E12000001–E12000009 from 2020; EHS sub-national

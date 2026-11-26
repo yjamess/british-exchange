@@ -1,11 +1,11 @@
-# Kickoff — Economy Domain 07 · Table 4.2 long-run + ESA Table 11 + OSCAR decision
+# Kickoff — Economy Domain 07 – Table 4.2 long-run + ESA Table 11 + OSCAR decision
 
-**Notion plan:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
-**Matrix:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §A (4.2) · §C (ESA) · §D (OSCAR)  
-**Siblings:** `tes-by-function` · `tes-by-function-real`  
-**Work plan:** `EC-G2-07D-PIN` (4.2 + ESA) · `EC-G2-07F-OSCAR` (decision only)  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`, `docs/` only  
-**Opened:** 2026-11-15 · Orchestrator backlog closeout  
+**Notion plan:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Matrix:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §A (4.2) – §C (ESA) – §D (OSCAR)  
+**Siblings:** `tes-by-function` – `tes-by-function-real`  
+**Work plan:** `EC-G2-07D-PIN` (4.2 + ESA) – `EC-G2-07F-OSCAR` (decision only)  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`, `docs/` only  
+**Opened:** 2026-11-15 – Orchestrator backlog closeout  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 
 ## Priority order (this pass)
@@ -22,13 +22,13 @@ No frontend. Registry → Validation (not Ready).
 
 | Field | Value |
 |-------|--------|
-| Source | PSS July 2026 Chapter 4 / PESA Chapter 4 · sheet for Table 4.2 |
+| Source | PSS July 2026 Chapter 4 / PESA Chapter 4 – sheet for Table 4.2 |
 | Unit | £ **billion**, 1 decimal place |
 | Years | **2003-04 → 2025-26** outturn |
 | Framework | TES / COFOG level 1 (already summed current+capital) |
 
 **Rows:** ten COFOG functions, EU transactions (keep sign), published TES, accounting adjustments, table TME. Skip of-which.  
-**Spots (2024-25):** Health **242.4** · Social protection **386.3** · TES **1,166.5** · adjustments **123.6** · TME **1,290**.  
+**Spots (2024-25):** Health **242.4** – Social protection **386.3** – TES **1,166.5** – adjustments **123.6** – TME **1,290**.  
 **Rounding:** leaf/bridge gaps ~£0.1bn — store published cells; no residual function.  
 **Do not** mix into the £ million `tes-by-function` series. Label as long-run companion.
 
@@ -46,7 +46,7 @@ Reuse `pss_july_2026` / `tes_by_function_real` patterns (Table 4.3 is the real t
 | Sector | **General government** (not public sector TES; no public corporations) |
 | Total | column **`OTE`** |
 
-**Spots (calendar 2024, OTE £m):** Total **1,330,532** · Health GF07 **253,191** · Education GF09 **141,118** · Social protection GF10 **458,500**.  
+**Spots (calendar 2024, OTE £m):** Total **1,330,532** – Health GF07 **253,191** – Education GF09 **141,118** – Social protection GF10 **458,500**.  
 
 **Honesty (non-negotiable):**
 - Not TES. Not EBFT. Not financial-year PESA.  

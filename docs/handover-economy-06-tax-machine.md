@@ -1,7 +1,7 @@
-# Handover — Economy Domain 06 · The Tax Machine (statute pin)
+# Handover — Economy Domain 06 – The Tax Machine (statute pin)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Kickoff:** [agent-kickoff-economy-06-tax-machine.md](agent-kickoff-economy-06-tax-machine.md)  
 **Parent handover:** [handover-economy-06-tax.md](handover-economy-06-tax.md)  
 **Work plan:** `EC-G2-06C`  

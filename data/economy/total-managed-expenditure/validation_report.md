@@ -20,8 +20,8 @@
 ## Summary
 - Overall: **pass** (Economy self-QA)
 - Rows: 354 (monthly; 1997-04-01 → 2026-09-01)
-- Latest curated value: 123791.0 (£ million, NSA) · **provisional**
-- Prior month: 116488.0 (2026-08) · **final**
+- Latest curated value: 123791.0 (£ million, NSA) – **provisional**
+- Prior month: 116488.0 (2026-08) – **final**
 - Official release date: 2026-10-20
 - Blockers: none for numerical self-consistency
 

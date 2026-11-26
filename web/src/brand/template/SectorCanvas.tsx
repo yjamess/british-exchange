@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { REF_ICON_PLATES } from "../Plate";
+import type { ReferenceBandProps } from "../reference/ReferenceBand";
 import type { SectorConfig } from "../sector-pages";
 import { Explorer, ExplorerHead, SourceLine, Stage, explorerClasses as x, type ExplorerDomain } from "./Explorer";
 import { SectorPage } from "./SectorPage";
@@ -12,10 +13,26 @@ import c from "./sectorCanvas.module.css";
  * A sector page from configuration, as Housing behaves: the full hero on the landing view, the
  * thin band once a domain is chosen (`?domain=`), so the question is not pushed down the page.
  */
-export function SectorView({ config, titles }: { config: SectorConfig; titles: Record<string, string> }) {
-  const hero = useSearchParams().get("domain") ? "band" : "full";
+export function SectorView({
+  config,
+  titles,
+  references,
+}: {
+  config: SectorConfig;
+  titles: Record<string, string>;
+  references?: Record<string, ReferenceBandProps>;
+}) {
+  const domainParam = useSearchParams().get("domain");
+  const hero = domainParam ? "band" : "full";
+  const open = config.domains.some((d) => d.id === domainParam) ? domainParam! : config.domains[0]?.id;
   return (
-    <SectorPage name={config.name} label={config.label} hero={hero} plate={{ ...config.plate, treatment: "print" }}>
+    <SectorPage
+      name={config.name}
+      label={config.label}
+      hero={hero}
+      plate={{ ...config.plate, treatment: "print" }}
+      reference={open ? references?.[open] : undefined}
+    >
       <SectorCanvas config={config} titles={titles} />
     </SectorPage>
   );

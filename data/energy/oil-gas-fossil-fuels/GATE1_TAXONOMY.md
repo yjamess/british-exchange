@@ -1,6 +1,6 @@
 # Gate 1 — Oil, Gas & Fossil Fuels taxonomy
 
-**Domain:** 04 · Wave A2 · ingest-only  
+**Domain:** 04 – Wave A2 – ingest-only  
 **Pin date:** 2026-11-07  
 **Do not invent continuous spatial coverage or sum incomplete field maps into national totals.**
 

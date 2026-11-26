@@ -18,7 +18,7 @@ const ENERGY = "/energy";
 const HOUSING = "/housing";
 
 export const ECONOMY_CONNECTIONS: readonly Connection[] = [
-  // —— Inflation · Changing price → Energy bills (CPIH restatement) ——
+  // —— Inflation – Changing price → Energy bills (CPIH restatement) ——
   {
     id: "economy.inflation.rate→energy.prices.bill",
     kind: "contextual",
@@ -35,11 +35,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     readiness: "ready",
     honesty:
       "How household energy bills have moved, with one line adjusted for rising prices using CPIH. That adjusted line is worked out by British Exchange.",
-    destinationLabel: "Energy · Dissected Bill",
+    destinationLabel: "Energy – Dissected Bill",
     primary: true,
   },
 
-  // —— Inflation · What a pound buys → Housing prices (CPI real house prices) ——
+  // —— Inflation – What a pound buys → Housing prices (CPI real house prices) ——
   {
     id: "economy.inflation.index→housing.prices",
     kind: "contextual",
@@ -55,11 +55,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Housing › House prices › History. Real-terms restatements stay Exchange-labelled.",
     readiness: "ready",
     honesty: "House prices over time, from a separate ONS publication. Compare how they moved, not the amounts.",
-    destinationLabel: "Housing · Prices",
+    destinationLabel: "Housing – Prices",
     primary: true,
   },
 
-  // —— Inflation · Data → Wages (pay vs prices) ——
+  // —— Inflation – Data → Wages (pay vs prices) ——
   {
     id: "economy.inflation.data→wages.vs-prices",
     kind: "contextual",
@@ -75,11 +75,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › Pay vs prices. AWE is Great Britain; CPIH is United Kingdom — geography chip required.",
     readiness: "ready",
     honesty: "Whether pay has kept up with prices. Pay covers Great Britain; prices cover the whole UK.",
-    destinationLabel: "Wages · Pay vs prices",
+    destinationLabel: "Wages – Pay vs prices",
     primary: true,
   },
 
-  // —— Inflation · What's driving it → Wages Pay vs prices ——
+  // —— Inflation – What's driving it → Wages Pay vs prices ——
   {
     id: "economy.inflation.categories→wages.vs-prices",
     kind: "contextual",
@@ -95,11 +95,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › Pay vs prices. Category rates are CPIH divisions; AWE is Great Britain.",
     readiness: "ready",
     honesty: "Whether pay has kept up with prices. Pay covers Great Britain; prices cover the whole UK.",
-    destinationLabel: "Wages · Pay vs prices",
+    destinationLabel: "Wages – Pay vs prices",
     primary: true,
   },
 
-  // —— Inflation · Everyday basket → Energy Dissected Bill ——
+  // —— Inflation – Everyday basket → Energy Dissected Bill ——
   {
     id: "economy.inflation.basket→energy.prices.bill",
     kind: "contextual",
@@ -116,11 +116,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     readiness: "ready",
     honesty:
       "Energy bills are measured separately from the shop prices in this basket, by a different government department.",
-    destinationLabel: "Energy · Dissected Bill",
+    destinationLabel: "Energy – Dissected Bill",
     primary: true,
   },
 
-  // —— Wages · Value of work → Inflation Changing price ——
+  // —— Wages – Value of work → Inflation Changing price ——
   {
     id: "economy.wages.value→inflation.rate",
     kind: "contextual",
@@ -137,11 +137,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Inflation › Changing price with CPIH selected.",
     readiness: "ready",
     honesty: "Average weekly pay covers Great Britain; prices cover the United Kingdom. The peak is the highest month published.",
-    destinationLabel: "Inflation · Changing price",
+    destinationLabel: "Inflation – Changing price",
     primary: true,
   },
 
-  // —— Wages · Pay vs prices → Inflation index (CPIH level) ——
+  // —— Wages – Pay vs prices → Inflation index (CPIH level) ——
   {
     id: "economy.wages.vs-prices→inflation.index",
     kind: "contextual",
@@ -157,11 +157,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Inflation › What a pound buys. Geography break remains: AWE is Great Britain; CPIH is United Kingdom.",
     readiness: "ready",
     honesty: "GB ≠ UK. Rebased indexes show relative growth, not pound levels.",
-    destinationLabel: "Inflation · What a pound buys",
+    destinationLabel: "Inflation – What a pound buys",
     primary: true,
   },
 
-  // —— Wages · Pay cheque vs prices → Energy Prices affordability (secondary) ——
+  // —— Wages – Pay cheque vs prices → Energy Prices affordability (secondary) ——
   {
     id: "economy.wages.vs-prices→energy.prices.afford",
     kind: "contextual",
@@ -177,11 +177,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Affordability. Bill pounds are DESNZ; pay is ONS AWE (Great Britain).",
     readiness: "ready",
     honesty: "Bill share of pay is an Exchange reading of two publications — not a household quote.",
-    destinationLabel: "Energy · Affordability",
+    destinationLabel: "Energy – Affordability",
     primary: false,
   },
 
-  // —— Wages · Data → Energy Jobs manufacturing ASHE (link only) ——
+  // —— Wages – Data → Energy Jobs manufacturing ASHE (link only) ——
   {
     id: "economy.wages.data→energy.jobs.pay",
     kind: "contextual",
@@ -197,11 +197,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Jobs › Pay for manufacturing ASHE. Do not treat it as national wage distribution.",
     readiness: "ready",
     honesty: "Link only — never fork `ashe-manufacturing-earnings` under Economy.",
-    destinationLabel: "Energy · Jobs · Pay",
+    destinationLabel: "Energy – Jobs – Pay",
     primary: true,
   },
 
-  // —— Wages · Ladder → Energy Jobs manufacturing ASHE (link only) ——
+  // —— Wages – Pay spread → Energy Jobs manufacturing ASHE (link only) ——
   {
     id: "economy.wages.ladder→energy.jobs.pay",
     kind: "contextual",
@@ -213,15 +213,15 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
       retain: [],
     },
     label: "Manufacturing pay (ASHE)",
-    why: "The national wage ladder is ASHE Table 1 — manufacturing medians by SIC are a different table on Energy.",
+    why: "National pay spread is ASHE Table 1 — manufacturing medians by SIC are a different table on Energy.",
     learn: "Open Energy › Jobs › Pay for Table 4 manufacturing. Do not mix it with the national percentiles.",
     readiness: "ready",
     honesty: "Pay across the whole economy and pay in manufacturing come from different tables of the same survey.",
-    destinationLabel: "Energy · Jobs · Pay",
+    destinationLabel: "Energy – Jobs – Pay",
     primary: true,
   },
 
-  // —— Wages · Geography → national Wage ladder ——
+  // —— Wages – Geography → national Pay spread ——
   {
     id: "economy.wages.geography→wages.ladder",
     kind: "contextual",
@@ -232,16 +232,16 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
       view: "ladder",
       retain: ["sheet"],
     },
-    label: "National wage ladder",
+    label: "National pay spread",
     why: "Geography of Pay is workplace medians by place — the national distribution is ASHE Table 1 percentiles.",
-    learn: "Open Wage ladder for UK percentiles. Table 7 ≠ Table 1; workplace ≠ residence.",
+    learn: "Open Pay spread for UK percentiles. Table 7 ≠ Table 1; workplace ≠ residence.",
     readiness: "ready",
-    honesty: "Workplace medians are not the national percentile ladder.",
-    destinationLabel: "Wages · Wage ladder",
+    honesty: "Workplace medians are not the national pay spread.",
+    destinationLabel: "Wages – Pay spread",
     primary: true,
   },
 
-  // —— Wages · Geography → Energy Jobs manufacturing ASHE (link only) ——
+  // —— Wages – Geography → Energy Jobs manufacturing ASHE (link only) ——
   {
     id: "economy.wages.geography→energy.jobs.pay",
     kind: "contextual",
@@ -257,11 +257,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Jobs › Pay for manufacturing ASHE. Do not treat regional medians as industry pay.",
     readiness: "ready",
     honesty: "Table 7 geography ≠ Table 4 manufacturing. Link only.",
-    destinationLabel: "Energy · Jobs · Pay",
+    destinationLabel: "Energy – Jobs – Pay",
     primary: false,
   },
 
-  // —— Employment · The British Workforce → Wages (GB pay; UK labour) ——
+  // —— Employment – The British Workforce → Wages (GB pay; UK labour) ——
   {
     id: "economy.employment.workforce→wages.value",
     kind: "contextual",
@@ -277,11 +277,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › The Value of Work. Labour Force Survey is United Kingdom; average weekly earnings are Great Britain.",
     readiness: "ready",
     honesty: "UK labour-force counts and Great Britain pay are different geographies. Moving together is not cause and effect.",
-    destinationLabel: "Wages · The Value of Work",
+    destinationLabel: "Wages – The Value of Work",
     primary: true,
   },
 
-  // —— Employment · Rates → Energy manufacturing employment ——
+  // —— Employment – Rates → Energy manufacturing employment ——
   {
     id: "economy.employment.rates→energy.industrial-work.landscape",
     kind: "contextual",
@@ -297,11 +297,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Jobs › Labour Landscape. Link only — never fork manufacturing employment under Economy.",
     readiness: "ready",
     honesty: "Employment rates for the whole economy are not a count of manufacturing jobs.",
-    destinationLabel: "Energy · Jobs · Labour Landscape",
+    destinationLabel: "Energy – Jobs – Labour Landscape",
     primary: true,
   },
 
-  // —— Employment · Data → Wages pay vs prices ——
+  // —— Employment – Data → Wages pay vs prices ——
   {
     id: "economy.employment.data→wages.vs-prices",
     kind: "contextual",
@@ -317,11 +317,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › Pay vs prices. UK LFS ≠ Great Britain AWE.",
     readiness: "ready",
     honesty: "Employment status and earnings are different publications. Geography break: UK vs Great Britain.",
-    destinationLabel: "Wages · Pay vs prices",
+    destinationLabel: "Wages – Pay vs prices",
     primary: true,
   },
 
-  // —— Employment · What Britain Does → Energy manufacturing jobs ——
+  // —— Employment – What Britain Does → Energy manufacturing jobs ——
   {
     id: "economy.employment.industry→energy.industrial-work.landscape",
     kind: "contextual",
@@ -337,11 +337,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Jobs › Labour Landscape. Link only — never fork manufacturing under Economy.",
     readiness: "ready",
     honesty: "Workforce jobs (DYDC) are jobs, not people. Manufacturing stays on Energy.",
-    destinationLabel: "Energy · Jobs · Labour Landscape",
+    destinationLabel: "Energy – Jobs – Labour Landscape",
     primary: true,
   },
 
-  // —— Employment · Outside the Workforce → Workforce composition ——
+  // —— Employment – Outside the Workforce → Workforce composition ——
   {
     id: "economy.employment.inactive→employment.workforce",
     kind: "contextual",
@@ -357,11 +357,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The British Workforce for employed, unemployed and inactive headcounts on the same age and seasonally adjusted basis.",
     readiness: "ready",
     honesty: "Principal-reason levels are not flows of people between reasons. They sit inside the inactive count, not beside the employed.",
-    destinationLabel: "Employment · The British Workforce",
+    destinationLabel: "Employment – The British Workforce",
     primary: true,
   },
 
-  // —— Employment · Working Week → Growth productivity ——
+  // —— Employment – Working Week → Growth productivity ——
   {
     id: "economy.employment.hours→growth.productivity",
     kind: "contextual",
@@ -377,11 +377,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Productivity. Average actual hours are not the same series as whole-economy hours used in labour productivity.",
     readiness: "ready",
     honesty: "Hours from the Labour Force Survey and hours in the productivity figures are different publications. Moving together is not cause and effect.",
-    destinationLabel: "Growth · Productivity",
+    destinationLabel: "Growth – Productivity",
     primary: true,
   },
 
-  // —— Employment · Demand for Labour → Rates ——
+  // —— Employment – Demand for Labour → Rates ——
   {
     id: "economy.employment.vacancies→employment.rates",
     kind: "contextual",
@@ -397,11 +397,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Rates for employment, unemployment and inactivity percentages. Do not treat vacancies as hires or as a local occupational map.",
     readiness: "ready",
     honesty: "Vacancy Survey posts are not the same as ILO unemployment. Different surveys, different units.",
-    destinationLabel: "Employment · Rates",
+    destinationLabel: "Employment – Rates",
     primary: true,
   },
 
-  // —— Employment · Geography → Wages Geography of pay ——
+  // —— Employment – Geography → Wages Geography of pay ——
   {
     id: "economy.employment.geography→wages.geography",
     kind: "contextual",
@@ -417,11 +417,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › Geography of pay. HI00 rates are resident people; ASHE geography is workplace pay.",
     readiness: "ready",
     honesty: "Resident employment rates and workplace earnings are different surveys and geographies. Link only.",
-    destinationLabel: "Wages · Geography of pay",
+    destinationLabel: "Wages – Geography of pay",
     primary: true,
   },
 
-  // —— Household · Are we better off? → Growth produce ——
+  // —— Household – Are we better off? → Growth produce ——
   {
     id: "economy.household.better-off→growth.produce",
     kind: "contextual",
@@ -438,11 +438,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     readiness: "ready",
     honesty:
       "Output and household disposable income are different national-accounts questions. Moving together is not cause and effect, and neither is a typical household.",
-    destinationLabel: "Growth · What Britain produces",
+    destinationLabel: "Growth – What Britain produces",
     primary: true,
   },
 
-  // —— Household · Saving → Inflation changing price ——
+  // —— Household – Saving → Inflation changing price ——
   {
     id: "economy.household.saving→inflation.rate",
     kind: "contextual",
@@ -459,11 +459,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Inflation › Changing price with CPIH selected. Do not treat the saving ratio as a typical household buffer.",
     readiness: "ready",
     honesty: "The national saving ratio is not a typical rainy-day fund. Prices and that leftover are different publications.",
-    destinationLabel: "Inflation · Changing price",
+    destinationLabel: "Inflation – Changing price",
     primary: true,
   },
 
-  // —— Household · Ledger → Tax burden (adjacent, not a budget) ——
+  // —— Household – Ledger → Tax burden (adjacent, not a budget) ——
   {
     id: "economy.household.ledger→tax.burden",
     kind: "contextual",
@@ -480,11 +480,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     readiness: "ready",
     honesty:
       "Spending is the Living Costs and Food Survey (year to March 2025). Taxes are Effects of taxes and benefits (year to March 2024). Do not add them together.",
-    destinationLabel: "Tax · Who Bears the Tax Burden?",
+    destinationLabel: "Tax – Who Bears the Tax Burden?",
     primary: true,
   },
 
-  // —— Household · Cost of living → Inflation ——
+  // —— Household – Cost of living → Inflation ——
   {
     id: "economy.household.cost→inflation.rate",
     kind: "contextual",
@@ -501,11 +501,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Inflation › Changing price. That basket is not this spending survey.",
     readiness: "ready",
     honesty: "Price change is not the share of household spending. This page is the spending survey, not the consumer-price basket.",
-    destinationLabel: "Inflation · Changing price",
+    destinationLabel: "Inflation – Changing price",
     primary: true,
   },
 
-  // —— Household · Buffer → Housing property wealth ——
+  // —— Household – Buffer → Housing property wealth ——
   {
     id: "economy.household.buffer→housing.ownership.wealth",
     kind: "contextual",
@@ -522,11 +522,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     readiness: "ready",
     honesty:
       "Great Britain financial wealth is not UK property wealth. The national saving ratio on Saving is a leftover in the accounts, not this buffer.",
-    destinationLabel: "Housing · Ownership · Wealth",
+    destinationLabel: "Housing – Ownership – Wealth",
     primary: true,
   },
 
-  // —— Household · Buffer → Saving (honest leftover, not a substitute) ——
+  // —— Household – Buffer → Saving (honest leftover, not a substitute) ——
   {
     id: "economy.household.buffer→household.saving",
     kind: "contextual",
@@ -542,11 +542,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Saving. That ratio is not Britain's Financial Buffer.",
     readiness: "ready",
     honesty: "The saving ratio is a national-accounts residual, not a typical household's rainy-day money.",
-    destinationLabel: "Households · Saving",
+    destinationLabel: "Households – Saving",
     primary: false,
   },
 
-  // —— Household · Weight of debt → Housing mortgages ——
+  // —— Household – Weight of debt → Housing mortgages ——
   {
     id: "economy.household.debt→housing.ownership.mortgages",
     kind: "contextual",
@@ -563,11 +563,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     readiness: "ready",
     honesty:
       "Bank of England consumer credit is lender stocks excluding student loans. It is not a household repayment, and it does not add to Housing mortgage figures.",
-    destinationLabel: "Housing · Ownership · Mortgages",
+    destinationLabel: "Housing – Ownership – Mortgages",
     primary: true,
   },
 
-  // —— Household · Weight of debt → Wages (secondary) ——
+  // —— Household – Weight of debt → Wages (secondary) ——
   {
     id: "economy.household.debt→wages.value",
     kind: "contextual",
@@ -583,11 +583,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › The Value of Work. Pay is not a repayment.",
     readiness: "ready",
     honesty: "Pay is not a repayment. A quoted mortgage rate is not a household debt burden.",
-    destinationLabel: "Wages · The Value of Work",
+    destinationLabel: "Wages – The Value of Work",
     primary: false,
   },
 
-  // —— Household · Data → Growth produce ——
+  // —— Household – Data → Growth produce ——
   {
     id: "economy.household.data→growth.produce",
     kind: "contextual",
@@ -603,11 +603,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › What Britain produces. Do not splice household income levels onto GDP levels.",
     readiness: "ready",
     honesty: "Household disposable income and GDP are different questions in the national accounts.",
-    destinationLabel: "Growth · What Britain produces",
+    destinationLabel: "Growth – What Britain produces",
     primary: true,
   },
 
-  // —— Tax · What Britain Raises → Debt borrowing ——
+  // —— Tax – What Britain Raises → Debt borrowing ——
   {
     id: "economy.tax.raises→debt.borrowing",
     kind: "contextual",
@@ -623,11 +623,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › Borrowing. Receipts and borrowing are related flows, not a closed identity here.",
     readiness: "ready",
     honesty: "Taxes and borrowing are different publications. Moving together is not cause and effect.",
-    destinationLabel: "Debt · Borrowing",
+    destinationLabel: "Debt – Borrowing",
     primary: true,
   },
 
-  // —— Tax · Data → Debt dial ——
+  // —— Tax – Data → Debt dial ——
   {
     id: "economy.tax.data→debt.dial",
     kind: "contextual",
@@ -643,11 +643,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › What Britain owes.",
     readiness: "ready",
     honesty: "Receipts and debt are separate public-finance measures.",
-    destinationLabel: "Debt · What Britain owes",
+    destinationLabel: "Debt – What Britain owes",
     primary: true,
   },
 
-  // —— Tax · Tax Machine → Wages value of work ——
+  // —— Tax – Tax Machine → Wages value of work ——
   {
     id: "economy.tax.machine→wages.value",
     kind: "contextual",
@@ -663,11 +663,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › Value of work. Modelled statute and average weekly earnings are different questions.",
     readiness: "ready",
     honesty: "The machine reads the tax rules of each year. It is not a payslip and not a measure of average pay.",
-    destinationLabel: "Wages · Value of work",
+    destinationLabel: "Wages – Value of work",
     primary: true,
   },
 
-  // —— Tax · Who bears the burden → Household ledger ——
+  // —— Tax – Who bears the burden → Household ledger ——
   {
     id: "economy.tax.burden→household.ledger",
     kind: "contextual",
@@ -683,11 +683,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Household › The Household Ledger. ETB years and LCF years are not the same survey.",
     readiness: "ready",
     honesty: "Taxes and benefits by household and household spending come from different surveys. Do not add them into one budget.",
-    destinationLabel: "Household · The Household Ledger",
+    destinationLabel: "Household – The Household Ledger",
     primary: true,
   },
 
-  // —— Tax · Tax Gap → Debt borrowing ——
+  // —— Tax – Tax Gap → Debt borrowing ——
   {
     id: "economy.tax.gap→debt.borrowing",
     kind: "contextual",
@@ -703,11 +703,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › Borrowing. The tax gap is not fraud alone and is not a borrowing residual.",
     readiness: "ready",
     honesty: "HMRC's tax gap and ONS net borrowing are different publications.",
-    destinationLabel: "Debt · Borrowing",
+    destinationLabel: "Debt – Borrowing",
     primary: true,
   },
 
-  // —— Tax · What Britain Raises → Spending TME ——
+  // —— Tax – What Britain Raises → Spending TME ——
   {
     id: "economy.tax.raises→spending.spends",
     kind: "contextual",
@@ -723,11 +723,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Spending › What the state spends. Receipts and spending are related flows, not a closed identity here.",
     readiness: "ready",
     honesty: "Taxes and managed expenditure are different publications. Do not treat receipts minus spending as borrowing on these pages.",
-    destinationLabel: "Spending · What the state spends",
+    destinationLabel: "Spending – What the state spends",
     primary: false,
   },
 
-  // —— Spending · What the state spends → Tax raises (primary Follow) ——
+  // —— Spending – What the state spends → Tax raises (primary Follow) ——
   {
     id: "economy.spending.spends→tax.raises",
     kind: "contextual",
@@ -743,11 +743,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Tax › What Britain Raises. Do not invent a residual identity between the two.",
     readiness: "ready",
     honesty: "Spending and receipts are separate public-finance measures.",
-    destinationLabel: "Tax · What Britain Raises",
+    destinationLabel: "Tax – What Britain Raises",
     primary: true,
   },
 
-  // —— Spending · Function / DEL·AME / real / services / ESA → Tax raises ——
+  // —— Spending – Function / DEL·AME / real / services / ESA → Tax raises ——
   {
     id: "economy.spending.function→tax.raises",
     kind: "contextual",
@@ -763,7 +763,7 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Tax › What Britain Raises. Function shares and receipt totals are not a residual identity.",
     readiness: "ready",
     honesty: "PESA / TES functions and PSF tax receipts are different publications.",
-    destinationLabel: "Tax · What Britain Raises",
+    destinationLabel: "Tax – What Britain Raises",
     primary: true,
   },
   {
@@ -781,7 +781,7 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Tax › What Britain Raises.",
     readiness: "ready",
     honesty: "Control totals and tax receipts are separate public-finance measures.",
-    destinationLabel: "Tax · What Britain Raises",
+    destinationLabel: "Tax – What Britain Raises",
     primary: true,
   },
   {
@@ -799,7 +799,7 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Tax › What Britain Raises. Real spending and nominal receipts are not the same price base.",
     readiness: "ready",
     honesty: "Do not subtract real spending from cash receipts.",
-    destinationLabel: "Tax · What Britain Raises",
+    destinationLabel: "Tax – What Britain Raises",
     primary: true,
   },
   {
@@ -817,7 +817,7 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Tax › What Britain Raises.",
     readiness: "ready",
     honesty: "Bridge adjustments are spending-side accounting, not tax.",
-    destinationLabel: "Tax · What Britain Raises",
+    destinationLabel: "Tax – What Britain Raises",
     primary: true,
   },
   {
@@ -835,11 +835,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Tax › What Britain Raises. ESA calendar years and PSF months are different frames.",
     readiness: "ready",
     honesty: "Spending by function and tax receipts are different publications.",
-    destinationLabel: "Tax · What Britain Raises",
+    destinationLabel: "Tax – What Britain Raises",
     primary: true,
   },
 
-  // —— Spending · What the state spends → Debt borrowing ——
+  // —— Spending – What the state spends → Debt borrowing ——
   {
     id: "economy.spending.spends→debt.borrowing",
     kind: "contextual",
@@ -855,11 +855,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › Borrowing. Spending and borrowing are related flows, not a closed identity here.",
     readiness: "ready",
     honesty: "Managed expenditure and borrowing are different publications. Moving together is not cause and effect.",
-    destinationLabel: "Debt · Borrowing",
+    destinationLabel: "Debt – Borrowing",
     primary: false,
   },
 
-  // —— Policy · Decision ledger → Debt borrowing (primary Follow) ——
+  // —— Policy – Decision ledger → Debt borrowing (primary Follow) ——
   {
     id: "economy.policy.ledger→debt.borrowing",
     kind: "contextual",
@@ -875,11 +875,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › Borrowing. A decision and a series moving together is context, not an effect.",
     readiness: "ready",
     honesty: "Linked series are context. The register never claims a decision caused a change in borrowing.",
-    destinationLabel: "Debt · Borrowing",
+    destinationLabel: "Debt – Borrowing",
     primary: true,
   },
 
-  // —— Policy · Changes and reversals → Debt borrowing ——
+  // —— Policy – Changes and reversals → Debt borrowing ——
   {
     id: "economy.policy.changes→debt.borrowing",
     kind: "contextual",
@@ -895,11 +895,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › Borrowing. A repeal date and a series moving together is context, not an effect.",
     readiness: "ready",
     honesty: "The register never claims a change caused borrowing to move.",
-    destinationLabel: "Debt · Borrowing",
+    destinationLabel: "Debt – Borrowing",
     primary: true,
   },
 
-  // —— Policy · Promises → Debt borrowing ——
+  // —— Policy – Promises → Debt borrowing ——
   {
     id: "economy.policy.promise→debt.borrowing",
     kind: "contextual",
@@ -915,11 +915,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › Borrowing. Net borrowing is not the current budget and net debt is not PSNFL.",
     readiness: "ready",
     honesty: "Nothing in the pledge register is scored against borrowing. The series is shown as context only.",
-    destinationLabel: "Debt · Borrowing",
+    destinationLabel: "Debt – Borrowing",
     primary: true,
   },
 
-  // —— Spending · Data → Debt dial ——
+  // —— Spending – Data → Debt dial ——
   {
     id: "economy.spending.data→debt.dial",
     kind: "contextual",
@@ -935,11 +935,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › What Britain owes.",
     readiness: "ready",
     honesty: "Managed expenditure and debt are separate public-finance measures.",
-    destinationLabel: "Debt · What Britain owes",
+    destinationLabel: "Debt – What Britain owes",
     primary: true,
   },
 
-  // —— Growth · What Britain produces → Energy manufacturing productivity ——
+  // —— Growth – What Britain produces → Energy manufacturing productivity ——
   {
     id: "economy.growth.produce→energy.industrial-work.productivity",
     kind: "contextual",
@@ -955,11 +955,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Jobs › Productivity. Compare growth rates, never levels, across the two.",
     readiness: "ready",
     honesty: "Link only — never fork manufacturing PRDY series under Economy.",
-    destinationLabel: "Energy · Jobs · Productivity",
+    destinationLabel: "Energy – Jobs – Productivity",
     primary: true,
   },
 
-  // —— Growth · Productivity → Energy manufacturing productivity ——
+  // —— Growth – Productivity → Energy manufacturing productivity ——
   {
     id: "economy.growth.productivity→energy.industrial-work.productivity",
     kind: "contextual",
@@ -975,11 +975,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Jobs › Productivity for the manufacturing machine.",
     readiness: "ready",
     honesty: "Compare growth rates only. Levels are not interchangeable.",
-    destinationLabel: "Energy · Jobs · Productivity",
+    destinationLabel: "Energy – Jobs – Productivity",
     primary: true,
   },
 
-  // —— Growth · Ledger → What Britain owes ——
+  // —— Growth – Ledger → What Britain owes ——
   {
     id: "economy.growth.ledger→debt.dial",
     kind: "contextual",
@@ -995,11 +995,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Debt › What Britain owes. Debt % of GDP uses the official ONS ratio — never rebuild it from real GDP.",
     readiness: "ready",
     honesty: "GDP and public finances are different publications. No causal claim from coincident moves.",
-    destinationLabel: "Debt · What Britain owes",
+    destinationLabel: "Debt – What Britain owes",
     primary: true,
   },
 
-  // —— Growth · Data → Wages real pay ——
+  // —— Growth – Data → Wages real pay ——
   {
     id: "economy.growth.data→wages.vs-prices",
     kind: "contextual",
@@ -1015,11 +1015,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Wages › Pay cheque vs prices. AWE is Great Britain; GDP is United Kingdom.",
     readiness: "ready",
     honesty: "GB earnings ≠ UK output. Coincident moves are not causation.",
-    destinationLabel: "Wages · Pay cheque vs prices",
+    destinationLabel: "Wages – Pay cheque vs prices",
     primary: true,
   },
 
-  // —— Growth · Anatomy → Employment industry jobs ——
+  // —— Growth – Anatomy → Employment industry jobs ——
   {
     id: "economy.growth.anatomy→employment.industry",
     kind: "contextual",
@@ -1035,11 +1035,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Employment › What Britain Does for Work for JOBS02 workforce jobs. Manufacturing productivity stays on Energy.",
     readiness: "ready",
     honesty: "GVA pounds and workforce jobs are different publications. Do not treat shares as employment.",
-    destinationLabel: "Employment · What Britain Does for Work",
+    destinationLabel: "Employment – What Britain Does for Work",
     primary: true,
   },
 
-  // —— Growth · Revisions → What Britain produces ——
+  // —— Growth – Revisions → What Britain produces ——
   {
     id: "economy.growth.revisions→growth.produce",
     kind: "contextual",
@@ -1055,11 +1055,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open What Britain produces for the current first-estimate / latest GDP levels. Do not mix pound levels across price bases.",
     readiness: "ready",
     honesty: "The two-vintage band is not a full revision archive. Produce uses the latest release only.",
-    destinationLabel: "Growth · What Britain produces",
+    destinationLabel: "Growth – What Britain produces",
     primary: true,
   },
 
-  // —— Debt · What Britain owes → Growth ledger ——
+  // —— Debt – What Britain owes → Growth ledger ——
   {
     id: "economy.debt.dial→growth.ledger",
     kind: "contextual",
@@ -1075,11 +1075,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Ledger for GDP and per-head growth since 2019 Q4.",
     readiness: "ready",
     honesty: "Debt as a share of GDP is the published ratio, not worked out from GDP here. Moving together is not cause and effect.",
-    destinationLabel: "Growth · Ledger",
+    destinationLabel: "Growth – Ledger",
     primary: true,
   },
 
-  // —— Debt · Who owns the debt → Growth ledger ——
+  // —— Debt – Who owns the debt → Growth ledger ——
   {
     id: "economy.debt.ownership→growth.ledger",
     kind: "contextual",
@@ -1095,11 +1095,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Ledger. Do not treat ownership shares as a share of GDP or of public-sector net debt.",
     readiness: "ready",
     honesty: "Gilt holdings are market value and are not public sector net debt. Moving together is not cause and effect.",
-    destinationLabel: "Growth · Ledger",
+    destinationLabel: "Growth – Ledger",
     primary: true,
   },
 
-  // —— Debt · Debt anatomy → Growth ledger ——
+  // —— Debt – Debt anatomy → Growth ledger ——
   {
     id: "economy.debt.anatomy→growth.ledger",
     kind: "contextual",
@@ -1115,11 +1115,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Ledger. Instrument totals are not public sector net debt.",
     readiness: "ready",
     honesty: "Portfolio composition is uplifted nominal and is not public sector net debt (HF6W).",
-    destinationLabel: "Growth · Ledger",
+    destinationLabel: "Growth – Ledger",
     primary: true,
   },
 
-  // —— Debt · Repayment calendar → Growth ledger ——
+  // —— Debt – Repayment calendar → Growth ledger ——
   {
     id: "economy.debt.repayment→growth.ledger",
     kind: "contextual",
@@ -1135,11 +1135,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Ledger. Redemptions are not a forecast of GDP or of public-sector net debt.",
     readiness: "ready",
     honesty: "Future redemptions are net of government holdings and are not public sector net debt.",
-    destinationLabel: "Growth · Ledger",
+    destinationLabel: "Growth – Ledger",
     primary: true,
   },
 
-  // —— Debt · Borrowing → Growth ledger ——
+  // —— Debt – Borrowing → Growth ledger ——
   {
     id: "economy.debt.borrowing→growth.ledger",
     kind: "contextual",
@@ -1155,11 +1155,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Ledger. Do not overlay borrowing on GDP levels.",
     readiness: "ready",
     honesty: "Borrowing is a flow and output is a level. One does not explain the other.",
-    destinationLabel: "Growth · Ledger",
+    destinationLabel: "Growth – Ledger",
     primary: true,
   },
 
-  // —— Debt · Cash to debt (CG REC3) → Growth ledger ——
+  // —— Debt – Cash to debt (CG REC3) → Growth ledger ——
   {
     id: "economy.debt.machine→growth.ledger",
     kind: "contextual",
@@ -1175,11 +1175,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Ledger. Do not treat cash borrowing as GDP.",
     readiness: "ready",
     honesty: "Central government cash and debt change only — not public sector net borrowing or net debt.",
-    destinationLabel: "Growth · Ledger",
+    destinationLabel: "Growth – Ledger",
     primary: true,
   },
 
-  // —— Debt · Cost of debt → Growth ledger ——
+  // —— Debt – Cost of debt → Growth ledger ——
   {
     id: "economy.debt.interest→growth.ledger",
     kind: "contextual",
@@ -1195,11 +1195,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Ledger for the output side of the public-finance story.",
     readiness: "ready",
     honesty: "Interest here is central government only. Moving together is not cause and effect.",
-    destinationLabel: "Growth · Ledger",
+    destinationLabel: "Growth – Ledger",
     primary: true,
   },
 
-  // —— Debt · Data → Growth data ——
+  // —— Debt – Data → Growth data ——
   {
     id: "economy.debt.data→growth.data",
     kind: "contextual",
@@ -1215,11 +1215,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Data for GDP and productivity rows.",
     readiness: "ready",
     honesty: "Public-finance and output tables are published separately and are not joined here.",
-    destinationLabel: "Growth · Data",
+    destinationLabel: "Growth – Data",
     primary: true,
   },
 
-  // —— Growth · What Britain produces → Trade capital (NPEL primary home) ——
+  // —— Growth – What Britain produces → Trade capital (NPEL primary home) ——
   {
     id: "economy.growth.produce→investment.capital",
     kind: "contextual",
@@ -1235,11 +1235,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Trade › Capital for NPEL and asset / industry splits.",
     readiness: "ready",
     honesty: "Investment is not the same as output. Investment growth is not output growth.",
-    destinationLabel: "Trade · Capital",
+    destinationLabel: "Trade – Capital",
     primary: false,
   },
 
-  // —— Trade · Products → Trading world ——
+  // —— Trade – Products → Trading world ——
   {
     id: "economy.investment.products→investment.world",
     kind: "contextual",
@@ -1255,11 +1255,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Trade › Trading world. Goods and services stay separate.",
     readiness: "ready",
     honesty: "Composition shares are not partner maps, and goods are never mixed with services.",
-    destinationLabel: "Trade · Trading world",
+    destinationLabel: "Trade – Trading world",
     primary: true,
   },
 
-  // —— Trade · Ledger → Energy imports ——
+  // —— Trade – Ledger → Energy imports ——
   {
     id: "economy.investment.trade→energy.imports",
     kind: "contextual",
@@ -1275,11 +1275,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Imports for oil and gas partner geography.",
     readiness: "ready",
     honesty: "Fuel in tonnes and energy units is not the same as trade balances in pounds.",
-    destinationLabel: "Energy · Imports",
+    destinationLabel: "Energy – Imports",
     primary: true,
   },
 
-  // —— Trade · Trading world → Energy imports ——
+  // —— Trade – Trading world → Energy imports ——
   {
     id: "economy.investment.world→energy.imports",
     kind: "contextual",
@@ -1295,11 +1295,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy › Imports for oil and gas partner geography.",
     readiness: "ready",
     honesty: "Do not treat goods £ partners as fuel volumes.",
-    destinationLabel: "Energy · Imports",
+    destinationLabel: "Energy – Imports",
     primary: true,
   },
 
-  // —— Trade · Capital → Growth produce ——
+  // —— Trade – Capital → Growth produce ——
   {
     id: "economy.investment.capital→growth.produce",
     kind: "contextual",
@@ -1315,11 +1315,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › What Britain produces. Compare shapes, not levels across price bases.",
     readiness: "ready",
     honesty: "Investment and total output answer different questions in the national accounts.",
-    destinationLabel: "Growth · What Britain produces",
+    destinationLabel: "Growth – What Britain produces",
     primary: true,
   },
 
-  // —— Trade · Landscape → Employment industry ——
+  // —— Trade – Landscape → Employment industry ——
   {
     id: "economy.investment.landscape→employment.industry",
     kind: "contextual",
@@ -1335,11 +1335,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Employment › What Britain Does for Work.",
     readiness: "ready",
     honesty: "Enterprises are not jobs. Do not equate firm counts with people in work.",
-    destinationLabel: "Employment · Industry",
+    destinationLabel: "Employment – Industry",
     primary: true,
   },
 
-  // —— Trade · Births & deaths → Employment workforce ——
+  // —— Trade – Births & deaths → Employment workforce ——
   {
     id: "economy.investment.births→employment.workforce",
     kind: "contextual",
@@ -1355,11 +1355,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Employment › The British Workforce.",
     readiness: "ready",
     honesty: "Firm births are not hiring, and demography deaths are not the same as insolvencies.",
-    destinationLabel: "Employment · Workforce",
+    destinationLabel: "Employment – Workforce",
     primary: true,
   },
 
-  // —— Trade · FDI → Growth produce ——
+  // —— Trade – FDI → Growth produce ——
   {
     id: "economy.investment.fdi→growth.produce",
     kind: "contextual",
@@ -1375,11 +1375,11 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › What Britain produces. FDI is not greenfield jobs or plant openings.",
     readiness: "ready",
     honesty: "Investment from abroad, as flows or as holdings, is not a contribution to output.",
-    destinationLabel: "Growth · What Britain produces",
+    destinationLabel: "Growth – What Britain produces",
     primary: true,
   },
 
-  // —— Trade · Data → Growth data ——
+  // —— Trade – Data → Growth data ——
   {
     id: "economy.investment.data→growth.data",
     kind: "contextual",
@@ -1395,7 +1395,7 @@ export const ECONOMY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Growth › Data for GDP and productivity rows.",
     readiness: "ready",
     honesty: "Trade tables and output tables are published separately.",
-    destinationLabel: "Growth · Data",
+    destinationLabel: "Growth – Data",
     primary: true,
   },
 ] as const satisfies readonly Connection[];

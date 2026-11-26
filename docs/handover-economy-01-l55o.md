@@ -1,6 +1,6 @@
-# Handover — Economy Domain 01 · L55O (`cpih-inflation`)
+# Handover — Economy Domain 01 – L55O (`cpih-inflation`)
 
-**Author:** Economy agent · **Date:** 2026-11-11  
+**Author:** Economy agent – **Date:** 2026-11-11  
 **Context:** Appendix to [handover-economy-01-inflation.md](handover-economy-01-inflation.md) §2.3 / §4.4 item 5. Orchestrator approved this pin in the Wave A review.  
 **Scope:** dataset + Notion only. No frontend, no `sector-pages.ts`, no brand edits.
 

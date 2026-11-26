@@ -260,7 +260,7 @@ def run_checks() -> list[Check]:
         checks.append(
             Check(
                 "C3",
-                f"Table 8 {tax} % {denom} · {band}",
+                f"Table 8 {tax} % {denom} – {band}",
                 "pass" if ok else "fail",
                 f"curated={cur} workbook={wb_val} expected={expected}",
             )
@@ -282,7 +282,7 @@ def run_checks() -> list[Check]:
         checks.append(
             Check(
                 "C4",
-                f"Table 2a total {tax} £ · {band}",
+                f"Table 2a total {tax} £ – {band}",
                 "pass" if ok else "fail",
                 f"curated={cur} workbook={wb_val} expected={expected}",
             )
@@ -442,7 +442,7 @@ def write_report(checks: list[Check]) -> None:
     ready = "yes" if n_fail == 0 else "no — fix fails first"
 
     lines = [
-        "# QA report — Economy 06 effects-of-taxes-and-benefits · 2026-11-15",
+        "# QA report — Economy 06 effects-of-taxes-and-benefits – 2026-11-15",
         "",
         "## Scope",
         "",
@@ -451,7 +451,7 @@ def write_report(checks: list[Check]) -> None:
         "- Handover: `docs/handover-economy-06-burden.md`",
         "- Kickoff: `docs/agent-kickoff-validation-economy-06-burden.md`",
         "- Script: `validation.qa_economy_06_burden_2026_11_15`",
-        "- Vintage: raw `2026-11-15` · ONS ETB FYE 2024 · released **2025-09-25**",
+        "- Vintage: raw `2026-11-15` – ONS ETB FYE 2024 – released **2025-09-25**",
         "",
         "## Independence",
         "",

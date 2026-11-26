@@ -15,7 +15,7 @@ export function EngravedFigure({values,value,period}: {values:number[];value:str
     <div className={p.registration} aria-hidden="true"><span>+</span><span>+</span><span>+</span><span>+</span></div>
     <span className={p.edition}>Housing / The affordability record</span>
     <Penwork values={values} className={p.rosette}/>
-    <div className={p.seal}><span className={p.sealLabel}>A home costs</span><strong>{value}</strong><span className={p.sealLabel}>median annual earnings</span><span className={p.period}>England · {period}</span></div>
+    <div className={p.seal}><span className={p.sealLabel}>A home costs</span><strong>{value}</strong><span className={p.sealLabel}>median annual earnings</span><span className={p.period}>England – {period}</span></div>
     <span className={p.plateNote}>ONS / median price to workplace earnings</span>
     <div className={p.postcard} aria-hidden="true"><div className={p.postcardTop}><span>BRITISH EXCHANGE</span><span>01</span></div><AsciiField source="terraces" fg="#2521b7" accent="#2521b7" bg="#efeee5" cell={4} motion={false} lens={false} className={p.postcardArt}/><span className={p.postcardCaption}>THE PLACES WE CALL HOME</span></div>
   </div>;

@@ -37,8 +37,8 @@ export type RevenueMeasure = "total" | "absolute" | "share";
 
 export const REVENUE_MEASURE_OPTIONS: { value: RevenueMeasure; label: string }[] = [
   { value: "total", label: "Total receipts" },
-  { value: "absolute", label: "Composition · pounds" },
-  { value: "share", label: "Composition · share" },
+  { value: "absolute", label: "Composition – pounds" },
+  { value: "share", label: "Composition – share" },
 ];
 
 /** Pen pattern per head, fixed by head id so each keeps its mark across levels and years. */

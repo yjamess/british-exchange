@@ -1,6 +1,6 @@
 # inactivity-reason-discouraged-rate (LF77)
 
-**Owner:** Economy · EC-G2-03c  
+**Owner:** Economy – EC-G2-03c  
 **What it is:** The percent of economically inactive people aged 16–64 who are discouraged. Seasonally adjusted.
 
 **This is not a level.** Do not multiply it by LF2M. The count is `inactivity-reason-discouraged` (LFL8).

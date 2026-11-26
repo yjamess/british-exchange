@@ -2,7 +2,7 @@
 
 **Registry:** [Domestic electricity bills](https://app.notion.com/411654717685810ca44cff374a0b7d24)  
 **`indicator_id`:** `domestic-electricity-bills`  
-**Owner:** Energy (DESNZ) · Domain 03 Prices & Costs  
+**Owner:** Energy (DESNZ) – Domain 03 Prices & Costs  
 **Status:** Validation (not Ready)
 
 ## Source

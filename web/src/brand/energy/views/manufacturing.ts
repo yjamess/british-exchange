@@ -8,9 +8,9 @@ export const manufacturingViews = {
   views: [
     {
       id: "anatomy",
-      label: "Anatomy",
+      label: "Branches",
       instrument: "The production anatomy",
-      params: ["year", "from", "level", "industry", "measure"],
+      params: ["year", "from", "level", "industry", "measure", "read"],
       evidence: {
         source: ENERGY_SOURCE.manufacturingIopBranches,
         definition:
@@ -28,7 +28,7 @@ export const manufacturingViews = {
       id: "output-jobs",
       label: "Output and jobs",
       instrument: "Output and jobs",
-      params: ["year"],
+      params: ["year", "read"],
       evidence: {
         source: ENERGY_SOURCE.manufacturingLandscape,
         definition:
@@ -44,11 +44,11 @@ export const manufacturingViews = {
     },
     {
       id: "places",
-      label: "Places",
+      label: "Map",
       instrument: "Regional employee jobs",
       // `level` picks Broad vs Detailed branches, so an `industry` id is only meaningful with it
-      // (the retired Jobs Atlas carried it; Places must too or branch links lose their level).
-      params: ["year", "from", "level", "industry"],
+      // (the retired Jobs Atlas carried it; Map must too or branch links lose their level).
+      params: ["year", "from", "level", "industry", "region"],
       evidence: {
         source: ENERGY_SOURCE.manufacturingBres,
         definition:

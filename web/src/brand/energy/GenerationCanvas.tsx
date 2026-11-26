@@ -6,6 +6,7 @@
  * Multi-chart titles use explorer `stageTitle` (Housing pipeline pattern).
  */
 
+import { energyTerms } from "./terms";
 import { ReadoutCard } from "../instrument/ReadoutCard";
 import { useMemo } from "react";
 import Link from "next/link";
@@ -18,17 +19,23 @@ import {
   type ChartSeries,
 } from "../instrument/TimeChart";
 import {
+  ChartTableControl,
   ControlRow,
   EmptyStage,
   ExplorerHead,
   FigureRecord,
   FigureStrip,
   MenuControl,
+  RankSurface,
   ResetButton,
+  SearchControl,
+  SeriesSurface,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import {
   filterStations,
@@ -86,6 +93,8 @@ import { StationPointMap, type StationPoint } from "../charts/StationPointMap";
 import type { Observation } from "@/lib/api";
 import { ChangingCurrent, type CurrentState } from "./ChangingCurrent";
 import { CompareFlow } from "./CompareFlow";
+import { GlyphRows } from "../instrument/GlyphRows";
+import { ENERGY_GLYPH_PLATES, type EnergyGlyphId } from "../Plate";
 import {
   LONG_FUELS,
   LONG_RUN_SOURCE,
@@ -193,6 +202,8 @@ export function GenerationCanvas({
   const syncLong = (patch: Partial<LongState>) => writeUrl(patch);
 
   const { view, measure, compare, fuel, from, to } = state;
+  const read = asSurfaceRead(searchParams.get("read"));
+  const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
   const year = view === "capacity" && capacity
     ? clampYear(state.year, capacity.years, capacity.years.at(-1) ?? latest)
     : state.year;
@@ -223,11 +234,12 @@ export function GenerationCanvas({
   // exposes counts, so an untouched tab shows no Reset and a changed one clears exactly its own keys.
   const defaults = stateDefaults(allYears);
   const resetKeys: string[] = [];
-  if (view === "current" || view === "compare" || view === "capacity") {
+  if (view === "current" || view === "compare" || view === "capacity" || view === "year") {
     const dirty = (key: string, isDirty: boolean) => {
       if (isDirty) resetKeys.push(key);
     };
-    if (view !== "capacity") dirty("measure", measure !== defaults.measure);
+    dirty("read", read === "table");
+    if (view !== "capacity" && view !== "year") dirty("measure", measure !== defaults.measure);
     if (useLong) {
       dirty("year", lrYear !== clampYear(defaults.year, lrYears, lrLatest));
       if (view === "compare") dirty("compare", lrFrom !== clampYear(defaults.compare, lrYears, lrEarliest));
@@ -265,15 +277,15 @@ export function GenerationCanvas({
     }
     const selected = LONG_FUELS.find(f => f.id === long.group);
     if (view === "current" && selected) return [
-      { label: `${selected.label} · ${lrYear}`, value: fmtTWh(lrRow.v[selected.id]), note: lrRow.estimated ? "DESNZ estimate · UK" : "Reported · UK" },
+      { label: `${selected.label} – ${lrYear}`, value: fmtTWh(lrRow.v[selected.id]), note: lrRow.estimated ? "DESNZ estimate – UK" : "Reported – UK" },
       { label: "Share of generation", value: fmtPct(lrValue(lrRow, selected.id, "share")), note: `Of all UK generation in ${lrYear}` },
       { label: "All generation", value: fmtTWh(lrRow.total), note: String(lrYear) },
     ];
     const top = LONG_FUELS.filter((f) => f.selectable).reduce((a, b) => (lrRow.v[b.id] > lrRow.v[a.id] ? b : a));
     const lowCarbon = lrValue(lrRow, "nuclear", "share") + lrValue(lrRow, "renewables", "share");
     return [
-      { label: `Total generation · ${lrYear}`, value: fmtTWh(lrRow.total), note: `United Kingdom · ${lrRow.estimated ? "DESNZ estimate" : "reported"}` },
-      { label: "Largest share", value: fmtPct(lrValue(lrRow, top.id, "share")), note: `${top.label}, ${lrYear}` },
+      { label: `Total generation – ${lrYear}`, value: fmtTWh(lrRow.total), note: `United Kingdom – ${lrRow.estimated ? "DESNZ estimate" : "reported"}` },
+      { label: "Largest share", value: fmtPct(lrValue(lrRow, top.id, "share")), note: `${top.label} – ${lrYear}` },
       { label: "Low-carbon share", value: fmtPct(lowCarbon), note: "Nuclear, wind, solar and hydro" },
     ];
   })();
@@ -286,7 +298,7 @@ export function GenerationCanvas({
       {
         label: "Total generation",
         value: `${fmtTwh(row.total)} TWh`,
-        note: row.partial ? `${year} · partial year (${row.quarters} quarters)` : `${year} · UK`,
+        note: row.partial ? `${year} – partial year (${row.quarters} quarters)` : `${year} – UK`,
       },
       { label: "Coal share", value: fmtShare(coalShare), note: "Of UK generation that year" },
       {
@@ -304,10 +316,10 @@ export function GenerationCanvas({
     const total = rows.reduce((a, r) => a + r.v, 0);
     const gen = yearRow(mix, year);
     return [
-      { label: `Installed capacity · ${year}`, value: `${total.toFixed(1)} GW`, note: "All technologies · nameplate" },
+      { label: `Installed capacity – ${year}`, value: `${total.toFixed(1)} GW`, note: "All technologies – nameplate" },
       { label: "Largest technology", value: `${rows[0]!.v.toFixed(1)} GW`, note: rows[0]!.label },
       {
-        label: `Generation · ${year}`,
+        label: `Generation – ${year}`,
         value: gen ? `${fmtTwh(gen.total)} TWh` : "—",
         note: gen ? (gen.partial ? "Part year so far" : "United Kingdom") : "Not yet published for this year",
       },
@@ -320,13 +332,13 @@ export function GenerationCanvas({
     const monthName = (ym: string) =>
       new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
     return [
-      { label: `Generated · ${yearMix.year}`, value: `${fmtTwh(y.total)} TWh`, note: y.months < 12 ? `Great Britain · ${y.months} months` : "Great Britain · imports not included" },
+      { label: `Generated – ${yearMix.year}`, value: `${fmtTwh(y.total)} TWh`, note: y.months < 12 ? `Great Britain – ${y.months} months` : "Great Britain – imports not included" },
       { label: "Largest source", value: y.largest ? `${fmtTwh(y.largest[1])} TWh` : "—", note: y.largest?.[0] ?? "" },
       { label: "Busiest month", value: y.busiest ? `${fmtTwh(y.busiest[1])} TWh` : "—", note: y.busiest ? monthName(y.busiest[0]) : "" },
     ];
   })();
 
-  // Source line matches Housing: publisher · series (release and file ids live in Data).
+  // Source line matches Housing: publisher – series (release and file ids live in Data).
   const notesFoot = useLong ? (
     <FigureRecord
       source={energySource("generation", view, ENERGY_SOURCE.generationLongRun)}
@@ -345,6 +357,7 @@ export function GenerationCanvas({
         "Historical estimates and modern quarterly observations are separate publications; use the Data view to inspect each series.",
       ]}
       dataHref="/data?record=electricity-generation-long-run"
+      terms={energyTerms("generation", view)}
     />
   ) : view === "atlas" && atlas ? (
     <FigureRecord
@@ -386,6 +399,7 @@ export function GenerationCanvas({
           ? "/data?record=electricity-generation-long-run"
           : `/data?record=${atlas.meta.indicator_id}`
       }
+      terms={energyTerms("generation", view)}
     />
   ) : view === "year" && yearMix ? (
     <FigureRecord
@@ -399,6 +413,7 @@ export function GenerationCanvas({
         yearMix.meta.caveats,
       ].filter(Boolean)}
       dataHref={`/data?record=${yearMix.meta.indicator_id}`}
+      terms={energyTerms("generation", view)}
     />
   ) : view === "capacity" && capacity ? (
       <FigureRecord
@@ -406,6 +421,7 @@ export function GenerationCanvas({
         definition="UK plant installed (nameplate) generating capacity in megawatts. Transmission and distribution connections are summed for each generator type."
         method={[
           "This is installed capacity (GW on the chart), not de-rated capacity and not generation (TWh).",
+          "Each machine is 1 GW of installed capacity; a part machine is the remainder, so every technology shows. The machine is a symbol of the technology, not a site. Pumped storage is drawn as hydro plant; other fuels have no machine and show the figure only.",
           "Fuel labels follow the capacity table and are not identical to Energy Trends generation labels — the two charts sit side by side; they are not a matched cohort.",
           pack
             ? "Generation panel uses calendar-year totals from Energy Trends table 5.1 component fuels (summed by the Exchange)."
@@ -413,6 +429,7 @@ export function GenerationCanvas({
           capacity.meta.caveats,
         ].filter(Boolean)}
         dataHref={`/data?record=${capacity.meta.indicator_id}`}
+        terms={energyTerms("generation", view)}
       />
     ) : pack ? (
       <FigureRecord
@@ -426,11 +443,13 @@ export function GenerationCanvas({
           pack.meta.caveats,
         ].filter(Boolean)}
         dataHref={`/data?record=${pack.meta.indicator_id}`}
+        terms={energyTerms("generation", view)}
       />
     ) : (
       <FigureRecord
         definition="The Ready series could not be loaded from the Exchange API."
         dataHref="/data?record=electricity-generation-by-source"
+        terms={energyTerms("generation", view)}
       />
     );
 
@@ -454,9 +473,12 @@ export function GenerationCanvas({
       {view === "capacity" && capacityFigures.length > 0 && <FigureStrip figures={capacityFigures} />}
       {view === "year" && yearFigures.length > 0 && <FigureStrip figures={yearFigures} />}
 
-      {(view === "current" || view === "compare" || view === "capacity") && (
+      {(view === "current" || view === "compare" || view === "capacity" || view === "year") && (
         <ControlRow label="Generation controls">
-          {useLong ? (
+          {(view === "current" || view === "compare" || view === "capacity" || view === "year") && (
+            <ChartTableControl value={read} onChange={setRead} />
+          )}
+          {view !== "year" && useLong ? (
             <>
               <MenuControl
                 label="Measure"
@@ -503,7 +525,7 @@ export function GenerationCanvas({
                 />
               )}
             </>
-          ) : (
+          ) : view !== "year" ? (
             <>
           {(view === "current" || view === "compare") && (
             <MenuControl
@@ -527,7 +549,7 @@ export function GenerationCanvas({
                   view === "capacity"
                     ? String(y)
                     : yearRow(mix, y)?.partial
-                      ? `${y} · partial`
+                      ? `${y} – partial`
                       : String(y),
               }))}
               onChange={(v) => sync({ year: Number(v) })}
@@ -571,15 +593,15 @@ export function GenerationCanvas({
             </a>
           )}
             </>
-          )}
+          ) : null}
           {resetKeys.length > 0 && <ResetButton onClick={resetControls} />}
         </ControlRow>
       )}
 
       {view === "data" && <ControlRow label="Data controls">
         <MenuControl label="Series" value={useLong ? "history" : "quarterly"} options={[
-          ...(lrMix.length ? [{ value: "history", label: "Historical · annual" }] : []),
-          { value: "quarterly", label: "Energy Trends · quarterly" },
+          ...(lrMix.length ? [{ value: "history", label: "Historical – annual" }] : []),
+          { value: "quarterly", label: "Energy Trends – quarterly" },
         ]} onChange={dataset => writeUrl({ dataset })} />
         {useLong ? <MenuControl label="Fuel" value={long.group ?? "all"} options={[
           { value: "all", label: "All fuels" }, ...LONG_FUELS.filter(f => f.selectable).map(f => ({ value: f.id, label: f.label })),
@@ -637,15 +659,13 @@ export function GenerationCanvas({
             </>
           )}
           {atlasReading === "stations" && (
-            <label className={s.stationSearch}>
-              Find a station
-              <input
-                type="search"
-                value={searchParams.get("q") ?? ""}
-                placeholder="Name, region, operator or technology"
-                onChange={(e) => writeUrl({ q: e.target.value || null, station: null })}
-              />
-            </label>
+            <SearchControl
+              label="Find a station"
+              value={searchParams.get("q") ?? ""}
+              placeholder="Name, region, operator or technology"
+              wide
+              onChange={(q) => writeUrl({ q: q || null, station: null })}
+            />
           )}
           {(
             atlasReading !== "stations" ||
@@ -674,16 +694,16 @@ export function GenerationCanvas({
         title={
           useLong
             ? view === "compare"
-              ? `Compare · ${lrFrom} → ${lrYear} · ${measure === "share" ? "share" : "TWh"}`
-              : view === "data" ? "Historical generation · annual observations" : `${long.group ? LONG_FUELS.find(f => f.id === long.group)?.label : "UK generation mix"} · ${lrEarliest}–${lrLatest} · ${measure === "share" ? "% of generation" : "TWh"}`
+              ? `Compare – ${lrFrom} → ${lrYear} – ${measure === "share" ? "share" : "TWh"}`
+              : view === "data" ? "Historical generation – annual observations" : `${long.group ? LONG_FUELS.find(f => f.id === long.group)?.label : "UK generation mix"} – ${lrEarliest}–${lrLatest} – ${measure === "share" ? "% of generation" : "TWh"}`
             : view === "atlas"
               ? atlasReading === "regions"
-                ? `Installed capacity by region${atlasRegion ? ` · ${atlasRegion}` : ""}`
+                ? `Installed capacity by region${atlasRegion ? ` – ${atlasRegion}` : ""}`
                 : atlasReading === "openings"
-                  ? "Openings and closures · nameplate MW by decade"
+                  ? "Openings and closures – nameplate MW by decade"
                   : atlasRegion
-                    ? `UK power stations · ${atlasRegion}`
-                    : "UK power stations · installed capacity"
+                    ? `UK power stations – ${atlasRegion}`
+                    : "UK power stations – installed capacity"
               : stageTitle(view, year, compare, fuel, measure)
         }
         size={view === "atlas" ? "wide" : "normal"}
@@ -696,7 +716,7 @@ export function GenerationCanvas({
                 { year: lrYear },
                 searchParams,
                 buildArrivalContext({
-                  label: `Generation · ${lf.label}`,
+                  label: `Generation – ${lf.label}`,
                   pathname,
                   searchParams,
                 }),
@@ -718,14 +738,21 @@ export function GenerationCanvas({
               domain="generation"
               view={view}
               selection={{ year: lrYear, fuel: fuel || undefined, measure }}
-              label={`Generation · ${view}`}
+              label={`Generation – ${view}`}
             />
           );
         })()}
         foot={notesFoot}
       >
         {view === "current" && useLong && longRun && (
-          <ChangingCurrent mix={lrMix} detail={mix} related={longRun.related} state={currentState} onChange={onCurrent} />
+          <ChangingCurrent
+            mix={lrMix}
+            detail={mix}
+            related={longRun.related}
+            state={currentState}
+            onChange={onCurrent}
+            read={read}
+          />
         )}
         {view === "compare" && useLong && (
           <CompareFlow
@@ -733,6 +760,7 @@ export function GenerationCanvas({
             from={lrFrom}
             to={lrYear}
             measure={measure}
+            read={read}
           />
         )}
         {view === "current" && !useLong && row && (
@@ -743,14 +771,17 @@ export function GenerationCanvas({
             fuel={fuel}
             from={from}
             to={to}
+            read={read}
             />
         )}
-        {view === "compare" && !useLong && row && compareRow && <CompareStage a={compareRow} b={row} measure={measure} />}
+        {view === "compare" && !useLong && row && compareRow && (
+          <CompareStage a={compareRow} b={row} measure={measure} read={read} />
+        )}
         {view === "data" && (useLong ? <HistoryData mix={lrMix} group={long.group} /> : pack ? <DataStage observations={pack.observations} fuel={fuel} /> : <EmptyStage label="Series unavailable">No observations are available.</EmptyStage>)}
         {view === "capacity" && (
-          <CapacityStage year={year} capacity={capacity} generationYear={yearRow(mix, year)} />
+          <CapacityStage year={year} capacity={capacity} generationYear={yearRow(mix, year)} read={read} />
         )}
-        {view === "year" && <YearStage yearMix={yearMix} />}
+        {view === "year" && <YearStage yearMix={yearMix} read={read} />}
         {view === "atlas" && (
           <AtlasStage
             atlas={atlas}
@@ -763,8 +794,6 @@ export function GenerationCanvas({
             onSelect={(station) => writeUrl({ station: parseStationKey(station) ? station : null })}
             onRegion={(region) => writeUrl({ region, atlas: null, station: null })}
             mix={mix}
-            pathname={pathname}
-            searchParams={searchParams}
           />
         )}
       </Stage>
@@ -780,6 +809,7 @@ function CurrentStage({
   fuel,
   from,
   to,
+  read,
 }: {
   row: YearFuel;
   mix: YearFuel[];
@@ -787,6 +817,7 @@ function CurrentStage({
   fuel: FuelId;
   from: number;
   to: number;
+  read: SurfaceRead;
 }) {
   const format = measure === "share" ? fmtShare : (v: number) => `${fmtTwh(v)} TWh`;
   const traj = fuelTrajectory(mix, fuel, measure, from, to);
@@ -797,22 +828,22 @@ function CurrentStage({
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          {fuelLabel} over time · {measure === "share" ? "share of UK generation" : "TWh"}
+          {fuelLabel} over time – {measure === "share" ? "share of UK generation" : "TWh"}
         </h3>
-        <TimeChart
-          showTable={false}
-          label={`${fuelLabel} generation`}
-          series={series}
-          cadence="annual"
-          kind="line"
-          marks
-          zero={measure === "share"}
-          format={measure === "share" ? fmtShare : (v) => fmtTwh(v)}
-          periodLabel={annualLabel}
-        />
+        <SeriesSurface read={read} series={series} cadence="annual" format={format}>
+          <TimeChart
+            showTable={false}
+            label={`${fuelLabel} generation`}
+            series={series}
+            cadence="annual"
+            kind="line"
+            marks
+            zero={measure === "share"}
+            format={measure === "share" ? fmtShare : (v) => fmtTwh(v)}
+            periodLabel={annualLabel}
+          />
+        </SeriesSurface>
       </section>
-
-
     </div>
   );
 }
@@ -830,8 +861,6 @@ function AtlasStage({
   onSelect,
   onRegion,
   mix,
-  pathname,
-  searchParams,
 }: {
   atlas: AtlasPack | null;
   reading: AtlasReading;
@@ -843,26 +872,15 @@ function AtlasStage({
   onSelect: (id: string | null) => void;
   onRegion: (region: string | null) => void;
   mix: YearFuel[];
-  pathname: string;
-  searchParams: URLSearchParams;
 }) {
   if (!atlas) return <EmptyStage label="Station data unavailable">The station register could not be loaded.</EmptyStage>;
   const all: StationPoint[] = [...atlas.renewablePoints, ...(atlas.stations?.points ?? [])];
   const points = filterStations(all, family, technology, search, region);
-  // Portable selection (identity · tech · dates · geography honesty) — not Atlas-only state.
+  // Portable selection (identity – tech – dates – geography honesty) — not Atlas-only state.
   const selection = resolveStationSelection(all, selectedId, mix);
   const shortlist = [...points].sort((a, b) => b.mw - a.mw).slice(0, 8);
   // Renewables, storage and fossil/nuclear are three separate buckets — never one fleet total.
   const buckets = CAPACITY_BUCKETS.map((b) => ({ ...b, ...bucketTotals(points, b.id) })).filter((b) => b.sites > 0);
-  const peers = selection
-    ? all.filter(
-        (p) =>
-          isMapped(p) &&
-          (p.family === "renewable") === (selection.ref.register === "repd") &&
-          stationTechnology(p) === selection.technology,
-      )
-    : [];
-  const peerMw = peers.reduce((sum, p) => sum + p.mw, 0);
   const groups = new Map<string, number>();
   points.forEach((p) => groups.set(stationTechnology(p), (groups.get(stationTechnology(p)) ?? 0) + p.mw));
   const largestTech = [...groups.entries()].sort((a, b) => b[1] - a[1])[0];
@@ -883,7 +901,7 @@ function AtlasStage({
         {sections.map((b) => (
           <section className={s.panel} key={b.id}>
             <h3 className={t.stageTitle}>
-              {b.label} · {b.register} · GW
+              {b.label} – {b.register} – GW
             </h3>
             <RankBars
               label={`${b.label} installed capacity by region`}
@@ -891,7 +909,7 @@ function AtlasStage({
               reference={{ label: `${b.label} total`, v: b.totalGw }}
               rows={b.rows.map((r) => ({
                 id: r.id,
-                label: `${r.label} · ${r.sites.toLocaleString("en-GB")} sites`,
+                label: `${r.label} – ${r.sites.toLocaleString("en-GB")} sites`,
                 v: r.v,
                 active: region === r.id,
               }))}
@@ -958,8 +976,8 @@ function AtlasStage({
                 <li key={r.id} aria-label={`${r.name}${r.fuel ? `, ${r.fuel}` : ""}${closed ? `, closed ${closed}` : ""}, ${mw} megawatts`}>
                   <span>
                     {r.name}
-                    {r.fuel ? ` · ${r.fuel}` : ""}
-                    {closed ? ` · ${closed}` : ""}
+                    {r.fuel ? ` – ${r.fuel}` : ""}
+                    {closed ? ` – ${closed}` : ""}
                   </span>
                   <span className="bo-fig" aria-hidden="true">
                     {mw}
@@ -974,135 +992,155 @@ function AtlasStage({
     );
   }
 
-  return (
-    <div className={s.atlasLayout}>
-      <div className={s.atlasMap}>
-        {region && (
-          <p className={s.regionChip}>
-            <span className="bo-label">{normalizeRegion(region)}</span>
-            <button type="button" className={t.textButton} onClick={() => onRegion(null)}>
-              Clear region
-            </button>
-          </p>
-        )}
-        {points.length ? (
-          <StationPointMap
-            points={points}
-            label="Registered power stations: installed capacity"
-            outline={atlas.outline}
-            selectedId={selection?.key ?? null}
-            onSelect={(id) => onSelect(parseStationKey(id) ? id : null)}
-          />
-        ) : (
-          <EmptyStage label="No stations match">Clear the search or choose another technology.</EmptyStage>
-        )}
-      </div>
+  const ranksTitle = search || region ? "Matching stations" : "Largest matching stations";
 
-      <aside className={s.stationPanel} aria-label="Station evidence">
-        {selection ? (
-          <>
-            <button type="button" className={t.textButton} onClick={() => onSelect(null)}>
-              Back to matching stations
-            </button>
-            <ReadoutCard placement="inline" head={selection.name} rows={[
+  const map = (
+    <div className={s.atlasMap}>
+      {region && (
+        <p className={s.regionChip}>
+          <span className="bo-label">{normalizeRegion(region)}</span>
+          <button type="button" className={t.textButton} onClick={() => onRegion(null)}>
+            Clear region
+          </button>
+        </p>
+      )}
+      {points.length ? (
+        <StationPointMap
+          points={points}
+          label="Registered power stations: installed capacity"
+          outline={atlas.outline}
+          selectedId={selection?.key ?? null}
+          onSelect={(id) => onSelect(parseStationKey(id) ? id : null)}
+        />
+      ) : (
+        <EmptyStage label="No stations match">Clear the search or choose another technology.</EmptyStage>
+      )}
+    </div>
+  );
+
+  const ranks =
+    shortlist.length > 0 ? (
+      <section className={s.panel}>
+        <h3 className={t.stageTitle}>{ranksTitle} – MW</h3>
+        <RankBars
+          label={`${ranksTitle}, megawatts`}
+          format={(v) => `${v.toLocaleString("en-GB")} MW`}
+          onSelect={(id) => onSelect(selection?.key === id ? null : id)}
+          rows={shortlist.map((p) => {
+            const id = stationKey(p);
+            return {
+              id,
+              label: p.name,
+              v: p.mw,
+              active: selection?.key === id,
+            };
+          })}
+        />
+      </section>
+    ) : null;
+
+  // Selected station needs width for long names/operators — full-width panel under the map,
+  // not the narrow matching-sites rail. Follow / "contextual series" stay out: References cover that.
+  if (selection) {
+    const national = selection.nationalGeneration;
+    const nationalFuel = national ? fuelById(national.fuel)?.label.toLowerCase() : null;
+    return (
+      <div className={s.stack}>
+        {map}
+        <aside className={s.stationRecord} aria-label="Station evidence">
+          <button type="button" className={t.textButton} onClick={() => onSelect(null)}>
+            Back to matching stations
+          </button>
+          <ReadoutCard
+            placement="inline"
+            head={selection.name}
+            rows={[
               { label: "Technology", value: selection.technology },
-              { label: selection.group === "storage" ? "Storage capacity" : "Installed capacity", value: `${selection.capacityMw.toLocaleString("en-GB", { maximumFractionDigits: 1 })} MW` },
-              ...(selection.geography.regionLabel ? [{ label: "Region", value: selection.geography.regionLabel }] : []),
-              ...(selection.geography.countryLabel ? [{ label: "Country", value: selection.geography.countryLabel }] : []),
-              ...(selection.opened ? [{ label: selection.ref.register === "repd" ? "Operational" : "Commissioned", value: selection.opened }] : []),
+              {
+                label: selection.group === "storage" ? "Storage capacity" : "Installed capacity",
+                value: `${selection.capacityMw.toLocaleString("en-GB", { maximumFractionDigits: 1 })} MW`,
+              },
+              ...(selection.geography.regionLabel
+                ? [{ label: "Region", value: selection.geography.regionLabel }]
+                : []),
+              ...(selection.geography.countryLabel
+                ? [{ label: "Country", value: selection.geography.countryLabel }]
+                : []),
+              ...(selection.opened
+                ? [
+                    {
+                      label: selection.ref.register === "repd" ? "Operational" : "Commissioned",
+                      value: selection.opened,
+                    },
+                  ]
+                : []),
               ...(selection.operator ? [{ label: "Operator", value: selection.operator }] : []),
-              { label: "Register", value: selection.ref.register === "repd" ? "Planning register" : "Power producers register" },
-            ]} />
-            {peerMw > 0 && (
-              <p className={s.links}>
-                {((selection.capacityMw / peerMw) * 100).toFixed(1)}% of mapped {selection.technology.toLowerCase()}{" "}
-                capacity ({peers.length.toLocaleString("en-GB")} sites in this register).
-              </p>
-            )}
-            {selection.nationalGeneration ? (
-              <div className={s.stationContext}>
-                <ReadoutCard placement="inline" head={`National ${fuelById(selection.nationalGeneration.fuel)?.label.toLowerCase()} generation · ${selection.nationalGeneration.year}`} rows={[
-                  { label: "Generation", value: `${fmtTwh(selection.nationalGeneration.twh)} TWh` },
-                  ...(selection.nationalGeneration.share != null ? [{ label: "Share of generation", value: `${selection.nationalGeneration.share.toFixed(1)}%` }] : []),
-                ]} />
-                {(() => {
-                  const conn = energyConnectionById("gen.station→gen.data");
-                  if (!conn) return null;
-                  const href =
-                    resolveEnergyConnectionHref(
-                      conn,
-                      {
-                        fuel: selection.nationalGeneration.fuel,
-                        year: selection.nationalGeneration.year,
-                      },
-                      searchParams,
-                      buildArrivalContext({
-                        label: `Station · ${selection.name}`,
-                        pathname,
-                        searchParams,
-                      }),
-                    ) ?? selection.nationalGeneration.href;
-                  return (
-                    <FollowStep
-                      connection={conn}
-                      href={href}
-                      destination={conn.destinationLabel}
-                      year={selection.nationalGeneration.year}
-                      kicker="Contextual series"
-                    />
-                  );
-                })()}
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <p className="bo-label">Matching sites</p>
-            <h3 className={s.stationName}>
-              <span className="bo-fig">{points.length.toLocaleString("en-GB")}</span>
-            </h3>
-            <dl className={s.stationTotals}>
-              {buckets.map((b) => (
-                <div key={b.id}>
-                  <dt className="bo-label">
-                    {b.register} · {b.label.toLowerCase()}
-                  </dt>
-                  <dd>
-                    <span className="bo-fig">
-                      {b.gw.toLocaleString("en-GB", { maximumFractionDigits: 2 })}
-                    </span>{" "}
-                    GW · {b.sites.toLocaleString("en-GB")} sites
-                  </dd>
-                </div>
-              ))}
-              {largestTech && (
-                <div>
-                  <dt className="bo-label">Largest technology · {largestTech[0].charAt(0) + largestTech[0].slice(1).toLowerCase()}</dt>
-                  <dd>
-                    <span className="bo-fig">{(largestTech[1] / 1000).toLocaleString("en-GB", { maximumFractionDigits: 2 })}</span> GW
-                  </dd>
-                </div>
-              )}
-            </dl>
-            <p className="bo-label">{search || region ? "Matching stations" : "Largest matching stations"}</p>
-            <ul className={s.stationList}>
-              {shortlist.map((p) => (
-                <li key={stationKey(p)}>
-                  <button type="button" onClick={() => onSelect(stationKey(p))}>
-                    <span>{p.name}</span>
-                    <span className="bo-fig">{p.mw.toLocaleString("en-GB")}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </aside>
+              {
+                label: "Register",
+                value: selection.ref.register === "repd" ? "Planning register" : "Power producers register",
+              },
+            ]}
+          />
+          {national && nationalFuel ? (
+            <>
+              <ReadoutCard
+                placement="inline"
+                head={`National ${nationalFuel} generation – ${national.year}`}
+                rows={[
+                  { label: "Generation", value: `${fmtTwh(national.twh)} TWh` },
+                  ...(national.share != null
+                    ? [{ label: "Share of generation", value: `${national.share.toFixed(1)}%` }]
+                    : []),
+                ]}
+              />
+              <p className="bo-note">UK total for this technology, not this station’s output.</p>
+            </>
+          ) : null}
+        </aside>
+        {ranks}
+      </div>
+    );
+  }
+
+  // Map full width (Prices / Consumption Geography idle). Matching sites sit under the map
+  // as a strip — a side rail squeezed the plot and stacked the legend.
+  return (
+    <div className={s.stack}>
+      {map}
+      <section className={s.matchingStrip} aria-label="Matching sites">
+        <div className={s.matchingCount}>
+          <p className="bo-label">Matching sites</p>
+          <p className={s.stationValue}>
+            <span className="bo-fig">{points.length.toLocaleString("en-GB")}</span>
+          </p>
+        </div>
+        <dl className={s.matchingMeta}>
+          {buckets.map((b) => (
+            <div key={b.id}>
+              <dt>
+                {b.register} – {b.label.toLowerCase()} · {b.sites.toLocaleString("en-GB")} sites
+              </dt>
+              <dd>{b.gw.toLocaleString("en-GB", { maximumFractionDigits: 2 })} GW</dd>
+            </div>
+          ))}
+          {largestTech && (
+            <div>
+              <dt>
+                Largest technology – {largestTech[0].charAt(0) + largestTech[0].slice(1).toLowerCase()}
+              </dt>
+              <dd>
+                {(largestTech[1] / 1000).toLocaleString("en-GB", { maximumFractionDigits: 2 })} GW
+              </dd>
+            </div>
+          )}
+        </dl>
+      </section>
+      {ranks}
     </div>
   );
 }
 
-function YearStage({ yearMix }: { yearMix: YearPack | null }) {
+function YearStage({ yearMix, read }: { yearMix: YearPack | null; read: SurfaceRead }) {
   if (!yearMix || yearMix.observations.length === 0) {
     return (
       <EmptyStage label="Year series unavailable">
@@ -1111,35 +1149,54 @@ function YearStage({ yearMix }: { yearMix: YearPack | null }) {
     );
   }
   const lines = yearMonthlyLines(yearMix.observations);
+  const format = (v: number) => `${v.toFixed(1)} TWh`;
   return (
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          Monthly generation by fuel · Great Britain · {yearMix.year} · TWh
+          Monthly generation by fuel – Great Britain – {yearMix.year} – TWh
         </h3>
-        <TimeChart
-          showTable={false}
-          label={`Great Britain monthly generation by fuel, ${yearMix.year}`}
-          series={lines}
-          cadence="monthly"
-          kind="line"
-          zero
-          format={(v) => `${v.toFixed(1)} TWh`}
-          periodLabel={(t) => fmtT(t, "monthly")}
-        />
+        <SeriesSurface read={read} series={lines} cadence="monthly" format={format}>
+          <TimeChart
+            showTable={false}
+            label={`Great Britain monthly generation by fuel, ${yearMix.year}`}
+            series={lines}
+            cadence="monthly"
+            kind="line"
+            zero
+            format={format}
+            periodLabel={(t) => fmtT(t, "monthly")}
+          />
+        </SeriesSurface>
       </section>
     </div>
   );
+}
+
+/** Capacity-table technology → counting glyph. Pumped storage is hydro plant; other fuels have no machine. */
+const CAPACITY_GLYPHS: EnergyGlyphId[] = ["gas", "coal", "oil", "nuclear", "wind", "solar", "hydro", "bioenergy"];
+const GLYPH_NAME: Record<EnergyGlyphId, string> = {
+  coal: "Coal", oil: "Oil", gas: "Gas", nuclear: "Nuclear", wind: "Wind", solar: "Solar", hydro: "Hydro and pumped storage", bioenergy: "Bioenergy",
+};
+function capacityGlyph(label: string): EnergyGlyphId | null {
+  const l = label.toLowerCase();
+  if (l.includes("pumped") || l.includes("hydro")) return "hydro";
+  if (l.includes("wind")) return "wind";
+  for (const g of ["nuclear", "solar", "coal", "oil", "gas"] as const) if (l.includes(g)) return g;
+  if (l.includes("bio")) return "bioenergy";
+  return null;
 }
 
 function CapacityStage({
   year,
   capacity,
   generationYear,
+  read,
 }: {
   year: number;
   capacity: CapacityPack | null;
   generationYear: YearFuel | undefined;
+  read: SurfaceRead;
 }) {
   if (!capacity || capacity.observations.length === 0) {
     return (
@@ -1154,29 +1211,42 @@ function CapacityStage({
         .filter((r) => r.v > 0)
         .sort((a, b) => b.v - a.v)
     : [];
+  const capRank = capRows.map((r) => ({ id: r.id, label: r.label, v: r.v }));
+  const fmtCap = (v: number) => `${v.toFixed(v < 1 ? 2 : 1)} GW`;
+  const fmtGen = (v: number) => `${fmtTwh(v)} TWh`;
 
   // Stacked full-width panels — side-by-side halves made each RankBars look short of the stage.
   return (
     <div className={s.stack}>
       <section className={s.panel}>
-        <h3 className={t.stageTitle}>Installed capacity · {year} · GW (nameplate)</h3>
-        <RankBars
-          label={`UK installed generating capacity by technology, ${year}`}
-          rows={capRows}
-          format={(v) => `${v.toFixed(v < 1 ? 2 : 1)} GW`}
-        />
+        <h3 className={t.stageTitle}>Installed capacity – {year} – GW (nameplate)</h3>
+        <RankSurface read={read} rows={capRank} format={fmtCap} valueHeader="Capacity">
+          <GlyphRows
+            label={`UK installed generating capacity by technology, ${year}, one machine per gigawatt`}
+            labels="name"
+            size={24}
+            rows={capRows.map((r) => {
+              const g = capacityGlyph(r.label);
+              return { key: r.id, label: r.label, counts: g ? { [g]: r.v } : {}, value: fmtCap(r.v) };
+            })}
+            glyphs={CAPACITY_GLYPHS.map((g) => ({ id: g, label: GLYPH_NAME[g], src: ENERGY_GLYPH_PLATES[g].src }))}
+            unit="Each machine – 1 GW installed"
+          />
+        </RankSurface>
       </section>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          Generation · {year}
-          {generationYear?.partial ? " · partial year" : ""} · TWh
+          Generation – {year}
+          {generationYear?.partial ? " – partial year" : ""} – TWh
         </h3>
         {genRows.length > 0 ? (
-          <RankBars
-            label={`UK electricity generation by fuel, ${year}`}
-            rows={genRows}
-            format={(v) => `${fmtTwh(v)} TWh`}
-          />
+          <RankSurface read={read} rows={genRows} format={fmtGen} valueHeader="Generation">
+            <RankBars
+              label={`UK electricity generation by fuel, ${year}`}
+              rows={genRows}
+              format={fmtGen}
+            />
+          </RankSurface>
         ) : (
           <EmptyStage label="No generation year">
             There is no calendar-year generation total for {year} yet (capacity years can run ahead of the quarterly generation data).
@@ -1187,7 +1257,17 @@ function CapacityStage({
   );
 }
 
-function CompareStage({ a, b, measure }: { a: YearFuel; b: YearFuel; measure: Measure }) {
+function CompareStage({
+  a,
+  b,
+  measure,
+  read,
+}: {
+  a: YearFuel;
+  b: YearFuel;
+  measure: Measure;
+  read: SurfaceRead;
+}) {
   const format = measure === "share" ? fmtShare : (v: number) => `${fmtTwh(v)} TWh`;
   const rows = compareFuels(a, b, measure);
   const unit = measure === "share" ? "share of UK generation (changes in percentage points)" : "TWh";
@@ -1195,20 +1275,45 @@ function CompareStage({ a, b, measure }: { a: YearFuel; b: YearFuel; measure: Me
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          Change by fuel · {a.year} → {b.year} · {unit}
+          Change by fuel – {a.year} → {b.year} – {unit}
         </h3>
-        <ChangeRows
-          label={`Fuel mix change ${a.year} to ${b.year}`}
-          rows={rows}
-          fromLabel={String(a.year)}
-          toLabel={String(b.year)}
-          format={format}
-          reference={{
-            label: "Total generation",
-            from: measure === "share" ? 100 : a.total,
-            to: measure === "share" ? 100 : b.total,
-          }}
-        />
+        {read === "table" ? (
+          <div className={t.tableWrap}>
+            <table className={t.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Fuel</th>
+                  <th scope="col">{a.year}</th>
+                  <th scope="col">{b.year}</th>
+                  <th scope="col">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <th scope="row">{row.label}</th>
+                    <td>{format(row.from)}</td>
+                    <td>{format(row.to)}</td>
+                    <td>{format(row.to - row.from)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <ChangeRows
+            label={`Fuel mix change ${a.year} to ${b.year}`}
+            rows={rows}
+            fromLabel={String(a.year)}
+            toLabel={String(b.year)}
+            format={format}
+            reference={{
+              label: "Total generation",
+              from: measure === "share" ? 100 : a.total,
+              to: measure === "share" ? 100 : b.total,
+            }}
+          />
+        )}
       </section>
     </div>
   );
@@ -1217,7 +1322,7 @@ function CompareStage({ a, b, measure }: { a: YearFuel; b: YearFuel; measure: Me
 function HistoryData({ mix, group }: { mix: LongYear[]; group: LongFuelId | null }) {
   const fuels = LONG_FUELS.filter(f => group ? f.id === group : true);
   return <div className={t.tableWrap}><table className={t.table}>
-    <caption>UK annual generation · TWh · DESNZ Electricity since 1920</caption>
+    <caption>UK annual generation – TWh – DESNZ Electricity since 1920</caption>
     <thead><tr><th scope="col">Year</th>{fuels.map(f => <th scope="col" key={f.id}>{f.label}</th>)}<th scope="col">Total</th></tr></thead>
     <tbody>{[...mix].reverse().map(row => <tr key={row.year}><th scope="row">{row.year}</th>{fuels.map(f => <td key={f.id}>{fmtTwh(row.v[f.id])}</td>)}<td>{fmtTwh(row.total)}</td></tr>)}</tbody>
   </table></div>;
@@ -1238,7 +1343,7 @@ function DataStage({ observations, fuel }: { observations: Observation[]; fuel: 
     <div className={s.stack}>
       <section className={s.panel}>
         <h3 className={t.stageTitle}>
-          {def?.label ?? fuel} · quarterly · All generating companies
+          {def?.label ?? fuel} – quarterly – All generating companies
         </h3>
         <div className={t.tableWrap}>
           <table className={t.table}>
@@ -1264,7 +1369,7 @@ function DataStage({ observations, fuel }: { observations: Observation[]; fuel: 
         </div>
         <p className={s.links}>
           <Link href="/api/data/electricity-generation-by-source">Download full CSV</Link>
-          {" · "}
+          {" – "}
           <Link href="/data?record=electricity-generation-by-source">Catalogue record</Link>
         </p>
       </section>
@@ -1274,11 +1379,11 @@ function DataStage({ observations, fuel }: { observations: Observation[]; fuel: 
 
 function stageTitle(view: string, year: number, compare: number, fuel: FuelId, measure: Measure): string {
   const fuelLabel = fuelById(fuel)?.label ?? fuel;
-  if (view === "current") return `The changing current · ${year} · ${measure === "share" ? "share" : "TWh"}`;
-  if (view === "compare") return `Compare · ${compare} → ${year}`;
-  if (view === "data") return `Generation archive · ${fuelLabel}`;
-  if (view === "capacity") return `Capacity and generation · ${year}`;
-  if (view === "atlas") return "UK power stations · installed capacity";
+  if (view === "current") return `The changing current – ${year} – ${measure === "share" ? "share" : "TWh"}`;
+  if (view === "compare") return `Compare – ${compare} → ${year}`;
+  if (view === "data") return `Generation archive – ${fuelLabel}`;
+  if (view === "capacity") return `Capacity and generation – ${year}`;
+  if (view === "atlas") return "UK power stations – installed capacity";
   if (view === "year") return "A year in power";
   return "Electricity generation";
 }

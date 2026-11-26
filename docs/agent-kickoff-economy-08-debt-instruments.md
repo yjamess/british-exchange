@@ -1,6 +1,6 @@
-# Kickoff — Economy Domain 08 · Debt instruments G2 (Anatomy · Ownership · Repayment)
+# Kickoff — Economy Domain 08 – Debt instruments G2 (Anatomy – Ownership – Repayment)
 
-**Notion plan:** [08 · Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3) §9  
+**Notion plan:** [08 – Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3) §9  
 **Domain UI (later G3 only):** extensions under `/economy?domain=debt` — What Britain owes  
 **Owner:** Economy (ingest) → Validation → Orchestrator (Review → G3 UI)  
 **Date opened:** 2026-11-14  
@@ -63,7 +63,7 @@ Prefer ONS/DMO/BoE primary files over secondary explainers.
 
 1. **Source matrix** — [economy-08-debt-instruments-source-matrix.md](economy-08-debt-instruments-source-matrix.md) (**done** 2026-11-14).
 2. **Definition notes** — in matrix (**done**).
-3. **Indicator IDs (locked):** `dmo-gilt-future-redemptions` · `dmo-gilts-in-issue` · `gilt-holdings-by-sector` · `dmo-debt-portfolio-composition` · `dmo-government-holdings` (not `…-gilt-holdings`). Registry Inbox — **todo**.
+3. **Indicator IDs (locked):** `dmo-gilt-future-redemptions` – `dmo-gilts-in-issue` – `gilt-holdings-by-sector` – `dmo-debt-portfolio-composition` – `dmo-government-holdings` (not `…-gilt-holdings`). Registry Inbox — **todo**.
 4. **Local pin + curated** — **done** 2026-11-14 (browser pins). D8B+D1A Validation **pass**; ownership/D4L/composition Validation in flight.
 5. **Handover** G3 view requirements — draft in matrix; build after Validation + cloud.
 6. Notion §9 checklist — update after ownership Validation.

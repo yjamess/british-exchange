@@ -94,7 +94,7 @@ export function bridgePeriods(rows: Observation[]): BridgePeriod[] {
   if (chg.some((r) => r.period_start === last) && complete(lastFrom)) {
     out.push({
       value: "last12",
-      label: `Last twelve months · to ${monthLabel(last)}`,
+      label: `Last twelve months – to ${monthLabel(last)}`,
       from: lastFrom,
       to: last,
     });

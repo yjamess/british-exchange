@@ -26,8 +26,8 @@ export const GAP_MODE_OPTIONS: { value: GapMode; label: string }[] = [
 ];
 
 export const GAP_HISTORY_OPTIONS: { value: GapHistoryMeasure; label: string }[] = [
-  { value: "gbp", label: "Tax gap · £ billion" },
-  { value: "percent", label: "Tax gap · % of liabilities" },
+  { value: "gbp", label: "Tax gap – £ billion" },
+  { value: "percent", label: "Tax gap – % of liabilities" },
 ];
 
 /** Top-level tax totals for RankBars (Table 1.2) — not nested components. */

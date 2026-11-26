@@ -54,11 +54,17 @@ inside the stage, drawn in the house style. Everything around it is the template
 - State lives in the URL via the canvas `sync()`; add new keys there and to Reset.
 - Controls are `MenuControl` (PrintSelect). Series/scope selection belongs here, never
   inside the plot. No in-plot toggles, legends-as-selectors or layout switches.
+- **Chart vs table:** the plot is a chart; exact values sit on the **Data** view (or a
+  Chart | Table `MenuControl` / view tab outside the figure). Never `TimeChart`
+  `showTable={true}` — that prop defaults off site-wide.
+- **View tabs:** edit Housing `VIEWS` in `canvas/model.tsx` (ids stable; labels public).
+  Data last; place views = **Map**; no jargon labels. See `.cursor/rules/explorer-stage.mdc`
+  › View tab labels.
 - **One Notes foot**: definition + method bullets in `FigureRecord`. Never a second notes
   block, never method essays in the body.
 - **Source line** (every sector): `formatSource("Publisher", "series", "geography", "period")`
-  → `Publisher · series · geography · period`. Optional `Boundaries: ONS …` before geography.
-  Do not write `MHCLG Live Table 104` — always `MHCLG · Live Table 104`. Drop empty parts.
+  → `Publisher – series – geography – period`. Optional `Boundaries: ONS …` before geography.
+  Do not write `MHCLG Live Table 104` — always `MHCLG – Live Table 104`. Drop empty parts.
   Data provenance desks may use a full citation; chart feet never do. Canonical text:
   `docs/visual-identity.md` › Explorer › Source line grammar.
 
@@ -67,8 +73,8 @@ inside the stage, drawn in the house style. Everything around it is the template
 ```tsx
 <div className={s.stack}>                       // generation.module.css
   <section className={s.panel}>
-    <h3 className={t.stageTitle}>Thing · scope · year · unit</h3>   // explorerClasses
-    <TimeChart … showTable={false} />   // or RankBars / ChangeRows; leaders default off (full width)
+    <h3 className={t.stageTitle}>Thing – scope – year – unit</h3>   // explorerClasses
+    <TimeChart … />   // chart only; Data view (or outer Chart|Table) for exact values; leaders default off
   </section>
   …
 </div>
@@ -94,7 +100,7 @@ its markup or CSS for a sector. The owning instrument keeps hover/keyboard state
 
 ```tsx
 <div className={t.tableGroup}>
-  <p className={t.stageTitle}>Series title · unit</p>
+  <p className={t.stageTitle}>Series title – unit</p>
   <div className={t.tableWrap}>
     <table className={t.table}>…</table>
   </div>
@@ -106,9 +112,11 @@ in the Stage foot — never `data/...json` paths on screen. If there are no obse
 use `EmptyStage` (“In preparation”). **Never** a “Ready catalogue records” link list as the
 Data body.
 
-**Policy / event domains:** import `DecisionLedger`, `CatalogueDossier`, and `ExactRegister`
-from `@/brand` / `web/src/brand/policy/`. Closed = electric slab; open = paper catalogue card
-(Interior 3). Exact register = closed disclosure under the ledger. Do not re-skin or fork.
+**Policy / event domains:** import `DecisionLedger`, `CatalogueDossier`, `ExactRegister`, and
+`PromiseVerdict` from `@/brand` / `web/src/brand/policy/`. Housing Policy is the reference.
+Timeline = ledger + catalogue card only (no Exact Register toggle — table goes on a Data tab);
+Promise & delivery = ledger + `PromiseVerdict` (Promised | Delivered only — no Verdict stamp;
+sources in Notes / References, not the open card). Do not re-skin or fork.
 
 ## 3. Do not
 
@@ -117,8 +125,9 @@ from `@/brand` / `web/src/brand/policy/`. Closed = electric slab; open = paper c
   `generation.module.css` (`stack`, `panel`, `links`, `table`) and `explorerClasses`.
 - Do not invent a second end-label system, numbered markers on axes, in-plot annotations,
   custom legends with values, or turning-point lists — unless the identity doc shows that
-  pattern. Keep `TimeChart` leaders off (default) so plots fill the stage. Exact values /
-  exact register stay in closed disclosures (TimeChart or brand `ExactRegister`).
+  pattern. Keep `TimeChart` leaders off (default) so plots fill the stage. Exact values on
+  a TimeChart are Chart | Table tabs on the instrument; policy exact registers stay closed
+  disclosures (`ExactRegister`).
 - Do not fork Decision Ledger CSS or invent a parallel policy dossier.
 - Do not use chart colours for a custom instrument. Custom instruments are **one ink**
   (Electric) with Housing's patterns (stipple / sparse dots / hatch / cross / engrave) to

@@ -29,7 +29,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "British Exchange", template: "%s · British Exchange" },
+  title: { default: "British Exchange", template: "%s – British Exchange" },
   description: "An open British Observatory: deep public data and independent, original investigations.",
 };
 

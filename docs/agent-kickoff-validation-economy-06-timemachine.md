@@ -1,6 +1,6 @@
-# Validation kickoff — Economy 06 · tax-machine-income-tax-history (EC-VAL-06E)
+# Validation kickoff — Economy 06 – tax-machine-income-tax-history (EC-VAL-06E)
 
-**Owner:** Validation · **Date:** 2026-11-15  
+**Owner:** Validation – **Date:** 2026-11-15  
 **Handover:** [handover-economy-06-timemachine.md](handover-economy-06-timemachine.md)  
 **Economy kickoff:** [agent-kickoff-economy-06-timemachine.md](agent-kickoff-economy-06-timemachine.md)  
 **Registry:** https://app.notion.com/p/4196547176858177bf79d15680c0c264 (Validation)  

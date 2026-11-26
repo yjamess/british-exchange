@@ -1,0 +1,25 @@
+{
+  "plate": "e-bioenergy",
+  "anchors": {
+    "fuel-store": [
+      0.5103,
+      0.7114
+    ],
+    "conveyor": [
+      0.3948,
+      0.6047
+    ],
+    "boiler-house": [
+      0.2259,
+      0.5949
+    ],
+    "turbine-hall": [
+      0.0974,
+      0.7303
+    ],
+    "stack": [
+      0.2461,
+      0.331
+    ]
+  }
+}

@@ -94,12 +94,12 @@ function Ticket({ figures, ink, paper }: { figures: Figure[]; ink: string; paper
     <div className={s.ticket}>
       <div className={s.ticketMain}>
         <Guilloche key={f.id} values={f.recent} ink={paper} className={s.rosette} opacity={0.2} />
-        <p className={s.ticketKicker}>The present · {f.title}</p>
+        <p className={s.ticketKicker}>The present – {f.title}</p>
         <p className={s.figure} key={`v-${f.id}`}>
           {f.value}
         </p>
         <p className={s.figPeriod}>
-          Latest release · {f.period} · {shortGeo(f.geography)}
+          Latest release – {f.period} – {shortGeo(f.geography)}
         </p>
       </div>
       <div className={s.ticketStub}>
@@ -204,21 +204,21 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
       q: "Where did Britain’s coal go?",
       series: data.coal,
       source: "towers",
-      unit: (p) => `Peak ${p.v.toFixed(0)}Mt · ${p.year}`,
+      unit: (p) => `Peak ${p.v.toFixed(0)}Mt – ${p.year}`,
     },
     {
       n: "02",
       q: "Why does a home cost so many years’ pay?",
       series: data.housing,
       source: "terraces",
-      unit: (p) => `Peak ${p.v.toFixed(1)}× · ${p.year}`,
+      unit: (p) => `Peak ${p.v.toFixed(1)}× – ${p.year}`,
     },
     {
       n: "03",
       q: "What happened to the factory floor?",
       series: data.manufacturing,
       source: "viaduct",
-      unit: (p) => `Peak ${(p.v / 1000).toFixed(1)}m jobs · ${p.year}`,
+      unit: (p) => `Peak ${(p.v / 1000).toFixed(1)}m jobs – ${p.year}`,
     },
   ];
 
@@ -228,25 +228,25 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
       <div className={s.frame} aria-hidden="true">
         <span className={`${s.read} ${s.rTL}`}>British Observatory</span>
         <span className={`${s.read} ${s.rTR}`}>
-          London · <Clock />
+          London – <Clock />
         </span>
         <span className={`${s.read} ${s.rBL}`}>{chapter}</span>
         <span className={`${s.read} ${s.rBR}`}>
-          {total} series · {earliest}–{nowYear}
+          {total} series – {earliest}–{nowYear}
         </span>
       </div>
 
       {/* ——— Hero: three centuries of output, set in type ——— */}
       <section className={s.hero}>
         <nav className={s.nav} aria-label="Chapters">
-          <a href="#was">I · Was</a>
-          <a href="#is">II · Is</a>
+          <a href="#was">I – Was</a>
+          <a href="#is">II – Is</a>
           <Link href="/design-lab/observatory" className={s.mark} aria-label="British Observatory">
             <span>British</span>
             <span>Observatory</span>
           </Link>
-          <a href="#how">III · How</a>
-          <a href="#heading">IV · Heading</a>
+          <a href="#how">III – How</a>
+          <a href="#heading">IV – Heading</a>
         </nav>
 
         <div className={s.heroCopy}>
@@ -324,7 +324,7 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
       <Dissolve from={ink} to={paper} motion={motion} />
 
       {/* ——— I. What it was ——— */}
-      <section className={s.paper} id="was" data-chapter="I · What it was">
+      <section className={s.paper} id="was" data-chapter="I – What it was">
         <header className={s.chapterHead}>
           <p className={s.chapterNo}>I</p>
           <div>
@@ -338,9 +338,9 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
         <div className={s.plates}>
           {(
             [
-              [data.unemployment, (p: Point) => `PEAK ${p.v.toFixed(1)}% · ${p.year}`],
-              [data.manufacturing, (p: Point) => `PEAK ${(p.v / 1000).toFixed(1)}M · ${p.year}`],
-              [data.coal, (p: Point) => `PEAK ${p.v.toFixed(0)}MT · ${p.year}`],
+              [data.unemployment, (p: Point) => `PEAK ${p.v.toFixed(1)}% – ${p.year}`],
+              [data.manufacturing, (p: Point) => `PEAK ${(p.v / 1000).toFixed(1)}M – ${p.year}`],
+              [data.coal, (p: Point) => `PEAK ${p.v.toFixed(0)}MT – ${p.year}`],
             ] as const
           ).map(([rec, lab]) =>
             rec ? (
@@ -348,7 +348,7 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
                 <figcaption className={s.plateHead}>
                   <span className={s.plateTitle}>{rec.title}</span>
                   <span className={s.plateMeta}>
-                    {rec.points[0]!.year}–{rec.points[rec.points.length - 1]!.year} · {rec.publisher}
+                    {rec.points[0]!.year}–{rec.points[rec.points.length - 1]!.year} – {rec.publisher}
                   </span>
                 </figcaption>
                 <EngravedPlate className={s.plateSvg} points={rec.points} ink={ink} peakLabel={lab} label={`${rec.title}, engraved`} />
@@ -359,7 +359,7 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
       </section>
 
       {/* ——— II. What it is ——— */}
-      <section className={s.paper} id="is" data-chapter="II · What it is">
+      <section className={s.paper} id="is" data-chapter="II – What it is">
         <header className={s.chapterHead}>
           <p className={s.chapterNo}>II</p>
           <div>
@@ -377,7 +377,7 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
       <Dissolve from={paper} to={ink} motion={motion} />
 
       {/* ——— III. How it got here ——— */}
-      <section className={s.inkSection} id="how" data-chapter="III · How it got here">
+      <section className={s.inkSection} id="how" data-chapter="III – How it got here">
         <header className={s.chapterHead}>
           <p className={s.chapterNo}>III</p>
           <div>
@@ -396,13 +396,13 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
                   <Halftone source={inv.source} field={lift} ink={deep} highlight={paper} pitch={3} />
                   <span className={s.invNo}>No. {inv.n}</span>
                 </div>
-                <p className={s.invTag}>Investigation · In preparation</p>
+                <p className={s.invTag}>Investigation – In preparation</p>
                 <h3 className={s.invQ}>{inv.q}</h3>
                 {pts.length ? (
                   <>
                     <EngravedPlate points={pts} ink={paper} lines={12} height={110} tickEvery={pts.length > 60 ? 50 : 10} className={s.invPlate} label={inv.series!.title} />
                     <p className={s.invSrc}>
-                      {inv.series!.title} · {peak ? inv.unit(peak) : ""} · {inv.series!.publisher}
+                      {inv.series!.title} – {peak ? inv.unit(peak) : ""} – {inv.series!.publisher}
                     </p>
                   </>
                 ) : null}
@@ -448,7 +448,7 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
       <Dissolve from={ink} to={paper} motion={motion} />
 
       {/* ——— IV. Where it may be heading ——— */}
-      <section className={s.paper} id="heading" data-chapter="IV · Where it may be heading">
+      <section className={s.paper} id="heading" data-chapter="IV – Where it may be heading">
         <header className={s.chapterHead}>
           <p className={s.chapterNo}>IV</p>
           <div>
@@ -480,9 +480,9 @@ export function ObservatoryLab({ data }: { data: ObservatoryData }) {
           />
         </div>
         <div className={s.footRow}>
-          <span>Lab 03 · The Record — test page, not live.</span>
+          <span>Lab 03 – The Record — test page, not live.</span>
           <span>
-            <Link href="/design-lab/imprint">Lab 02</Link> · <Link href="/">Live home</Link>
+            <Link href="/design-lab/imprint">Lab 02</Link> – <Link href="/">Live home</Link>
           </span>
         </div>
       </footer>

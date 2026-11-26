@@ -1,11 +1,11 @@
-# Validation kickoff — Economy 07 · tes-by-function + tme-del-ame (EC-VAL-07B)
+# Validation kickoff — Economy 07 – tes-by-function + tme-del-ame (EC-VAL-07B)
 
-**Owner:** Validation · **Date:** 2026-11-15  
-**Domain:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Owner:** Validation – **Date:** 2026-11-15  
+**Domain:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Handover:** [handover-economy-07-function-pin.md](handover-economy-07-function-pin.md)  
 **Economy kickoff:** [agent-kickoff-economy-07-function-pin.md](agent-kickoff-economy-07-function-pin.md)  
 **Discovery matrix:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md)  
-**Registry:** [TES / COFOG](https://app.notion.com/p/41965471768581c5a15bea3cca34d474) · [DEL / AME](https://app.notion.com/p/419654717685815dbb3de6db75d6a00d) (Validation)
+**Registry:** [TES / COFOG](https://app.notion.com/p/41965471768581c5a15bea3cca34d474) – [DEL / AME](https://app.notion.com/p/419654717685815dbb3de6db75d6a00d) (Validation)
 
 ## Scope
 

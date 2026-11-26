@@ -1,4 +1,4 @@
-# Independent QA — Housing atlas · 4 November 2026
+# Independent QA — Housing atlas – 4 November 2026
 
 Scope: archived observations, exported presentation bundles, ONS boundary geometry and selected numerical methods. No source data rewritten. This is local review evidence, not publication approval or registry Ready status.
 

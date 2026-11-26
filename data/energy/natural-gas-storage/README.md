@@ -1,6 +1,6 @@
 # natural-gas-storage
 
-**Owner:** Energy agent (Domain 05 · Resilience Test storage companion)  
+**Owner:** Energy agent (Domain 05 – Resilience Test storage companion)  
 **Status:** **Ready** (Validation 2026-11-08 — `data/qa/qa_report_natural_gas_storage_2026-11-08.md`)  
 **indicator_id:** `natural-gas-storage`
 

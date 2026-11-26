@@ -201,7 +201,7 @@ def main() -> int:
     lines = [
         f"# QA report — {INDICATOR}",
         "",
-        f"Date: {date.today().isoformat()} · Validation agent · release: {release['source_version']}",
+        f"Date: {date.today().isoformat()} – Validation agent – release: {release['source_version']}",
         "",
         f"Independent recount of the pinned raw file `{ev['path']}` (csv.reader, no Housing "
         "connector code), compared with every observation in the current Postgres release. "

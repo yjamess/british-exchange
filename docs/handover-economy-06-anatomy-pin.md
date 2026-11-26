@@ -1,9 +1,9 @@
-# Handover — Economy Domain 06 · Anatomy of Revenue **pin** (EC-G2-06B-PIN)
+# Handover — Economy Domain 06 – Anatomy of Revenue **pin** (EC-G2-06B-PIN)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Kickoff:** [agent-kickoff-economy-06-anatomy-pin.md](agent-kickoff-economy-06-anatomy-pin.md)  
-**Discovery:** [economy-06-anatomy-source-matrix.md](economy-06-anatomy-source-matrix.md) · [handover-economy-06-anatomy.md](handover-economy-06-anatomy.md)  
+**Discovery:** [economy-06-anatomy-source-matrix.md](economy-06-anatomy-source-matrix.md) – [handover-economy-06-anatomy.md](handover-economy-06-anatomy.md)  
 **Registry:** [Tax receipts composition (Anatomy under AHHY)](https://app.notion.com/p/419654717685818dac2bc06033d4a01c) — Status **Validation**
 
 > **Status:** Component pin complete. Economy self-QA **pass**. **Not Ready** until independent Validation `EC-VAL-06B` PASS. No frontend this pass.

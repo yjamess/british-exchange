@@ -12,7 +12,7 @@
 
 - Economy files (read only, none edited): `data/economy/nominal-earnings/` and `data/economy/real-earnings/` — `manifest.yaml`, `raw/`, `curated/observations.csv`; link-only `cpih-index`, `cpi-index` curated used for the deflator test
 - Handover: `docs/handover-economy-02-wages.md`
-- Registry: [nominal-earnings](https://app.notion.com/p/4146547176858139b68ae2c75df07043) · [real-earnings](https://app.notion.com/p/40d654717685814a998ad66b45808f8c)
+- Registry: [nominal-earnings](https://app.notion.com/p/4146547176858139b68ae2c75df07043) – [real-earnings](https://app.notion.com/p/40d654717685814a998ad66b45808f8c)
 - Official: ONS [KAI7/EMP](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kai7/emp), [A2FC/EMP](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/a2fc/emp), AWE QMI, "Average weekly earnings in Great Britain" bulletins (Jan 2026, Jun 2026, table 16 plus methodology text)
 
 ## Freeze
@@ -53,7 +53,7 @@ Validation recommends Ready **only if** all of these hold; otherwise keep the ro
 
 ## Summary
 
-- Pass: 9 · Warn: 3 (E8, E10, E11) · Fail: **0** · Not run: 1 (E12)
+- Pass: 9 – Warn: 3 (E8, E10, E11) – Fail: **0** – Not run: 1 (E12)
 - Blockers: none for a **conditional** Ready; the GB label must be enforced by UI/Notes (above)
 - Recommended fixes (owner):
   1. **Orchestrator** — approve GB geography override; **Economy** implements and re-ingests; **Energy** confirms prices-model join is unaffected.

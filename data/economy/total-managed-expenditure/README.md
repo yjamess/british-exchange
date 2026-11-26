@@ -60,7 +60,7 @@ Against pinned raw JSON (October 2026 PSF vintage; checksum unchanged vs 2026-11
 Row count: **354** (1997-04-01 → 2026-09-01). Statuses: **353 final + 1 provisional**.
 
 SHA-256: `2669443f7b262618fe67a0346c5b0c58fba700f1091fd234dfb9977a5268cfbc`  
-Official release: **2026-10-20** · Next PSF: **20 Nov 2026**
+Official release: **2026-10-20** – Next PSF: **20 Nov 2026**
 
 ## Related indicators
 

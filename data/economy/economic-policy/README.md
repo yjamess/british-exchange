@@ -1,6 +1,6 @@
 # Economic policy — Domain 10
 
-**Domain:** Economy & Public Finance · 10 Economic policy  
+**Domain:** Economy & Public Finance – 10 Economic policy  
 **Question (provisional):** Which decisions shaped Britain's economy, why were they introduced, what changed, and what evidence exists about their consequences?  
 **Flagship:** The economic decision ledger  
 **Status:** Gate 2 deepen in progress (2026-11-17). Twenty-six checked records with evidence dossiers; Housing/Energy cross-links; Budget measures with OBR costings; gap pins for 1992 objective, interim OBR, 1946 appointed day, UC GB full-service availability, LPC and HM Treasury. Domain **not** complete until Validation + Gate 4.
@@ -21,7 +21,7 @@ Source standards and the schema: [docs/economy-10-policy-source-standards.md](..
 
 ## Ten policy areas (`policy_area`)
 
-fiscal · monetary · institutions · trade · industrial · labour-market · welfare · housing-land · financial-regulation · crisis-response
+fiscal – monetary – institutions – trade – industrial – labour-market – welfare – housing-land – financial-regulation – crisis-response
 
 Housing-and-land and industrial decisions are referenced from the Housing and Energy registers by id (`dossier.related`), never copied.
 
@@ -33,8 +33,8 @@ Same rule as Housing: Royal Assent for an Act, made date for an instrument, `sta
 
 | Kind | Where |
 |------|-------|
-| What policymakers said | `dossier.background` · `objectives` · `mechanism` · `measures` |
-| What was done | `commencements` · `dossier.implementation` · `financial` |
+| What policymakers said | `dossier.background` – `objectives` – `mechanism` – `measures` |
+| What was done | `commencements` – `dossier.implementation` – `financial` |
 | What others concluded | `dossier.evaluations` (publisher, date, URL, finding) |
 | Observed series | `linked_indicators` — context only, never an effect |
 
@@ -51,7 +51,7 @@ Packs `economy.policy-events` and `economy.policy-pledges` (`britain_exchange.pa
 
 ## Still open / deferred
 
-- More Budget / Finance Act measure rows (small set shipped: emergency Budget June 2010 · Autumn Budget 2024 · Autumn Budget 2025)
+- More Budget / Finance Act measure rows (small set shipped: emergency Budget June 2010 – Autumn Budget 2024 – Autumn Budget 2025)
 - Managed-migration UC orders beyond GB full-service availability (12 Dec 2018 DWP update) — not collapsed into one “national roll-out” day
 - Symmetric-target scoring rule filed at `docs/economy-10-symmetric-target-scoring-rule.md` — pledges still unscored
 - Monetary decisions (Bank Rate, QE) as a series — belongs to a Ready indicator, not this register

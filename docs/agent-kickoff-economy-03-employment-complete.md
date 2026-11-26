@@ -1,10 +1,10 @@
-# Kickoff — Economy Domain 03 Employment · complete remaining experiences
+# Kickoff — Economy Domain 03 Employment – complete remaining experiences
 
-**Notion plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Notion plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
 **Prior handover:** [handover-economy-03-employment.md](handover-economy-03-employment.md)  
 **Prior kickoff:** [agent-kickoff-economy-03-employment.md](agent-kickoff-economy-03-employment.md)  
 **Work plan:** EC-G2-03b  
-**Wave:** B · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`  
+**Wave:** B – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`  
 **Opened:** 2026-11-14
 
 Orchestrator decision: **finish Domain 03 before other Economy work.** Tax/Spending polish and Wave C wait.
@@ -48,7 +48,7 @@ Close the domain’s six experiences as far as official evidence allows:
 2. Updated handover: `docs/handover-economy-03-employment-complete.md` (or append section to prior handover).
 3. Notion Domain 03 experience states updated.
 4. Status note under EC-G2-03b in `docs/work-plan.md`.
-5. Explicit list: Ready-for-Validation IDs · Blocked IDs with reason · recommended Validation task name (`EC-VAL-03-INAC` etc.).
+5. Explicit list: Ready-for-Validation IDs – Blocked IDs with reason – recommended Validation task name (`EC-VAL-03-INAC` etc.).
 
 ## Do not
 

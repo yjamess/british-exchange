@@ -164,7 +164,7 @@ def build_pack() -> dict[str, Any]:
         by_indicator[key].append(
             {
                 "id": role,
-                "label": f"{role} · {_release_date(description) or 'unknown-release'}",
+                "label": f"{role} – {_release_date(description) or 'unknown-release'}",
                 "dataset": dataset,
                 "release_date": _release_date(description),
                 "reference_year": ref_year,

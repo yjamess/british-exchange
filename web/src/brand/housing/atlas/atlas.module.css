@@ -18,6 +18,13 @@
 .mapSurfaceFlow .mapSvg{width:100%;height:auto;min-height:0;max-height:32rem;aspect-ratio:760 / 880}
 .mapSurfaceFlow .mapTools{top:12px;right:12px}
 .mapSurfaceFlow .mapFoot{display:none}
+/* compact + flow: keep a real host height so MapLibre is not born at 0×0. */
+.mapSurfaceCompact.mapSurfaceFlow .mapSvg{
+  min-height:min(56vh,32rem);
+  height:min(66vh,40rem);
+  max-height:none;
+  aspect-ratio:760 / 880;
+}
 /* Phone: the caption and the tools stack above the drawing instead of overlapping it. */
 @media(max-width:560px){.mapSurfaceFlow .mapCaption,.mapSurfaceFlow .mapTools{position:static}.mapSurfaceFlow .mapCaption{margin-bottom:8px}.mapSurfaceFlow .mapTools{margin-bottom:8px}}
 /* Region choropleth: the drawing fills the stage width. No box around it. */

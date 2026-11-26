@@ -3,11 +3,15 @@ import type { Metadata } from "next";
 import { BrandRoot } from "@/brand/BrandRoot";
 import { HousingPage, type PricesMapPayload } from "@/brand/housing/HousingPage";
 import { loadHousing } from "@/brand/housing/load";
+import { DOMAIN_SOURCES } from "@/brand/housing/domain-sources";
+import { DOMAINS as HOUSING_DOMAINS } from "@/brand/housing/canvas/model";
+import { buildReferences } from "@/brand/reference/build";
+import { fetchIndicators, type IndicatorListItem } from "@/lib/api";
 import { loadAffordAtlas, loadAffordSpread, loadAtlas, loadGeometry, loadRentAtlas } from "@/brand/housing/atlas/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Housing & Land · British Exchange",
+  title: "Housing & Land – British Exchange",
   description:
     "An exploration of British housing, its geography, economics and history — prices, affordability, stock, land and supply from official series.",
 };
@@ -80,12 +84,25 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ? params.type
       : "average";
 
-  const [base, maps, affordSpread] = await Promise.all([
+  const [base, maps, affordSpread, catalogue] = await Promise.all([
     loadHousing(initialDomain),
     loadMapPack(initialDomain, view, hpi),
     // small (≈2KB, from a cached file): England LA spread for the affordability Ratio view
     initialDomain === "affordability" ? loadAffordSpread() : Promise.resolve(null),
+    // Reference band: sources and citation per domain, from the catalogue (page renders without it).
+    fetchIndicators().catch((): IndicatorListItem[] => []),
   ]);
+  const references = buildReferences({
+    sector: "housing",
+    sectorLabel: "Housing & Land",
+    sectorId: "housing-land",
+    domains: HOUSING_DOMAINS.map((d) => ({
+      id: d.id,
+      title: d.title,
+      series: (DOMAIN_SOURCES as Record<string, readonly string[]>)[d.id] ?? [],
+    })),
+    catalogue,
+  });
   const data = { ...base, affordSpread };
 
   return (
@@ -97,6 +114,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           pricesMap={maps.pricesMap}
           rentMap={maps.rentMap}
           affordMap={maps.affordMap}
+          references={references}
         />
       </Suspense>
     </BrandRoot>

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { StageRecordProvider } from "../reference/StageRecord";
 import type { ReactNode } from "react";
 import { Plate, PLATES, type PlateName, type PlateTreatment } from "../Plate";
+import { ReferenceBand, type ReferenceBandProps } from "../reference/ReferenceBand";
 import p from "./page.module.css";
 
 /**
@@ -11,6 +13,7 @@ import p from "./page.module.css";
  *   [stats strip]   optional; the Explorer has its own figures, so most pages leave it off
  *   [threshold]     optional band between head and explorer (<PlateBand/> or <FieldBand/>)
  *   main            usually one <Explorer/>
+ *   [reference]     the open domain's ReferenceBand (Union), full width, above the site footer
  *
  * Plate treatment: the full hero is print. The band (a domain is open) is always night,
  * so the open domain reads as a darker threshold above the white Explorer.
@@ -27,6 +30,7 @@ export function SectorPage({
   stats,
   threshold,
   hero = "full",
+  reference,
   children,
 }: {
   /** The one loud line, e.g. "Housing". */
@@ -42,6 +46,8 @@ export function SectorPage({
    * strip of the same plate, so the question is not pushed down the page.
    */
   hero?: "full" | "band";
+  /** The open domain's reference content (built by `buildReferences`). Omitted = no band. */
+  reference?: ReferenceBandProps;
   children: ReactNode;
 }) {
   const headingId = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-heading`;
@@ -86,7 +92,13 @@ export function SectorPage({
 
       {threshold}
 
-      <main className={p.main}>{children}</main>
+      {/* Stage notes publish to the band for the open view (StageRecord). */}
+      <StageRecordProvider>
+        <main className={p.main}>{children}</main>
+
+        {/* Always mounted: it hides itself when the domain has no notes, sources or copy. */}
+        <ReferenceBand {...(reference ?? {})} />
+      </StageRecordProvider>
     </div>
   );
 }

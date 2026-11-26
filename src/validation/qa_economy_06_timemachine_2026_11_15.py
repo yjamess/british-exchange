@@ -851,7 +851,7 @@ def _write(
     recommend_ready = verdict == "pass"
 
     lines = [
-        "# QA report — Economy 06 Tax Time Machine history pin · 2026-11-15",
+        "# QA report — Economy 06 Tax Time Machine history pin – 2026-11-15",
         "",
         "## Scope",
         "",
@@ -860,8 +860,8 @@ def _write(
         "- Handover: `docs/handover-economy-06-timemachine.md`",
         "- Kickoff: `docs/agent-kickoff-validation-economy-06-timemachine.md`",
         "- Script: `validation.qa_economy_06_timemachine_2026_11_15`",
-        "- Vintage: raw `2026-11-15` · years **2010–11…2026–27**",
-        "- Related Ready pin (read-only): `data/economy/tax-machine-rules/` · "
+        "- Vintage: raw `2026-11-15` – years **2010–11…2026–27**",
+        "- Related Ready pin (read-only): `data/economy/tax-machine-rules/` – "
         "`tax-machine-income-tax-rules`",
         "",
         "## Independence",

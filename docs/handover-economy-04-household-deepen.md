@@ -1,6 +1,6 @@
-# Handover — Economy Domain 04 deepen · Cost · Ledger · Buffer · Debt
+# Handover — Economy Domain 04 deepen – Cost – Ledger – Buffer – Debt
 
-**Wave:** C deepen · **Gate:** G2 (evidence + Notion only — no frontend) · **Owner:** Economy  
+**Wave:** C deepen – **Gate:** G2 (evidence + Notion only — no frontend) – **Owner:** Economy  
 **Date:** 2026-11-15  
 **Parent:** [handover-economy-04-household.md](handover-economy-04-household.md)  
 **Kickoff:** [agent-kickoff-economy-04-deepen.md](agent-kickoff-economy-04-deepen.md)
@@ -19,14 +19,14 @@
 | `indicator_id` | `household-financial-wealth` |
 | Registry | [Household financial wealth](https://app.notion.com/p/41965471768581cd858ccf56a04a719e) — **Validation** |
 | Connector | `uv run python -m economy.connectors.household_financial_wealth` |
-| Paths | `src/economy/connectors/household_financial_wealth.py` · `data/economy/household-financial-wealth/` |
+| Paths | `src/economy/connectors/household_financial_wealth.py` – `data/economy/household-financial-wealth/` |
 | Publisher | ONS Wealth and Assets Survey |
 | Edition | July 2006–June 2016 and April 2014–March 2022, released **24 January 2025** |
 | Raw | `raw/2026-11-15/financialwealthtables.xlsx` |
 | SHA-256 | `7afee4fac3e3b3b0d1c970678bc10cd7e2711a774a13e4d2665c1b513c85013c` |
 | Geography | Great Britain `K03000001` — **not UK** |
 | Grain | Survey rounds (ad hoc). Do not splice the July and April round systems. |
-| Curated rows | **447** (5.1: 27 · 5.10: 72 · 5.11: 90 · 5.12: 27 · 5.13: 231) |
+| Curated rows | **447** (5.1: 27 – 5.10: 72 – 5.11: 90 – 5.12: 27 – 5.13: 231) |
 
 Tables curated (published cells only):
 
@@ -77,7 +77,7 @@ Round 8 rows carry `accreditation=suspended`.
 | `indicator_id` | `consumer-credit-outstanding` |
 | Registry | [Consumer credit outstanding](https://app.notion.com/p/41965471768581ac9b18dd18aa199030) — **Validation** |
 | Connector | `uv run python -m economy.connectors.consumer_credit_outstanding` |
-| Paths | `src/economy/connectors/consumer_credit_outstanding.py` · `data/economy/consumer-credit-outstanding/` |
+| Paths | `src/economy/connectors/consumer_credit_outstanding.py` – `data/economy/consumer-credit-outstanding/` |
 | Publisher | Bank of England Money and Credit / Bankstats A5.6 |
 | CDIDs | **LPMBI2O** total (required); **LPMVZRJ** credit cards; **LPMB4TS** other |
 | Raw | `raw/2026-11-15/lpmbi2o_lpmvzrj_lpmb4ts.csv` |
@@ -162,11 +162,11 @@ Housing (net), fuel and power **excludes** mortgage interest, Council Tax and No
 |-------|-------------------------------|-----------------------------|
 | Registry | [Family spending by category](https://app.notion.com/p/41965471768581afbe16d4cdb396d7de) — **Validation** | [Family spending by income](https://app.notion.com/p/41965471768581c39c5cf435f88e080a) — **Validation** |
 | Connector | `uv run python -m economy.connectors.family_spending_by_category` | `uv run python -m economy.connectors.family_spending_by_income` |
-| Paths | `src/economy/connectors/family_spending_by_category.py` · `data/economy/family-spending-by-category/` | `src/economy/connectors/family_spending_by_income.py` · `data/economy/family-spending-by-income/` |
+| Paths | `src/economy/connectors/family_spending_by_category.py` – `data/economy/family-spending-by-category/` | `src/economy/connectors/family_spending_by_income.py` – `data/economy/family-spending-by-income/` |
 | Shared helpers | `family_spending_common.py` | same |
 | Table used | Workbook 1 **Table 4.1** (real £/week, FYE 2025 prices) | Workbook 1 **3.1E5** + **3.2E5** (2-adult OECD, left block) |
 | Curated rows | **390** (15 headline series × 26 year columns) | **180** (90 weekly £ + 90 published shares) |
-| Geography | UK `K02000001` · LCF private households | same |
+| Geography | UK `K02000001` – LCF private households | same |
 | Grain | Annual; financial years except calendar 2006–2014 (two 2006 weighting versions) | FYE 2025 only (2024-04-01 → 2025-03-31) |
 
 Raw pins:

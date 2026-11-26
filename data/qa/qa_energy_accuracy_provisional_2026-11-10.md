@@ -1,6 +1,6 @@
-# QA — Energy accuracy · ONS provisional window · 2026-11-10
+# QA — Energy accuracy – ONS provisional window – 2026-11-10
 
-**Owner:** Validation (sample) · connectors Energy · UI Orchestrator  
+**Owner:** Validation (sample) – connectors Energy – UI Orchestrator  
 **Rule:** charts never plot provisional; connectors mark only a recent revision window.
 
 ## Checks

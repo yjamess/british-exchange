@@ -211,14 +211,14 @@ def _write(checks: list[tuple[str, str, str, str]], verdict: str) -> int:
     warned = sum(1 for *_, result, __ in checks if result == "warn")
     failed = sum(1 for *_, result, __ in checks if result == "fail")
     lines = [
-        "# QA report — Economy 07 total-managed-expenditure (EBFT) · 2026-11-14",
+        "# QA report — Economy 07 total-managed-expenditure (EBFT) – 2026-11-14",
         "",
         "## Scope",
         "",
         "- Indicator: `total-managed-expenditure` (EBFT / PUSF)",
         "- Handover: `docs/handover-economy-07-spending.md`",
         "- Script: `validation.qa_economy_07_tme_2026_11_14`",
-        "- Vintage: raw `2026-11-14` · ONS release **2026-10-20** (next PSF 20 Nov 2026)",
+        "- Vintage: raw `2026-11-14` – ONS release **2026-10-20** (next PSF 20 Nov 2026)",
         "",
         "## Independence",
         "",

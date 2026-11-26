@@ -844,7 +844,7 @@ def accessibility(rep: Report, pack: Pack) -> None:
 def main() -> None:
     packs = {iid: load(iid) for iid in (*EPC_IDS, *EHS_IDS)}
     rep = Report()
-    rep.p("# QA — Housing Domain 07 'Housing quality' wave 2 · 2026-11-04")
+    rep.p("# QA — Housing Domain 07 'Housing quality' wave 2 – 2026-11-04")
     rep.p("")
     rep.p(
         "Independent checks (raw cells re-read by this script, not the connectors' parsers) of the EPC register statistics and the "

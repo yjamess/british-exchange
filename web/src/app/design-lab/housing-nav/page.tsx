@@ -45,16 +45,16 @@ type Domain = {
 };
 
 const DOMAINS: Domain[] = [
-  { id: "prices", title: "House prices and transactions", keyword: "prices", penship: "housePrice", scene: "terrace", photo: "prices", credit: "Terraced houses, Camborne · CC BY-SA 4.0" },
-  { id: "renting", title: "Renting", keyword: "renting", penship: "key", scene: "terrace", photo: "renting", credit: "House to let, Queens Road (Geograph) · CC BY-SA 2.0" },
-  { id: "affordability", title: "Affordability", keyword: "affordability", penship: "balance", scene: "globe", photo: "affordability", credit: "Time / money balance · CC BY-SA 4.0" },
-  { id: "stock", title: "Housing stock and tenure", keyword: "stock", penship: "blocks", scene: "towerBlock", photo: "stock", credit: "Tower blocks, Gleadless Valley · CC BY-SA 3.0" },
-  { id: "supply", title: "Construction and supply", keyword: "supply", penship: "digger", scene: "landPlots", photo: "supply", credit: "Excavator · CC BY-SA 4.0" },
-  { id: "land", title: "Planning and land", keyword: "land", penship: "plot", scene: "landPlots", photo: "land", credit: "Green Belt landscape · CC BY-SA 2.0" },
-  { id: "quality", title: "Housing quality", keyword: "quality", penship: "gauge", scene: "towerBlock", photo: "quality", credit: "Thermal insulation · CC BY-SA 2.0 DE" },
-  { id: "insecurity", title: "Housing insecurity", keyword: "insecurity", penship: "shelter", scene: "globe", photo: "insecurity", credit: "Tents, Tottenham Court Road (Geograph) · CC BY-SA 2.0" },
-  { id: "ownership", title: "Ownership and property economics", keyword: "ownership", penship: "deed", scene: "terrace", photo: "ownership", credit: "Title deed example · CC0" },
-  { id: "policy", title: "Housing policy and history", keyword: "policy", penship: "scroll", scene: "globe", photo: "policy", credit: "Houses of Parliament (Geograph) · CC BY-SA 2.0" },
+  { id: "prices", title: "House prices and transactions", keyword: "prices", penship: "housePrice", scene: "terrace", photo: "prices", credit: "Terraced houses, Camborne – CC BY-SA 4.0" },
+  { id: "renting", title: "Renting", keyword: "renting", penship: "key", scene: "terrace", photo: "renting", credit: "House to let, Queens Road (Geograph) – CC BY-SA 2.0" },
+  { id: "affordability", title: "Affordability", keyword: "affordability", penship: "balance", scene: "globe", photo: "affordability", credit: "Time / money balance – CC BY-SA 4.0" },
+  { id: "stock", title: "Housing stock and tenure", keyword: "stock", penship: "blocks", scene: "towerBlock", photo: "stock", credit: "Tower blocks, Gleadless Valley – CC BY-SA 3.0" },
+  { id: "supply", title: "Construction and supply", keyword: "supply", penship: "digger", scene: "landPlots", photo: "supply", credit: "Excavator – CC BY-SA 4.0" },
+  { id: "land", title: "Planning and land", keyword: "land", penship: "plot", scene: "landPlots", photo: "land", credit: "Green Belt landscape – CC BY-SA 2.0" },
+  { id: "quality", title: "Housing quality", keyword: "quality", penship: "gauge", scene: "towerBlock", photo: "quality", credit: "Thermal insulation – CC BY-SA 2.0 DE" },
+  { id: "insecurity", title: "Housing insecurity", keyword: "insecurity", penship: "shelter", scene: "globe", photo: "insecurity", credit: "Tents, Tottenham Court Road (Geograph) – CC BY-SA 2.0" },
+  { id: "ownership", title: "Ownership and property economics", keyword: "ownership", penship: "deed", scene: "terrace", photo: "ownership", credit: "Title deed example – CC0" },
+  { id: "policy", title: "Housing policy and history", keyword: "policy", penship: "scroll", scene: "globe", photo: "policy", credit: "Houses of Parliament (Geograph) – CC BY-SA 2.0" },
 ];
 
 type Variant = "quiet" | "morph" | "index";
@@ -251,7 +251,7 @@ export default function HousingNavLab() {
       <main className={s.page}>
         <div className={s.wrap}>
           <header className={s.intro}>
-            <p className="bo-label">Lab · housing nav motion</p>
+            <p className="bo-label">Lab – housing nav motion</p>
             <h1 className="bo-d2">Research domains — hover and condense</h1>
             <p>
               Experiments only. Default icons are <strong>photo references</strong> from Wikimedia
@@ -432,7 +432,7 @@ export default function HousingNavLab() {
             )}
 
             <section className={s.canvas} aria-live="polite">
-              <p className="bo-label">{variant === "index" ? "Index · Union" : "Ready evidence · lab"}</p>
+              <p className="bo-label">{variant === "index" ? "Index – Union" : "Ready evidence – lab"}</p>
               <h2>{domain.title}</h2>
               <p>
                 Selected domain id <code>{domain.id}</code>.{" "}
@@ -442,21 +442,21 @@ export default function HousingNavLab() {
                     {iconStyle === "photo" && (
                       <>
                         {" "}
-                        · <code>{REF_ICON_PLATES[domain.photo].src}</code>
+                        – <code>{REF_ICON_PLATES[domain.photo].src}</code>
                         <br />
-                        <span className="bo-label">Source · {domain.credit}</span>
+                        <span className="bo-label">Source – {domain.credit}</span>
                       </>
                     )}
                     {iconStyle === "scene" && (
                       <>
                         {" "}
-                        · scene <code>{domain.scene}</code> ({SCENE_ICON_PLATES[domain.scene].src})
+                        – scene <code>{domain.scene}</code> ({SCENE_ICON_PLATES[domain.scene].src})
                       </>
                     )}
                     {iconStyle === "penship" && (
                       <>
                         {" "}
-                        · penship <code>{domain.penship}</code> ({ICON_PLATES[domain.penship].src})
+                        – penship <code>{domain.penship}</code> ({ICON_PLATES[domain.penship].src})
                       </>
                     )}
                   </>
@@ -465,7 +465,7 @@ export default function HousingNavLab() {
                 )}
               </p>
               {reduced && (
-                <p className="bo-label">prefers-reduced-motion · strips snap, morph is instant</p>
+                <p className="bo-label">prefers-reduced-motion – strips snap, morph is instant</p>
               )}
             </section>
           </div>

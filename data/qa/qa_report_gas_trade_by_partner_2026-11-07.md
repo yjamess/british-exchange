@@ -5,7 +5,7 @@
 - Manifest: `data/energy/gas-trade-by-partner/manifest.yaml`
 - Raw (pinned): `data/energy/gas-trade-by-partner/raw/2026-11-07/DUKES_4.5.xlsx`
 - Curated: `data/energy/gas-trade-by-partner/curated/observations.csv` (464 rows)
-- Connector (read-only): `src/energy/connectors/gas_trade_by_partner.py` · module `energy.connectors.gas_trade_by_partner`
+- Connector (read-only): `src/energy/connectors/gas_trade_by_partner.py` – module `energy.connectors.gas_trade_by_partner`
 - Energy hand-off: `data/energy/gas-trade-by-partner/validation_notes.md`
 - Gate 3 B1: Imports Lifelines (siblings: `lng-imports-by-terminal`, `oil-imports-by-country`)
 - Explicitly out of scope: sheet `4.5b` facility capacity (mm³/day)

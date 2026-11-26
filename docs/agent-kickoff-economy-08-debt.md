@@ -1,9 +1,9 @@
 # Kickoff — Economy Domain 08 Public Debt & Government Finances
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [08 · Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3)  
+**Notion plan:** [08 – Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
-**Wave:** A · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`
+**Wave:** A – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`
 
 **Question (provisional):** What does the state owe, what does it borrow, and what does debt interest cost?
 

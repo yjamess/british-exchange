@@ -1,0 +1,28 @@
+pack_id: energy.gb-half-hourly
+title: GB half-hourly generation mix and national demand
+sector: energy-industry
+publisher: NESO
+pin_year: 2024
+geography: Great Britain (K03000001); Northern Ireland excluded
+frequency: half-hourly
+unit: MW
+related_indicator_id: gb-generation-mix-half-hourly
+licence: NESO Open Data Licence — https://www.neso.energy/data-portal/ngeso-open-licence
+agent_owner: energy
+connector_module: energy.connectors.gb_half_hourly_pack
+curated_path: curated/half_hourly.json
+definition: >-
+  Great Britain half-hourly operational megawatts — NESO Historic GB Generation
+  Mix (component fuels + total + carbon intensity) joined in one Storage pack with
+  Historic Demand Data National Demand (ND) and Transmission System Demand (TSD)
+  for calendar year 2024. Not UK totals. Not interchangeable with monthly MWh
+  Postgres series gb-generation-mix-half-hourly.
+sources:
+  generation_landing: https://www.neso.energy/data-portal/historic-generation-mix/historic_gb_generation_mix
+  demand_landing: https://www.neso.energy/data-portal/historic-demand-data/historic_demand_data_2024
+caveats: >-
+  Generation datetimes are UTC; demand datetimes are Europe/London settlement
+  starts (clock-change aware). ND ≠ TSD ≠ generation total. Demand may lag ~21
+  days and receive retrospective edits. Production UI must load via GET /packs
+  from Storage — local data/ is pin/cache only.
+status_note: Pack built 2026-11-26; awaiting Validation sample QA before lab Ready claim.

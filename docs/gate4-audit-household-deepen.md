@@ -1,32 +1,32 @@
-# Gate 4 re-check — Economy Domain 04 Household deepen (Cost · Ledger · Buffer · Debt)
+# Gate 4 re-check — Economy Domain 04 Household deepen (Cost – Ledger – Buffer – Debt)
 
 **Mode:** B — Finishing domain (re-check after deepen UI)  
 **Date:** 2026-11-15  
-**Supersedes:** `docs/gate4-audit-household.md` for Ledger · Cost · Buffer · Debt (those tabs are no longer EmptyStage). Living-standards pins (better-off · saving) stay as in the first Gate 4, plus the honesty patches below.  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Employment Gate 4 · GrowthCanvas · first household Gate 4  
-**Under audit:** `HouseholdCanvas.tsx` · `household-living-model.ts` · `household-model.ts` · `load.ts` · `types.ts` · `citations.ts` · `connections/economy.ts` · `sector-pages.ts` · `/economy?domain=household`
+**Supersedes:** `docs/gate4-audit-household.md` for Ledger – Cost – Buffer – Debt (those tabs are no longer EmptyStage). Living-standards pins (better-off – saving) stay as in the first Gate 4, plus the honesty patches below.  
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Employment Gate 4 – GrowthCanvas – first household Gate 4  
+**Under audit:** `HouseholdCanvas.tsx` – `household-living-model.ts` – `household-model.ts` – `load.ts` – `types.ts` – `citations.ts` – `connections/economy.ts` – `sector-pages.ts` – `/economy?domain=household`
 
 ## Verdict
 
-**Ready with fixes.** Explorer grammar still matches Growth / Employment. Cost · Ledger · Buffer · Debt now draw published LCF / WAS / BoE / adjacent ETB series. Honesty fails from this pass (Ledger source not tracking the open table, Cost share empty stack, Data method generic, WAS Round 8 labelled Final, ETB loaded but not on Data) are closed here. Catalogue stays Domain 04 pins only — ETB is Tax-owned and offered on Data as adjacent context, not on the Household rail list. Validation numeric QA already green (RHDI 61/2/0 · LCF 44/0/0 · Buffer/Debt 44/0/0). Cloud current releases **273–279** (ETB companion **263**), Postgres observations.
+**Ready with fixes.** Explorer grammar still matches Growth / Employment. Cost – Ledger – Buffer – Debt now draw published LCF / WAS / BoE / adjacent ETB series. Honesty fails from this pass (Ledger source not tracking the open table, Cost share empty stack, Data method generic, WAS Round 8 labelled Final, ETB loaded but not on Data) are closed here. Catalogue stays Domain 04 pins only — ETB is Tax-owned and offered on Data as adjacent context, not on the Household rail list. Validation numeric QA already green (RHDI 61/2/0 – LCF 44/0/0 – Buffer/Debt 44/0/0). Cloud current releases **273–279** (ETB companion **263**), Postgres observations.
 
 ## Mode & coverage
 
 | Item | Covered |
 |------|---------|
-| Views | Are we better off? · Saving · The Household Ledger · The Cost of Living · Britain's Financial Buffer · The Weight of Debt · Data |
-| Controls | Measure · Group · From · Series · Reset |
-| States | EmptyStage when the open measure has no rows · live packs via Next (`localhost:3001`) |
-| Cross-check | First household Gate 4 · Employment / Growth compact `economySource` feet |
-| Validation | RHDI · LCF · Buffer/Debt reports · this deepen roll-up |
-| Not inspected | Full keyboard tour · a11y cert · **phone 390px device metrics this pass** (layout still `minmax(0,1fr)` peers) |
+| Views | Are we better off? – Saving – The Household Ledger – The Cost of Living – Britain's Financial Buffer – The Weight of Debt – Data |
+| Controls | Measure – Group – From – Series – Reset |
+| States | EmptyStage when the open measure has no rows – live packs via Next (`localhost:3001`) |
+| Cross-check | First household Gate 4 – Employment / Growth compact `economySource` feet |
+| Validation | RHDI – LCF – Buffer/Debt reports – this deepen roll-up |
+| Not inspected | Full keyboard tour – a11y cert – **phone 390px device metrics this pass** (layout still `minmax(0,1fr)` peers) |
 
 ## Honesty (deepen-specific)
 
 | Rule | Result |
 |------|--------|
 | Ledger must not present a reconciled household budget | **Pass*** | Definition, method, figure note “Not a household budget”, Follow honesty, and Data ETB title all forbid adding LCF + ETB + RHDI. Source foot now names both publications when ETB is drawn (**fixed**). |
-| Cost ≠ inflation basket | **Pass** | Notes + Follow to Inflation · Changing price; Data method for family-spending series repeats the split (**fixed**). |
+| Cost ≠ inflation basket | **Pass** | Notes + Follow to Inflation – Changing price; Data method for family-spending series repeats the split (**fixed**). |
 | Buffer ≠ DGD8; WAS accreditation suspended; GB ≠ UK | **Pass*** | Notes name the saving ratio, GB, and suspended accreditation. Figure strip and Data status now say so on Round 8 (**fixed**; Status was “Final”). |
 | Debt ≠ mortgage rate burden; excl. SLC noted | **Pass*** | Notes + Follow to Housing mortgages. Measure and Data title now say excluding student loans (**fixed** title). |
 | No Housing property / MLAR forked under Economy loaders | **Pass** | `loadHousehold()` loads RHDI, LCF, WAS financial wealth, BoE consumer credit, ETB only. |
@@ -43,9 +43,9 @@
 | S6 Map keys | **N/A** | No maps |
 | S7 Map zoom | **N/A** | No maps |
 | S8 Signal / ink | **Pass** | No Signal on prose; no sector `tokens.css` palette |
-| S9 URL / Reset | **Pass** | `view` · `measure` · `start` · `category` · `series` via `sync`; Reset → better-off / total |
+| S9 URL / Reset | **Pass** | `view` – `measure` – `start` – `category` – `series` via `sync`; Reset → better-off / total |
 | S10 Docs lock | **Pass** | Shell matches Employment / Growth; compact Economy source line |
-| S11 Energy frame | **Pass** | ControlRow · figures ≤3 · one Notes · EmptyStage · From / Series where they apply |
+| S11 Energy frame | **Pass** | ControlRow – figures ≤3 – one Notes – EmptyStage – From / Series where they apply |
 | S12 Follow | **Pass** | Primary Follow on all seven views (connections test added this pass) |
 | S13 Labelled gaps | **Pass*** | LCF ≠ CPI basket; DGD8 ≠ Buffer; WAS GB + accreditation; debt ≠ mortgage burden; ETB adjacent only (**fixed** Data method / WAS status) |
 | S14 Stocks ≠ flows | **Pass** | Credit is a stock of lending; RHDI is a flow in the accounts; WAS is a survey stock. Notes keep them apart. |
@@ -63,22 +63,22 @@
 | S26 Honest availability | **Pass*** | EmptyStage when pack null; WAS Round 8 not labelled ordinary Final (**fixed**) |
 | S27 Plain labels | **Pass** | Measure / Group / From in words; CDIDs stay in Notes / Data |
 
-**Sweep counts (after fixes):** **22 pass** · **0 fail** · **0 warn** · **5 N/A**.
+**Sweep counts (after fixes):** **22 pass** – **0 fail** – **0 warn** – **5 N/A**.
 
 ## Menu table
 
 | View | Control | URL key | Default | Options source | Drives |
 |------|---------|---------|---------|----------------|--------|
-| better-off | Measure | `measure` | `total` | Total (all households) · Per person | TimeChart + figures |
+| better-off | Measure | `measure` | `total` | Total (all households) – Per person | TimeChart + figures |
 | better-off | From | `start` | Earliest year of selected RHDI | Derived from selected points | TimeChart window |
 | saving | From | `start` | Earliest year of DGD8 | Derived from saving points | TimeChart window |
-| cost | Measure | `measure` | `weekly` | Pounds a week · Share of spending | RankBars vs history vs quintile shares |
+| cost | Measure | `measure` | `weekly` | Pounds a week – Share of spending | RankBars vs history vs quintile shares |
 | cost | Group | `category` | Housing (net), fuel and power if present | Weekly: LCF groups; share: food / housing / transport with published shares | History line or share bars |
 | cost | From | `start` | Earliest year of selected group | Weekly history only | TimeChart window |
-| ledger | Measure | `measure` | `category` | By spending group · By income group | RankBars layout |
-| ledger | Group | `category` | Housing (net) if present | Quintile measure only · LCF groups | Group £ by income fifth |
+| ledger | Measure | `measure` | `category` | By spending group – By income group | RankBars layout |
+| ledger | Group | `category` | Housing (net) if present | Quintile measure only – LCF groups | Group £ by income fifth |
 | buffer | — | — | Round 8 | No menus | Three RankBars |
-| debt | Measure | `measure` | `total` | Total excl. student loans · Cards · Other · Total, cards and other | TimeChart lines |
+| debt | Measure | `measure` | `total` | Total excl. student loans – Cards – Other – Total, cards and other | TimeChart lines |
 | debt | From | `start` | Earliest year of selected credit series | Derived from that series | TimeChart window |
 | data | Series | `series` | First Ready table with rows | Loaded packs with rows (incl. adjacent ETB) | Observation table + source foot |
 | all | Reset | — | — | — | Clears → better-off / total |
@@ -147,4 +147,4 @@ Shipped above. Remaining: phone 390px (P2); UKEA 22 Dec re-pin (calendar).
 
 ## Close
 
-Domain 04 deepen Gate 4 **Ready with fixes** for Cost · Ledger · Buffer · Debt plus the living-standards views. Do not edit `docs/work-plan.md` from this audit.
+Domain 04 deepen Gate 4 **Ready with fixes** for Cost – Ledger – Buffer – Debt plus the living-standards views. Do not edit `docs/work-plan.md` from this audit.

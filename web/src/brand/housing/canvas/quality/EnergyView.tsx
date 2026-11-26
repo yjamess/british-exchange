@@ -1,24 +1,32 @@
 "use client";
 
 /**
- * Domain 07 — The Energy Anatomy. The cutaway's energy layers (rating, loft, walls, glazing, boiler)
- * with a technical panel: band mix, heating, insulation and improvement potential. Changing the
- * category moves the camera and raises the matching layers. English Housing Survey modelled ratings
- * (survey estimates) are kept visibly apart from the EPC certificate register (administrative records
- * of a selected, non-exhaustive population).
+ * Domain 07 — Energy.
+ * Explorer shell: ControlRow menus → stack (cutaway + RankBars + trend).
+ * The engraved house stays as the signature instrument; band mix, heating,
+ * insulation and improvement sit under it as full-width panels — not a second
+ * column. Method and survey jargon live in References. Full tables on Data.
  */
 
-import { ReadoutCard } from "../../../instrument/ReadoutCard";
 import { useMemo } from "react";
-import { ControlRow, DualScramble, DUAL_DIGITS, EmptyStage, MenuControl, RankBars, ResetButton, TimeChart } from "../../..";
+import {
+  ControlRow,
+  EmptyStage,
+  MenuControl,
+  RankBars,
+  ResetButton,
+  TimeChart,
+  explorerClasses as tc,
+} from "../../..";
+import gen from "../../../energy/generation.module.css";
 import { HomeCutaway3D } from "./cutaway/HomeCutaway3D";
 import { ENGLAND, archetypesOf, areasOf, slice, type Cell } from "./cutaway/evidence";
 import { BASIS, FEATURES, TENURES } from "./cutaway/features";
 import type { Evidence } from "./cutaway/useEvidence";
-import { BasisTag, UnavailableControl } from "./parts";
+import { UnavailableControl } from "./parts";
 import type { EnergyCat, EnergyState, QualityFoot } from "./state";
 import { ENERGY_CAT_OPTIONS } from "./state";
-import e from "../plate.module.css";
+import h from "./insideHomes.module.css";
 
 type Cat = "bands" | "heating" | "insulation" | "improvement";
 const CATS: { id: Cat; label: string; focus: string }[] = [
@@ -55,29 +63,28 @@ const IMPROVE = [
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${v.toFixed(1)}%`);
 
 const TABLES: Record<Cat, string> = {
-  bands: "DA7101 · DA7102",
+  bands: "DA7101 – DA7102",
   heating: "DA6101",
-  insulation: "DA6201 · AT2.9",
-  improvement: "AT2.13 · AT2.14",
+  insulation: "DA6201 – AT2.9",
+  improvement: "AT2.13 – AT2.14",
 };
 
-const SAMPLE = "unweighted base, not a confidence interval.";
+const IND = "ehs-energy-efficiency-bands";
+const indFor: Record<EnergyCat, string> = {
+  bands: IND,
+  heating: "ehs-heating",
+  insulation: "ehs-insulation",
+  improvement: "ehs-energy-improvement",
+};
+const seriesFor: Record<EnergyCat, string> = {
+  bands: "band-a-b-c",
+  heating: "condensing-boiler",
+  insulation: "loft-200mm-plus",
+  improvement: "improvable-to-band-c",
+};
 
 export function energyViewFoot(state: EnergyState, evidence: Evidence | null): QualityFoot {
   const cells = evidence?.cells ?? [];
-  const IND = "ehs-energy-efficiency-bands";
-  const indFor: Record<EnergyCat, string> = {
-    bands: IND,
-    heating: "ehs-heating",
-    insulation: "ehs-insulation",
-    improvement: "ehs-energy-improvement",
-  };
-  const seriesFor: Record<EnergyCat, string> = {
-    bands: "band-a-b-c",
-    heating: "condensing-boiler",
-    insulation: "loft-200mm-plus",
-    improvement: "improvable-to-band-c",
-  };
   const archetypes = archetypesOf(cells, IND, "band-a-b-c");
   const areas = areasOf(cells, IND, "band-a-b-c");
   const arch = state.cat === "bands" && archetypes.some((a) => a.value === state.archetype) ? state.archetype : "";
@@ -89,19 +96,28 @@ export function energyViewFoot(state: EnergyState, evidence: Evidence | null): Q
   const t = tenures.some((x) => x.id === state.tenure) ? state.tenure : (tenures[0]?.id ?? "all-tenures");
   const scope = arch ? archetypes.find((a) => a.value === arch)?.label : ar === ENGLAND ? "England" : areas.find((a) => a.value === ar)?.label;
   const tenureLabel = TENURES.find((x) => x.id === t)?.label ?? "All tenures";
-  const publisher = evidence?.sources[indFor[state.cat]]?.publisher ?? "MHCLG · English Housing Survey";
+  const publisher = evidence?.sources[indFor[state.cat]]?.publisher ?? "MHCLG – English Housing Survey";
+  const cell = base.find((c) => c.year === y && c.tenure === t);
   return {
     definition:
-      "Ratings here are English Housing Survey models of a representative sample — not the EPC certificate register (Geography › Local authorities).",
+      "Ratings here are English Housing Survey models of a representative sample — not the EPC certificate register (Map › Local authorities).",
     method: [
-      years.length > 0 ? `Coverage. ${scope ?? "England"} · ${years[0]}–${years[years.length - 1]} · ${tenureLabel}.` : "",
+      years.length > 0 ? `Coverage. ${scope ?? "England"} – ${years[0]}–${years[years.length - 1]} – ${tenureLabel}.` : "",
       state.cat === "bands" ? "Method break at 2012 (SAP 2009 to SAP 2012)." : "",
+      state.cat === "insulation" ? "The loft share is of dwellings with lofts." : "",
       state.cat === "improvement"
         ? "The reach-band-C shares and the mean cost are modelled. They depend on the survey's assumptions."
-        : "",
-      BASIS["survey-estimate"].note,
+        : BASIS["survey-estimate"].note,
+      state.cat === "improvement" ? BASIS["modelled-derived"].note : "",
+      cell?.n
+        ? `${cell.n.toLocaleString("en-GB")} surveyed – unweighted base, not a confidence interval.`
+        : state.cat !== "improvement"
+          ? "No confidence interval is published for this cell."
+          : "",
+      "The cutaway is illustrative. It does not describe any particular property.",
+      "The full energy tables are on Data.",
     ].filter(Boolean),
-    source: `${publisher} · ${TABLES[state.cat]} · England`,
+    source: `${publisher} – ${TABLES[state.cat]} – England`,
     dataHref: `/data#${indFor[state.cat]}`,
   };
 }
@@ -115,24 +131,11 @@ type EnergyShared = {
 
 export function EnergyViewControls({ state, onChange, evidence, failed }: EnergyShared) {
   const cells = useMemo(() => evidence?.cells ?? [], [evidence]);
-  const IND = "ehs-energy-efficiency-bands";
   const archetypes = useMemo(() => archetypesOf(cells, IND, "band-a-b-c"), [cells]);
   const areas = useMemo(() => areasOf(cells, IND, "band-a-b-c"), [cells]);
   const cat = state.cat;
   const arch = cat === "bands" && archetypes.some((a) => a.value === state.archetype) ? state.archetype : "";
   const ar = cat === "bands" && !arch && areas.some((a) => a.value === state.area) ? state.area : ENGLAND;
-  const indFor: Record<EnergyCat, string> = {
-    bands: IND,
-    heating: "ehs-heating",
-    insulation: "ehs-insulation",
-    improvement: "ehs-energy-improvement",
-  };
-  const seriesFor: Record<EnergyCat, string> = {
-    bands: "band-a-b-c",
-    heating: "condensing-boiler",
-    insulation: "loft-200mm-plus",
-    improvement: "improvable-to-band-c",
-  };
   const base = slice(cells, indFor[cat], seriesFor[cat], { archetype: arch, area: ar });
   const years = [...new Set(base.map((c) => c.year))].sort((a, b) => a - b);
   const y = state.year != null && years.includes(state.year) ? state.year : (years[years.length - 1] ?? null);
@@ -206,7 +209,6 @@ export function EnergyViewControls({ state, onChange, evidence, failed }: Energy
 export function EnergyView({ state, onChange, evidence, failed }: EnergyShared) {
   const cells = useMemo(() => evidence?.cells ?? [], [evidence]);
   const cat = state.cat;
-  const IND = "ehs-energy-efficiency-bands";
   const archetypes = useMemo(() => archetypesOf(cells, IND, "band-a-b-c"), [cells]);
   const areas = useMemo(() => areasOf(cells, IND, "band-a-b-c"), [cells]);
   const arch = cat === "bands" && archetypes.some((a) => a.value === state.archetype) ? state.archetype : "";
@@ -216,18 +218,6 @@ export function EnergyView({ state, onChange, evidence, failed }: EnergyShared) 
   const at = (ind: string, series: string, yy: number | null, tt: string): Cell | undefined =>
     slice(cells, ind, series, sel).find((c) => c.year === yy && c.tenure === tt);
 
-  const indFor: Record<EnergyCat, string> = {
-    bands: IND,
-    heating: "ehs-heating",
-    insulation: "ehs-insulation",
-    improvement: "ehs-energy-improvement",
-  };
-  const seriesFor: Record<EnergyCat, string> = {
-    bands: "band-a-b-c",
-    heating: "condensing-boiler",
-    insulation: "loft-200mm-plus",
-    improvement: "improvable-to-band-c",
-  };
   const base = slice(cells, indFor[cat], seriesFor[cat], sel);
   const years = [...new Set(base.map((c) => c.year))].sort((a, b) => a - b);
   const y = state.year != null && years.includes(state.year) ? state.year : (years[years.length - 1] ?? null);
@@ -237,17 +227,15 @@ export function EnergyView({ state, onChange, evidence, failed }: EnergyShared) 
   const annValues = useMemo(() => {
     const out: Record<string, string> = {};
     for (const f of ENERGY) {
-      const s = slice(cells, f.ind, f.series, {
-        archetype: "",
-        area: ENGLAND,
-      }).filter((c) => c.v != null);
+      // Same scope as the title: the chosen region or archetype, not always England.
+      const s = slice(cells, f.ind, f.series, { archetype: arch, area: ar }).filter((c) => c.v != null);
       const ys = [...new Set(s.map((c) => c.year))].sort((a, b) => a - b);
       const yy = ys.filter((v) => y == null || v <= y).at(-1);
       const c = s.find((x) => x.year === yy && x.tenure === t) ?? s.find((x) => x.year === yy && x.tenure === "all-tenures");
       out[f.id] = evidence ? pct(c?.v) : "…";
     }
     return out;
-  }, [cells, evidence, t, y]);
+  }, [cells, evidence, arch, ar, t, y]);
 
   const rows = (ind: string, list: { series: string; label: string }[]) =>
     list.flatMap((it) => {
@@ -260,130 +248,123 @@ export function EnergyView({ state, onChange, evidence, failed }: EnergyShared) 
       .sort((a, b) => a.t - b.t)
       .map((c) => ({ t: c.year, v: c.v! }));
 
-  const abc = at(IND, "band-a-b-c", y, t);
   const cost = at("ehs-energy-improvement", "mean-cost-to-band-c", y, t);
   const focus = state.focus ?? CATS.find((c) => c.id === cat)!.focus;
   const tenureLabel = TENURES.find((x) => x.id === t)?.label ?? "All tenures";
+  const scope = arch
+    ? archetypes.find((a) => a.value === arch)?.label
+    : ar === ENGLAND
+      ? "England"
+      : areas.find((a) => a.value === ar)?.label;
+  const catLabel = CATS.find((c) => c.id === cat)!.label;
+
+  /** Selecting a cutaway layer also switches the Category menu when it maps cleanly. */
+  const onCutawaySelect = (id: string) => {
+    const mapped =
+      id === "rating"
+        ? "bands"
+        : id === "boiler"
+          ? "heating"
+          : id === "loft" || id === "walls" || id === "glazing"
+            ? "insulation"
+            : null;
+    onChange(mapped ? { focus: id, cat: mapped } : { focus: id });
+  };
 
   if (failed) {
     return <EmptyStage label="In preparation">The survey tables could not be loaded. No estimated figures.</EmptyStage>;
   }
+  if (!evidence) {
+    return <EmptyStage label="Loading">Loading the survey evidence…</EmptyStage>;
+  }
+
+  const bandRows = rows(IND, BANDS);
+  const heatingRows = rows("ehs-heating", HEATING);
+  const insulationRows = rows("ehs-insulation", INSULATION);
+  const improveRows = rows("ehs-energy-improvement", IMPROVE);
+  const trend =
+    cat === "bands"
+      ? { label: "Bands A–C", points: trendOf(IND, "band-a-b-c"), id: "abc" }
+      : cat === "heating"
+        ? { label: "Condensing boiler", points: trendOf("ehs-heating", "condensing-boiler"), id: "cb" }
+        : cat === "insulation"
+          ? { label: "Loft ≥ 200mm", points: trendOf("ehs-insulation", "loft-200mm-plus"), id: "loft" }
+          : null;
 
   return (
-    <div className={e.root}>
-      <div className={e.plate}>
-        <div className={`${e.plateMain} ${e.plateFlush}`}>
-          <HomeCutaway3D features={ENERGY} values={annValues} active={focus} onSelect={(id) => onChange({ focus: id })} />
+    <div className={gen.stack}>
+      <section className={gen.panel}>
+        <h3 className={tc.stageTitle}>
+          {catLabel} – {scope} – {tenureLabel} – {y}
+        </h3>
+        <div className={h.cutaway}>
+          <HomeCutaway3D features={ENERGY} values={annValues} active={focus} onSelect={onCutawaySelect} />
         </div>
+      </section>
 
-        <aside className={e.panel} data-plain="" aria-live="polite">
-          {cat === "bands" && (
-            <>
-              <ReadoutCard placement="inline" head={tenureLabel} rows={[
-                { label: "Dwellings in bands A–C", value: <DualScramble text={pct(abc?.v)} chars={DUAL_DIGITS} trigger="manual" duration={0.6} /> },
-              ]} />
-              <p className={e.body}>
-                Share of dwellings in bands A to C, modelled by the English Housing Survey from surveyed characteristics.
-              </p>
-              <BasisTag
-                basis="survey-estimate"
-                note={abc?.n ? `${abc.n.toLocaleString("en-GB")} surveyed · ${SAMPLE}` : "No confidence interval is published for this cell."}
-              />
-              <section className={e.section} aria-label="Band mix">
-                <p className="bo-label">Band mix · {tenureLabel}</p>
-                <RankBars label="Energy efficiency band mix" rows={rows(IND, BANDS)} format={(v) => `${v.toFixed(1)}%`} />
-              </section>
-              {trendOf(IND, "band-a-b-c").length > 1 && (
-                <TimeChart
-                  series={[
-                    {
-                      id: "abc",
-                      label: "A–C",
-                      points: trendOf(IND, "band-a-b-c"),
-                    },
-                  ]}
-                  cadence="annual"
-                  format={(v) => `${v.toFixed(1)}%`}
-                  axisFormat={(v) => `${v.toFixed(0)}%`}
-                  marks
-                  zero
-                  height={140}
-                  label="Share in bands A to C over time"
-                />
-              )}
-            </>
-          )}
+      {cat === "bands" && bandRows.length > 0 && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            Band mix – {tenureLabel} – {y}
+          </h3>
+          <RankBars label="Energy efficiency band mix" rows={bandRows} format={(v) => `${v.toFixed(1)}%`} />
+        </section>
+      )}
 
-          {cat === "heating" && (
-            <>
-              <p className="bo-label">Heating systems · England · {y}</p>
-              <p className={e.body}>Share of dwellings by heating system.</p>
-              <BasisTag
-                basis="survey-estimate"
-                note="No confidence interval is published for this cell."
-              />
-              <RankBars label="Heating systems" rows={rows("ehs-heating", HEATING)} format={(v) => `${v.toFixed(1)}%`} />
-              {trendOf("ehs-heating", "condensing-boiler").length > 1 && (
-                <TimeChart
-                  series={[
-                    {
-                      id: "cb",
-                      label: "Condensing boiler",
-                      points: trendOf("ehs-heating", "condensing-boiler"),
-                    },
-                  ]}
-                  cadence="annual"
-                  format={(v) => `${v.toFixed(1)}%`}
-                  axisFormat={(v) => `${v.toFixed(0)}%`}
-                  marks
-                  zero
-                  height={140}
-                  label="Condensing boilers over time"
-                />
-              )}
-            </>
-          )}
+      {cat === "heating" && heatingRows.length > 0 && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            Heating systems – England – {y}
+          </h3>
+          <RankBars label="Heating systems" rows={heatingRows} format={(v) => `${v.toFixed(1)}%`} />
+        </section>
+      )}
 
-          {cat === "insulation" && (
-            <>
-              <p className="bo-label">Insulation · England · {y}</p>
-              <p className={e.body}>Share of dwellings with each measure. The loft share is of dwellings with lofts.</p>
-              <BasisTag basis="survey-estimate" note="No confidence interval is published for this cell." />
-              <RankBars label="Insulation measures" rows={rows("ehs-insulation", INSULATION)} format={(v) => `${v.toFixed(1)}%`} />
-              {trendOf("ehs-insulation", "loft-200mm-plus").length > 1 && (
-                <TimeChart
-                  series={[
-                    {
-                      id: "loft",
-                      label: "Loft ≥ 200mm",
-                      points: trendOf("ehs-insulation", "loft-200mm-plus"),
-                    },
-                  ]}
-                  cadence="annual"
-                  format={(v) => `${v.toFixed(1)}%`}
-                  axisFormat={(v) => `${v.toFixed(0)}%`}
-                  marks
-                  zero
-                  height={140}
-                  label="Loft insulation over time"
-                />
-              )}
-            </>
-          )}
+      {cat === "insulation" && insulationRows.length > 0 && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            Insulation – England – {y}
+          </h3>
+          <RankBars label="Insulation measures" rows={insulationRows} format={(v) => `${v.toFixed(1)}%`} />
+        </section>
+      )}
 
-          {cat === "improvement" && (
-            <>
-              <p className="bo-label">Improvement potential · England · {y}</p>
-              <p className={e.body}>Modelled share of dwellings that could reach band C, and the mean cost for those that could.</p>
-              <BasisTag basis="modelled-derived" note="Depends on the survey's assumptions." />
-              <RankBars label="Improvement to band C" rows={rows("ehs-energy-improvement", IMPROVE)} format={(v) => `${v.toFixed(1)}%`} />
-              <ReadoutCard placement="inline" head={tenureLabel} rows={[
-                { label: "Mean modelled cost to reach band C · per improvable dwelling", value: cost?.v != null ? `£${Math.round(cost.v).toLocaleString("en-GB")}` : "Not available" },
-              ]} />
-            </>
-          )}
-        </aside>
-      </div>
+      {cat === "improvement" && improveRows.length > 0 && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            Improvement to band C – England – {y}
+          </h3>
+          <RankBars label="Improvement to band C" rows={improveRows} format={(v) => `${v.toFixed(1)}%`} />
+        </section>
+      )}
+
+      {cat === "improvement" && cost?.v != null && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            Mean cost to reach band C – {tenureLabel} – {y}
+          </h3>
+          <p className="bo-fig">£{Math.round(cost.v).toLocaleString("en-GB")}</p>
+        </section>
+      )}
+
+      {trend && trend.points.length > 1 && (
+        <section className={gen.panel}>
+          <h3 className={tc.stageTitle}>
+            Trend – {trend.label} – {tenureLabel} – {scope}
+          </h3>
+          <TimeChart
+            series={[{ id: trend.id, label: trend.label, points: trend.points }]}
+            cadence="annual"
+            format={(v) => `${v.toFixed(1)}%`}
+            axisFormat={(v) => `${v.toFixed(0)}%`}
+            marks
+            zero
+            height={220}
+            showTable={false}
+            label={`${trend.label}, ${tenureLabel}, ${scope}`}
+          />
+        </section>
+      )}
     </div>
   );
 }

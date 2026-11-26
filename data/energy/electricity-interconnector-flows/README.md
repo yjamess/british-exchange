@@ -2,7 +2,7 @@
 
 **Registry:** [Electricity interconnector flows](https://app.notion.com/4116547176858128b5cde0c291d4674c) — status **Validation**  
 **`indicator_id`:** `electricity-interconnector-flows`  
-**Owner:** Energy (Networks lane · Wave B2)  
+**Owner:** Energy (Networks lane – Wave B2)  
 **Domain:** [Power Networks](https://app.notion.com/p/410654717685813e95fde77447f38ad5)
 
 ## Source

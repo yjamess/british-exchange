@@ -1,7 +1,7 @@
-# Validation kickoff — Economy 01 · COICOP + everyday basket
+# Validation kickoff — Economy 01 – COICOP + everyday basket
 
-**Owner:** Validation · **Date:** 2026-11-11  
-**Domain:** [01 · Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)  
+**Owner:** Validation – **Date:** 2026-11-11  
+**Domain:** [01 – Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)  
 **CDID map:** [economy-01-coicop-cdid-map.md](economy-01-coicop-cdid-map.md)
 
 ## Scope

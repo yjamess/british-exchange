@@ -5,7 +5,7 @@ import "./brand.css";
 /**
  * Platform shell for live British Exchange pages.
  * Applies the v1 "One ink, drawn by instruments" tokens and brand fonts
- * (docs/visual-identity.md · web/src/brand/brand.css).
+ * (docs/visual-identity.md – web/src/brand/brand.css).
  *
  * `sector` is deprecated: v1 retires sector pigments (one ink). Kept so old pages compile.
  */

@@ -36,7 +36,7 @@ export function vacancyFoot(
       "Empty properties recorded for council tax in England — all vacants and those empty more than six months (long-term). Second homes are a different council-tax class.",
     method: [
       latestAll
-        ? `Latest all vacants: ${fmt.count(latestAll.v)} · October ${Math.floor(latestAll.t)}.`
+        ? `Latest all vacants: ${fmt.count(latestAll.v)} – October ${Math.floor(latestAll.t)}.`
         : "",
       rate
         ? `Vacancy rate ${fmt.pct(rate.v, 2)} = October vacants ÷ 31 March ${Math.floor(rate.t + 1e-6)} dwellings.`
@@ -46,7 +46,7 @@ export function vacancyFoot(
         : "Second homes are not added into the vacancy rate.",
       "Neither count is the census.",
     ].filter(Boolean),
-    source: "MHCLG · Live Table 615 · Council Taxbase Table 4 · England",
+    source: "MHCLG – Live Table 615 – Council Taxbase Table 4 – England",
     dataHref: "/data#vacant-dwellings",
   };
 }
@@ -75,7 +75,7 @@ export function VacancyView({ vacancy, secondHomes }: Props) {
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>England · <Term slug="vacant">vacant dwellings</Term> over time</h3>
+        <h3 className={t.stageTitle}>England – <Term slug="vacant">vacant dwellings</Term> over time</h3>
         <TimeChart
           series={series}
           cadence="annual"
@@ -89,7 +89,7 @@ export function VacancyView({ vacancy, secondHomes }: Props) {
 
       {secondHomes.total.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>England · second homes · Council Taxbase</h3>
+          <h3 className={t.stageTitle}>England – second homes – Council Taxbase</h3>
           <TimeChart
             series={secondSeries}
             cadence="annual"
@@ -104,7 +104,7 @@ export function VacancyView({ vacancy, secondHomes }: Props) {
 
       {vacancy.regionAll.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>English regions · all vacants · latest year</h3>
+          <h3 className={t.stageTitle}>English regions – all vacants – latest year</h3>
           <RankBars
             label="All vacant dwellings by English region, latest October"
             rows={vacancy.regionAll}

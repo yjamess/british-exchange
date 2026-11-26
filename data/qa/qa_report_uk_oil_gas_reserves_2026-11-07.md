@@ -23,5 +23,5 @@
 
 ## Summary
 
-- Pass: **5** · Warn: **0** · Fail: **0** · Blockers: **none**
+- Pass: **5** – Warn: **0** – Fail: **0** – Blockers: **none**
 - Classification break around 2015 is documented — long-run charts must not claim unbroken definitions.

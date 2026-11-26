@@ -1,6 +1,6 @@
 # inactivity-reason-long-term-sick (LF69)
 
-**Owner:** Economy · Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
+**Owner:** Economy – Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
 **Registry:** https://app.notion.com/p/4186547176858143adc1e0621cfc23fc
 
 ## Raw evidence

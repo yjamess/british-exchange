@@ -449,7 +449,7 @@ class OfgemDefaultTariffCapConnector(Connector):
             raw_evidence=list(evidence),
             transformations=(
                 "Electricity single-rate: parse Annex 9 sheet 1b Historical level tables "
-                "(Other Payment Method · Typical consumption · Total inc VAT) for the full "
+                "(Other Payment Method – Typical consumption – Total inc VAT) for the full "
                 "indicative timeline. Gas and dual-fuel: per-period 1a GB average,inc VAT "
                 "from pinned Annex 9 workbooks. Record TDCV from sheet 1c on pin rows."
             ),

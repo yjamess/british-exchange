@@ -1,6 +1,6 @@
 /**
  * British Exchange brand kit — the one import for v1 pages: `import { … } from "@/brand"`.
- * Identity: docs/visual-identity.md · Tokens: brand.css (under .bo, applied by BrandRoot).
+ * Identity: docs/visual-identity.md – Tokens: brand.css (under .bo, applied by BrandRoot).
  *
  *   Root & type   BrandRoot, brandFonts
  *   Imagery       Plate + PLATES / DWELLING_PLATES / TENURE_PLATES / ENERGY_TECH_PLATES / MANUFACTURING_PLATES / WORK_PLATES / REF_ICON_PLATES / ICON_PLATES / SCENE_ICON_PLATES
@@ -8,7 +8,7 @@
  *   Menus         PrintSelect (Base UI) — via MenuControl / PeriodControl in the template
  *   Motion        DualScramble, ScrambleGroup, HalftoneMotion, DitherField (+ fields), DensityStrip, groundField
  *   Charts        TimeChart, RankBars, SeriesLegend, EventRail
- *   Policy        DecisionLedger, CatalogueDossier, ExactRegister, PromiseVerdict
+ *   Policy        DecisionLedger, CatalogueDossier, ExactRegister, PromiseVerdict (Housing pattern)
  *   Maps          RegionMap, WorldChoropleth, MapLegend, BandScreenDefs, LegendBandDefs
  *   Data          fmt, fmtT, toT and series helpers
  *
@@ -25,6 +25,9 @@ export {
   DWELLING_PLATES,
   TENURE_PLATES,
   ENERGY_TECH_PLATES,
+  ENERGY_TECH_ANCHORS,
+  ENERGY_GLYPH_PLATES,
+  type EnergyGlyphId,
   MANUFACTURING_PLATES,
   WORK_PLATES,
   REF_ICON_PLATES,
@@ -123,3 +126,13 @@ export { SiteIndex } from "./shell/SiteIndex";
 export { PlainPage, PageInPreparation } from "./template/PlainPage";
 
 export { ReadoutCard, type ReadoutRow } from "./instrument/ReadoutCard";
+export { BlockSquares, type SquareBlock, type SquarePrint } from "./instrument/BlockSquares";
+export { ToneGrid, type ToneGridProps, type ToneCell, type ToneReadout } from "./instrument/ToneGrid";
+export { StepRows, type StepRow } from "./instrument/StepRows";
+export { Busbar, type BusbarRow } from "./instrument/Busbar";
+export { StageColumns, type StageColumn } from "./instrument/StageColumns";
+export { ChartRecorder, type ChartRecorderProps } from "./instrument/ChartRecorder";
+export { DurationCurve, type DurationCurveProps } from "./instrument/DurationCurve";
+export { GlyphRows, type GlyphRow, type GlyphKey } from "./instrument/GlyphRows";
+export { AnnotatedPlate, type PlatePart } from "./AnnotatedPlate";
+export { ReferenceBand, type ReferenceBandProps } from "./reference/ReferenceBand";

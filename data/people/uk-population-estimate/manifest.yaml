@@ -15,18 +15,21 @@ connector_module: people.connectors.uk_population_estimate
 curated_path: curated/observations.csv
 update_cadence: annual (mid-year estimates)
 raw_evidence:
-- path: raw/2026-11-03/ukpop_pop.json
-  retrieved_at: '2026-11-03T17:52:56.282565+00:00'
+- path: raw/2026-11-18/ukpop_pop.json
+  retrieved_at: '2026-11-18T20:11:21.473751+00:00'
   checksum_sha256: 7d954811f1cecf49264695f0ed98106b7408deb0212c90703141d6968b847b6b
-  content_type: application/json
+  content_type: application/json;charset=utf-8
   official_release_date: '2026-09-30'
-  http_status: null
+  http_status: 200
   source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/timeseries/ukpop/pop/data
-transformations: Parse ONS timeseries JSON years array; period dated 30 June.
-revision_notes: Pinned UKPOP JSON releaseDate 2026-09-30.
-caveats: Excludes short-term migrants (<12 months). Latest UK figure may be provisional
-  and rounded.
-related_indicator_ids: []
+transformations: Parse ONS timeseries JSON years array; period dated 30 June; G1 notes
+  dims (boundary_version=CTRY, sex=all, age=all, measurement_type=estimate).
+revision_notes: Re-pinned UKPOP JSON; official releaseDate 2026-09-30.
+caveats: 'Excludes short-term migrants (<12 months). Latest UK figure may be provisional
+  and rounded. Related nation series: population-by-uk-nation (People).'
+status_note: ''
+related_indicator_ids:
+- population-by-uk-nation
 open_questions: []
 notion_registry_url: https://app.notion.com/40d654717685818f9709f0df46c0b0cf
 schema_version: '1.0'

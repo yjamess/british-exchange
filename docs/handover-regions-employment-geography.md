@@ -1,8 +1,8 @@
-# Handover — Regions · Geography of Employment
+# Handover — Regions – Geography of Employment
 
-**Task:** RG-EMP-GEO · **Owner:** Regions · **Date:** 2026-11-15  
+**Task:** RG-EMP-GEO – **Owner:** Regions – **Date:** 2026-11-15  
 **Kickoff:** [agent-kickoff-regions-employment-geography.md](agent-kickoff-regions-employment-geography.md)  
-**Economy plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)
+**Economy plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)
 
 > **Validation-ready. Not Ready.** No Economy canvas edits. The Geography tab stays EmptyStage until Orchestrator wires a Follow after Validation and cloud load.
 
@@ -32,7 +32,7 @@ Shared facts:
 
 | | |
 | --- | --- |
-| Publisher / licence | ONS · Open Government Licence v3.0 |
+| Publisher / licence | ONS – Open Government Licence v3.0 |
 | Dataset | [HI00](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/headlinelabourforcesurveyindicatorsforallregionshi00) |
 | Bulletin used for spots | [Labour market in the regions of the UK: October 2026](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/bulletins/regionallabourmarket/october2026) Table 1 |
 | Release on the file | **20 October 2026** |

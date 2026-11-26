@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Oil, Gas & Fossil Fuels · Data tab.
+ * Oil, Gas & Fossil Fuels – Data tab.
  * Consumption / Housing pattern: Series control chooses one archive table.
  * Unit lives in the title; cells are figures only. Catalogue index stays in Notes.
  */
@@ -87,7 +87,7 @@ function CrudeTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Indigenous crude oil · Total · million tonnes
+        Indigenous crude oil – Total – million tonnes
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -122,7 +122,7 @@ function GasTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        UK gas · calendar-year sum · bcm
+        UK gas – calendar-year sum – bcm
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -157,7 +157,7 @@ function CoalTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Historical coal · Total Output · million tonnes
+        Historical coal – Total Output – million tonnes
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -194,7 +194,7 @@ function PrimaryTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Primary energy · Coal / Petroleum (crude oil and NGLs) / Natural gas · Mtoe
+        Primary energy – Coal / Petroleum (crude oil and NGLs) / Natural gas – Mtoe
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -235,7 +235,7 @@ function FieldsTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        UK offshore fields · {rows.length.toLocaleString("en-GB")} · status today
+        UK offshore fields – {rows.length.toLocaleString("en-GB")} – status today
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -282,15 +282,15 @@ function FieldProductionTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Sum of offshore fields reporting · oil Mt · gas bcm · not a UK total
+        Sum of offshore fields reporting – oil Mt – gas bcm – not a UK total
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
           <thead>
             <tr>
               <th scope="col">Year</th>
-              <th scope="col">Oil · Mt</th>
-              <th scope="col">Gas · bcm</th>
+              <th scope="col">Oil – Mt</th>
+              <th scope="col">Gas – bcm</th>
             </tr>
           </thead>
           <tbody>
@@ -334,16 +334,16 @@ function ReservesTable({ pack }: { pack: FossilsPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Still counted as recoverable · beside oil extracted that year
+        Still counted as recoverable – beside oil extracted that year
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
           <thead>
             <tr>
               <th scope="col">Year</th>
-              <th scope="col">Oil recoverable · Mt</th>
-              <th scope="col">Oil extracted · Mt</th>
-              <th scope="col">Gas recoverable · bcm</th>
+              <th scope="col">Oil recoverable – Mt</th>
+              <th scope="col">Oil extracted – Mt</th>
+              <th scope="col">Gas recoverable – bcm</th>
             </tr>
           </thead>
           <tbody>

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Prices › Geography — map + ranked regions on this page (Consumption Energy Geography shape).
+ * Prices › Map — map + ranked regions on this page (Consumption Energy Map shape).
  * Choropleth uses English regions only where publisher labels align; full list stays in RankBars.
  * Search lives in the explorer control row; query is passed in.
  */
@@ -77,7 +77,7 @@ export function PricesGeography({
             </p>
           ) : (
             <RegionMap
-              size="stage"
+              size="wide"
               data={mapData}
               selected={mapSelected}
               onSelect={(code) => {

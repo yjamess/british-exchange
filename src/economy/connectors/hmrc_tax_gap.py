@@ -1,4 +1,4 @@
-"""HMRC Measuring tax gaps pin — Domain 06 · The Tax Gap (EC-G2-06F).
+"""HMRC Measuring tax gaps pin — Domain 06 – The Tax Gap (EC-G2-06F).
 
 Approach (beginner-friendly):
 1. Download the official MTG online tables workbook + summary/behaviour HTML.
@@ -17,7 +17,7 @@ Reproduce::
 
     uv run python -m economy.connectors.hmrc_tax_gap
 
-Refs: pathlib · typing · PEP 8 · OGL v3.0.
+Refs: pathlib – typing – PEP 8 – OGL v3.0.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ NS = {"m": SSML}
 # Latest two tax years in this vintage are HMRC projections (data lags).
 PROJECTION_YEARS = frozenset({"2023-24", "2024-25"})
 
-# Headline / breakdown anchors for self-QA (MTG 2026 · tax year 2024-25).
+# Headline / breakdown anchors for self-QA (MTG 2026 – tax year 2024-25).
 QA_ANCHORS: dict[str, float] = {
     "total_gap_gbp_bn_2024_25": 59.2,
     "total_gap_pct_2024_25": 6.4,

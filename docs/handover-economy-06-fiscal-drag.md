@@ -1,7 +1,7 @@
-# Handover — Economy Domain 06 · Tax Time Machine fiscal drag
+# Handover — Economy Domain 06 – Tax Time Machine fiscal drag
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
 **Kickoff:** [agent-kickoff-economy-06-fiscal-drag.md](agent-kickoff-economy-06-fiscal-drag.md)  
 **Extends:** [handover-economy-06-timemachine.md](handover-economy-06-timemachine.md) (`tax-machine-income-tax-history`)  
 **Work plan:** `EC-G2-06E-DRAG`  

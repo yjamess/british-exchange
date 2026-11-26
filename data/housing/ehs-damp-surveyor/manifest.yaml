@@ -1,7 +1,7 @@
 indicator_id: ehs-damp-surveyor
 title: EHS damp (surveyor-recorded)
 sector: housing-land
-publisher: MHCLG · English Housing Survey
+publisher: MHCLG – English Housing Survey
 source_url: https://www.gov.uk/government/statistical-data-sets/dwelling-condition-and-safety
 series_id: DA5101 / DA5102 Damp and mould + annex AT1.9 / AT1.10
 geography: England (E92000001); ONS regions E12000001–E12000009 from 2020; EHS sub-national

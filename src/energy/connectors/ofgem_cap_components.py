@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             worst = max(worst, abs(checks.get(k, 0.0) - row["gbp"]))
 
     pack = {
-        "source": f"Ofgem · {xlsx.name} · {SHEET}",
+        "source": f"Ofgem – {xlsx.name} – {SHEET}",
         "unit": "£ per customer per year, GB average, excluding VAT unless stated",
         "note": "Typical consumption uses the values that applied in each period (Ofgem updated them in May 2026; earlier periods use the values at the time).",
         "rows": out,
@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(pack, indent=1) + "\n")
-    print(f"wrote {OUT} · {len(out)} values · max sum difference £{worst:.4f}")
+    print(f"wrote {OUT} – {len(out)} values – max sum difference £{worst:.4f}")
     return 0
 
 

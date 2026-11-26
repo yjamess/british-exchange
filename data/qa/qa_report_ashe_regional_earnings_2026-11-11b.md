@@ -16,9 +16,9 @@
 - Editions:
   - **2026 provisional** — `ashetable72026provisional.zip` sha256 `f468a8056faa9ea83ed712eeacd067e19ed49fe72d53516f6fea8b496b7e4f87`
   - **2025 revised** — `ashetable72025revised.zip` sha256 `250fb6a5184743cb01818fb4b87c4627ab0c9058011110b057ca121ce679a599`
-- Retrieval date: 2026-11-11 · ONS release: 22 Oct 2026
+- Retrieval date: 2026-11-11 – ONS release: 22 Oct 2026
 - Curated: **1576** observations (All + Full-Time × geographies × 2 editions)
-- Cloud: release_id=**222** · Storage archive pushed
+- Cloud: release_id=**222** – Storage archive pushed
 
 ## Checks
 

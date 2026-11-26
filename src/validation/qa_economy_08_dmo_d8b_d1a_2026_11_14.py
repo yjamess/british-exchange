@@ -18,7 +18,7 @@ Run:
 
 Refs: pathlib https://docs.python.org/3/library/pathlib.html ·
 csv https://docs.python.org/3/library/csv.html ·
-xlrd https://xlrd.readthedocs.io/ · PEP 8 https://peps.python.org/pep-0008/
+xlrd https://xlrd.readthedocs.io/ – PEP 8 https://peps.python.org/pep-0008/
 ISIN check digit (ISO 6166, Luhn): https://en.wikipedia.org/wiki/International_Securities_Identification_Number
 """
 
@@ -265,7 +265,7 @@ def check_d8b(f: Findings, gilts: list[Gilt]) -> None:
     exp = (152286.0, 15164.0, 167450.0)
     f.add(
         "A4",
-        "FY 2027-28: conv 152,286 · IL 15,164 · total 167,450 (raw and curated)",
+        "FY 2027-28: conv 152,286 – IL 15,164 – total 167,450 (raw and curated)",
         first == exp
         and (curated[("2027-2028", "conventional")], curated[("2027-2028", "index_linked")], curated[("2027-2028", "total")])
         == exp,
@@ -709,8 +709,8 @@ def render(f: Findings) -> str:
     return f"""# QA report — Economy Domain 08 DMO D8B + D1A — 2026-11-14
 
 **Agent:** Validation
-**Overall verdict:** **{overall}** ({counts['pass']} pass · {counts['warn']} warn · {counts['fail']} fail)
-**Packages:** `dmo-gilt-future-redemptions` (D8B) · `dmo-gilts-in-issue` (D1A)
+**Overall verdict:** **{overall}** ({counts['pass']} pass – {counts['warn']} warn – {counts['fail']} fail)
+**Packages:** `dmo-gilt-future-redemptions` (D8B) – `dmo-gilts-in-issue` (D1A)
 **Script:** `src/validation/qa_economy_08_dmo_d8b_d1a_2026_11_14.py`
 **Independence:** Re-parsed both raw `.xls` files directly with `xlrd`; did **not** import `economy.connectors`; did not edit `data/economy/`.
 
@@ -724,7 +724,7 @@ def render(f: Findings) -> str:
 | Unit / basis | £ million; **net of government holdings** | £ million nominal / nominal incl. IL uplift; **gross** |
 | Date | Data date 2026-11-14 (FY profile) | In issue 2026-11-13 (data date 2026-11-14) |
 | Source channel | Browser pin (DMO captcha); no live re-fetch possible | same |
-| Not claimed | PSND (HF6W) · issuance forecast · market value · who owns gilts | same |
+| Not claimed | PSND (HF6W) – issuance forecast – market value – who owns gilts | same |
 
 Live re-fetch from DMO was **not** attempted: matrix documents Perfdrive/captcha on every export endpoint. "Official release" comparison is therefore against the pinned workbook itself (hash-verified), i.e. raw-vs-curated, plus the DMO-stated headline inside the D1A sheet and a D8B↔D1A cross-check.
 
@@ -740,7 +740,7 @@ Live re-fetch from DMO was **not** attempted: matrix documents Perfdrive/captcha
 |----|---------:|-------:|----------:|---------------------------|
 {f.extra['d8b_sample']}
 
-Σ all 47 FYs: conventional £{f.extra['d8b_conv_sum']}m · index-linked £{f.extra['d8b_il_sum']}m · total £{f.extra['d8b_total_sum']}m. Rows where conv + IL equals total exactly: {f.extra['d8b_exact_additive']}.
+Σ all 47 FYs: conventional £{f.extra['d8b_conv_sum']}m – index-linked £{f.extra['d8b_il_sum']}m – total £{f.extra['d8b_total_sum']}m. Rows where conv + IL equals total exactly: {f.extra['d8b_exact_additive']}.
 
 ### D8B ↔ D1A cross-check (first FYs, conventional, £m)
 
@@ -804,7 +804,7 @@ def main() -> int:
         print(f"{c.cid:4} {c.result.upper():5} {c.name}\n       {c.notes}")
     fails = sum(1 for c in f.checks if c.result == "fail")
     warns = sum(1 for c in f.checks if c.result == "warn")
-    print(f"\n{len(f.checks) - fails - warns} pass · {warns} warn · {fails} fail → {REPORT.relative_to(ROOT)}")
+    print(f"\n{len(f.checks) - fails - warns} pass – {warns} warn – {fails} fail → {REPORT.relative_to(ROOT)}")
     return 1 if fails else 0
 
 

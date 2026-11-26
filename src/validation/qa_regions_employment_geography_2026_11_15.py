@@ -229,14 +229,14 @@ def _write(checks: list[tuple[str, str, str, str]], verdict: str) -> int:
     warned = sum(1 for *_, result, __ in checks if result == "warn")
     failed = sum(1 for *_, result, __ in checks if result == "fail")
     lines = [
-        "# QA report — Regions employment geography (HI00) · 2026-11-15",
+        "# QA report — Regions employment geography (HI00) – 2026-11-15",
         "",
         "## Scope",
         "",
         "- Task: VAL-RG-EMP-GEO",
         "- Handover: `docs/handover-regions-employment-geography.md`",
         "- Script: `validation.qa_regions_employment_geography_2026_11_15`",
-        "- Indicators: `employment-rate-by-region` · `unemployment-rate-by-region` · `economic-inactivity-rate-by-region`",
+        "- Indicators: `employment-rate-by-region` – `unemployment-rate-by-region` – `economic-inactivity-rate-by-region`",
         "- Vintage: HI00 `regionaltable1s.xlsx` release **2026-10-20** (sha `ff374cf9…`)",
         "",
         "## Independence",

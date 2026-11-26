@@ -2,7 +2,7 @@
 
 **Registry:** [Domestic gas bills](https://app.notion.com/41165471768581048377c944c354e01c)  
 **`indicator_id`:** `domestic-gas-bills`  
-**Owner:** Energy (DESNZ) · Domain 03 Prices & Costs  
+**Owner:** Energy (DESNZ) – Domain 03 Prices & Costs  
 **Status:** Validation (not Ready)
 
 ## Source
@@ -24,7 +24,7 @@
 - **Ingest:** Sheet `2.3.1` only — domestic gas @ 11,200 kWh.
 - **Dimensions in notes:** `fuel=Gas; payment=…; tariff=…; consumption_kwh=11200`.
 - **Skip (this indicator):** Financial-year sheet; historic 13,600 / 15,000 / 18,000 kWh sheets; real-terms historic; regional/country tables.
-- **Related Ready:** `domestic-electricity-bills` (QEP 2.2.1 twin) · `industrial-electricity-prices` (reuse — do not fork).
+- **Related Ready:** `domestic-electricity-bills` (QEP 2.2.1 twin) – `industrial-electricity-prices` (reuse — do not fork).
 
 ## Reproduce
 

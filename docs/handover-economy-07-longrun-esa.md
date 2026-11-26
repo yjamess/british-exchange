@@ -1,11 +1,11 @@
-# Handover — Economy Domain 07 · Table 4.2 long-run + ESA Table 11 (EC-G2-07D-PIN)
+# Handover — Economy Domain 07 – Table 4.2 long-run + ESA Table 11 (EC-G2-07D-PIN)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Kickoff:** [agent-kickoff-economy-07-longrun-esa.md](agent-kickoff-economy-07-longrun-esa.md)  
-**Discovery:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §A (Table 4.2) · §C (ESA) · §D (OSCAR)  
+**Discovery:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §A (Table 4.2) – §C (ESA) – §D (OSCAR)  
 **OSCAR memo:** [economy-07-oscar-decision-memo.md](economy-07-oscar-decision-memo.md)  
-**Registry:** [Table 4.2 long-run](https://app.notion.com/p/4196547176858108be4bd40a2251cd7b) · [ESA Table 11](https://app.notion.com/p/41965471768581f88f08d3b6a730dc52) — both **Validation**, not Ready
+**Registry:** [Table 4.2 long-run](https://app.notion.com/p/4196547176858108be4bd40a2251cd7b) – [ESA Table 11](https://app.notion.com/p/41965471768581f88f08d3b6a730dc52) — both **Validation**, not Ready
 
 > **Status:** Economy self-QA **pass**. Two reproducible packages. OSCAR is **blocked-as-tme-composition** with no curated package. **Not Ready.** No frontend.
 
@@ -13,7 +13,7 @@
 
 | Field | Value |
 |-------|--------|
-| **Indicators** | `tes-by-function-long-run` (322 rows) · `esa-gg-expenditure-by-function` (330 rows) |
+| **Indicators** | `tes-by-function-long-run` (322 rows) – `esa-gg-expenditure-by-function` (330 rows) |
 | **OSCAR** | **`blocked-as-tme-composition`**. No pin. Inbox draft id `oscar-control-budget` only |
 | **Self-QA** | **pass**. Spots below match the kickoff |
 | **ESA coversheet** | **general-government file**. The coversheet sentence is a bad copy |
@@ -51,7 +51,7 @@ Retrieved 2026-11-15.
 
 Chapter 4 is the same PSS July 2026 file as `tes-by-function-real` (a second copy under this package).  
 Chapter 4 download: [July_PSS_2026_Chapter_4.xlsx](https://assets.publishing.service.gov.uk/media/6a574aac822fbe6b8245c955/July_PSS_2026_Chapter_4.xlsx)  
-ESA general government: [dataset page](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicspending/datasets/esatable11annualexpenditureofgeneralgovernment/current) · published 07:00 on 23 April 2026 · OGL v3.0
+ESA general government: [dataset page](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicspending/datasets/esatable11annualexpenditureofgeneralgovernment/current) – published 07:00 on 23 April 2026 – OGL v3.0
 
 Each curated package also has `manifest.yaml`, `README.md`, `source_register.csv`, `validation_report.md`, and `curated/observations.csv` plus `curated/identity_check.json`.
 

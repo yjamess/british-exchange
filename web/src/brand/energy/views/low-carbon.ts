@@ -8,9 +8,9 @@ export const lowCarbonViews = {
   views: [
     {
       id: "guide",
-      label: "Guide",
+      label: "Overview",
       instrument: "Field guide",
-      params: ["tech", "year", "measure", "event"],
+      params: ["tech", "year", "measure", "event", "read"],
       evidence: {
         source: ENERGY_SOURCE.renewablesField,
         definition: "Orientation to low-carbon capacity, generation and load factors for selected technologies.",
@@ -27,7 +27,7 @@ export const lowCarbonViews = {
       id: "capacity",
       label: "Capacity",
       instrument: "Capacity and output",
-      params: ["tech", "year", "lf_basis"],
+      params: ["tech", "year", "lf_basis", "read"],
       evidence: {
         source: ENERGY_SOURCE.renewablesField,
         definition: "Installed capacity set beside annual generation and published load factors for one technology.",
@@ -42,7 +42,7 @@ export const lowCarbonViews = {
     {
       id: "pipeline",
       label: "Pipeline",
-      params: ["tech", "year", "lane", "stage", "pipe_tech"],
+      params: ["tech", "year", "lane", "stage", "pipe_tech", "read"],
       evidence: {
         source: ENERGY_SOURCE.renewablesPipeline,
         definition: "Non-operational renewable planning pipeline from the Renewable Energy Planning Database.",
@@ -57,7 +57,7 @@ export const lowCarbonViews = {
     {
       id: "buildout",
       label: "Buildout",
-      params: ["tech", "year"],
+      params: ["tech", "year", "read"],
       evidence: {
         source: ENERGY_SOURCE.renewablesField,
         definition: "How installed low-carbon capacity has built out over the published years.",

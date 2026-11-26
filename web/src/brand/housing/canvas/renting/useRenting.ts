@@ -21,8 +21,12 @@ import {
   isPublished,
   measureForFocus,
   monthInsideWindow,
+  MAX_RENT_CATEGORIES,
+  normalizeRentCategories,
   parseRentAreas,
+  parseRentCategories,
   pointAtMonth,
+  pointWhen,
   privateRentReading,
   RENT_UK,
   rentTitle,
@@ -74,14 +78,24 @@ export function useRenting(
   fromParam: number | null,
   toParam: number | null,
   dateParam: string,
-  lettingsView: "history" | "rent" | "needs" | "data" = "history",
+  lettingsView: "rent" | "needs" = "rent",
 ) {
   const focus = focusForView(view, rentParam);
   // A home type only stands if this view can draw it: annual change and the index are
   // published for all homes only, and By size draws bedroom sizes, not property types.
   const homeFits = (id: string) =>
     focus === "bedrooms" ? id === "all" || id.startsWith("bedrooms-") : isPublished(measureForFocus(focus), id);
-  const category = categoryParam && homeFits(categoryParam) ? categoryParam : "all";
+  // Map / annual change / index shade or plot one home series — keep the first selection only
+  // so the Property control cannot say "5 property types" while the stage shows one.
+  const singleHomeView = view === "map" || view === "change" || view === "index";
+  const categories = useMemo(() => {
+    const parsed = parseRentCategories(categoryParam).filter((id) => id === "all" || homeFits(id));
+    const normalized = normalizeRentCategories(parsed.length > 0 ? parsed : ["all"]);
+    return singleHomeView ? [normalized[0] ?? "all"] : normalized;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- homeFits depends on focus only
+  }, [categoryParam, focus, singleHomeView]);
+  const category = categories[0] ?? "all";
+  const multiHomes = categories.filter((id) => id !== "all").length >= 2;
   const [places, setPlaces] = useState<RentPlaceOption[]>([]);
   const [packs, setPacks] = useState<Record<string, AreaPack>>({});
   const [failed, setFailed] = useState<Record<string, string>>({});
@@ -115,9 +129,8 @@ export function useRenting(
     return () => controller.abort();
   }, [enabled]);
 
-  // Map shades one place's measure, and By size draws one place's bedroom lines,
-  // so those views keep the first place only. Other views add a line per place.
-  const singlePlaceView = view === "map" || view === "bedrooms";
+  // Map / By size / several property types keep one place (one line family per chart).
+  const singlePlaceView = view === "map" || view === "bedrooms" || multiHomes;
   const areas = useMemo(() => {
     const all = parseRentAreas(areaParam);
     return singlePlaceView ? all.slice(0, 1) : all;
@@ -194,12 +207,12 @@ export function useRenting(
   const area = single && (areas[0] ?? UK) === UK ? "" : areas.join(",");
   const unit = data.sources["private-rental-prices"]?.unit;
 
-  const chartPick = chartForPlaces(ready, view, focus, category);
+  const chartPick = chartForPlaces(ready, view, focus, categories);
   const fallbackColumns = ready.flatMap((place) => place.columns);
   const chartBounds = boundsOf(chartPick.columns.length ? chartPick.columns : fallbackColumns);
   const chartWindow = applyWindow(chartPick.columns, chartBounds, fromParam, toParam);
 
-  const shownTable = tableForPlaces(ready, focus, category);
+  const shownTable = tableForPlaces(ready, focus, categories);
   const tableBounds = boundsOf(shownTable);
   const tableWindow = applyWindow(shownTable, tableBounds, fromParam, toParam);
 
@@ -234,30 +247,25 @@ export function useRenting(
   const lettingYear = letting ? `${Math.floor(letting.t)}–${String(Math.floor(letting.t) + 1).slice(-2)}` : "";
   const mapHome = category || "all";
   const mapMeasure = measureForFocus(focus);
-  const mapColumn =
-    view === "map" && isPublished(mapMeasure, mapHome)
-      ? ready[0]?.columns.find((col) => col.category === mapHome && col.measure === mapMeasure)
-      : undefined;
+  // Window every series for the selected place so companion strip cells match the chart period.
+  const figurePool =
+    single && ready[0]
+      ? applyWindow(ready[0].columns, chartBounds, fromParam, toParam).series
+      : chartWindow.series;
   const figures: RentFigure[] =
     view === "tenancies"
       ? letting
-        ? lettingsView === "rent"
+        ? lettingsView === "needs"
           ? [
-              { label: "New lettings", value: fmt.count(letting.total), note: `England · ${lettingYear}` },
-              { label: "Social rent", value: fmt.count(letting.social), note: "Lettings, not a monthly rent" },
-              { label: "Affordable rent", value: fmt.count(letting.affordable), note: "Lettings, not a monthly rent" },
+              { label: "New lettings", value: fmt.count(letting.total), note: `England – ${lettingYear}` },
+              { label: "General needs", value: fmt.count(letting.generalNeeds), note: `Of the same lettings – ${lettingYear}` },
+              { label: "Supported housing", value: fmt.count(letting.supported), note: `Of the same lettings – ${lettingYear}` },
             ]
-          : lettingsView === "needs"
-            ? [
-                { label: "New lettings", value: fmt.count(letting.total), note: `England · ${lettingYear}` },
-                { label: "General needs", value: fmt.count(letting.generalNeeds), note: `Of the same lettings · ${lettingYear}` },
-                { label: "Supported housing", value: fmt.count(letting.supported), note: `Of the same lettings · ${lettingYear}` },
-              ]
-            : [
-                { label: "New social lettings", value: fmt.count(letting.total), note: `England · ${lettingYear}` },
-                { label: "Annual change", value: previousLetting && previousLetting.total > 0 ? fmt.pctSigned((letting.total / previousLetting.total - 1) * 100) : "—", note: previousLetting ? `Compared with ${Math.floor(previousLetting.t)}–${String(Math.floor(previousLetting.t) + 1).slice(-2)}` : "Previous financial year unavailable" },
-                { label: "Supported housing", value: letting.total > 0 ? fmt.pct(letting.supported / letting.total * 100) : "—", note: `Share of new lettings · ${lettingYear}` },
-              ]
+          : [
+              { label: "New social lettings", value: fmt.count(letting.total), note: `England – ${lettingYear}` },
+              { label: "At social rent", value: fmt.count(letting.social), note: `${fmt.pct((letting.social / letting.total) * 100)} of new lettings – ${lettingYear}` },
+              { label: "Annual change", value: previousLetting && previousLetting.total > 0 ? fmt.pctSigned((letting.total / previousLetting.total - 1) * 100) : "—", note: previousLetting ? `All new lettings, compared with ${Math.floor(previousLetting.t)}–${String(Math.floor(previousLetting.t) + 1).slice(-2)}` : "Previous financial year unavailable" },
+            ]
         : [{ label: "Social lettings", value: "—", note: "Not loaded" }]
       : waiting
         ? [{ label: placeName, value: "…", note: "Loading the selected places" }]
@@ -265,12 +273,16 @@ export function useRenting(
           ? [{ label: placeName, value: "—", note: error }]
           : view === "map"
             ? single
-              ? mapMonthFigures(placeName, mapColumn, mapMonth, chartPick.emptyReason)
+              ? mapMonthFigures(placeName, figurePool, mapHome, mapMeasure, mapMonth, chartPick.emptyReason)
               : mapPlacesFigures(ready, mapHome, mapMeasure, mapMonth, chartPick.emptyReason)
             : figuresForRent(
                 placeName,
-                view === "table" ? tableWindow.series.slice(0, single ? 3 : tableWindow.series.length) : chartWindow.series,
+                view === "table" ? tableWindow.series : figurePool,
+                view === "table"
+                  ? tableWindow.series.slice(0, single ? 3 : tableWindow.series.length)
+                  : chartWindow.series,
                 focus,
+                categories,
                 view === "table" ? null : chartPick.emptyReason,
                 single,
               );
@@ -287,6 +299,8 @@ export function useRenting(
   return {
     focus,
     category,
+    categories,
+    maxCategories: MAX_RENT_CATEGORIES,
     areas,
     area,
     placeCode,
@@ -298,7 +312,7 @@ export function useRenting(
     unit,
     title: rentTitle(
       placeName,
-      !single && (focus === "bedrooms" || view === "bedrooms") && !/^(bedrooms-|type-)/.test(category)
+      !single && (focus === "bedrooms" || view === "bedrooms") && categories.every((id) => id === "all" || !/^(bedrooms-|type-)/.test(id))
         ? "average-rent"
         : view === "change"
           ? "annual-change"
@@ -307,16 +321,16 @@ export function useRenting(
             : view === "bedrooms"
               ? "bedrooms"
               : focus,
-      category,
+      categories,
       unit,
     ),
     mapTitle: isPublished(mapMeasure, mapHome)
       ? mapMeasure === "annual-change"
-        ? `Annual change in private rents by local authority · ${placeName}`
+        ? `Annual change in private rents by local authority – ${placeName}`
         : mapHome !== "all" && mapHome !== ""
-          ? `Average monthly rent by local authority · ${categoryLabel(mapHome)} · ${placeName}`
-          : `Average monthly rent by local authority · ${placeName}`
-      : `Not published for ${categoryLabel(mapHome)} · ${placeName}`,
+          ? `Average monthly rent by local authority – ${categoryLabel(mapHome)} – ${placeName}`
+          : `Average monthly rent by local authority – ${placeName}`
+      : `Not published for ${categoryLabel(mapHome)} – ${placeName}`,
     reading,
     figures,
     plotted: chartWindow.series,
@@ -351,28 +365,53 @@ function mapPlacesFigures(
     return {
       label: place.name,
       value: point ? formatRent(measure, point.v) : "—",
-      note: point ? fmtT(point.t) : "No observation that month",
+      note: point ? pointWhen(point) : "No observation that month",
     };
   });
 }
 
+/** Map strip for one place: selected rent that month, all homes, year change — same trio idea as the chart. */
 function mapMonthFigures(
   place: string,
-  column: RentColumn | undefined,
+  columns: RentColumn[],
+  category: string,
+  measure: RentMeasure,
   month: string,
   emptyReason: string | null,
 ): RentFigure[] {
-  if (emptyReason || !column) {
+  if (emptyReason || columns.length === 0) {
     return [{ label: place, value: "—", note: emptyReason ?? "No observations for this selection." }];
   }
-  const point = pointAtMonth(column.points, month);
-  return [
-    {
-      label: column.label,
-      value: point ? formatRent(column.measure, point.v) : "—",
-      note: point ? `${place} · ${fmtT(point.t)}` : `${place} · no observation that month`,
-    },
-  ];
+  const home = category || "all";
+  const at = (cat: string, m: RentMeasure, label?: string): RentFigure | null => {
+    const column = columns.find((col) => col.category === cat && col.measure === m);
+    if (!column) return null;
+    const point = pointAtMonth(column.points, month);
+    if (!point) return null;
+    return {
+      label: label ?? column.label,
+      value: formatRent(m, point.v),
+      note: `${place} – ${pointWhen(point)}`,
+    };
+  };
+  const out: RentFigure[] = [];
+  const push = (f: RentFigure | null) => {
+    if (f && !out.some((x) => x.label === f.label)) out.push(f);
+  };
+  if (home !== "all") {
+    push(at(home, "average-rent", categoryLabel(home)));
+    push(at("all", "average-rent", "All homes"));
+    push(at("all", "annual-change", "All homes – on a year earlier"));
+  } else if (measure === "annual-change") {
+    push(at("all", "annual-change", "On a year earlier"));
+    push(at("all", "average-rent", "Average rent – all homes"));
+    push(at("all", "index", "Index level"));
+  } else {
+    push(at("all", measure === "index" ? "index" : "average-rent", measure === "index" ? "Index level" : "Average rent – all homes"));
+    push(at("all", "annual-change", "On a year earlier"));
+    push(at("bedrooms-3", "average-rent") ?? at("all", "index", "Index level"));
+  }
+  return out.length > 0 ? out.slice(0, 3) : [{ label: place, value: "—", note: "No observation that month" }];
 }
 
 function monthsFrom(columns: RentColumn[]): string[] {

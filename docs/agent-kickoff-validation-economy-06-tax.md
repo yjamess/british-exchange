@@ -1,7 +1,7 @@
-# Validation kickoff — Economy 06 · tax-receipts AHHY (EC-VAL-06)
+# Validation kickoff — Economy 06 – tax-receipts AHHY (EC-VAL-06)
 
-**Owner:** Validation · **Date:** 2026-11-14  
-**Domain:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Owner:** Validation – **Date:** 2026-11-14  
+**Domain:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Handover:** [handover-economy-06-tax.md](handover-economy-06-tax.md)
 
 ## Scope

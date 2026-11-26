@@ -1,8 +1,8 @@
-# QA report — Economy Domain 05 Gate 4 roll-up · 2026-11-15
+# QA report — Economy Domain 05 Gate 4 roll-up – 2026-11-15
 
 ## Scope
 
-- Domain: [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)
+- Domain: [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)
 - Structural audit: `docs/gate4-audit-growth.md`
 - Rolls up independent Validation already filed; does not re-ingest.
 
@@ -28,8 +28,8 @@
 
 - **Verdict: pass** for Gate 4 close on the live Explorer pin set.
 - **Calendar:** re-pin `labour-productivity` + `labour-productivity-hours` after **17 Nov 2026** PRDY (BX-BACK-005 remainder).
-- **Deferred (not Validation fails):** full Revision Archive · Engine output index.
+- **Deferred (not Validation fails):** full Revision Archive – Engine output index.
 
 ## Blockers
 
-- None for Gate 4 on Produce · Ledger · Anatomy · Productivity · Revisions (two-vintage) · Data.
+- None for Gate 4 on Produce – Ledger – Anatomy – Productivity – Revisions (two-vintage) – Data.

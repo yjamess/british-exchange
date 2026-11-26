@@ -1,9 +1,9 @@
 # Gate 1 — ECUK taxonomy and coverage breaks
 
-**Pin:** `raw/2026-11-06/` · release **2026-09-24** · data year through **2025**  
+**Pin:** `raw/2026-11-06/` – release **2026-09-24** – data year through **2025**  
 **Do not invent continuous flows across the breaks below.**
 
-## Sectors (final consumption · Table C1)
+## Sectors (final consumption – Table C1)
 
 Side-by-side blocks on one sheet (row 5 banners / row 6 Year headers):
 
@@ -23,7 +23,7 @@ Side-by-side blocks on one sheet (row 5 banners / row 6 Year headers):
 
 Common industry/domestic/services labels (normalise newlines / notes away):
 
-Coal · Coke and breeze · Other solid fuels · Coke oven gas · Town gas · Natural gas · Electricity · Heat · Bioenergy & waste · Petroleum (products) · **Total**
+Coal – Coke and breeze – Other solid fuels – Coke oven gas – Town gas – Natural gas – Electricity – Heat – Bioenergy & waste – Petroleum (products) – **Total**
 
 Transport uses **mode-prefixed** fuels (e.g. `Road - petroleum`). Never sum component fuels with `Total`.
 
@@ -31,7 +31,7 @@ Transport uses **mode-prefixed** fuels (e.g. `Road - petroleum`). Never sum comp
 
 | Coverage | Tables | End-use examples |
 |----------|--------|------------------|
-| Domestic long-run 1970–2025 | U3 | Space heating · water heating · cooking · lighting · appliances (often `[x]` early) · domestic total |
+| Domestic long-run 1970–2025 | U3 | Space heating – water heating – cooking – lighting – appliances (often `[x]` early) – domestic total |
 | Cross-sector short 2021–2025 | U1, U2, U5 | All sectors excl. transport; services excl. agriculture |
 | Industry detail | U4.x | End use × 2-digit SIC (estimated proportions) |
 
@@ -42,9 +42,9 @@ Transport uses **mode-prefixed** fuels (e.g. `Road - petroleum`). Never sum comp
 | Stage | Tables | From | Notes |
 |-------|--------|------|-------|
 | Primary | P1, P2 | 1970 | Distinct from final. |
-| Primary → destinations | **W1** | **1998** | Transfers · Transformation · Energy industry use · Losses · Non-energy use · Final consumption |
+| Primary → destinations | **W1** | **1998** | Transfers – Transformation – Energy industry use – Losses – Non-energy use – Final consumption |
 | Final by sector/fuel | **C1** | 1970 | Gate 2 national composition |
-| Useful / rejected | **W2** (sector) · **W3** (end use) | 2017 / 2025 | **Official Statistics in Development**; coefficients on Assumed Efficiencies |
+| Useful / rejected | **W2** (sector) – **W3** (end use) | 2017 / 2025 | **Official Statistics in Development**; coefficients on Assumed Efficiencies |
 | Intensity | I1–I6 | varies | Gate 3 appetite / efficiency |
 
 **Join keys (legitimate):** calendar `year` + UK geography + documented unit (ktoe unless noted).  

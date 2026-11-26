@@ -20,7 +20,7 @@
 | Periods | 2026-01→03, 2026-04→06, 2026-07→09, 2026-10→12 |
 | Observations | 12 |
 | Geography | `K03000001` Great Britain (all rows) |
-| Dual-fuel curated | 1757.98 · 1641.22 · 1663.37 · 1723.36 £/year |
+| Dual-fuel curated | 1757.98 – 1641.22 – 1663.37 – 1723.36 £/year |
 
 SHA-256 (claimed = observed for all 8 pinned files):
 

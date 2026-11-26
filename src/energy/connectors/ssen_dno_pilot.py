@@ -12,7 +12,7 @@ Honesty:
 - SEPD + SHEPD licence areas only — not a national DNO atlas
 - Overhead lines only — no underground cables in this package
 - Not spare capacity by node
-- Attribution: © SSEN Distribution · CC BY 4.0 / IB1-O
+- Attribution: © SSEN Distribution – CC BY 4.0 / IB1-O
 
 Best practices:
 - pathlib (https://docs.python.org/3/library/pathlib.html)
@@ -46,7 +46,7 @@ RETRIEVAL_REL = f"{PIN_DIR}/retrieval.json"
 SUBSTATION_LANDING = "https://data.ssen.co.uk/@ssen-distribution/ssen-substation-data"
 OHL_LANDING = "https://data.ssen.co.uk/@ssen-distribution/ssen-overhead-lines"
 LICENCE = (
-    "Creative Commons Attribution 4.0 (CC BY 4.0) · IB1-O — "
+    "Creative Commons Attribution 4.0 (CC BY 4.0) – IB1-O — "
     "© SSEN Distribution; see portal Rights on each data asset"
 )
 

@@ -48,7 +48,7 @@ Wave A closed Domains 03–05 Gate 2 UI. Wave B fills Domains 06–10 evidence g
 - **Deliver:** Gap inventory + reuse map; if new series, hand-off for Validation; confirm Ready trio sufficient for Gate 2 Manufacturing UI
 - **Forbidden:** editing existing manufacturing curated CSVs; Networks/Renewables/Prices packages; shared UI
 
-### B4 — Prices Gate 3 · domestic gas bills
+### B4 — Prices Gate 3 – domestic gas bills
 - **Owner:** Energy (Prices lane)
 - **Source pin:** QEP 2.3.1 (`data/energy/energy-prices/source_register.csv` row `qep-231-domestic-gas-bills`)
 - **Owns:** only `data/energy/domestic-gas-bills/` + `src/energy/connectors/domestic_gas_bills.py` (mirror electricity bills pattern)

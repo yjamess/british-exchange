@@ -56,7 +56,7 @@ export function householdsFoot(
         ? "Read across a heat-map row: a household at that income percentile, and how many years of its disposable income each price percentile costs."
         : "",
     ].filter(Boolean),
-    source: "ONS · Housing purchase affordability · England · nations · English regions",
+    source: "ONS – Housing purchase affordability – England – nations – English regions",
     dataHref: "/data#housing-purchase-affordability",
   };
 }
@@ -88,7 +88,7 @@ export function WhoCanAfford({ regions, grid }: Props) {
       {rows.length > 0 && firstT !== undefined && lastT !== undefined && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>
-            Median income to median price · {fy(firstT)} to {fy(lastT)}
+            Median income to median price – {fy(firstT)} to {fy(lastT)}
           </h3>
           <ChangeRows
             label={`Median housing purchase affordability by nation and English region, ${fy(firstT)} and ${fy(lastT)}`}
@@ -99,7 +99,7 @@ export function WhoCanAfford({ regions, grid }: Props) {
                 : undefined
             }
             fromLabel={fy(firstT)}
-            toLabel={`${fy(lastT)} · latest`}
+            toLabel={`${fy(lastT)} – latest`}
             format={ratio}
             axisFormat={(v) => `${v.toFixed(0)}×`}
           />
@@ -109,7 +109,7 @@ export function WhoCanAfford({ regions, grid }: Props) {
       {grid.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>
-            England · income percentile × house-price percentile ·{" "}
+            England – income percentile × house-price percentile –{" "}
             {lastT !== undefined ? fy(lastT) : "latest year"}
           </h3>
           <div className={s.heatWrap}>
@@ -142,7 +142,7 @@ export function WhoCanAfford({ regions, grid }: Props) {
                         className={`${s.heatCell} ${median ? s.heatMedian : ""}`}
                         data-dark={st?.dark ? "true" : undefined}
                         style={{ background: st?.tone ?? "var(--bo-paper)" }}
-                        title={v != null ? `Income ${income} · price ${price}: ${fmt.ratio(v)}` : "No data"}
+                        title={v != null ? `Income ${income} – price ${price}: ${fmt.ratio(v)}` : "No data"}
                       >
                         {v != null ? v.toFixed(1) : "—"}
                       </div>

@@ -1,11 +1,11 @@
 # Energy menus × served data — domains 01–05 (2026-11-10)
 
 **Mode:** S18–S27 menu sweep while Session B does desktop click-through.  
-**Scope:** Generation · Consumption · Prices · Fossils · Imports.  
+**Scope:** Generation – Consumption – Prices – Fossils – Imports.  
 **Against:** local FastAPI → Supabase Postgres / Storage (not laptop CSV as SoT).  
 **Rule:** read-only findings — do not “fix in audit”; hand to Session B / polish.
 
-Status key: **pass** · **fail** · **spot** · **n/a**
+Status key: **pass** – **fail** – **spot** – **n/a**
 
 ---
 
@@ -21,7 +21,7 @@ Menus for 01–05 are mostly honest after the accuracy wave + Session A cloud lo
 |---|---|---|---|---|---|
 | Gen › History / Compare / Capacity | Year / From / To / Measure / Fuel | `year`, `compare`, `measure`, `fuel` | `lrYears` or `capacity.years` / `years` by view | Charts | **pass** — capacity uses capacity years; long-run uses lr years |
 | Gen › Atlas | Reading / Stations / Technology | atlas keys | hard-coded families | Map | **pass** (spot) |
-| Gen › Data | Series / Fuel | data series | history vs quarterly | Table | **pass**; “Energy Trends · quarterly” OK as series name |
+| Gen › Data | Series / Fuel | data series | history vs quarterly | Table | **pass**; “Energy Trends – quarterly” OK as series name |
 | Cons › Metabolism / Demand | Measure / Break down / Sector / Year / Index base | measure, lens, sector, year | C1 years / sectors | Charts | **pass** (spot) |
 | Cons › End use | Where / End use | endScope, endUse / crossEnd | domestic list + publisher `end_use=` | Charts | **spot S27** — cross uses raw publisher strings (plain English, long) |
 | Cons › Useful | Sector / End use / Assumptions / Year | useSector, effEndUse, assume | pack end uses; reproducible flag | Charts | **spot S27** — end-use options = raw `id` (no title-case); end-use menu only when sector ≠ all |
@@ -57,7 +57,7 @@ Menus for 01–05 are mostly honest after the accuracy wave + Session A cloud lo
 | **S24** Loaded but not offered | **pass** (spot) | MPP three fuels all in menu; ET 1.3 three ratios on Resilience. |
 | **S25** Stale lists | **n/a** | No LAD search lists in 01–05. |
 | **S26** Honest availability | **pass** (spot) | Session A series `store=postgres`. Geography intensity labelled when pop pack missing. |
-| **S27** Plain labels | **spot / P2** | Mostly plain. Residuals: Gen Measure “Share of generation (%)”; stage titles still say ktoe/TWh (OK in stage, not menus); Cons End-use / Useful raw publisher strings; Imports chart rule “2016 · LNG added” (chart annotation, not menu). Renewables “Average BoE capacity” / “Built · MW” are **domain 06** — out of this pass. |
+| **S27** Plain labels | **spot / P2** | Mostly plain. Residuals: Gen Measure “Share of generation (%)”; stage titles still say ktoe/TWh (OK in stage, not menus); Cons End-use / Useful raw publisher strings; Imports chart rule “2016 – LNG added” (chart annotation, not menu). Renewables “Average BoE capacity” / “Built – MW” are **domain 06** — out of this pass. |
 
 ---
 

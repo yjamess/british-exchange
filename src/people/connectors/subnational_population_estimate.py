@@ -184,12 +184,48 @@ def merge_population_places(
     return merged
 
 
+def _boundary_version(geography: str, year: int, sources: list[str]) -> str:
+    """Tag each row with the published geography vintage (G1 contract).
+
+    MYEB1 uses ladcode23. MYE2 mid-2024 uses April 2024 LA boundaries.
+    Nations/regions from MYE2 are not LAD codes.
+    LAD25 (Apr 2025) is not in this pin — consumers must treat missing
+    LAD25 codes as unavailable, not zero.
+    """
+    geo = geography.casefold()
+    if "country" in geo:
+        return "CTRY"
+    if geo == "region" or geo.startswith("region"):
+        return "RGN"
+    # Prefer the source that supplied this year.
+    if year == 2024 and any(s.startswith("MYE2") for s in sources):
+        return "LAD24"
+    if any(s.startswith("MYEB1") for s in sources):
+        return "LAD23"
+    if any(s.startswith("MYE2") for s in sources):
+        return "LAD24"
+    return "UNKNOWN"
+
+
+def _geography_level(geography: str) -> str:
+    geo = geography.casefold()
+    if "country" in geo:
+        return "country"
+    if geo == "region" or geo.startswith("region"):
+        return "region"
+    if "county" in geo:
+        return "county"
+    return "lad"
+
+
 def places_to_observations(places: list[dict]) -> list[Observation]:
     observations: list[Observation] = []
     for place in places:
         for year_s, persons in place["population"].items():
             year = int(year_s)
             status: ObservationStatus = "provisional" if year >= 2025 else "final"
+            boundary = _boundary_version(place["geography"], year, place["sources"])
+            level = _geography_level(place["geography"])
             observations.append(
                 Observation(
                     indicator_id=INDICATOR_ID,
@@ -202,9 +238,11 @@ def places_to_observations(places: list[dict]) -> list[Observation]:
                     observation_status=status,
                     source_version="ONS MYE/MYEB mid-year UK tables",
                     notes=(
+                        f"series=MYE/MYEB; boundary_version={boundary}; "
+                        f"geography_level={level}; sex=all; age=all; "
+                        "measurement_type=estimate; usually_resident=true; "
                         f"geography={place['geography']}; "
-                        f"sources={'+'.join(place['sources'])}; "
-                        "usually resident mid-year population"
+                        f"sources={'+'.join(place['sources'])}"
                     ),
                 )
             )
@@ -278,10 +316,14 @@ class SubnationalPopulationEstimateConnector(Connector):
             ),
             caveats=(
                 "MYEB1 uses ladcode23 (April 2023). MYE2 mid-2024 uses April 2024 "
-                "boundaries. Energy subnational LAs use April 2025 structure — "
-                "codes that do not match drop out of intensity. Regions lack a "
-                "MYEB time series in this pack; only mid-2024 region population "
-                "is published here."
+                "boundaries. Energy subnational LAs use April 2025 / LAD25 structure "
+                "— unmatched codes get intensity unavailable (not zero). Barnsley "
+                "E08000038 and Sheffield E08000039 replace E08000016 / E08000019; "
+                "pinned MYE still uses predecessor codes until ONS publishes "
+                "LAD25-keyed estimates — then re-pin with boundary_version=LAD25. "
+                "Do not allocate predecessor population onto new codes. Regions "
+                "lack a MYEB time series in this pack; only mid-2024 region "
+                "population is published here."
             ),
             revision_notes=(
                 f"Pinned MYE2 release {OFFICIAL_RELEASE_MYE2}; "

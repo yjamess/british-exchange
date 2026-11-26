@@ -1,7 +1,7 @@
-# Handover — Economy Domain 06 · Anatomy of Revenue (EC-G2-06B)
+# Handover — Economy Domain 06 – Anatomy of Revenue (EC-G2-06B)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Kickoff:** [agent-kickoff-economy-06-anatomy.md](agent-kickoff-economy-06-anatomy.md)  
 **Source matrix:** [economy-06-anatomy-source-matrix.md](economy-06-anatomy-source-matrix.md)  
 **Parent:** [handover-economy-06-tax.md](handover-economy-06-tax.md)

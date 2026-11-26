@@ -1,10 +1,10 @@
-# Kickoff — Economy Domain 06 · Tax Time Machine fiscal drag (queued)
+# Kickoff — Economy Domain 06 – Tax Time Machine fiscal drag (queued)
 
 **Status:** **done** (2026-11-15) — Economy self-QA pass; Validation ask `EC-VAL-06E-DRAG`  
-**Notion:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
-**Extend:** `tax-machine-income-tax-history` · `curated/fiscal_drag_status.json` → **`documented`** (ONS KAI7)  
-**Work plan:** `EC-G2-06E-DRAG` · handover [handover-economy-06-fiscal-drag.md](handover-economy-06-fiscal-drag.md)  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/tax-machine-income-tax-history/` only  
+**Notion:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §E  
+**Extend:** `tax-machine-income-tax-history` – `curated/fiscal_drag_status.json` → **`documented`** (ONS KAI7)  
+**Work plan:** `EC-G2-06E-DRAG` – handover [handover-economy-06-fiscal-drag.md](handover-economy-06-fiscal-drag.md)  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/tax-machine-income-tax-history/` only  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 
 **Question:** With frozen thresholds, how does a labelled earnings path change statutory liability — with assumptions written down?

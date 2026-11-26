@@ -4,7 +4,7 @@ sector: economy-public-finance
 publisher: HMRC
 source_url: https://www.uktradeinfo.com/api-documentation/
 series_id: OTS-Country-SITC1
-geography: United Kingdom · partner countries (ISO 3166-1 alpha-2)
+geography: United Kingdom – partner countries (ISO 3166-1 alpha-2)
 frequency: annual
 unit: £ million current prices (customs / OTS)
 definition: UK overseas trade in goods by partner country and SITC one-digit section,

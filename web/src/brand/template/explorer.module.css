@@ -286,7 +286,7 @@
   width: fit-content;
 }
 
-/* 1 · Head */
+/* 1 – Head */
 .head {
   display: grid;
   gap: var(--bo-s4);
@@ -374,7 +374,7 @@
   white-space: nowrap;
 }
 
-/* 2 · Figures: one ruled strip, equal cells */
+/* 2 – Figures: one ruled strip, equal cells */
 .figures {
   list-style: none;
   margin: 0;
@@ -410,7 +410,7 @@
   color: var(--bo-text);
 }
 
-/* 3 · Controls: labelled pairs on one shared strip */
+/* 3 – Controls: labelled pairs on one shared strip */
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -464,6 +464,17 @@
   color: var(--bo-ink);
   font-family: var(--bo-f-body);
   font-size: var(--bo-t-small);
+}
+/* Long hints (e.g. “Type a local authority (334 districts)”) — hard min so flex cannot clip. */
+.searchWide {
+  width: 100%;
+  min-width: 0;
+}
+.searchWide input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 36ch;
+  field-sizing: content;
 }
 .search input:focus-visible {
   outline: 2px solid var(--bo-signal);
@@ -529,7 +540,7 @@
 
 /* Reusable figure foot: Notes, a short source, one link to /data. */
 .stageGroup { min-width: 0; display: grid; gap: var(--bo-s3); }
-/* 4 · Stage: a fixed frame */
+/* 4 – Stage: a fixed frame */
 .stage {
   margin: 0;
   display: grid;
@@ -663,6 +674,7 @@ p.stageTitle,
 }
 /* Under the frame: Notes first, then Next reading below a hairline. Both start level with the border. */
 .stageFoot { min-width: 0; padding: 0; }
+.stageFoot:empty { display: none; }
 .stageFollow {
   position: relative;
   min-width: 0;
@@ -1014,7 +1026,7 @@ p.stageTitle,
   color: var(--bo-text);
 }
 
-/* 5 · Coverage */
+/* 5 – Coverage */
 .coverage {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, max-content));

@@ -150,7 +150,7 @@ def main() -> int:
             mismatches.append(f"{slug}/{year}: empty value but status={status}")
         if curated_v is not None and status != "final":
             mismatches.append(f"{slug}/{year}: valued but status={status}")
-    record("C4-raw-vs-curated", not mismatches, f"mismatches={len(mismatches)}" + (f" · {mismatches[0]}" if mismatches else ""))
+    record("C4-raw-vs-curated", not mismatches, f"mismatches={len(mismatches)}" + (f" – {mismatches[0]}" if mismatches else ""))
 
     # C5 — published spot cells
     spot_fail: list[str] = []
@@ -158,7 +158,7 @@ def main() -> int:
         got = raw_cells.get((slug, int(year)))
         if got != expected:
             spot_fail.append(f"{slug}/{year}: got={got} expected={expected}")
-    record("C5-spots", not spot_fail, f"checked={len(SPOT)}" + (f" · {spot_fail[0]}" if spot_fail else ""))
+    record("C5-spots", not spot_fail, f"checked={len(SPOT)}" + (f" – {spot_fail[0]}" if spot_fail else ""))
 
     # C6 — identity: total = parts (where premium published)
     id_fail: list[str] = []
@@ -180,7 +180,7 @@ def main() -> int:
                 id_fail.append("2025: premium missing")
             elif abs((none + disc + prem) - total) > 0.5:
                 id_fail.append(f"2025: {none}+{disc}+{prem}≠{total}")
-    record("C6-identity", not id_fail, "none+discount(+premium)=total" + (f" · {id_fail[0]}" if id_fail else ""))
+    record("C6-identity", not id_fail, "none+discount(+premium)=total" + (f" – {id_fail[0]}" if id_fail else ""))
 
     # C7 — geography / unit / method caveats
     geos = {r["geography_code"] for r in rows}
@@ -203,7 +203,7 @@ def main() -> int:
     lines = [
         "# QA report — second-homes",
         "",
-        "Date: 2026-11-10 · Validation agent · release: MHCLG Council Taxbase 2025 Table 4 (revised 21 January 2026)",
+        "Date: 2026-11-10 – Validation agent – release: MHCLG Council Taxbase 2025 Table 4 (revised 21 January 2026)",
         "",
         "Independent re-read of the pinned ODS (`Tables_1_-_5_2025.ods`, sheet `Table_4`) with this script's own cell walk — not `housing.connectors.second_homes.parse_table_4`. Compared with curated `observations.csv` and the published England totals.",
         "",
@@ -220,7 +220,7 @@ def main() -> int:
             "## Method notes",
             "",
             "- England only (E92000001). Table 4 prints a year; curated stores 1 October of that year.",
-            "- Series: total · no-discount-or-premium · subject-to-discount · charged-premium.",
+            "- Series: total – no-discount-or-premium – subject-to-discount – charged-premium.",
             "- Premium starts in 2025: earlier premium cells are missing (`[x]`), not zero.",
             "- 2025 identity: 90,734 + 6,861 + 170,299 = 267,894.",
             "- Not Live Table 615 vacants; not the English Housing Survey second-homes definition.",
@@ -230,7 +230,7 @@ def main() -> int:
         ]
     )
     QA_OUT.write_text("\n".join(lines), encoding="utf-8")
-    print(f"wrote {QA_OUT.relative_to(REPO)} · {verdict} · {failed} fail(s)")
+    print(f"wrote {QA_OUT.relative_to(REPO)} – {verdict} – {failed} fail(s)")
     for cid, result, detail in checks:
         print(f"  {result:4} {cid}: {detail}")
     return 0 if failed == 0 else 1

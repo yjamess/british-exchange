@@ -10,7 +10,7 @@ export const generationViews = {
     {
       id: "current",
       label: "History",
-      params: ["measure", "year", "fuel", "from", "to", "group", "layout", "reading", "ask"],
+      params: ["measure", "year", "fuel", "from", "to", "group", "layout", "reading", "ask", "read"],
       evidence: {
         source: ENERGY_SOURCE.generationLongRun,
         definition: [
@@ -30,7 +30,7 @@ export const generationViews = {
     {
       id: "compare",
       label: "Compare",
-      params: ["measure", "year", "compare", "fuel", "from", "to", "group", "layout"],
+      params: ["measure", "year", "compare", "fuel", "from", "to", "group", "layout", "read"],
       evidence: {
         source: ENERGY_SOURCE.generationLongRun,
         definition: "Two calendar years of UK electricity generation by fuel on the same scale (TWh or share).",
@@ -46,7 +46,7 @@ export const generationViews = {
     {
       id: "capacity",
       label: "Capacity",
-      params: ["year", "fuel", "measure"],
+      params: ["year", "fuel", "measure", "read"],
       evidence: {
         source: ENERGY_SOURCE.generationCapacity,
         definition:
@@ -81,7 +81,7 @@ export const generationViews = {
     {
       id: "year",
       label: "Monthly",
-      params: ["year", "fuel", "measure"],
+      params: ["year", "fuel", "measure", "read"],
       evidence: {
         source: ENERGY_SOURCE.generationYearMix,
         definition:
@@ -108,7 +108,7 @@ export const generationViews = {
           "Partial or provisional quarters are marked; they are not interpolated.",
         ],
         geography: "United Kingdom",
-        period: "Quarterly Energy Trends · annual long-run where selected",
+        period: "Quarterly Energy Trends – annual long-run where selected",
         dataHref: "/data?record=electricity-generation-by-source",
       },
     },

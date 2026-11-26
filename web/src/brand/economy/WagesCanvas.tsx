@@ -2,11 +2,11 @@
 
 /**
  * Economy Domain 02 — Wages & Earnings.
- * Deep brief: Pay cheque vs prices · Value of Work · Wage ladder (ASHE Table 1)
- * · Geography of Pay (ASHE Table 7 workplace).
+ * Deep brief: Pay cheque vs prices – Value of Work – Pay spread (ASHE Table 1)
+ * – Geography of Pay (ASHE Table 7 workplace).
  * 01 Pay cheque vs prices: GB cash AWE against UK CPIH (index from a chosen year,
  *    then 12-month growth against inflation); real pay figures alongside.
- * Ladder: UK ASHE weekly gross percentiles — not AWE, not manufacturing ASHE.
+ * Pay spread (view id "ladder"): UK ASHE weekly gross percentiles as RankBars — not AWE.
  * Geography: workplace medians by English region (+ nations RankBars).
  */
 
@@ -36,7 +36,6 @@ import {
 } from "../template";
 import s from "../energy/generation.module.css";
 import { ECONOMY_SOURCE, economyPeriod, economySource } from "./citations";
-import { WageLadder } from "./WageLadder";
 import { PayStrip } from "./PayStrip";
 import {
   annualAverages,
@@ -95,7 +94,7 @@ function asGeoLens(raw: string | null): GeoLens {
 const VIEWS: ExplorerView[] = [
   { id: "vs-prices", label: "Pay cheque vs prices" },
   { id: "value", label: "Value of work" },
-  { id: "ladder", label: "Wage ladder" },
+  { id: "ladder", label: "Pay spread" },
   { id: "geography", label: "Geography of pay" },
   { id: "data", label: "Data" },
 ];
@@ -208,7 +207,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
   const asheRegionalRows = pack.asheRegional?.observations ?? [];
   const asheIndustryRows = pack.asheIndustry?.observations ?? [];
   const asheRegionIndustryRows = pack.asheRegionIndustry?.observations ?? [];
-  /* 03 — Wage ladder: latest edition drawn, the one before laid over and compared. */
+  /* 03 — Pay spread: latest edition as bars, the one before compared underneath. */
   const editions = useMemo(() => asheEditions(asheRows), [asheRows]);
   const latestEdition = editions.at(-1) ?? null;
   const priorEdition = editions.length > 1 ? editions[editions.length - 2]! : null;
@@ -222,15 +221,6 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
     () => (priorEdition ? asheLadderRanks(asheRows, asheSheet, false, priorEdition) : []),
     [asheRows, asheSheet, priorEdition],
   );
-  /* One pay scale per coverage sheet, fixed across editions, so the chosen ladder fills the stage. */
-  const ladderAxisMax = useMemo(() => {
-    let maxPay = 0;
-    for (const ed of editions) {
-      for (const r of asheLadderRanks(asheRows, asheSheet, false, ed)) maxPay = Math.max(maxPay, r.v);
-    }
-    const step = maxPay > 1000 ? 250 : 100;
-    return Math.max(step, Math.ceil((maxPay * 1.12) / step) * step);
-  }, [asheRows, asheSheet, editions]);
   const asheMedian = asheStatistic(asheRows, asheSheet, "median", latestEdition);
   const asheP10 = asheStatistic(asheRows, asheSheet, "p10", latestEdition);
   const asheP90 = asheStatistic(asheRows, asheSheet, "p90", latestEdition);
@@ -408,15 +398,15 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         {
           label: `${worth.fromYear} average`,
           value: fmtGbpWeek(worth.fromAvg),
-          note: "Real weekly pay · 2015 prices · Great Britain",
+          note: "Real weekly pay – 2015 prices – Great Britain",
         },
         {
           label: worth.toYear != null ? `${worth.toYear} average` : "Now",
           value: fmtGbpWeek(worth.toValue),
           note:
             worth.toYear != null
-              ? `Against ${worth.fromYear} · ${fmtPct1(worth.changePct)}`
-              : `${fmtT(worth.toT)} · against ${worth.fromYear} · ${fmtPct1(worth.changePct)}`,
+              ? `Against ${worth.fromYear} – ${fmtPct1(worth.changePct)}`
+              : `${fmtT(worth.toT)} – against ${worth.fromYear} – ${fmtPct1(worth.changePct)}`,
         },
         {
           label: "Verdict",
@@ -434,22 +424,22 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         {
           label: "Median weekly pay",
           value: asheMedian != null ? fmtGbpWeek(asheMedian) : "—",
-          note: `${asheSheetLabel(asheSheet)} employee jobs · UK · ${latestEditionLabel}${
-            medianMove != null ? ` · ${fmtPct1(medianMove)} on ${priorEditionLabel.replace(" revised", "")}` : ""
+          note: `${asheSheetLabel(asheSheet)} employee jobs – UK – ${latestEditionLabel}${
+            medianMove != null ? ` – ${fmtPct1(medianMove)} on ${priorEditionLabel.replace(" revised", "")}` : ""
           }`,
         },
         {
-          label: "Lowest tenth · highest tenth",
+          label: "Lowest tenth – highest tenth",
           value:
             asheP10 != null && asheP90 != null
-              ? `${fmtGbpWeek(asheP10)} · ${fmtGbpWeek(asheP90)}`
+              ? `${fmtGbpWeek(asheP10)} – ${fmtGbpWeek(asheP90)}`
               : "—",
           note: "A tenth of jobs pay less than the first; a tenth pay more than the second",
         },
         {
           label: "Top against bottom",
           value: asheP10 != null && asheP90 != null && asheP10 > 0 ? `${(asheP90 / asheP10).toFixed(1)}×` : "—",
-          note: "The 90th percentile as a multiple of the 10th · cash £",
+          note: "The 90th percentile as a multiple of the 10th – cash £",
         },
       ];
     }
@@ -465,11 +455,11 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             label: localPlace ? localPlace.label : "Highest",
             value: localPlace ? fmtGbpWeek(localPlace.v) : top ? fmtGbpWeek(top.v) : "—",
             note: localPlace
-              ? `Median weekly gross · ${sheetWord} employee jobs · place of work · ${geoLatestLabel}${
-                  localRank ? ` · ${localRank} of ${localPoints.length} areas` : ""
+              ? `Median weekly gross – ${sheetWord} employee jobs – place of work – ${geoLatestLabel}${
+                  localRank ? ` – ${localRank} of ${localPoints.length} areas` : ""
                 }`
               : top
-                ? `${top.label} · place of work · ${geoLatestLabel}`
+                ? `${top.label} – place of work – ${geoLatestLabel}`
                 : "Local areas",
           },
           {
@@ -482,9 +472,9 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
                   : "—",
             note:
               localPlace && ukWorkplaceMedian != null
-                ? `UK median ${fmtGbpWeek(ukWorkplaceMedian)} · ${sheetWord} employee jobs`
+                ? `UK median ${fmtGbpWeek(ukWorkplaceMedian)} – ${sheetWord} employee jobs`
                 : bottom
-                  ? `${bottom.label} · place of work · ${geoLatestLabel}`
+                  ? `${bottom.label} – place of work – ${geoLatestLabel}`
                   : "Local areas",
           },
           {
@@ -494,7 +484,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
               ? prior
                 ? `${fmtGbpWeek(prior.v)} in ${geoPriorLabel}`
                 : "Not published in the earlier edition"
-              : "Great Britain local authorities · Northern Ireland not in Table 7",
+              : "Great Britain local authorities – Northern Ireland not in Table 7",
           },
         ];
       }
@@ -504,17 +494,17 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         const selected = industryPlaces.find((r) => r.code === selectedRegion) ?? null;
         return [
           {
-            label: `${sicLabel(sic)} · UK`,
+            label: `${sicLabel(sic)} – UK`,
             value: ukIndustryMedian != null ? fmtGbpWeek(ukIndustryMedian) : "—",
-            note: `Median weekly gross · ${sheetWord} employee jobs · ${industryLabel}`,
+            note: `Median weekly gross – ${sheetWord} employee jobs – ${industryLabel}`,
           },
           {
-            label: selected ? selected.label : top ? `Highest · ${top.label}` : "Highest",
+            label: selected ? selected.label : top ? `Highest – ${top.label}` : "Highest",
             value: selected ? fmtGbpWeek(selected.v) : top ? fmtGbpWeek(top.v) : "—",
-            note: `${sicLabel(sic)} · place of work`,
+            note: `${sicLabel(sic)} – place of work`,
           },
           {
-            label: selected && ukIndustryMedian != null ? "Against the UK" : bottom ? `Lowest · ${bottom.label}` : "Lowest",
+            label: selected && ukIndustryMedian != null ? "Against the UK" : bottom ? `Lowest – ${bottom.label}` : "Lowest",
             value:
               selected && ukIndustryMedian != null
                 ? fmtPct1(((selected.v - ukIndustryMedian) / ukIndustryMedian) * 100)
@@ -524,7 +514,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             note:
               selected && ukIndustryMedian != null
                 ? `${sicLabel(sic)} pay in ${selected.label} against the UK median for the industry`
-                : `${sicLabel(sic)} · place of work`,
+                : `${sicLabel(sic)} – place of work`,
           },
         ];
       }
@@ -537,8 +527,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         {
           label: "UK median",
           value: ukWorkplaceMedian != null ? fmtGbpWeek(ukWorkplaceMedian) : "—",
-          note: `${sheetWord} employee jobs · place of work · ${geoLatestLabel}${
-            ukMove != null ? ` · ${fmtPct1(ukMove)} on ${geoPriorLabel.replace(" revised", "")}` : ""
+          note: `${sheetWord} employee jobs – place of work – ${geoLatestLabel}${
+            ukMove != null ? ` – ${fmtPct1(ukMove)} on ${geoPriorLabel.replace(" revised", "")}` : ""
           }`,
         },
         {
@@ -548,7 +538,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             : londonWorkplaceMedian != null
               ? fmtGbpWeek(londonWorkplaceMedian)
               : "—",
-          note: selected ? "English region · place of work" : "Highest English region · place of work",
+          note: selected ? "English region – place of work" : "Highest English region – place of work",
         },
         {
           label: selected && ukWorkplaceMedian != null ? "Against the UK" : "Lowest region",
@@ -562,7 +552,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             selected && ukWorkplaceMedian != null
               ? "Selected region against the UK median"
               : lowestRegion
-                ? `${lowestRegion.label} · English regions`
+                ? `${lowestRegion.label} – English regions`
                 : "English regions",
         },
       ];
@@ -572,24 +562,24 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         label: "Cash weekly pay",
         value: latestCash?.value != null ? fmtGbpWeek(latestCash.value) : "—",
         note: latestCash
-          ? `${fmtT(monthlyPoints([latestCash])[0]!.t)} · Great Britain${
-              cashYoy != null ? ` · ${fmtPct1(cashYoy)} on a year` : ""
+          ? `${fmtT(monthlyPoints([latestCash])[0]!.t)} – Great Britain${
+              cashYoy != null ? ` – ${fmtPct1(cashYoy)} on a year` : ""
             }`
           : "Cash pay not loaded",
       },
       {
-        label: "Prices · 12 months",
+        label: "Prices – 12 months",
         value: latestCpihRate ? fmtPct1(latestCpihRate.v) : "—",
         note: latestCpihRate
-          ? `CPIH · ${fmtT(latestCpihRate.t)} · United Kingdom`
+          ? `CPIH – ${fmtT(latestCpihRate.t)} – United Kingdom`
           : "CPIH rate not loaded",
       },
       {
         label: "Real weekly pay",
         value: latestReal?.value != null ? fmtGbpWeek(latestReal.value) : "—",
         note: latestReal
-          ? `${fmtT(monthlyPoints([latestReal])[0]!.t)} · 2015 prices${
-              realYoy != null ? ` · ${fmtPct1(realYoy)} on a year` : ""
+          ? `${fmtT(monthlyPoints([latestReal])[0]!.t)} – 2015 prices${
+              realYoy != null ? ` – ${fmtPct1(realYoy)} on a year` : ""
             }`
           : "Real pay not loaded",
       },
@@ -674,13 +664,13 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Real weekly pay · Great Britain · {fmtT(realPts[0]!.t)}–{fmtT(worth.latestT)} · £ ·
+            Real weekly pay – Great Britain – {fmtT(realPts[0]!.t)}–{fmtT(worth.latestT)} – £ –
             2015 prices
           </h3>
           <TimeChart
             key={`value-${worth.fromYear}-${worth.toYear ?? "now"}`}
             label="Real average weekly earnings with the compared years and the observed peak"
-            series={[{ id: "real-earnings", label: "Real pay · Great Britain", points: realPts }]}
+            series={[{ id: "real-earnings", label: "Real pay – Great Britain", points: realPts }]}
             cadence="monthly"
             kind="line"
             zero={false}
@@ -697,7 +687,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Below the previous high · derived from real pay · {fmtT(drawdown[0]!.t)}–{fmtT(worth.latestT)} · %
+            Below the previous high – derived from real pay – {fmtT(drawdown[0]!.t)}–{fmtT(worth.latestT)} – %
           </h3>
           <TimeChart
             key="value-drawdown"
@@ -719,7 +709,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Lost and gained · {worth.fromYear} average to {worth.toYear != null ? `${worth.toYear} average` : fmtT(worth.toT)} · £ a week · 2015 prices
+            Lost and gained – {worth.fromYear} average to {worth.toYear != null ? `${worth.toYear} average` : fmtT(worth.toT)} – £ a week – 2015 prices
           </h3>
           <PayStrip
             fromLabel={`${worth.fromYear} average`}
@@ -742,15 +732,15 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         source={economySource(
           ECONOMY_SOURCE.asheNational,
           "United Kingdom",
-          `Annual · ${latestEditionLabel}${priorEditionLabel ? ` and ${priorEditionLabel}` : ""}`,
+          `Annual – ${latestEditionLabel}${priorEditionLabel ? ` and ${priorEditionLabel}` : ""}`,
         )}
         definition={[
           "Weekly gross pay across employee jobs in the United Kingdom, from the lowest paid to the highest paid, using the percentiles ONS publishes from the Annual Survey of Hours and Earnings.",
           "This is pay per job before tax, not take-home pay, household income or self-employed earnings. It is a different survey from the average weekly earnings on the other tabs.",
         ]}
         method={[
-          "Every rung is a published figure: the pay at the 10th, 20th, 25th, 30th, 40th, 50th, 60th, 70th, 75th, 80th and 90th percentiles. One tenth of jobs sits between each pair of decile rungs. Nothing between the rungs is estimated.",
-          "The ladder runs dashed below the 10th and above the 90th percentile because ONS does not publish where the lowest and highest tenths start or end.",
+          "Every bar is a published figure: the pay at the 10th, 20th, 25th, 30th, 40th, 50th, 60th, 70th, 75th, 80th and 90th percentiles. At the 10th percentile, a tenth of jobs pay less; at the 90th, a tenth pay more. Nothing between them is estimated.",
+          "ONS does not publish pay below the 10th or above the 90th percentile in this table.",
           `Coverage sheets: all employee jobs, full-time and part-time. Median is ONS's preferred average; the mean is higher because of high earners (${
             asheMean != null ? fmtGbpWeek(asheMean) : "—"
           } for ${sheetWord} jobs in ${latestEditionLabel.replace(" provisional", "")}).`,
@@ -766,25 +756,30 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            The ladder · {sheetWord} employee jobs · UK · {latestEditionLabel} · £ a week
+            Pay from lowest to highest – {sheetWord} employee jobs – UK – {latestEditionLabel} – £ a week
           </h3>
-          <WageLadder
-            ranks={ladderRanks}
-            axisMax={ladderAxisMax}
-            editionLabel={latestEditionLabel}
-            sheetLabel={sheetWord}
-            label="Weekly gross pay at each published percentile, drawn as rungs on one pay scale"
+          <RankBars
+            key={`ashe-spread-${asheSheet}`}
+            label="Weekly gross pay at each published percentile, highest first"
+            rows={ladderRanks
+              .slice()
+              .reverse()
+              .map((r) => ({ id: r.id, label: r.label, v: r.v, active: r.id === "median" }))}
+            reference={asheMean != null ? { label: "Mean", v: asheMean } : undefined}
+            format={fmtGbpWeek}
           />
         </section>
         {priorRanks.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Each rung · {priorEditionLabel} to {latestEditionLabel} · {sheetWord} employee jobs · £ a week
+              Each percentile – {priorEditionLabel} to {latestEditionLabel} – {sheetWord} employee jobs – £ a week
             </h3>
             <ChangeRows
               key={`ashe-change-${asheSheet}`}
               label="Weekly gross pay at each percentile, earlier edition to latest"
               rows={ladderRanks
+                .slice()
+                .reverse()
                 .map((r) => {
                   const prior = priorRanks.find((p) => p.id === r.id);
                   return prior ? { id: r.id, label: r.label, from: prior.v, to: r.v } : null;
@@ -800,25 +795,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
               format={fmtGbpWeek}
             />
           </section>
-        ) : (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Each rung · {sheetWord} employee jobs · UK · {latestEditionLabel} · £ a week
-            </h3>
-            <RankBars
-              key={`ashe-ladder-${asheSheet}`}
-              label="ASHE weekly gross percentiles"
-              rows={ladderRanks.map((r) => ({
-                id: r.id,
-                label: r.label,
-                v: r.v,
-                active: r.id === "median",
-              }))}
-              reference={asheMean != null ? { label: "Mean", v: asheMean } : undefined}
-              format={fmtGbpWeek}
-            />
-          </section>
-        )}
+        ) : null}
       </div>
     );
   } else if (view === "geography") {
@@ -845,8 +822,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
           source={economySource(
             ECONOMY_SOURCE.asheRegional,
-            "Great Britain local authorities · workplace",
-            `Annual · ${geoLatestLabel}${geoPriorLabel ? ` and ${geoPriorLabel}` : ""}`,
+            "Great Britain local authorities – workplace",
+            `Annual – ${geoLatestLabel}${geoPriorLabel ? ` and ${geoPriorLabel}` : ""}`,
           )}
           definition={[
             "Median weekly gross pay for employee jobs in each local authority, by place of work, from the Annual Survey of Hours and Earnings. Where people work, not where they live.",
@@ -867,7 +844,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Local authorities · median weekly gross · {sheetWord} employee jobs · place of work · {geoLatestLabel} · £ a week
+              Local authorities – median weekly gross – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
             </h3>
             <div className={s.geoSplit}>
               <div className={s.stack}>
@@ -883,7 +860,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
                     onSelect={choose}
                     flow
                     compact
-                    coverage="Local authorities · Great Britain"
+                    coverage="Local authorities – Great Britain"
                     mapLabel="Map of local authorities shaded by median weekly gross pay for jobs located there"
                   />
                 ) : (
@@ -910,7 +887,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
           {changeRows.length ? (
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                {localPlace ? `${localPlace.label}, the ` : "The "}highest five and lowest five · {geoPriorLabel} to {geoLatestLabel} · {sheetWord} employee jobs · £ a week
+                {localPlace ? `${localPlace.label}, the ` : "The "}highest five and lowest five – {geoPriorLabel} to {geoLatestLabel} – {sheetWord} employee jobs – £ a week
               </h3>
               <ChangeRows
                 key={`ashe-local-change-${geoSheet}-${placeRaw}`}
@@ -937,8 +914,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
           source={economySource(
             `${ECONOMY_SOURCE.asheRegional} and industry`,
-            "United Kingdom · workplace",
-            `Annual · ${industryLabel}`,
+            "United Kingdom – workplace",
+            `Annual – ${industryLabel}`,
           )}
           definition={[
             "Median weekly gross pay for employee jobs by industry and by place of work, from the Annual Survey of Hours and Earnings. Industries are the broad sections of the standard industrial classification.",
@@ -960,7 +937,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
           {industryPlaces.length ? (
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                {sicLabel(sic)} · median weekly gross by place of work · {sheetWord} employee jobs · {industryLabel} · £ a week
+                {sicLabel(sic)} – median weekly gross by place of work – {sheetWord} employee jobs – {industryLabel} – £ a week
               </h3>
               <div className={s.geoSplit}>
                 <RegionMap
@@ -990,7 +967,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
           {placeIndustries.length ? (
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                {placeLabel} · median weekly gross by industry · {sheetWord} employee jobs · place of work · {industryLabel} · £ a week
+                {placeLabel} – median weekly gross by industry – {sheetWord} employee jobs – place of work – {industryLabel} – £ a week
               </h3>
               <RankBars
                 key={`ashe-place-industries-${geoSheet}-${selectedRegion ?? "uk"}`}
@@ -1023,8 +1000,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
           source={economySource(
             ECONOMY_SOURCE.asheRegional,
-            "United Kingdom · workplace",
-            `Annual · ${geoLatestLabel}${geoPriorLabel ? ` and ${geoPriorLabel}` : ""}`,
+            "United Kingdom – workplace",
+            `Annual – ${geoLatestLabel}${geoPriorLabel ? ` and ${geoPriorLabel}` : ""}`,
           )}
           definition={[
             "Median weekly gross pay for employee jobs by place of work, from the Annual Survey of Hours and Earnings. Where people work, not where they live.",
@@ -1054,7 +1031,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             {regionalRegions.length > 0 ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  English regions · median weekly gross · {sheetWord} employee jobs · place of work · {geoLatestLabel} · £ a week
+                  English regions – median weekly gross – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
                 </h3>
                 <div className={s.geoSplit}>
                   <RegionMap
@@ -1084,7 +1061,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             {changeRows.length ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Regions and nations · {geoPriorLabel} to {geoLatestLabel} · {sheetWord} employee jobs · place of work · £ a week
+                  Regions and nations – {geoPriorLabel} to {geoLatestLabel} – {sheetWord} employee jobs – place of work – £ a week
                 </h3>
                 <ChangeRows
                   key={`ashe-geo-change-${geoSheet}`}
@@ -1103,7 +1080,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             ) : regionalNations.length > 0 ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Nations · median weekly gross · {sheetWord} employee jobs · place of work · {geoLatestLabel} · £ a week
+                  Nations – median weekly gross – {sheetWord} employee jobs – place of work – {geoLatestLabel} – £ a week
                 </h3>
                 <RankBars
                   key={`ashe-geo-nations-${geoSheet}`}
@@ -1154,14 +1131,14 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Cash pay and prices since {fromYear} · {fmtT(first.t)}–{fmtT(last.t)} · {fmtT(first.t)} = 100
+              Cash pay and prices since {fromYear} – {fmtT(first.t)}–{fmtT(last.t)} – {fmtT(first.t)} = 100
             </h3>
             <TimeChart
               key={`pay-vs-prices-${fromYear}`}
               label="Cash average weekly earnings (Great Britain) against CPIH (United Kingdom), both rebased"
               series={[
-                { id: "nominal-earnings", label: "Cash pay · Great Britain", points: pair.a },
-                { id: "cpih-index", label: "Prices (CPIH) · United Kingdom", points: pair.b },
+                { id: "nominal-earnings", label: "Cash pay – Great Britain", points: pair.a },
+                { id: "cpih-index", label: "Prices (CPIH) – United Kingdom", points: pair.b },
               ]}
               cadence="monthly"
               kind="line"
@@ -1185,14 +1162,14 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
           {growthCash.length && growthPrices.length ? (
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Pay growth against inflation · change on a year earlier · {fmtT(gFirst.t)}–{fmtT(last.t)} · %
+                Pay growth against inflation – change on a year earlier – {fmtT(gFirst.t)}–{fmtT(last.t)} – %
               </h3>
               <TimeChart
                 key={`pay-growth-${fromYear}`}
                 label="Twelve-month change in cash average weekly earnings against the CPIH annual rate"
                 series={[
-                  { id: "nominal-earnings-growth", label: "Cash pay growth · Great Britain", points: growthCash },
-                  { id: "cpih-inflation", label: "Inflation (CPIH) · United Kingdom", points: growthPrices },
+                  { id: "nominal-earnings-growth", label: "Cash pay growth – Great Britain", points: growthCash },
+                  { id: "cpih-inflation", label: "Inflation (CPIH) – United Kingdom", points: growthPrices },
                 ]}
                 cadence="monthly"
                 kind="line"
@@ -1335,7 +1312,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             <EconomyStageFollow
               domain="wages"
               view={view}
-              label={`Wages · ${viewLabel(view)}`}
+              label={`Wages – ${viewLabel(view)}`}
             />
           ) : undefined
         }
@@ -1361,7 +1338,7 @@ function wagesDataSeriesOptions(pack: WagesPack): PrintOption<string>[] {
     if (eds.some((ed) => asheLadderRanks(asheRows, sheet, true, ed).length)) {
       opts.push({
         value: `ladder-${sheet}`,
-        label: `Pay ladder · ${asheSheetLabel(sheet)}`,
+        label: `Pay ladder – ${asheSheetLabel(sheet)}`,
       });
     }
   }
@@ -1370,13 +1347,13 @@ function wagesDataSeriesOptions(pack: WagesPack): PrintOption<string>[] {
     if (asheRegionalPoints(geoRows, sheet, "region").length) {
       opts.push({
         value: `geo-${sheet}`,
-        label: `Nations and regions · ${asheSheetLabel(sheet)}`,
+        label: `Nations and regions – ${asheSheetLabel(sheet)}`,
       });
     }
   }
   const indRows = pack.asheIndustry?.observations ?? [];
   if (asheIndustryPoints(indRows, "All").length) {
-    opts.push({ value: "industries", label: "Industries · UK" });
+    opts.push({ value: "industries", label: "Industries – UK" });
   }
   const regIndRows = pack.asheRegionIndustry?.observations ?? [];
   if (asheEditions(regIndRows).length && asheSections(regIndRows).length) {
@@ -1387,8 +1364,8 @@ function wagesDataSeriesOptions(pack: WagesPack): PrintOption<string>[] {
 
 function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
   const aweTables = [
-    { id: "real-earnings", title: "Real AWE · £ per week · 2015 prices · Great Britain", pack: pack.real },
-    { id: "nominal-earnings", title: "Cash AWE · £ per week · Great Britain", pack: pack.nominal },
+    { id: "real-earnings", title: "Real AWE – £ per week – 2015 prices – Great Britain", pack: pack.real },
+    { id: "nominal-earnings", title: "Cash AWE – £ per week – Great Britain", pack: pack.nominal },
   ];
   const asheRows = pack.ashe?.observations ?? [];
   const geoRows = pack.asheRegional?.observations ?? [];
@@ -1464,7 +1441,7 @@ function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
       <div className={s.stack}>
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Pay ladder · weekly gross · {asheSheetLabel(sheet)} employee jobs · UK · £ a week
+            Pay ladder – weekly gross – {asheSheetLabel(sheet)} employee jobs – UK – £ a week
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -1509,8 +1486,8 @@ function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
       <div className={s.stack}>
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Nations and regions · median weekly gross · place of work · {asheSheetLabel(sheet)} employee
-            jobs · £ a week
+            Nations and regions – median weekly gross – place of work – {asheSheetLabel(sheet)} employee
+            jobs – £ a week
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -1550,7 +1527,7 @@ function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
     return (
       <div className={s.stack}>
         <div className={t.tableGroup}>
-          <p className={t.stageTitle}>Industries · median weekly gross · UK · £ a week</p>
+          <p className={t.stageTitle}>Industries – median weekly gross – UK – £ a week</p>
           <div className={t.tableWrap}>
             <table className={t.table}>
               <thead>
@@ -1558,7 +1535,7 @@ function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
                   <th scope="col">Industry</th>
                   {industryTable.map((c) => (
                     <th key={`${c.sheet}-${c.ed}`} scope="col">
-                      {asheSheetLabel(c.sheet)} · {edLabel(indRows, c.ed)}
+                      {asheSheetLabel(c.sheet)} – {edLabel(indRows, c.ed)}
                     </th>
                   ))}
                 </tr>
@@ -1601,8 +1578,8 @@ function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
       <div className={s.stack}>
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Industry by place · median weekly gross · all employee jobs · place of work ·{" "}
-            {asheEditionLabel(regIndRows, regIndLatest)} · £ a week
+            Industry by place – median weekly gross – all employee jobs – place of work –{" "}
+            {asheEditionLabel(regIndRows, regIndLatest)} – £ a week
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>

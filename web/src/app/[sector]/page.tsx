@@ -7,10 +7,15 @@ import { EnergySector } from "@/brand/energy/EnergySector";
 import { legacyEnergyRedirect } from "@/brand/energy/legacy-views";
 import { loadEnergy } from "@/brand/energy/load";
 import { resolveEnergyDomain } from "@/brand/energy/domain-sources";
+import { PeopleSector } from "@/brand/people/PeopleSector";
+import { resolvePeopleDomain } from "@/brand/people/domain-sources";
+import { loadPeople } from "@/brand/people/load";
 import { SECTOR_PAGES } from "@/brand/sector-pages";
 import { SectorTemplate } from "@/brand/template";
 import { fetchIndicators } from "@/lib/api";
 import { packTree } from "@/lib/wire";
+import { buildReferences } from "@/brand/reference/build";
+import type { IndicatorListItem } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +24,7 @@ type Search = { searchParams: Promise<Record<string, string | string[] | undefin
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const config = SECTOR_PAGES[(await params).sector];
-  return config ? { title: `${config.label} · British Exchange`, description: config.headline.join(" ") } : {};
+  return config ? { title: `${config.label} – British Exchange`, description: config.headline.join(" ") } : {};
 }
 
 /** Every sector except Housing, from configuration (web/src/brand/sector-pages.ts). Energy draws Domain 01. */
@@ -28,12 +33,21 @@ export default async function SectorRoute({ params, searchParams }: Params & Sea
   const config = SECTOR_PAGES[sector];
   if (!config) notFound();
   // Series titles for the domain lists; the page still renders (ids only) if the API is down.
-  let titles: Record<string, string> = {};
+  let catalogue: IndicatorListItem[] = [];
   try {
-    titles = Object.fromEntries((await fetchIndicators()).map((i) => [i.indicator_id, i.title]));
+    catalogue = await fetchIndicators();
   } catch {
-    titles = {};
+    catalogue = [];
   }
+  const titles: Record<string, string> = Object.fromEntries(catalogue.map((i) => [i.indicator_id, i.title]));
+  // Reference band (sources, citation, what to know) for every domain, so rail hops need no refetch.
+  const references = buildReferences({
+    sector,
+    sectorLabel: config.label,
+    sectorId: config.sectorId,
+    domains: config.domains,
+    catalogue,
+  });
   if (sector === "energy") {
     const query = await searchParams;
     // Retired duplicate tabs (Jobs Atlas, Networks Capacity) go to the tab that kept the UI.
@@ -43,7 +57,7 @@ export default async function SectorRoute({ params, searchParams }: Params & Sea
     const domain = resolveEnergyDomain(query.domain);
     const data = await loadEnergy(domain);
     // Packed by column (`packTree`): the HTML carries a fraction of the raw rows' bytes.
-    return <EnergySector config={config} titles={titles} data={packTree(data)} />;
+    return <EnergySector config={config} titles={titles} data={packTree(data)} references={references} />;
   }
   if (sector === "economy") {
     const query = await searchParams;
@@ -55,7 +69,18 @@ export default async function SectorRoute({ params, searchParams }: Params & Sea
       redirect(`/economy?${u}`);
     }
     const data = await loadEconomy(domain);
-    return <EconomySector config={config} titles={titles} data={packTree(data)} />;
+    return <EconomySector config={config} titles={titles} data={packTree(data)} references={references} />;
   }
-  return <SectorTemplate config={config} titles={titles} />;
+  if (sector === "people") {
+    const query = await searchParams;
+    const domain = resolvePeopleDomain(query.domain);
+    if (typeof query.domain === "string" && query.domain !== domain) {
+      const u = new URLSearchParams();
+      u.set("domain", domain);
+      redirect(`/people?${u}`);
+    }
+    const data = await loadPeople(domain);
+    return <PeopleSector config={config} titles={titles} data={packTree(data)} references={references} />;
+  }
+  return <SectorTemplate config={config} titles={titles} references={references} />;
 }

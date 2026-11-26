@@ -151,17 +151,17 @@ export function rateSeries(
   return [
     {
       id: "employment-rate",
-      label: "Employment rate · share of working age",
+      label: "Employment rate – share of working age",
       points: monthlyPoints(employmentRate),
     },
     {
       id: "inactivity-rate",
-      label: "Inactivity rate · share of working age",
+      label: "Inactivity rate – share of working age",
       points: monthlyPoints(inactivityRate),
     },
     {
       id: "unemployment-rate",
-      label: "Unemployment rate · share of people looking for work",
+      label: "Unemployment rate – share of people looking for work",
       points: monthlyPoints(unemploymentRate),
       role: "reference",
     },
@@ -386,7 +386,7 @@ export function latestIndustryJobRanks(
   };
 }
 
-/* ——— Working Week extras: EMP16 underemployment · APS occupation ——— */
+/* ——— Working Week extras: EMP16 underemployment – APS occupation ——— */
 
 function seriesOf(row: Observation): string {
   return row.dimensions?.series || noteField(row.notes ?? "", "series") || "";

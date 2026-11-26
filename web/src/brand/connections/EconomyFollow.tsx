@@ -23,7 +23,7 @@ export function EconomyStageFollow({
   domain: string;
   view?: string | null;
   selection?: ConnectionSelection;
-  /** Arrival chip label, e.g. "Inflation · Changing price". */
+  /** Arrival chip label, e.g. "Inflation – Changing price". */
   label: string;
 }) {
   const pathname = usePathname();

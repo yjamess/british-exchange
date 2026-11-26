@@ -2,7 +2,7 @@
 
 **Status:** Ingested + **Validation pass with warnings** (2026-11-14) — `data/qa/qa_report_economy_08_debt_ownership_2026-11-14.md`
 (G1–G10 pass; G11 warn: 4-quarter depth, no ONS CDIDs, release date unknown). Orchestrator owns Ready / cloud load; no UI before Review.
-**Owner:** Economy · **Licence:** OGL v3.0 · **Matrix:** `docs/economy-08-debt-instruments-source-matrix.md` §2.1
+**Owner:** Economy – **Licence:** OGL v3.0 – **Matrix:** `docs/economy-08-debt-instruments-source-matrix.md` §2.1
 
 ## What it is
 
@@ -63,8 +63,8 @@ URL: https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf
 
 `curated/table_self_check.json`: sectors sum to TOTAL (diff 0 for all four quarters); printed % within rounding.
 
-**Spot check vs QR (Q3 2025, £mn):** Overseas 709,279 · Insurance & pension funds 449,107 · BoE APF 393,760 ·
-Other fin + PNFC 356,371 · MFI 212,170 · Households & NPISH 2,950 · LA & public corps 995 · **Total 2,124,632**.
+**Spot check vs QR (Q3 2025, £mn):** Overseas 709,279 – Insurance & pension funds 449,107 – BoE APF 393,760 ·
+Other fin + PNFC 356,371 – MFI 212,170 – Households & NPISH 2,950 – LA & public corps 995 – **Total 2,124,632**.
 Matches the matrix sample.
 
 ## Reproduce

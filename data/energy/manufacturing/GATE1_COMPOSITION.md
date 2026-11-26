@@ -1,4 +1,4 @@
-# Gate 1 — Manufacturing · composition studies
+# Gate 1 — Manufacturing – composition studies
 
 **Domain:** 08  
 **Notion:** https://app.notion.com/p/41065471768581afa032dec7299a7cfb  
@@ -30,7 +30,7 @@ Modular factory tiles for chemicals, vehicles, food… with invented proportiona
 
 Until subsector catalogue has Ready cuts:
 
-1. **Anatomy ledger** — selected year · four labelled national measures: Volume index (IoP) · Economy share (% GVA) · Workforce jobs · Output per hour — **never one unmarked axis**.
+1. **Anatomy ledger** — selected year – four labelled national measures: Volume index (IoP) – Economy share (% GVA) – Workforce jobs – Output per hour — **never one unmarked axis**.
 2. **Measure dial** — switch which series drives the historical dial (Volume / Share / Jobs / Productivity).
 3. **Exact-data table** — year × four measures.
 4. **Supporting — Output vs Jobs** — two separate charts (index vs jobs thousands); productivity remains labelled third.

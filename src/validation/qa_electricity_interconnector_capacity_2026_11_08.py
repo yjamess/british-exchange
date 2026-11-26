@@ -146,7 +146,7 @@ def main() -> int:
     checks.append(
         (
             "C6",
-            "Unit MW · measure=mw_import",
+            "Unit MW – measure=mw_import",
             "pass" if unit_ok else "fail",
             "Import-side firm TEC; export MW in notes only",
         )

@@ -11,7 +11,6 @@ import { EmptyStage, explorerClasses as t } from "../../..";
 import { fmt, fmtFY, type Pt } from "../../../data";
 import { RankBars, TimeChart } from "../../../instrument/TimeChart";
 import type { HousingV1 } from "../../load";
-import s from "./insecurity.module.css";
 import gen from "../../../energy/generation.module.css";
 import { Term } from "../../..";
 
@@ -57,12 +56,13 @@ export function costFoot(
     definition:
       "What English councils spent on homelessness and temporary accommodation in a financial year — an annual money flow, not a count of households.",
     method: [
-      "Figures are Revenue Outturn (RO4) England totals in £ thousand, non-IAS19. Gross is total expenditure; net is after income.",
+      "England totals from councils' year-end spending returns. Gross is everything spent; net is after the income councils received. Totals leave out pension accounting adjustments.",
+      "The source publishes £ thousands; shown here in pounds.",
       "Reporting categories inside temporary accommodation changed between years — compare the total homelessness line across years, not a single type.",
-      "Do not divide spend by the temporary-accommodation household stock. Money and households are different measures.",
+      "Households in temporary accommodation are the count on 31 March, shown beside the spend. Money and households are different measures, so this is not a cost per household.",
       y != null ? `Composition year shown: ${label}.` : "",
     ].filter(Boolean),
-    source: `MHCLG · Revenue Outturn · homelessness services · England · ${label}`,
+    source: `MHCLG – Revenue Outturn – homelessness services – England – ${label}`,
     dataHref: "/data?record=temporary-accommodation-spend",
   };
 }
@@ -108,24 +108,12 @@ export function CostOfInsecurity({ insecurity, year }: Props) {
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Council homelessness spend · England · {fy}</h3>
-        <p className={s.big}>
-          <span className="bo-fig">{money(net.v)}</span>
-          <span>net current expenditure</span>
-        </p>
-        {gross != null && (
-          <p className={s.metaLine}>
-            Gross expenditure {money(gross.v)} before income. Figures are £ thousand in the source,
-            shown here in pounds.
-          </p>
-        )}
-      </section>
-
-      <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Where the money went · England · {fy} · net</h3>
+        <h3 className={t.stageTitle}>
+          Where the money went – England – {fy} – {money(net.v)} net{gross != null ? `, ${money(gross.v)} gross` : ""}
+        </h3>
         {composition.length > 0 ? (
           <RankBars
-            label={`Net homelessness expenditure by published line · England · ${fy}`}
+            label={`Net homelessness expenditure by published line – England – ${fy}`}
             rows={composition}
             format={money}
           />
@@ -135,7 +123,7 @@ export function CostOfInsecurity({ insecurity, year }: Props) {
       </section>
 
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Over time · England · annual money flow</h3>
+        <h3 className={t.stageTitle}>Over time – England – annual money flow</h3>
         <TimeChart
           series={history}
           cadence="annual"
@@ -148,10 +136,7 @@ export function CostOfInsecurity({ insecurity, year }: Props) {
       </section>
 
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Households in <Term slug="temporary-accommodation">temporary accommodation</Term> · England · 31 March stock</h3>
-        <p className={s.metaLine}>
-          Stock at the end of each financial year, shown beside the spend — not a cost per household.
-        </p>
+        <h3 className={t.stageTitle}>Households in <Term slug="temporary-accommodation">temporary accommodation</Term> – England – 31 March stock</h3>
         {marchHouseholds.length > 0 ? (
           <TimeChart
             series={[{ id: "ta-march", label: "Households on 31 March", points: marchHouseholds }]}

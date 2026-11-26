@@ -1,7 +1,7 @@
-# Validation kickoff — Economy 06 · Tax Machine statute pin (EC-VAL-06C)
+# Validation kickoff — Economy 06 – Tax Machine statute pin (EC-VAL-06C)
 
-**Owner:** Validation · **Date:** 2026-11-15  
-**Domain:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Owner:** Validation – **Date:** 2026-11-15  
+**Domain:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Handover:** [handover-economy-06-tax-machine.md](handover-economy-06-tax-machine.md)  
 **Kickoff (Economy):** [agent-kickoff-economy-06-tax-machine.md](agent-kickoff-economy-06-tax-machine.md)
 

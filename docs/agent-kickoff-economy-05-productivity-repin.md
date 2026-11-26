@@ -1,7 +1,7 @@
 # Economy + Validation — Domain 05 productivity re-pin (BX-BACK-005 remainder)
 
 **Owner:** Economy → Validation → Orchestrator  
-**Domain:** [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
+**Domain:** [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
 **Unblock when:** ONS publishes PRDY on **17 November 2026** ([release page](https://www.ons.gov.uk/releases/productivityflashestimateandoverviewukjulytoseptember2026andapriltojune2026))  
 **Date locked:** 2026-11-14  
 **Paths:** `src/economy/`, `data/economy/`, `data/qa/`

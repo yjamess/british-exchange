@@ -257,7 +257,7 @@ def main() -> int:
     lines = [
         f"# QA report — {INDICATOR}",
         "",
-        f"Date: {date.today().isoformat()} · Validation agent · release: {release['source_version']}",
+        f"Date: {date.today().isoformat()} – Validation agent – release: {release['source_version']}",
         "",
         f"Independent re-read of the pinned workbook `{ev['path']}` (openpyxl, rows located by "
         "hand-written sheet/row/label, no Housing connector code), compared with every "

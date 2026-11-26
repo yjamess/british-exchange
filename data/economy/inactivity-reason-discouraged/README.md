@@ -1,6 +1,6 @@
 # inactivity-reason-discouraged (LFL8)
 
-**Owner:** Economy · EC-G2-03c  
+**Owner:** Economy – EC-G2-03c  
 **What it is:** UK people aged 16–64 who are economically inactive because they are discouraged (they are not looking, because they believe no jobs are available). Seasonally adjusted. **Thousands.**
 
 The LMS page title does not repeat “16–64” or “SA”. Those words come from INAC01 SA: LFL8 is the dataset identifier on the all-persons **reason level** column, next to LF63, LF65, LF67, LF69, LF6B and LF6D.

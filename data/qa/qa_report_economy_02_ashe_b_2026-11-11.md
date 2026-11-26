@@ -1,4 +1,4 @@
-# QA report — EC-02-ASHE-B · 2026-11-11
+# QA report — EC-02-ASHE-B – 2026-11-11
 
 **Agent:** Validation  
 **Overall verdict:** **pass** → Ready  
@@ -9,10 +9,10 @@
 
 | Indicator | Obs | Cloud (Economy hand-back) | Editions |
 |-----------|-----|---------------------------|----------|
-| `ashe-national-earnings` | 72 | release **220** | 2026 provisional + 2025 revised · All / Full-Time / Part-Time |
-| `ashe-regional-earnings` | 1576 | release **222** | 2026 provisional + 2025 revised · workplace Table 7 |
-| `ashe-industry-earnings` | 954 | release **219** | 2026 provisional + 2025 revised · SIC sections A–U |
-| `ashe-region-industry-earnings` | 402 | release **221** | 2026 provisional · region × section |
+| `ashe-national-earnings` | 72 | release **220** | 2026 provisional + 2025 revised – All / Full-Time / Part-Time |
+| `ashe-regional-earnings` | 1576 | release **222** | 2026 provisional + 2025 revised – workplace Table 7 |
+| `ashe-industry-earnings` | 954 | release **219** | 2026 provisional + 2025 revised – SIC sections A–U |
+| `ashe-region-industry-earnings` | 402 | release **221** | 2026 provisional – region × section |
 
 Pins under `data/economy/<id>/raw/2026-11-11/`. ONS release **22 Oct 2026**.
 

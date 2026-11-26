@@ -29,7 +29,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the generation mix for the selected year.",
     honesty: "Installed capacity and electricity generated are different measures; the destination shows all fuels.",
     readiness: "ready",
-    destinationLabel: "Generation · History",
+    destinationLabel: "Generation – History",
     primary: true,
   },
   {
@@ -42,7 +42,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the labour landscape at its latest complete year.",
     honesty: "ASHE employee pay and Workforce Jobs come from different surveys. This is context, not a causal comparison.",
     readiness: "ready",
-    destinationLabel: "Jobs · Landscape",
+    destinationLabel: "Jobs – Landscape",
     primary: true,
   },
   {
@@ -55,10 +55,10 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the electricity generation history.",
     honesty: "The history does not measure the effect of a selected policy decision.",
     readiness: "ready",
-    destinationLabel: "Generation · History",
+    destinationLabel: "Generation – History",
     primary: true,
   },
-  // —— Generation · Follow this fuel ——
+  // —— Generation – Follow this fuel ——
   {
     id: "gen.fuel→gen.data",
     kind: "direct",
@@ -78,7 +78,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Same official generation series, filtered to this fuel.",
     learn: "Open the Generation archive table for every observation of this fuel.",
     readiness: "ready",
-    destinationLabel: "Generation · Data",
+    destinationLabel: "Generation – Data",
     primary: true,
   },
   {
@@ -174,7 +174,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     primary: true,
   },
 
-  // —— Station atlas · national generation (not site output) ——
+  // —— Station atlas – national generation (not site output) ——
   {
     id: "gen.station→gen.data",
     kind: "contextual",
@@ -197,7 +197,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the quarterly generation archive for that fuel — not this station’s output.",
     readiness: "ready",
     honesty: "This is the UK total for this type of plant, not this station’s output.",
-    destinationLabel: "Generation · Data",
+    destinationLabel: "Generation – Data",
     primary: true,
   },
 
@@ -217,7 +217,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Domestic production set beside imports for the same calendar year.",
     learn: "Open The production gap on Oil, gas and fossil fuels.",
     readiness: "ready",
-    destinationLabel: "Oil, gas and fossil fuels · Production gap",
+    destinationLabel: "Oil, gas and fossil fuels – Production gap",
     primary: true,
   },
   {
@@ -267,7 +267,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Import dependency is related to the domestic production gap.",
     learn: "Open The production gap for the same year.",
     readiness: "ready",
-    destinationLabel: "Oil, gas and fossil fuels · Production gap",
+    destinationLabel: "Oil, gas and fossil fuels – Production gap",
     primary: true,
   },
   {
@@ -285,7 +285,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Dependency ratios sit beside all-fuel trade totals.",
     learn: "Open Imports and exports for the same year.",
     readiness: "ready",
-    destinationLabel: "Imports · Trade",
+    destinationLabel: "Imports – Trade",
   },
   {
     id: "imports.trade→imports.resilience",
@@ -302,7 +302,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Trade totals sit beside dependency ratios.",
     learn: "Open The resilience test for the same year.",
     readiness: "ready",
-    destinationLabel: "Imports · Resilience",
+    destinationLabel: "Imports – Resilience",
     primary: true,
   },
   {
@@ -321,10 +321,10 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "All-fuel trade opens onto partner-level oil lifelines.",
     learn: "Open The lifelines map focused on oil.",
     readiness: "ready",
-    destinationLabel: "Imports · Lifelines",
+    destinationLabel: "Imports – Lifelines",
   },
 
-  // —— Fossils · Production Gap ——
+  // —— Fossils – Production Gap ——
   {
     id: "fossil.gap→imports.resilience",
     kind: "contextual",
@@ -340,7 +340,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "The production gap is related to published import-dependency ratios.",
     learn: "Open The resilience test for the same year.",
     readiness: "ready",
-    destinationLabel: "Imports · Resilience",
+    destinationLabel: "Imports – Resilience",
     primary: true,
   },
   {
@@ -358,10 +358,10 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Domestic production beside imports pairs with all-fuel trade totals.",
     learn: "Open Imports and exports for the same year.",
     readiness: "ready",
-    destinationLabel: "Imports · Trade",
+    destinationLabel: "Imports – Trade",
   },
 
-  // —— Prices · Dissected Bill → Consumption end-use ——
+  // —— Prices – Dissected Bill → Consumption end-use ——
   {
     id: "prices.bill→consumption.end-use",
     kind: "contextual",
@@ -378,7 +378,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy use (domestic end-use) for the same year.",
     readiness: "ready",
     honesty: "Bills and end-use figures come from different official publications. Neither is a household meter.",
-    destinationLabel: "Consumption · Energy use",
+    destinationLabel: "Consumption – Energy use",
     primary: true,
   },
 
@@ -407,7 +407,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the Generation map filtered to offshore wind.",
     readiness: "ready",
     honesty: "The map shows installed capacity at each site, not how much power this technology generates nationally.",
-    destinationLabel: "Generation · Map",
+    destinationLabel: "Generation – Map",
     primary: true,
   },
   {
@@ -432,7 +432,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Capacity and output for solar.",
     readiness: "ready",
     honesty: "Installed capacity is not the power generated. The load factor is a published average, not one plant.",
-    destinationLabel: "Low-carbon · Capacity",
+    destinationLabel: "Low-carbon – Capacity",
     primary: true,
   },
   {
@@ -454,10 +454,10 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     },
     label: "Nuclear in the fuel mix",
     why: "Generation history for nuclear fuel — the same technology, a different instrument.",
-    learn: "Open Generation · History with nuclear selected.",
+    learn: "Open Generation – History with nuclear selected.",
     readiness: "ready",
     honesty: "National generation by fuel — not a single station’s metered output.",
-    destinationLabel: "Generation · History",
+    destinationLabel: "Generation – History",
     primary: true,
   },
   {
@@ -481,7 +481,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Capacity and output for this technology.",
     readiness: "ready",
     honesty: "Installed capacity is not the power generated. The load factor is a published average, not one plant.",
-    destinationLabel: "Low-carbon · Capacity",
+    destinationLabel: "Low-carbon – Capacity",
     primary: true,
   },
 
@@ -499,10 +499,10 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     },
     label: "How that demand is generated",
     why: "Final consumption is demand; generation is how electricity was produced — different publications.",
-    learn: "Open Generation · History for the same year.",
+    learn: "Open Generation – History for the same year.",
     readiness: "ready",
     honesty: "Final energy consumption is not electricity generation and not a national energy balance.",
-    destinationLabel: "Generation · History",
+    destinationLabel: "Generation – History",
     primary: true,
   },
   {
@@ -520,7 +520,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Long-run demand uses the same final-consumption figures as Metabolism.",
     learn: "Open Energy metabolism for the sector composition reading.",
     readiness: "ready",
-    destinationLabel: "Consumption · Metabolism",
+    destinationLabel: "Consumption – Metabolism",
     primary: true,
   },
   {
@@ -539,7 +539,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The dissected bill for the same year.",
     readiness: "ready",
     honesty: "End-use figures and bills come from different official publications. Neither is a household meter.",
-    destinationLabel: "Prices · Dissected bill",
+    destinationLabel: "Prices – Dissected bill",
     primary: true,
   },
   {
@@ -558,7 +558,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy metabolism for the national sector reading.",
     readiness: "ready",
     honesty: "Local-authority rows are not averaged into the national Metabolism strip.",
-    destinationLabel: "Consumption · Metabolism",
+    destinationLabel: "Consumption – Metabolism",
     primary: true,
   },
   {
@@ -577,7 +577,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Energy metabolism for the same year.",
     readiness: "ready",
     honesty: "Useful and lost energy are DESNZ estimates from assumed efficiencies, not measurements.",
-    destinationLabel: "Consumption · Metabolism",
+    destinationLabel: "Consumption – Metabolism",
     primary: true,
   },
 
@@ -597,7 +597,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Britain's connectors.",
     readiness: "ready",
     honesty: "These are electricity flows between countries. They are not spare capacity and not a map of the local network.",
-    destinationLabel: "Imports · Connectors",
+    destinationLabel: "Imports – Connectors",
     primary: true,
   },
 
@@ -618,7 +618,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the Productivity machine on Jobs & Productivity.",
     readiness: "ready",
     honesty: "Output per hour is published separately by the ONS. It is not worked out by dividing output by jobs.",
-    destinationLabel: "Jobs · Productivity",
+    destinationLabel: "Jobs – Productivity",
     primary: true,
   },
   {
@@ -637,7 +637,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the Productivity machine on Jobs & Productivity.",
     readiness: "ready",
     honesty: "Output per hour is published separately by the ONS. It is not worked out by dividing output by jobs.",
-    destinationLabel: "Jobs · Productivity",
+    destinationLabel: "Jobs – Productivity",
     primary: true,
   },
   {
@@ -656,7 +656,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Places with the same industry when one is chosen.",
     readiness: "ready",
     honesty: "Output shares and jobs are different measures, so they are never drawn on one axis.",
-    destinationLabel: "Manufacturing · Places",
+    destinationLabel: "Manufacturing – Places",
     primary: true,
   },
   {
@@ -675,7 +675,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Anatomy with the same industry when one is chosen.",
     readiness: "ready",
     honesty: "Jobs by industry and shares of output measure different things.",
-    destinationLabel: "Manufacturing · Anatomy",
+    destinationLabel: "Manufacturing – Anatomy",
     primary: true,
   },
   {
@@ -689,12 +689,12 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
       retain: ["year"],
       mapSelection: ["year"],
     },
-    label: "Consumption · Metabolism",
+    label: "Consumption – Metabolism",
     why: "Manufacturing’s place in the economy sits beside industrial energy demand — related, not causal.",
     learn: "Open Consumption Metabolism for the same year.",
     readiness: "ready",
     honesty: "Manufacturing’s share of the economy and its energy use are different measures.",
-    destinationLabel: "Consumption · Metabolism",
+    destinationLabel: "Consumption – Metabolism",
   },
   {
     id: "jobs.landscape→manufacturing.places",
@@ -712,7 +712,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open Manufacturing Places for regional employee jobs.",
     readiness: "ready",
     honesty: "Regional employee jobs come from a different survey from the national workforce jobs count. These are jobs counted by region, not factories on a map.",
-    destinationLabel: "Manufacturing · Places",
+    destinationLabel: "Manufacturing – Places",
     primary: true,
   },
   {
@@ -731,7 +731,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The production anatomy for the same year.",
     readiness: "ready",
     honesty: "Output per hour is not reconstructed from workforce jobs.",
-    destinationLabel: "Manufacturing · Anatomy",
+    destinationLabel: "Manufacturing – Anatomy",
     primary: true,
   },
 
@@ -752,7 +752,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The extraction century for the same year.",
     readiness: "ready",
     honesty: "Field map points are not summed into national DESNZ totals.",
-    destinationLabel: "Fossil fuels · Extraction",
+    destinationLabel: "Fossil fuels – Extraction",
     primary: true,
   },
   {
@@ -770,7 +770,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Domestic production sits beside imports on the Production Gap.",
     learn: "Open The production gap for the same year.",
     readiness: "ready",
-    destinationLabel: "Fossil fuels · Production gap",
+    destinationLabel: "Fossil fuels – Production gap",
     primary: true,
   },
   {
@@ -789,7 +789,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The production gap for the same year.",
     readiness: "ready",
     honesty: "Reserves are what may be extracted in future, not what is produced each year.",
-    destinationLabel: "Fossil fuels · Production gap",
+    destinationLabel: "Fossil fuels – Production gap",
     primary: true,
   },
 
@@ -810,7 +810,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The dissected bill for the same year.",
     readiness: "ready",
     honesty: "Earnings and bills are aligned by year — not a household budget.",
-    destinationLabel: "Prices · Dissected bill",
+    destinationLabel: "Prices – Dissected bill",
     primary: true,
   },
   {
@@ -828,7 +828,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "How far prices rose uses the same bill family as the dissected receipt.",
     learn: "Open The dissected bill for the same year.",
     readiness: "ready",
-    destinationLabel: "Prices · Dissected bill",
+    destinationLabel: "Prices – Dissected bill",
     primary: true,
   },
   {
@@ -846,7 +846,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     why: "Regional rates sit beside the national dissected bill.",
     learn: "Open The dissected bill for the same year.",
     readiness: "ready",
-    destinationLabel: "Prices · Dissected bill",
+    destinationLabel: "Prices – Dissected bill",
     primary: true,
   },
   {
@@ -865,7 +865,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The dissected bill for the same year.",
     readiness: "ready",
     honesty: "Wholesale fuel prices paid by large power producers are not a household bill.",
-    destinationLabel: "Prices · Dissected bill",
+    destinationLabel: "Prices – Dissected bill",
     primary: true,
   },
 
@@ -886,7 +886,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open The resilience test for the same year.",
     readiness: "ready",
     honesty: "Linked series on a shock card do not prove causation.",
-    destinationLabel: "Imports · Resilience",
+    destinationLabel: "Imports – Resilience",
     primary: true,
   },
   {
@@ -904,7 +904,7 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     learn: "Open the connections queue.",
     readiness: "ready",
     honesty: "The queue is contracted capacity, not a forecast of what will be built.",
-    destinationLabel: "Networks · Queue",
+    destinationLabel: "Networks – Queue",
     primary: true,
   },
 
@@ -922,9 +922,9 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     },
     label: "The changing current",
     why: "Compare is two years on one scale; History is the full long-run mix.",
-    learn: "Open Generation · History with the same fuel where set.",
+    learn: "Open Generation – History with the same fuel where set.",
     readiness: "ready",
-    destinationLabel: "Generation · History",
+    destinationLabel: "Generation – History",
     primary: true,
   },
   {
@@ -940,10 +940,10 @@ export const ENERGY_CONNECTIONS: readonly Connection[] = [
     },
     label: "Capacity and output",
     why: "Generation capacity sits beside low-carbon capacity, generation and load factors.",
-    learn: "Open Renewables and nuclear · Capacity.",
+    learn: "Open Renewables and nuclear – Capacity.",
     readiness: "ready",
     honesty: "Installed capacity is not the power generated.",
-    destinationLabel: "Low-carbon · Capacity",
+    destinationLabel: "Low-carbon – Capacity",
     primary: true,
   },
 ] as const satisfies readonly Connection[];

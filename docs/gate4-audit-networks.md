@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Domain 07 Power Networks
+# Gate 4 — Structural consistency audit – Domain 07 Power Networks
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-09  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Housing pipeline · Imports Gate 4  
-**Under audit:** `NetworksCanvas.tsx` · `networks-model.ts` · `views/networks.ts` · `/energy?domain=networks`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Housing pipeline – Imports Gate 4  
+**Under audit:** `NetworksCanvas.tsx` – `networks-model.ts` – `views/networks.ts` – `/energy?domain=networks`
 
 ## Verdict
 
@@ -13,16 +13,16 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Border · Queue · Capacity · After Dark · Data |
-| Controls | Year · Flow · Basis · Gate · Status · Reset |
+| Views | Border – Queue – Capacity – After Dark – Data |
+| Controls | Year – Flow – Basis – Gate – Status – Reset |
 | Viewports | Code + live Queue/Capacity; narrow **Not inspected** |
-| Cross-check | Imports Connectors (capacity link, no fork) · Renewables Gate 4 |
-| Not inspected | Keyboard-only · full a11y · mobile screenshot pass |
+| Cross-check | Imports Connectors (capacity link, no fork) – Renewables Gate 4 |
+| Not inspected | Keyboard-only – full a11y – mobile screenshot pass |
 
 ## What is consistent
 
 - Locked Explorer order; one Notes foot; no Coverage; no body method essays.
-- Shared instruments: ledger · `TimeChart` · `RankBars` · tables; Follow outside stage.
+- Shared instruments: ledger – `TimeChart` – `RankBars` – tables; Follow outside stage.
 - GB ≠ UK labelled; flows GWh ≠ capacity MW ≠ TEC contracted MW.
 - Capacity links Ready `electricity-interconnector-capacity` (same series as Imports › Connectors).
 - Queue uses Ready `transmission-entry-capacity-register`; EmptyStage when filters empty.
@@ -58,4 +58,4 @@
 
 ## Close
 
-Domain 07 Gate 4 **passed with fixes applied 2026-11-09** for the shipped Study C + Queue + Capacity set. Residual: Invisible Grid topology · thermal constraint costs · DNO geospatial — product backlog, not Gate 4 blockers for this deepen.
+Domain 07 Gate 4 **passed with fixes applied 2026-11-09** for the shipped Study C + Queue + Capacity set. Residual: Invisible Grid topology – thermal constraint costs – DNO geospatial — product backlog, not Gate 4 blockers for this deepen.

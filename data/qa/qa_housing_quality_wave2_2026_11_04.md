@@ -1,4 +1,4 @@
-# QA — Housing Domain 07 'Housing quality' wave 2 · 2026-11-04
+# QA — Housing Domain 07 'Housing quality' wave 2 – 2026-11-04
 
 Independent checks (raw cells re-read by this script, not the connectors' parsers) of the EPC register statistics and the new / extended EHS packages. Read-only: no source or curated data rewritten. Script: `src/validation/qa_housing_quality_wave2_2026_11_04.py`.
 

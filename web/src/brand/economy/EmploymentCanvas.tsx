@@ -3,7 +3,7 @@
 /**
  * Economy Domain 03 — Employment & Labour Market.
  * Flagship: The British Workforce — working-age composition from matched counts.
- * Outside the Workforce uses INAC reason levels. Hours · vacancies · workforce jobs
+ * Outside the Workforce uses INAC reason levels. Hours – vacancies – workforce jobs
  * are Ready. Geography links Regions HI00 rates (no Economy fork). Industry uses
  * JOBS02 section levels. Discouraged workers join Outside the Workforce (LFL8).
  */
@@ -413,7 +413,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         label: row.label,
         value: fmtSharePct(row.v),
         // Shares of everyone aged 16 to 64, so "Unemployed" here is not the unemployment rate.
-        note: latestLabel ? `Share of people aged 16 to 64 · ${latestLabel}` : "Share of people aged 16 to 64",
+        note: latestLabel ? `Share of people aged 16 to 64 – ${latestLabel}` : "Share of people aged 16 to 64",
       }));
     }
     if (view === "inactive") {
@@ -454,7 +454,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           label: "Want more hours",
           value: under?.value != null ? fmtRate(under.value as number) : "—",
           note: under
-            ? `of people in employment · ${fmtT(Number(under.period_start.slice(0, 4)) + (Number(under.period_start.slice(5, 7)) - 1) / 12, "quarterly")}`
+            ? `of people in employment – ${fmtT(Number(under.period_start.slice(0, 4)) + (Number(under.period_start.slice(5, 7)) - 1) / 12, "quarterly")}`
             : "Of people in employment",
         },
       ];
@@ -580,7 +580,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Working-age population · United Kingdom ·{" "}
+            Working-age population – United Kingdom –{" "}
             {show === "share" ? "share of people aged 16 to 64" : "people"}
           </h3>
           <TimeChart
@@ -596,7 +596,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Snapshot · {latestLabel} ·{" "}
+            Snapshot – {latestLabel} –{" "}
             {show === "share" ? "% of working age" : "people"}
           </h3>
           <RankBars
@@ -609,7 +609,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {change.length && compareSlice ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Change in share · {labelMonth(compareSlice.periodStart)} to {latestLabel} · % of
+              Change in share – {labelMonth(compareSlice.periodStart)} to {latestLabel} – % of
               working age
             </h3>
             <ChangeRows
@@ -654,7 +654,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Employment, unemployment and inactivity rates · United Kingdom · %
+            Employment, unemployment and inactivity rates – United Kingdom – %
           </h3>
           <TimeChart
             key={`workforce-rates-${fromYear}`}
@@ -711,7 +711,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Outside the labour force by reason · {reasonLabel} · thousands
+            Outside the labour force by reason – {reasonLabel} – thousands
           </h3>
           <RankBars
             label="Inactivity by reason"
@@ -725,9 +725,9 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Reasons over time ·{" "}
+            Reasons over time –{" "}
             {fmtT(reasonLines[0]!.points[0]!.t)}–
-            {fmtT(reasonLines[0]!.points[reasonLines[0]!.points.length - 1]!.t)} · thousands
+            {fmtT(reasonLines[0]!.points[reasonLines[0]!.points.length - 1]!.t)} – thousands
           </h3>
           <TimeChart
             key={`inactivity-reasons-${fromYear}`}
@@ -782,16 +782,16 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
               {selectedIndustry
-                ? `${selectedIndustry.label} · United Kingdom · ${industryLabel} · thousands of jobs`
-                : `Workforce jobs by industry · United Kingdom · ${industryLabel} · thousands of jobs`}
+                ? `${selectedIndustry.label} – United Kingdom – ${industryLabel} – thousands of jobs`
+                : `Workforce jobs by industry – United Kingdom – ${industryLabel} – thousands of jobs`}
             </h3>
             <ul
               className={s.specimens}
               data-isolated={selectedIndustry ? "true" : undefined}
               aria-label={
                 selectedIndustry
-                  ? `${selectedIndustry.label} · click again to show every industry`
-                  : `Workforce jobs by industry · ${industryLabel}`
+                  ? `${selectedIndustry.label} – click again to show every industry`
+                  : `Workforce jobs by industry – ${industryLabel}`
               }
             >
               {(selectedIndustry
@@ -852,7 +852,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             {facts ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  {selectedIndustry.label} · change · thousands of jobs
+                  {selectedIndustry.label} – change – thousands of jobs
                 </h3>
                 <ChangeRows
                   key={`industry-change-${selectedIndustry.id}`}
@@ -878,7 +878,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
                       ? [
                           {
                             id: "from-peak",
-                            label: `From peak · ${fmtT(facts.peak.t, "quarterly")}`,
+                            label: `From peak – ${fmtT(facts.peak.t, "quarterly")}`,
                             from: facts.peak.v,
                             to: facts.latest.v,
                           },
@@ -894,8 +894,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             {jobsPts.length ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  {selectedIndustry.label} · {fmtT(jobsPts[0]!.t, "quarterly")}–
-                  {fmtT(jobsPts[jobsPts.length - 1]!.t, "quarterly")} · thousands
+                  {selectedIndustry.label} – {fmtT(jobsPts[0]!.t, "quarterly")}–
+                  {fmtT(jobsPts[jobsPts.length - 1]!.t, "quarterly")} – thousands
                 </h3>
                 <TimeChart
                   key={`workforce-jobs-${selectedIndustry.id}`}
@@ -926,8 +926,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             {jobsPts.length ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  All workforce jobs · {fmtT(jobsPts[0]!.t, "quarterly")}–
-                  {fmtT(jobsPts[jobsPts.length - 1]!.t, "quarterly")} · thousands
+                  All workforce jobs – {fmtT(jobsPts[0]!.t, "quarterly")}–
+                  {fmtT(jobsPts[jobsPts.length - 1]!.t, "quarterly")} – thousands
                 </h3>
                 <TimeChart
                   key="workforce-jobs-all"
@@ -951,11 +951,11 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             {occupation ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Employment by occupation · United Kingdom · {windowLabel(occupation.window)} · % of
+                  Employment by occupation – United Kingdom – {windowLabel(occupation.window)} – % of
                   people in employment
                 </h3>
                 <RankBars
-                  label={`Employment by occupation · ${windowLabel(occupation.window)}`}
+                  label={`Employment by occupation – ${windowLabel(occupation.window)}`}
                   rows={occupation.ranks.map((r) => ({ id: r.id, label: r.label, v: r.v }))}
                   format={(v) => `${v.toFixed(1)}%`}
                 />
@@ -1004,8 +1004,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {hoursPts.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Average actual weekly hours · {fmtT(hoursPts[0]!.t)}–
-              {fmtT(hoursPts[hoursPts.length - 1]!.t)} · hours
+              Average actual weekly hours – {fmtT(hoursPts[0]!.t)}–
+              {fmtT(hoursPts[hoursPts.length - 1]!.t)} – hours
             </h3>
             <TimeChart
               key={`avg-hours-${fromYear}`}
@@ -1028,7 +1028,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {ftPts.length && ptPts.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Full-time and part-time employment · aged 16 and over · thousands
+              Full-time and part-time employment – aged 16 and over – thousands
             </h3>
             <TimeChart
               key={`ft-pt-${fromYear}`}
@@ -1048,8 +1048,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {underPts.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              People who want more hours · aged 16 and over ·{" "}
-              {fmtT(underPts[0]!.t, "quarterly")}–{fmtT(underPts[underPts.length - 1]!.t, "quarterly")} ·
+              People who want more hours – aged 16 and over –{" "}
+              {fmtT(underPts[0]!.t, "quarterly")}–{fmtT(underPts[underPts.length - 1]!.t, "quarterly")} –
               % of people in employment
             </h3>
             <TimeChart
@@ -1069,8 +1069,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {involPts.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Part-time because no full-time job could be found · {fmtT(involPts[0]!.t)}–
-              {fmtT(involPts[involPts.length - 1]!.t)} · thousands
+              Part-time because no full-time job could be found – {fmtT(involPts[0]!.t)}–
+              {fmtT(involPts[involPts.length - 1]!.t)} – thousands
             </h3>
             <TimeChart
               key={`involuntary-part-time-${fromYear}`}
@@ -1114,7 +1114,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Vacancies · {fmtT(vacPts[0]!.t)}–{fmtT(vacPts[vacPts.length - 1]!.t)} · thousands
+            Vacancies – {fmtT(vacPts[0]!.t)}–{fmtT(vacPts[vacPts.length - 1]!.t)} – thousands
           </h3>
           <TimeChart
             key={`uk-vacancies-${fromYear}`}
@@ -1160,7 +1160,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           ECONOMY_SOURCE.regionalLabour,
           "UK countries and English regions",
           economyPeriod("monthly", geoLabel),
-          "ONS English regions · countries as published in HI00",
+          "ONS English regions – countries as published in HI00",
         )}
         definition={[
           "Labour Force Survey rates by UK country and English region — employment, unemployment and economic inactivity for resident people.",
@@ -1183,7 +1183,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {regionRanks.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              English regions · {measureTitle.toLowerCase()} · {geoLabel} · {rateUnit}
+              English regions – {measureTitle.toLowerCase()} – {geoLabel} – {rateUnit}
             </h3>
             <div className={s.geoSplit}>
               <RegionMap
@@ -1212,7 +1212,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {nationRanks.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Nations · {measureTitle.toLowerCase()} · {geoLabel} · {rateUnit}
+              Nations – {measureTitle.toLowerCase()} – {geoLabel} – {rateUnit}
             </h3>
             <RankBars
               key={`regional-nations-${geoMeasure}-${geoRanks.periodStart}`}
@@ -1231,7 +1231,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {changeRows.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Regions and nations · {labelMonth(geoRanks.priorPeriodStart!)} to {geoLabel} ·
+              Regions and nations – {labelMonth(geoRanks.priorPeriodStart!)} to {geoLabel} –
               percentage points
             </h3>
             <ChangeRows
@@ -1341,7 +1341,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           <EconomyStageFollow
             domain="employment"
             view={view}
-            label={`Employment · ${viewLabel(view)}`}
+            label={`Employment – ${viewLabel(view)}`}
           />
         }
         foot={foot}
@@ -1378,49 +1378,49 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
   return [
     {
       id: "employment-level",
-      title: "In work · people aged 16 to 64 · thousands",
+      title: "In work – people aged 16 to 64 – thousands",
       pack: pack.employmentLevel,
       fmt: fmtPeopleThousands,
     },
     {
       id: "unemployment-level",
-      title: "Unemployed · people aged 16 to 64 · thousands",
+      title: "Unemployed – people aged 16 to 64 – thousands",
       pack: pack.unemploymentLevel,
       fmt: fmtPeopleThousands,
     },
     {
       id: "economic-inactivity-level",
-      title: "Outside the labour force · people aged 16 to 64 · thousands",
+      title: "Outside the labour force – people aged 16 to 64 – thousands",
       pack: pack.inactivityLevel,
       fmt: fmtPeopleThousands,
     },
     {
       id: "inactivity-reason-long-term-sick",
-      title: "Outside the labour force · long-term sick · thousands",
+      title: "Outside the labour force – long-term sick – thousands",
       pack: pack.reasonLongTermSick,
       fmt: fmtPeopleThousands,
     },
     {
       id: "inactivity-reason-discouraged",
-      title: "Outside the labour force · discouraged workers · thousands",
+      title: "Outside the labour force – discouraged workers – thousands",
       pack: pack.reasonDiscouraged,
       fmt: fmtPeopleThousands,
     },
     {
       id: "inactivity-reason-students",
-      title: "Outside the labour force · students · thousands",
+      title: "Outside the labour force – students – thousands",
       pack: pack.reasonStudents,
       fmt: fmtPeopleThousands,
     },
     {
       id: "workforce-jobs-by-industry",
-      title: "Workforce jobs by industry · thousands of jobs",
+      title: "Workforce jobs by industry – thousands of jobs",
       pack: pack.workforceJobsByIndustry,
       fmt: fmtPeopleThousands,
     },
     {
       id: "uk-vacancies",
-      title: "Vacancies · thousands",
+      title: "Vacancies – thousands",
       pack: pack.vacancies,
       fmt: fmtPeopleThousands,
     },
@@ -1432,7 +1432,7 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
     },
     {
       id: "underemployment",
-      title: "People who want more hours · % of people in employment (aged 16 and over)",
+      title: "People who want more hours – % of people in employment (aged 16 and over)",
       pack: pack.underemployment,
       fmt: fmtRate,
       filter: (r) => seriesNote(r, "series") === "underemployment_rate",
@@ -1441,13 +1441,13 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
     },
     {
       id: "involuntary-part-time",
-      title: "Part-time because no full-time job could be found · thousands",
+      title: "Part-time because no full-time job could be found – thousands",
       pack: pack.involuntaryPartTime,
       fmt: fmtPeopleThousands,
     },
     {
       id: "employment-by-occupation",
-      title: "Employment by occupation · % of people in employment (aged 16 and over)",
+      title: "Employment by occupation – % of people in employment (aged 16 and over)",
       pack: pack.employmentByOccupation,
       fmt: fmtRate,
       filter: (r) => seriesNote(r, "series") === "share",
@@ -1457,43 +1457,43 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
     },
     {
       id: "workforce-jobs",
-      title: "Workforce jobs · thousands",
+      title: "Workforce jobs – thousands",
       pack: pack.workforceJobs,
       fmt: fmtPeopleThousands,
     },
     {
       id: "employment-rate",
-      title: "Employment rate · % of people aged 16 to 64",
+      title: "Employment rate – % of people aged 16 to 64",
       pack: pack.employmentRate,
       fmt: fmtRate,
     },
     {
       id: "unemployment-rate",
-      title: "Unemployment rate · % of people looking for work (aged 16 to 64)",
+      title: "Unemployment rate – % of people looking for work (aged 16 to 64)",
       pack: pack.unemploymentRate,
       fmt: fmtRate,
     },
     {
       id: "economic-inactivity-rate",
-      title: "Inactivity rate · % of people aged 16 to 64",
+      title: "Inactivity rate – % of people aged 16 to 64",
       pack: pack.inactivityRate,
       fmt: fmtRate,
     },
     {
       id: "employment-rate-by-region",
-      title: "Employment rate by region · % of people aged 16 to 64",
+      title: "Employment rate by region – % of people aged 16 to 64",
       pack: pack.regionalEmploymentRate,
       fmt: fmtRate,
     },
     {
       id: "unemployment-rate-by-region",
-      title: "Unemployment rate by region · % looking for work (aged 16 to 64)",
+      title: "Unemployment rate by region – % looking for work (aged 16 to 64)",
       pack: pack.regionalUnemploymentRate,
       fmt: fmtRate,
     },
     {
       id: "economic-inactivity-rate-by-region",
-      title: "Inactivity rate by region · % of people aged 16 to 64",
+      title: "Inactivity rate by region – % of people aged 16 to 64",
       pack: pack.regionalInactivityRate,
       fmt: fmtRate,
     },
@@ -1508,7 +1508,7 @@ function tableRows(tbl: EmploymentDataTable): Observation[] {
 function employmentDataSeriesOptions(pack: EmploymentPack): PrintOption<string>[] {
   return employmentDataTables(pack)
     .filter((tbl) => tableRows(tbl).length > 0)
-    .map((tbl) => ({ value: tbl.id, label: tbl.title.split(" · ")[0] ?? tbl.title }));
+    .map((tbl) => ({ value: tbl.id, label: tbl.title.split(" – ")[0] ?? tbl.title }));
 }
 
 function EmploymentData({ pack, seriesId }: { pack: EmploymentPack; seriesId: string }) {

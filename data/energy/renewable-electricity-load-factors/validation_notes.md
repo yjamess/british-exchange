@@ -1,6 +1,6 @@
 # Validation notes — `renewable-electricity-load-factors`
 
-**Prepared:** 2026-11-07 · Energy agent (Wave B1) · Status → Validation  
+**Prepared:** 2026-11-07 – Energy agent (Wave B1) – Status → Validation  
 **Registry:** https://app.notion.com/41165471768581dfbb30e984c9aa01ba
 
 ## Reproduce

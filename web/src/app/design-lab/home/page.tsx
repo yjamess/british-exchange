@@ -4,7 +4,7 @@
  * Not the live `/`. Tests the deferred front door in BrandRoot:
  * mast → one monumental plate → quiet lede → Union sector index → Ready doors.
  *
- * Identity: docs/visual-identity.md · one ink, drawn by instruments.
+ * Identity: docs/visual-identity.md – one ink, drawn by instruments.
  */
 
 import type { Metadata } from "next";
@@ -17,7 +17,7 @@ import { SECTORS } from "@/brand/sectors";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
-  title: "Homepage · Design lab · British Exchange",
+  title: "Homepage – Design lab – British Exchange",
   description: "Composition study for the British Exchange front door. Lab only — not live.",
 };
 

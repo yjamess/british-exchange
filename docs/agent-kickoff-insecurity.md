@@ -18,7 +18,7 @@
 
 ## Target views (Notion)
 
-**Pathways · Temporary Housing · Displacement · Housing Need · Data**  
+**Pathways – Temporary Housing – Displacement – Housing Need – Data**  
 Default opens **The Pathways of Housing Insecurity**.
 
 | View | Experience |

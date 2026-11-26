@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Promise Ledger open panel — editorial verdict for a pledge.
- * Pull-quote + three-column confrontation (Promised · Can count · Verdict).
- * Optional children: scored delivery chart under the plate.
- * One ink; type tokens from brand policy CSS. Used via DecisionLedger renderPanel.
+ * Promise & delivery open panel — Housing is the reference.
+ * Pull-quote + Promised | Delivered (when a matching series exists). No Verdict stamp.
+ * Sources belong in the Notes / Reference band, not inside this panel.
+ * Optional children: published delivery chart, linked records.
  */
 
 import type { ReactNode } from "react";
@@ -13,58 +13,81 @@ import s from "./policy.module.css";
 export type PromiseVerdictProps = {
   /** Exact words of the pledge, quoted. */
   quote: string;
-  /** Who made it, and when — short line under the quote. */
+  /** Who made it, when, and where it applies — short line under the quote. */
   made: string;
-  /** What was promised (target figure + unit). */
+  /** Promised figure (already formatted). */
   promised: string;
-  /** What the Exchange can actually count against it. */
-  canCount: string;
-  /** Stamp: Listed · not scored | Scored · met | Scored · short | … */
-  verdict: string;
-  /** Editorial finding — why listed, or how the score reads. */
-  finding: string;
+  /** Unit under the promised figure. */
+  unit: string;
+  /** Delivered figure when a published series matches; omit when none. */
+  delivered?: string | null;
+  /** Unit and optional period under Delivered (e.g. "homes – Total 2015 to 2023"). */
+  deliveredDetail?: string;
+  /** Why it is (or is not) scored, and any period note. */
+  finding?: string | null;
+  /** Accessible name for the open panel. */
+  label?: string;
   children?: ReactNode;
 };
+
+/** Drop wrapping ASCII/smart quotes — the blockquote is the mark; keep the measure flush. */
+export function unwrapQuote(raw: string) {
+  const t = raw.trim();
+  const pairs: [string, string][] = [
+    ['"', '"'],
+    ["\u201c", "\u201d"],
+    ["'", "'"],
+    ["\u2018", "\u2019"],
+  ];
+  for (const [a, b] of pairs) {
+    if (t.length >= 2 && t.startsWith(a) && t.endsWith(b)) return t.slice(a.length, -b.length).trim();
+  }
+  return t;
+}
 
 export function PromiseVerdict({
   quote,
   made,
   promised,
-  canCount,
-  verdict,
-  finding,
+  unit,
+  delivered = null,
+  deliveredDetail,
+  finding = null,
+  label = "Promise and delivery",
   children,
 }: PromiseVerdictProps) {
+  const hasDelivered = delivered != null && delivered !== "";
   return (
-    <div className={s.verdict} role="region" aria-label="Promise verdict">
+    <div className={s.verdict} role="region" aria-label={label}>
       <blockquote className={s.verdictQuote}>
-        <p>{quote}</p>
+        <p>{unwrapQuote(quote)}</p>
         <footer className={s.verdictMade}>{made}</footer>
       </blockquote>
 
-      <div className={s.verdictGrid} role="group" aria-label="Promise against delivery">
+      <div
+        className={s.verdictGrid}
+        data-cols={hasDelivered ? "2" : "1"}
+        role="group"
+        aria-label="Promised and delivered"
+      >
         <div className={s.verdictCell}>
           <p className={s.sec}>Promised</p>
-          <p className={s.verdictValue}>{promised}</p>
+          <p className="bo-fig">{promised}</p>
+          <p className={s.verdictValue}>{unit}</p>
         </div>
-        <div className={s.verdictCell}>
-          <p className={s.sec}>What we can count</p>
-          <p className={s.verdictValue}>{canCount}</p>
-        </div>
-        <div className={s.verdictCell}>
-          <p className={s.sec}>Verdict</p>
-          <p className={s.verdictStamp}>{verdict}</p>
-        </div>
+        {hasDelivered ? (
+          <div className={s.verdictCell}>
+            <p className={s.sec}>Delivered</p>
+            <p className="bo-fig">{delivered}</p>
+            <p className={s.verdictValue}>{deliveredDetail ?? unit}</p>
+          </div>
+        ) : null}
       </div>
 
-      <p className={s.verdictFinding}>{finding}</p>
+      {finding ? <p className={s.verdictFinding}>{finding}</p> : null}
 
-      {children ? <div className={s.dossierInstrument}>{children}</div> : null}
-
-      <p className={s.caveat}>
-        A promise is set beside a result only when both count the same thing, for the same place and
-        the same period. Listed pledges stay in the register — they are not scored down.
-      </p>
+      {/* Caller wraps the delivery chart in `.dossierInstrument`; linked records sit beside it. */}
+      {children}
     </div>
   );
 }

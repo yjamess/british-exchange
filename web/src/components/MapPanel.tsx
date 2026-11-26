@@ -55,7 +55,7 @@ export function MapPanel() {
           ))}
           <line x1="8" y1="84" x2="72" y2="84" className={styles.rule} />
           <text x="8" y="88" className={styles.caption}>
-            SCHEMATIC · NOT SURVEY
+            SCHEMATIC – NOT SURVEY
           </text>
         </svg>
         <ul className={styles.legend}>

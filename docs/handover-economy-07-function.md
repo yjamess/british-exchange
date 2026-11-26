@@ -1,7 +1,7 @@
-# Handover — Economy Domain 07 · Function and DEL vs AME (EC-G2-07B)
+# Handover — Economy Domain 07 – Function and DEL vs AME (EC-G2-07B)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Kickoff:** [agent-kickoff-economy-07-function.md](agent-kickoff-economy-07-function.md)  
 **Source matrix:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md)  
 **Parent:** [handover-economy-07-spending.md](handover-economy-07-spending.md)

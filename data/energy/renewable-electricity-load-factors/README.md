@@ -1,6 +1,6 @@
 # renewable-electricity-load-factors
 
-**Owner:** Energy agent (Wave B1 · Renewables & Nuclear)  
+**Owner:** Energy agent (Wave B1 – Renewables & Nuclear)  
 **Status:** Ingested → Validation (not Ready)  
 **Registry:** https://app.notion.com/41165471768581dfbb30e984c9aa01ba  
 **indicator_id:** `renewable-electricity-load-factors`

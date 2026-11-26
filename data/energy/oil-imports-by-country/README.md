@@ -1,7 +1,7 @@
 # Oil imports by country
 
 **`indicator_id`:** `oil-imports-by-country`  
-**Owner:** Energy (DESNZ) · Gate 3 Imports Lifelines  
+**Owner:** Energy (DESNZ) – Gate 3 Imports Lifelines  
 **Status:** **Ready** (Validation 2026-11-07 — `data/qa/qa_report_oil_imports_by_country_2026-11-07.md`)
 
 ## Source

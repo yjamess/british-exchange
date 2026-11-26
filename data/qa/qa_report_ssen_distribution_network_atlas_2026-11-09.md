@@ -2,8 +2,8 @@
 
 ## Scope
 - Indicator: `ssen-distribution-network-atlas` (SSEN Distribution DNO Invisible Grid pilot)
-- Raw: `data/energy/ssen-dno-pilot/raw/2026-11-09/substation-locations-nov-2026.csv` · `data/energy/ssen-dno-pilot/raw/2026-11-09/overhead-lines-nov-1-2026.csv`
-- Curated: `data/energy/ssen-dno-pilot/curated/observations.csv` (32 rows) · `data/energy/ssen-dno-pilot/curated/spatial_meta.json`
+- Raw: `data/energy/ssen-dno-pilot/raw/2026-11-09/substation-locations-nov-2026.csv` – `data/energy/ssen-dno-pilot/raw/2026-11-09/overhead-lines-nov-1-2026.csv`
+- Curated: `data/energy/ssen-dno-pilot/curated/observations.csv` (32 rows) – `data/energy/ssen-dno-pilot/curated/spatial_meta.json`
 - Pack (UI): `energy.ssen-dno-atlas` / `energy.ssen-dno-spatial-meta` (Storage)
 - Manifest / notes: `manifest.yaml`, `validation_notes.md`, `README.md`
 - Connector (read-only rebuild): `src/energy/connectors/ssen_dno_pilot.py`
@@ -19,7 +19,7 @@
 | C5 | Atlas filters (Existing types + EHV/EHV+) and WGS84 coords | **pass** | types=Counter({'Switching Station': 3478, 'Primary': 1167, 'Grid/Bulk Supply pt': 4}) nets=Counter({'EHV': 13269, 'EHV+': 1143}) |
 | C6 | Atlas includes SEPD and SHEPD | **pass** | atlas_owners={'SHEPD': 693, 'SEPD': 3956} |
 | C7 | Geography + honesty (pilot / overhead / not spare capacity / CRS) | **pass** | crs=EPSG:4326 |
-| C8 | Licence / attribution (CC BY 4.0 · © SSEN Distribution) | **pass** | Portal Rights for Overhead Lines remain confirm-on-republish (Energy open Q). |
+| C8 | Licence / attribution (CC BY 4.0 – © SSEN Distribution) | **pass** | Portal Rights for Overhead Lines remain confirm-on-republish (Energy open Q). |
 
 ## Method notes
 - Display atlas is a filtered view of the pin (Existing Primary/Grid/Switching + EHV/EHV+). Full HV 11 kV stays in archived raw only.

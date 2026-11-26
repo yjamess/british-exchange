@@ -7,19 +7,19 @@
 One plate per SIC broad branch, each the thing the branch makes, on the same floor,
 camera and light as every other specimen in the set:
 
-  food         a pyramid of food tins                          (CA · food, drink and tobacco)
-  textiles     a bolt of cloth and cones of yarn               (CB · textiles, clothing and leather)
-  paper        paper reels, one standing, one lying            (CC · wood, paper and printing)
-  refinery     a distillation column with platforms            (CD · coke and refined petroleum)
-  chemicals    a reactor vessel on legs                        (CE · chemicals)
-  pharma       a tray of crimp-capped vials                    (CF · pharmaceuticals)
-  rubber       a tyre beside a stack of bricks                 (CG · rubber, plastics, non-metallic minerals)
-  metals       a stack of rolled steel I-beams                 (CH · basic metals and metal products)
-  electronics  a circuit board with chips and a heatsink       (CI · computers and electronics)
-  electrical   a finned electric motor                         (CJ · electrical equipment)
-  machinery    a centre lathe                                  (CK · machinery)
-  transport    a turbofan engine on its transport stand        (CL · transport equipment)
-  furniture    a Windsor chair                                 (CM · other manufacturing and repair)
+  food         a pyramid of food tins                          (CA – food, drink and tobacco)
+  textiles     a bolt of cloth and cones of yarn               (CB – textiles, clothing and leather)
+  paper        paper reels, one standing, one lying            (CC – wood, paper and printing)
+  refinery     a distillation column with platforms            (CD – coke and refined petroleum)
+  chemicals    a reactor vessel on legs                        (CE – chemicals)
+  pharma       a tray of crimp-capped vials                    (CF – pharmaceuticals)
+  rubber       a tyre beside a stack of bricks                 (CG – rubber, plastics, non-metallic minerals)
+  metals       a stack of rolled steel I-beams                 (CH – basic metals and metal products)
+  electronics  a circuit board with chips and a heatsink       (CI – computers and electronics)
+  electrical   a finned electric motor                         (CJ – electrical equipment)
+  machinery    a centre lathe                                  (CK – machinery)
+  transport    a turbofan engine on its transport stand        (CL – transport equipment)
+  furniture    a Windsor chair                                 (CM – other manufacturing and repair)
 
 Illustrative specimens only — plate area is NOT output or share. Numbers live in the UI.
 Renderer, tone curve, halftone and registration crosses are shared with energy-tech-types.py.
@@ -278,7 +278,7 @@ def nearest(p, centres):
 
 
 def scene_food():
-    """A pyramid of food tins: nine below, four above, one on top (CA · food, drink, tobacco)."""
+    """A pyramid of food tins: nine below, four above, one on top (CA – food, drink, tobacco)."""
     R, H = 0.95, 2.1
     rows = [
         (0.0, [(x, z) for x in (-2.0, 0.0, 2.0) for z in (-2.0, 0.0, 2.0)]),
@@ -311,7 +311,7 @@ def scene_food():
 
 
 def scene_textiles():
-    """A bolt of cloth on a cradle with three cones of yarn (CB · textiles, clothing, leather)."""
+    """A bolt of cloth on a cradle with three cones of yarn (CB – textiles, clothing, leather)."""
     cy = 2.4
 
     def sdf(p):
@@ -350,7 +350,7 @@ def scene_textiles():
 
 
 def scene_paper():
-    """Two paper reels: one standing, one lying in front (CC · wood, paper, printing)."""
+    """Two paper reels: one standing, one lying in front (CC – wood, paper, printing)."""
 
     def sdf(p):
         floor = p[:, 1]
@@ -379,7 +379,7 @@ def scene_paper():
 
 
 def scene_refinery():
-    """A distillation column with platforms and a smaller column beside it (CD · refined petroleum)."""
+    """A distillation column with platforms and a smaller column beside it (CD – refined petroleum)."""
 
     def sdf(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]
@@ -412,7 +412,7 @@ def scene_refinery():
 
 
 def scene_chemicals():
-    """A jacketed reactor vessel on legs with nozzles and agitator drive (CE · chemicals)."""
+    """A jacketed reactor vessel on legs with nozzles and agitator drive (CE – chemicals)."""
     R, y0, y1 = 2.3, 2.2, 6.4
 
     def sdf(p):
@@ -447,7 +447,7 @@ def scene_chemicals():
 
 
 def scene_rubber():
-    """An upright tyre beside a stack of bricks (CG · rubber, plastics, non-metallic minerals)."""
+    """An upright tyre beside a stack of bricks (CG – rubber, plastics, non-metallic minerals)."""
     Rt, rt, cy = 2.3, 1.05, 3.35
 
     def sdf(p):
@@ -485,7 +485,7 @@ def scene_rubber():
 
 
 def scene_electronics():
-    """A circuit board on standoffs: chips, capacitors and a finned heatsink (CI · computers, electronics)."""
+    """A circuit board on standoffs: chips, capacitors and a finned heatsink (CI – computers, electronics)."""
     by = 0.9
 
     def sdf(p):
@@ -531,7 +531,7 @@ def scene_electronics():
 
 
 def scene_electrical():
-    """A finned induction motor on its feet with terminal box and shaft (CJ · electrical equipment)."""
+    """A finned induction motor on its feet with terminal box and shaft (CJ – electrical equipment)."""
     cy, R = 2.6, 2.0
 
     def sdf(p):
@@ -565,7 +565,7 @@ def scene_electrical():
 
 
 def scene_machinery():
-    """A centre lathe: bed on two pedestals, headstock, chuck, carriage and tailstock (CK · machinery)."""
+    """A centre lathe: bed on two pedestals, headstock, chuck, carriage and tailstock (CK – machinery)."""
 
     def sdf(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]
@@ -598,7 +598,7 @@ def scene_machinery():
 
 
 def scene_furniture():
-    """A Windsor chair: saddle seat, splayed legs, stretchers, spindle back (CM · other manufacturing and repair)."""
+    """A Windsor chair: saddle seat, splayed legs, stretchers, spindle back (CM – other manufacturing and repair)."""
     sy = 2.9
 
     def sdf(p):

@@ -1,6 +1,6 @@
 # Outside the Workforce — reason pack reconciliation (Economy EC-G2-03b)
 
-**Checked:** 2026-11-14 · LMS release **2026-10-19** · period **2026-07** (Jun–Aug)
+**Checked:** 2026-11-14 – LMS release **2026-10-19** – period **2026-07** (Jun–Aug)
 
 | Reason | CDID | Thousands |
 |--------|------|-----------|

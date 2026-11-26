@@ -360,7 +360,7 @@ def build_examples(
     profiles_spec = [
         {
             "profile_id": "ewni_awe_scaled",
-            "label": "E/W/NI · AWE-scaled hypothetical (1.0× base AWE)",
+            "label": "E/W/NI – AWE-scaled hypothetical (1.0× base AWE)",
             "jurisdiction": "england-wales-ni",
             "base_gross_gbp": round(base_awe, 2),
             "notes": (
@@ -370,7 +370,7 @@ def build_examples(
         },
         {
             "profile_id": "ewni_near_higher",
-            "label": "E/W/NI · near higher-rate threshold (hypothetical £45,000 base)",
+            "label": "E/W/NI – near higher-rate threshold (hypothetical £45,000 base)",
             "jurisdiction": "england-wales-ni",
             "base_gross_gbp": 45_000.0,
             "notes": (
@@ -380,7 +380,7 @@ def build_examples(
         },
         {
             "profile_id": "scotland_awe_scaled",
-            "label": "Scotland · AWE-scaled hypothetical (same earnings as ewni_awe_scaled)",
+            "label": "Scotland – AWE-scaled hypothetical (same earnings as ewni_awe_scaled)",
             "jurisdiction": "scotland",
             "base_gross_gbp": round(base_awe, 2),
             "notes": (

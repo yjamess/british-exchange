@@ -132,7 +132,7 @@ class AsheRegionalEarningsConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=SOURCE_LANDING_URL,
-            series_id="ASHE Table 7 · place of work · weekly pay gross · median",
+            series_id="ASHE Table 7 – place of work – weekly pay gross – median",
             geography="United Kingdom — nations, English regions, local authorities (workplace)",
             frequency="annual",
             unit="£ per week gross (median)",

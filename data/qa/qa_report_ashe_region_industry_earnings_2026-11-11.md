@@ -14,9 +14,9 @@
 - Connector: `economy.connectors.ashe_region_industry_earnings`
 - Landing: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/regionbyindustry2digitsicashetable5
 - Edition: **2026 provisional** — `ashetable52026provisional.zip` sha256 `164220a6bfecee98e15e853db66d998dabdc7acd76998754f19ca29fee833bff`
-- Retrieval date: 2026-11-11 · ONS release: 22 Oct 2026
-- Curated: **402** observations (English regions + Wales + Scotland × SIC sections × All/Full-Time · median)
-- Cloud: release_id=**221** · Storage archive pushed
+- Retrieval date: 2026-11-11 – ONS release: 22 Oct 2026
+- Curated: **402** observations (English regions + Wales + Scotland × SIC sections × All/Full-Time – median)
+- Cloud: release_id=**221** – Storage archive pushed
 
 ## Coverage note
 

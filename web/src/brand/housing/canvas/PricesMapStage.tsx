@@ -2,11 +2,13 @@
 
 /**
  * Domain 01 Map — full price atlas inside the explorer instrument frame.
- * One cohesive canvas: no separate /housing/explore page.
+ * Full-width map; Map | Data swaps the stage (map ↔ table/history) with a
+ * crossfade. Compare lives in the toolbar. Place card floats on the map.
  */
 
 import { ReadoutCard } from "../../instrument/ReadoutCard";
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PrintSelect } from "../../PrintSelect";
 import { TimeChart } from "../../instrument/TimeChart";
 import { AreaMap } from "../atlas/AreaMap";
@@ -25,6 +27,9 @@ import {
   type Mode,
 } from "../atlas/model";
 import s from "./pricesMap.module.css";
+
+const reducedMotion = () =>
+  typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type PricesMapPayload = { atlas: Atlas; geometry: Geometry };
 
@@ -96,7 +101,11 @@ export function PricesMapStage({
   /** Month shown while play runs. Null means follow the URL. */
   const [cursor, setCursor] = useState<number | null>(null);
   const [allYears, setAllYears] = useState(false);
-  const [placesOpen, setPlacesOpen] = useState(false);
+  /** Map | Data — true swap of the stage body (not map + table stacked). */
+  const [surface, setSurface] = useState<"map" | "data">("map");
+  const mapPanelRef = useRef<HTMLDivElement>(null);
+  const dataPanelRef = useRef<HTMLDivElement>(null);
+  const surfaceSeen = useRef(false);
   const fetchRef = useRef<AbortController | null>(null);
   const searchRef = useRef<AbortController | null>(null);
   const onDateRef = useRef(onDate);
@@ -151,16 +160,16 @@ export function PricesMapStage({
   const readMode: Mode = storedRate ? "price" : mapMode;
   const displayMode: Mode = atlas.measure === "annual-change" || mapMode === "change" ? "change" : "price";
   const legendLevel = isAfford
-    ? "Price to earnings · ×"
+    ? "Price to earnings – ×"
     : isRent
       ? atlas.measure === "index"
         ? "Index"
         : displayMode === "change"
-          ? "Annual change · %"
-          : "Average rent · £"
+          ? "Annual change – %"
+          : "Average rent – £"
       : atlas.measure === "sales-volume"
-        ? "Sales · count"
-        : "Nominal average · £";
+        ? "Sales – count"
+        : "Nominal average – £";
   const ukLevelLabel = isAfford
     ? "England ratio"
     : isRent
@@ -226,13 +235,56 @@ export function PricesMapStage({
           .filter((p) => p.name.toLowerCase().includes(query.toLowerCase().trim()) || p.code.toLowerCase() === query.toLowerCase().trim())
           .slice(0, 7)
       : [];
-  // Sorting every local authority is expensive — only do it once the table is open.
+  // Sorting every local authority is expensive — only when the Data surface is open.
   const localValues = useMemo(() => {
-    if (!placesOpen) return [] as (MapShape & { value: number | null })[];
+    if (surface !== "data") return [] as (MapShape & { value: number | null })[];
     return geometry.shapes
       .map((sh) => ({ ...sh, value: valueAt(byCode.get(sh.code), monthIndex, readMode) }))
       .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
-  }, [placesOpen, geometry.shapes, byCode, monthIndex, readMode]);
+  }, [surface, geometry.shapes, byCode, monthIndex, readMode]);
+
+  const compareOptions = useMemo(
+    () => [
+      { value: "__none__", label: "None" },
+      ...atlas.areas
+        .filter((a) => a.code !== selected)
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((a) => ({ value: a.code, label: a.name })),
+    ],
+    [atlas.areas, selected],
+  );
+
+  // Crossfade Map ↔ Data. Both panels stay mounted so MapLibre keeps its GL context.
+  // https://gsap.com/docs/v3/GSAP/gsap.timeline()
+  useLayoutEffect(() => {
+    const map = mapPanelRef.current;
+    const data = dataPanelRef.current;
+    if (!map || !data) return;
+    const showData = surface === "data";
+    gsap.killTweensOf([map, data]);
+    if (!surfaceSeen.current || reducedMotion()) {
+      surfaceSeen.current = true;
+      gsap.set(map, { autoAlpha: showData ? 0 : 1, y: 0 });
+      gsap.set(data, { autoAlpha: showData ? 1 : 0, y: 0 });
+      map.toggleAttribute("inert", showData);
+      data.toggleAttribute("inert", !showData);
+      return;
+    }
+    const out = showData ? map : data;
+    const inn = showData ? data : map;
+    out.toggleAttribute("inert", true);
+    const tl = gsap.timeline({
+      defaults: { ease: "power2.inOut" },
+      onComplete: () => inn.toggleAttribute("inert", false),
+    });
+    tl.to(out, { autoAlpha: 0, y: showData ? -10 : 10, duration: 0.28 }).fromTo(
+      inn,
+      { autoAlpha: 0, y: showData ? 14 : -10 },
+      { autoAlpha: 1, y: 0, duration: 0.42, ease: "power3.out" },
+      "-=0.1",
+    );
+  }, [surface]);
 
   const coverage = useMemo(() => {
     let n = 0;
@@ -439,6 +491,19 @@ export function PricesMapStage({
           </div>
         )}
 
+        <div className={s.field}>
+          <span className="bo-label" id={`${searchId}-compare`}>
+            Compare
+          </span>
+          <PrintSelect
+            labelledBy={`${searchId}-compare`}
+            value={compareCode || "__none__"}
+            options={compareOptions}
+            onChange={(v) => onCompare(v === "__none__" ? null : v)}
+            className={s.menu}
+          />
+        </div>
+
         {!isAfford && (
           <div className={s.field}>
             <span className="bo-label">Show on map</span>
@@ -452,7 +517,6 @@ export function PricesMapStage({
             </div>
           </div>
         )}
-
       </div>
 
       {loading && (
@@ -472,211 +536,231 @@ export function PricesMapStage({
           Bedroom and property-type figures are monthly rents in pounds — choose Monthly rent, or set Property back to all homes.
         </p>
       ) : (
-      <>
-      <div className={s.grid}>
-        <div className={s.mapCol}>
-          <AreaMap
-            shapes={geometry.shapes}
-            areas={atlas.areas}
-            month={monthIndex}
-            measure={atlas.measure}
-            mode={storedRate ? "price" : mapMode}
-            selected={selected}
-            comparison={compareCode}
-            onSelect={select}
-            compact
-          />
-
-          <div className={s.timeline} role="group" aria-label={isAfford ? "Observation year" : "Observation month"}>
-            <div className={s.timelineControls}>
+        <>
+          <div className={s.mode} role="tablist" aria-label="Map display">
+            {(
+              [
+                ["map", "Map"],
+                ["data", "Data"],
+              ] as const
+            ).map(([id, label]) => (
               <button
+                key={id}
                 type="button"
-                aria-label={playing ? "Pause timeline" : "Play timeline"}
-                onClick={() => {
-                  if (playing) {
-                    setPlaying(false);
-                    onDate(atlas.months[monthIndex]!.slice(0, 7));
-                    return;
-                  }
-                  const first = periodIndexes[0]?.index ?? 0;
-                  const last = periodIndexes[periodIndexes.length - 1]?.index ?? atlas.months.length - 1;
-                  // Latest month: rewind, then play from the first period.
-                  const start = monthIndex >= last ? first : monthIndex;
-                  playFrom.current = start;
-                  playStarted.current = performance.now();
-                  setCursor(start);
-                  setPlaying(true);
-                }}
+                role="tab"
+                aria-selected={surface === id}
+                className={s.modeTab}
+                onClick={() => setSurface(id)}
               >
-                {playing ? "Ⅱ" : "▷"}
+                {label}
               </button>
-              <button type="button" disabled={monthIndex <= (periodIndexes[0]?.index ?? 0)} onClick={() => setMonthIndex(monthIndex - 1)} aria-label={isAfford ? "Previous year" : "Previous month"}>
-                ←
-              </button>
-              <output>{periodText(period)}</output>
-              <button
-                type="button"
-                disabled={monthIndex >= (periodIndexes[periodIndexes.length - 1]?.index ?? atlas.months.length - 1)}
-                onClick={() => setMonthIndex(monthIndex + 1)}
-                aria-label={isAfford ? "Next year" : "Next month"}
-              >
-                →
-              </button>
-              <span className={s.micro}>
-                {coverage} / {geometry.shapes.length} areas with data
-              </span>
-            </div>
-            <input
-              type="range"
-              min={periodIndexes[0]?.index ?? 0}
-              max={periodIndexes[periodIndexes.length - 1]?.index ?? 0}
-              value={monthIndex}
-              aria-valuetext={periodText(period)}
-              aria-label={isAfford ? "Observation year" : "Observation month"}
-              onChange={(e) => setMonthIndex(Number(e.target.value))}
-            />
-            <div className={s.timeEnds}>
-              <span>{periodText(periodIndexes[0]?.month ?? atlas.months[0]!)}</span>
-              <span>{periodText(periodIndexes[periodIndexes.length - 1]?.month ?? atlas.months[atlas.months.length - 1]!)}</span>
-            </div>
-          </div>
-        </div>
-
-        <aside className={s.readout} aria-live="polite">
-          <p className="bo-label">In focus</p>
-          {!selected ? (
-            <p className={s.notice}>
-              Select a local authority on the map or in the list. No place is chosen until you do.
-            </p>
-          ) : (
-            <>
-          <ReadoutCard placement="inline" head={`${name} · ${periodText(period)}`} rows={[
-            { label: `${measureLabel}${!isAfford && !isRent ? atlas.measure === "sales-volume" ? " · transaction count" : mapMode === "change" ? " · annual change, nominal" : " · nominal" : mapMode === "change" ? " · annual change" : ""}`, value: value == null ? "Not available" : formatValue(value, atlas.measure, displayMode) },
-            ...(value != null && !isAfford ? [{ label: "Annual change", value: formatValue(annual, atlas.measure, "change") }] : []),
-            ...(value != null ? [{ label: `${isAfford ? "England" : "UK"} ${mapMode === "change" ? "annual change" : ukLevelLabel}`, value: formatValue(valueAt(benchmark, monthIndex, readMode), atlas.measure, displayMode) }] : []),
-          ]} />
-          {!isAfford && !isRent && (
-            <p className={s.notice}>
-              {atlas.measure === "sales-volume"
-                ? "A count of transactions in the UK House Price Index. Not the Price Paid file."
-                : atlas.measure === "new-build" || atlas.measure === "existing"
-                  ? "Nominal pounds. This is a different mix of homes, not the premium for an otherwise identical house."
-                  : mapMode === "change"
-                    ? "Change in the nominal price. Not adjusted for inflation."
-                    : "Nominal pounds of this month. Not adjusted for inflation."}
-            </p>
-          )}
-
-          {value == null ? (
-            <p className={s.notice}>
-              {isAfford
-                ? "No AFF1 ratio for this place and year (England & Wales only). Gaps stay visible — no substitute value."
-                : "No observation for this place and month. Gaps stay visible — no substitute value."}
-            </p>
-          ) : null}
-
-          <div className={s.compare}>
-            <span className="bo-label" id={`${searchId}-compare`}>
-              Compare
-            </span>
-            <PrintSelect
-              labelledBy={`${searchId}-compare`}
-              value={compareCode || "__none__"}
-              options={[
-                { value: "__none__", label: "None" },
-                ...atlas.areas
-                  .filter((a) => a.code !== selected)
-                  .slice()
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((a) => ({
-                    value: a.code,
-                    label: a.name,
-                  })),
-              ]}
-              onChange={(v) => onCompare(v === "__none__" ? null : v)}
-              className={s.menuWide}
-            />
-          </div>
-          {compare && (
-            <ReadoutCard placement="inline" head={`${compare.name} · ${periodText(period)}`} rows={[
-              { label: measureLabel, value: formatValue(valueAt(compare, monthIndex, readMode), atlas.measure, displayMode) },
-            ]} />
-          )}
-
-          <div className={s.trendHead}>
-            <span className="bo-label">History to selected month</span>
-            <button type="button" className={s.textBtn} onClick={() => setAllYears((v) => !v)}>
-              {allYears ? "Show 10 years" : "Show all years"}
-            </button>
-          </div>
-          {chartSeries.some((c) => c.points.length > 0) ? (
-            <TimeChart
-              series={chartSeries}
-              cadence="monthly"
-              format={(v) => formatValue(v, atlas.measure, displayMode)}
-              axisFormat={(v) => formatValue(v, atlas.measure, displayMode, true)}
-              height={200}
-              label={`${name} ${measureLabel} history${compare ? ` compared with ${compare.name}` : ""}`}
-            />
-          ) : (
-            <p className={s.notice}>No history for this measure in the selected period.</p>
-          )}
-            </>
-          )}
-
-          <section className={s.legend} aria-label="Map legend">
-            <p className="bo-label">
-              {mapMode === "change" ? "Annual change · %" : legendLevel}
-            </p>
-            {/* Same stepped tones as the map — one ink */}
-            <svg className={s.legendDefs} width="0" height="0" aria-hidden="true">
-              <LegendBandDefs idPrefix={legendId} />
-            </svg>
-            {BAND_RADII.map((_, i) => (
-              <div key={i} className={s.legendRow}>
-                <svg className={s.swatch} viewBox="0 0 36 14" aria-hidden="true">
-                  <rect width="36" height="14" fill="var(--bo-paper)" />
-                  <rect width="36" height="14" fill={`url(#${legendId}-band-${i})`} />
-                  <rect width="36" height="14" fill="none" stroke="var(--bo-ink-20)" strokeWidth="1" />
-                </svg>
-                <span>
-                  {i === 0
-                    ? `Below ${formatValue(thresholds[0], atlas.measure, displayMode, true)}`
-                    : i === 6
-                      ? `${formatValue(thresholds[5], atlas.measure, displayMode, true)} and above`
-                      : `${formatValue(thresholds[i - 1], atlas.measure, displayMode, true)} – ${formatValue(thresholds[i], atlas.measure, displayMode, true)}`}
-                </span>
-              </div>
             ))}
-          </section>
-        </aside>
-      </div>
-      <details className={s.places} onToggle={(event) => setPlacesOpen(event.currentTarget.open)}>
-        <summary className="bo-disclosure">All places as a table</summary>
-        <div className={s.tableWrap}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Local authority</th>
-                <th scope="col">{mapMode === "change" ? "Annual change" : levelWord}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {localValues.map((row) => (
-                <tr key={row.code} aria-selected={row.code === selected}>
-                  <td>
-                    <button type="button" onClick={() => select(row.code)}>
-                      {row.name}
-                    </button>
-                  </td>
-                  <td>{formatValue(row.value, atlas.measure, displayMode)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-      </>
+          </div>
+
+          <div className={s.stage}>
+            <div
+              ref={mapPanelRef}
+              className={s.panel}
+              data-surface="map"
+              aria-hidden={surface !== "map"}
+            >
+              <div className={s.mapFrame}>
+                <AreaMap
+                  shapes={geometry.shapes}
+                  areas={atlas.areas}
+                  month={monthIndex}
+                  measure={atlas.measure}
+                  mode={storedRate ? "price" : mapMode}
+                  selected={selected}
+                  comparison={compareCode}
+                  onSelect={select}
+                  compact
+                />
+                {selected && (
+                  <ReadoutCard
+                    head={`${name} – ${periodText(period)}`}
+                    style={{ left: 12, right: "auto", top: "auto", bottom: 40 }}
+                    rows={[
+                      {
+                        label: measureLabel,
+                        value: value == null ? "Not available" : formatValue(value, atlas.measure, displayMode),
+                      },
+                      ...(value != null && !isAfford
+                        ? [{ label: "Annual change", value: formatValue(annual, atlas.measure, "change") }]
+                        : []),
+                      ...(value != null
+                        ? [
+                            {
+                              label: `${isAfford ? "England" : "UK"} ${mapMode === "change" ? "annual change" : ukLevelLabel}`,
+                              value: formatValue(valueAt(benchmark, monthIndex, readMode), atlas.measure, displayMode),
+                            },
+                          ]
+                        : []),
+                      ...(compare
+                        ? [
+                            {
+                              label: compare.name,
+                              value: formatValue(valueAt(compare, monthIndex, readMode), atlas.measure, displayMode),
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />
+                )}
+              </div>
+
+              <div className={s.timeline} role="group" aria-label={isAfford ? "Observation year" : "Observation month"}>
+                <div className={s.timelineControls}>
+                  <button
+                    type="button"
+                    aria-label={playing ? "Pause timeline" : "Play timeline"}
+                    onClick={() => {
+                      if (playing) {
+                        setPlaying(false);
+                        onDate(atlas.months[monthIndex]!.slice(0, 7));
+                        return;
+                      }
+                      const first = periodIndexes[0]?.index ?? 0;
+                      const last = periodIndexes[periodIndexes.length - 1]?.index ?? atlas.months.length - 1;
+                      const start = monthIndex >= last ? first : monthIndex;
+                      playFrom.current = start;
+                      playStarted.current = performance.now();
+                      setCursor(start);
+                      setPlaying(true);
+                    }}
+                  >
+                    {playing ? "Ⅱ" : "▷"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={monthIndex <= (periodIndexes[0]?.index ?? 0)}
+                    onClick={() => setMonthIndex(monthIndex - 1)}
+                    aria-label={isAfford ? "Previous year" : "Previous month"}
+                  >
+                    ←
+                  </button>
+                  <output>{periodText(period)}</output>
+                  <button
+                    type="button"
+                    disabled={monthIndex >= (periodIndexes[periodIndexes.length - 1]?.index ?? atlas.months.length - 1)}
+                    onClick={() => setMonthIndex(monthIndex + 1)}
+                    aria-label={isAfford ? "Next year" : "Next month"}
+                  >
+                    →
+                  </button>
+                  <span className={s.micro}>
+                    {coverage} / {geometry.shapes.length} areas with data
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={periodIndexes[0]?.index ?? 0}
+                  max={periodIndexes[periodIndexes.length - 1]?.index ?? 0}
+                  value={monthIndex}
+                  aria-valuetext={periodText(period)}
+                  aria-label={isAfford ? "Observation year" : "Observation month"}
+                  onChange={(e) => setMonthIndex(Number(e.target.value))}
+                />
+                <div className={s.timeEnds}>
+                  <span>{periodText(periodIndexes[0]?.month ?? atlas.months[0]!)}</span>
+                  <span>{periodText(periodIndexes[periodIndexes.length - 1]?.month ?? atlas.months[atlas.months.length - 1]!)}</span>
+                </div>
+              </div>
+
+              <section className={s.legend} aria-label="Map legend">
+                <p className="bo-label">{mapMode === "change" ? "Annual change – %" : legendLevel}</p>
+                <svg className={s.legendDefs} width="0" height="0" aria-hidden="true">
+                  <LegendBandDefs idPrefix={legendId} />
+                </svg>
+                <div className={s.legendStrip}>
+                  {BAND_RADII.map((_, i) => (
+                    <div key={i} className={s.legendRow}>
+                      <svg className={s.swatch} viewBox="0 0 36 14" aria-hidden="true">
+                        <rect width="36" height="14" fill="var(--bo-paper)" />
+                        <rect width="36" height="14" fill={`url(#${legendId}-band-${i})`} />
+                        <rect width="36" height="14" fill="none" stroke="var(--bo-ink-20)" strokeWidth="1" />
+                      </svg>
+                      <span>
+                        {i === 0
+                          ? `Below ${formatValue(thresholds[0], atlas.measure, displayMode, true)}`
+                          : i === 6
+                            ? `${formatValue(thresholds[5], atlas.measure, displayMode, true)} and above`
+                            : `${formatValue(thresholds[i - 1], atlas.measure, displayMode, true)} – ${formatValue(thresholds[i], atlas.measure, displayMode, true)}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            <div
+              ref={dataPanelRef}
+              className={s.panel}
+              data-surface="data"
+              id={`${searchId}-data`}
+              role="region"
+              aria-hidden={surface !== "data"}
+              aria-label="Places as a table and history"
+            >
+              <div className={s.dataInner}>
+                {selected && (
+                  <section className={s.history}>
+                    <div className={s.trendHead}>
+                      <span className="bo-label">History to selected month</span>
+                      <button type="button" className={s.textBtn} onClick={() => setAllYears((v) => !v)}>
+                        {allYears ? "Show 10 years" : "Show all years"}
+                      </button>
+                    </div>
+                    {chartSeries.some((c) => c.points.length > 0) ? (
+                      <TimeChart
+                        series={chartSeries}
+                        cadence="monthly"
+                        format={(v) => formatValue(v, atlas.measure, displayMode)}
+                        axisFormat={(v) => formatValue(v, atlas.measure, displayMode, true)}
+                        height={260}
+                        showTable={false}
+                        label={`${name} ${measureLabel} history${compare ? ` compared with ${compare.name}` : ""}`}
+                      />
+                    ) : (
+                      <p className={s.notice}>No history for this measure in the selected period.</p>
+                    )}
+                  </section>
+                )}
+                <div className={s.tableWrap}>
+                  <table>
+                    <caption>
+                      Local authorities – {periodText(period)} – {mapMode === "change" ? "Annual change" : levelWord}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Local authority</th>
+                        <th scope="col">{mapMode === "change" ? "Annual change" : levelWord}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {localValues.map((row) => (
+                        <tr key={row.code} aria-selected={row.code === selected}>
+                          <td>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                select(row.code);
+                                setSurface("map");
+                              }}
+                            >
+                              {row.name}
+                            </button>
+                          </td>
+                          <td>{formatValue(row.value, atlas.measure, displayMode)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

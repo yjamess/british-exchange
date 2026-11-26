@@ -96,7 +96,7 @@ export function supplyDataFoot(): {
       "Downloads stay on the data catalogue.",
       "The England ledger below uses the Live Table 118 identity, including provisional years.",
     ],
-    source: "MHCLG · Live Tables 118, 122, 213, 1000 · England",
+    source: "MHCLG – Live Tables 118, 122, 213, 1000 – England",
     dataHref: "/data#net-additional-dwellings",
   };
 }
@@ -129,7 +129,7 @@ export function SupplyData({ data }: { data: HousingV1 }) {
                   <tr key={series.id}>
                     <th scope="row">{src?.title ?? series.id}</th>
                     <td>{series.what}</td>
-                    <td>{src ? `${src.unit} · ${src.frequency}` : "Not loaded"}</td>
+                    <td>{src ? `${src.unit} – ${src.frequency}` : "Not loaded"}</td>
                     <td>{src ? latestLabel(src) : "—"}</td>
                     <td>{src ? <a href={`/data#${series.id}`}>{series.id}</a> : "—"}</td>
                   </tr>

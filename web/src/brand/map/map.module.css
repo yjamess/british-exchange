@@ -29,6 +29,12 @@
   max-width: 100%;
 }
 
+/* Map-first explorer stages (Stock Geography): fill the column, not a side panel. */
+.mapSurfaceWide {
+  width: 100%;
+  max-width: 100%;
+}
+
 /*
  * World equirectangular paths are Natural Earth 110m in a 960×480 viewBox.
  * Full stage width — partners span continents; a 26–40rem cap made it unreadably small.
@@ -56,15 +62,45 @@
   cursor: grab;
 }
 
-.mapSurfaceWorld .worldSvg {
-  /* Path projection stays 2:1; CSS frame is taller so the stage does not read as a strip. */
-  aspect-ratio: 3 / 2;
-  border: var(--bo-hair);
-  background: var(--bo-paper);
+/*
+ * Wide maps: explicit height after the panel rule so it wins on specificity.
+ * MapLibre's host is position:absolute; aspect-ratio + min-height:0 can settle
+ * at 0×0 (same fix as AreaMap compact).
+ */
+.mapSurfaceRegion.mapSurfaceWide .mapSvg {
+  width: 100%;
+  height: min(70vh, 44rem);
+  min-height: min(56vh, 32rem);
+  max-height: none;
+  aspect-ratio: auto;
 }
 
-/* Non-stage embeds can stay closer to the raw projection. */
-.mapSurfaceWorld:not(.mapSurfaceStage) .worldSvg {
+/*
+ * World viewBox is 960×480 (2:1). The frame must keep that ratio — forcing RegionMap's
+ * tall well letterboxes the SVG (meet), so the engraved sea stops mid-frame and the
+ * continents look stretched in the empty box.
+ */
+.mapSurfaceWorld .worldSvg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 480;
+  border: var(--bo-hair);
+  /* Engraved water behind the SVG too, in case of any letterbox. */
+  background-color: var(--bo-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--bo-paper) 0 3px,
+    color-mix(in srgb, var(--bo-ink) 22%, var(--bo-paper)) 3px 3.45px
+  );
+}
+
+.mapSurfaceWorld.mapSurfaceWide .worldSvg,
+.mapSurfaceWorld.mapSurfaceStage .worldSvg {
+  width: min(100%, calc(min(62vh, 34rem) * 960 / 480));
+  max-width: 100%;
+  height: auto;
+  max-height: min(62vh, 34rem);
+  min-height: 0;
   aspect-ratio: 960 / 480;
 }
 
@@ -105,21 +141,13 @@
   color: var(--bo-text);
 }
 
-.worldCaptionPrimary {
-  font-family: var(--bo-f-body);
+/* Mono paper-tab names — same reading as InkMap place / area names. */
+.worldPlaceLabel {
+  font-family: var(--bo-f-data);
   font-weight: 500;
-  font-size: 0.95rem;
-  line-height: 1.25;
-  color: var(--bo-ink);
-  padding-top: 0 !important;
-}
-
-.worldCaptionSecondary {
-  font-family: var(--bo-f-body);
-  font-size: 0.75rem !important;
-  line-height: 1.35;
-  color: var(--bo-text);
-  padding-top: 2px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--bo-ink);
 }
 
 .worldValueLabel {
@@ -184,20 +212,21 @@
   fill: var(--bo-ink);
 }
 
-/* Distinct choropleth legend — same rows as Housing prices map. */
+/* Distinct choropleth legend — horizontal strip, matching Housing Prices / Renting. */
 .mapLegend {
-  margin-top: 2px;
-  padding-top: 12px;
+  margin-top: var(--bo-s2, 8px);
+  padding-top: var(--bo-s3, 12px);
   border-top: var(--bo-hair);
   display: grid;
-  gap: 8px;
-  width: fit-content;
+  gap: 0.45rem;
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
   pointer-events: none;
 }
 
 .mapLegendTitle {
-  margin: 0 0 2px;
+  margin: 0;
 }
 
 .legendDefs {
@@ -207,25 +236,45 @@
   overflow: hidden;
 }
 
-.mapLegendRow {
+.mapLegendStrip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 0.4rem 1.1rem;
+  min-width: 0;
+}
+
+/* Wide explorer maps: keep bands on one reading line when there is room. */
+@media (min-width: 900px) {
+  .mapLegendStrip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+}
+
+.mapLegendRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
   font-family: var(--bo-f-data);
   font-size: var(--bo-t-micro, 0.6875rem);
+  line-height: 1.2;
   color: var(--bo-text);
+  white-space: nowrap;
 }
 
 .mapLegendSwatch {
-  width: 36px;
-  height: 14px;
+  width: 28px;
+  height: 12px;
   flex-shrink: 0;
   display: block;
 }
 
 .worldLegend {
   width: 100%;
-  max-width: 18rem;
+  max-width: 100%;
 }
 
 /* ── InkMap (MapLibre) ─────────────────────────────────────────────────────────── */

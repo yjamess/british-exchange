@@ -1,6 +1,6 @@
 # involuntary-part-time (YCCX)
 
-**Owner:** Economy · EC-G2-03c  
+**Owner:** Economy – EC-G2-03c  
 **What it is:** UK people in part-time work because they could not find a full-time job. Seasonally adjusted. **Thousands.**
 
 ONS title: “LFS: Part-time workers: Could not find full-time job: UK: All: Thousands: SA”. The title says **All**, not 16–64. It belongs with the EMP01 part-time family (YCBH is 16+). Do not drop it into the 16–64 workforce stack.

@@ -57,7 +57,7 @@ export function qualityDataFoot(state: QualityDataState, evidence: Evidence | nu
   const accessed = new Date().toISOString().slice(0, 10);
   const citation = src
     ? `${src.publisher}. ${src.title}. ${src.release}. Accessed ${accessed} via The British Exchange.`
-    : "MHCLG · English Housing Survey";
+    : "MHCLG – English Housing Survey";
   return {
     definition:
       "One indicator at a time, as published: observation type, coverage and original measurements, including suppressed and not-collected cells.",
@@ -165,7 +165,7 @@ export function QualityData({ state, onChange, evidence, failed }: DataShared) {
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>{PLAIN_TITLE[ind] ?? src?.title ?? ind} · England · all tenures</h3>
+        <h3 className={t.stageTitle}>{PLAIN_TITLE[ind] ?? src?.title ?? ind} – England – all tenures</h3>
         <div className={t.tableWrap}>
           <table className={t.table}>
             <thead>
@@ -195,7 +195,7 @@ export function QualityData({ state, onChange, evidence, failed }: DataShared) {
           </table>
         </div>
         <p className={t.tableNote}>
-          This table is one series. Other series in the same indicator are a different dimension — choose them above. The unweighted base is the published sample count, not a confidence interval. {cells.length.toLocaleString("en-GB")} published cells in this indicator · {meta.supp} suppressed in the source · {meta.miss} not collected.
+          This table is one series. Other series in the same indicator are a different dimension — choose them above. The unweighted base is the published sample count, not a confidence interval. {cells.length.toLocaleString("en-GB")} published cells in this indicator – {meta.supp} suppressed in the source – {meta.miss} not collected.
         </p>
       </section>
 
@@ -218,12 +218,12 @@ export function QualityData({ state, onChange, evidence, failed }: DataShared) {
           <div>
             <dt className="bo-label">Coverage</dt>
             <dd>
-              England · {meta.years[0]}–{meta.years[meta.years.length - 1]} · {meta.years.length} periods
+              England – {meta.years[0]}–{meta.years[meta.years.length - 1]} – {meta.years.length} periods
             </dd>
           </div>
           <div>
             <dt className="bo-label">Breakdowns</dt>
-            <dd>{meta.bks.map((b) => BK_LABEL[b] ?? b).join(" · ")}</dd>
+            <dd>{meta.bks.map((b) => BK_LABEL[b] ?? b).join(" – ")}</dd>
           </div>
           <div>
             <dt className="bo-label">Tenures</dt>

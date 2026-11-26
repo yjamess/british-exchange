@@ -84,7 +84,7 @@ const INSTRUMENTS = [
   {
     domain: "08 Public Debt & Government Finances",
     name: "Debt dial",
-    form: "Three separate measures: debt · borrowing · interest",
+    form: "Three separate measures: debt – borrowing – interest",
     bespoke: "Debt % of GDP only with documented derivation or official series",
   },
 ] as const;
@@ -95,12 +95,12 @@ export function EconomyElevationLab() {
       <nav className={s.nav}>
         <Link href="/design-lab">Design lab</Link>
         <Link href="/design-lab/emoji">Emoji / grounds</Link>
-        <Link href="/economy?domain=inflation">Economy · Inflation (G3)</Link>
-        <span className="bo-label">Lab · contract locked 2026-11-11</span>
+        <Link href="/economy?domain=inflation">Economy – Inflation (G3)</Link>
+        <span className="bo-label">Lab – contract locked 2026-11-11</span>
       </nav>
 
       <header className={s.header}>
-        <p className={s.eyebrow}>Design lab · Economy elevation</p>
+        <p className={s.eyebrow}>Design lab – Economy elevation</p>
         <h1>Same Explorer shell. Less sameness.</h1>
         <p>
           Studies for Economy Gate 1–2. Winners are locked in{" "}

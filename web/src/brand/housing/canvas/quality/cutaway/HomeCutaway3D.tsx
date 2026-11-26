@@ -390,7 +390,7 @@ export function HomeCutaway3D({ features, values, active, onSelect, onUnavailabl
           </div>
         )}
       </div>
-      {!bare && <p className={c.stamp}>⌗ Illustrative diagram · not a surveyed property</p>}
+      {!bare && <p className={c.stamp}>⌗ Illustrative diagram – not a surveyed property</p>}
     </div>
   );
 }

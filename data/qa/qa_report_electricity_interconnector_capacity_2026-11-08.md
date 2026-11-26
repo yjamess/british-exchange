@@ -16,7 +16,7 @@
 | C3 | Built import-current sample (11 links) | **pass** | built=11; IFA=1988.0; Viking=1500.0 |
 | C4 | Gate honesty (1 / 2 / unassigned only) | **pass** | gates={'unassigned': 23, '1': 11, '2': 1} |
 | C5 | Geography GB (not UK) | **pass** | All curated rows K03000001 / Great Britain |
-| C6 | Unit MW · measure=mw_import | **pass** | Import-side firm TEC; export MW in notes only |
+| C6 | Unit MW – measure=mw_import | **pass** | Import-side firm TEC; export MW in notes only |
 | C7 | Built pin date from filename | **pass** | Filename interconnector-register-05-november-2026 → 2026-11-05 |
 | C8 | Capacity distinct from ET 5.6 flows | **pass** | Unit is MW only; related_indicator_ids includes electricity-interconnector-flows |
 

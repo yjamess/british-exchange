@@ -15,20 +15,6 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import { apiBase } from "@/lib/api";
 import { TONE_STEPS } from "./model";
 
-let runtime: Promise<typeof MapLibre> | null = null;
-/**
- * Load MapLibre + the PMTiles protocol in the browser only (never during SSR).
- * The worker is copied to /public/vendor by `npm postinstall` — webpack hides MapLibre's own path.
- */
-export function loadMapRuntime(): Promise<typeof MapLibre> {
-  runtime ??= Promise.all([import("maplibre-gl"), import("pmtiles")]).then(([lib, pm]) => {
-    lib.setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
-    lib.addProtocol("pmtiles", new pm.Protocol().tile);
-    return lib;
-  });
-  return runtime;
-}
-
 export function tilesUrl(name: "boundaries" | "gb-basemap"): string {
   return `pmtiles://${apiBase().replace(/\/$/, "")}/tiles/${name}.pmtiles`;
 }
@@ -100,17 +86,24 @@ function tab(ink: string, paper: string): ImageData {
   return g.getImageData(0, 0, size, size);
 }
 
+/** Idempotent — safe from `styleimagemissing` and from the `load` handler. */
 export function addInkImages(map: MapLibre.Map, ink: Ink) {
-  map.addImage("missing", slash(ink.mix(0.4), ink.paper), { pixelRatio: PR });
-  map.addImage("sea", engrave(ink.mix(0.22)), { pixelRatio: PR });
-  const e = 12 * PR;
-  const inset = 3 * PR;
-  map.addImage("tab", tab(ink.ink, ink.paper), {
-    pixelRatio: PR,
-    stretchX: [[inset, e - inset]],
-    stretchY: [[inset, e - inset]],
-    content: [inset, inset, e - inset, e - inset],
-  });
+  if (!map.hasImage("missing")) {
+    map.addImage("missing", slash(ink.mix(0.4), ink.paper), { pixelRatio: PR });
+  }
+  if (!map.hasImage("sea")) {
+    map.addImage("sea", engrave(ink.mix(0.22)), { pixelRatio: PR });
+  }
+  if (!map.hasImage("tab")) {
+    const e = 12 * PR;
+    const inset = 3 * PR;
+    map.addImage("tab", tab(ink.ink, ink.paper), {
+      pixelRatio: PR,
+      stretchX: [[inset, e - inset]],
+      stretchY: [[inset, e - inset]],
+      content: [inset, inset, e - inset, e - inset],
+    });
+  }
 }
 
 /** Stepped solid tone per code; codes with no band print paper (the slash layer marks them). */

@@ -5,7 +5,7 @@ UK goods **imports and exports by partner country × SITC section (0–9)**.
 ## Source
 
 - Publisher: HMRC Overseas Trade Statistics (customs / physical movement)
-- API: [https://www.uktradeinfo.com/api-documentation/](https://www.uktradeinfo.com/api-documentation/) · `GET https://api.uktradeinfo.com/OTS`
+- API: [https://www.uktradeinfo.com/api-documentation/](https://www.uktradeinfo.com/api-documentation/) – `GET https://api.uktradeinfo.com/OTS`
 - Aggregation: OData `$apply=groupby((CountryId,SITC/Sitc1Code), sum(Value))`
 
 ## Run

@@ -48,7 +48,7 @@ export function AnnualSeriesTable({
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        {title} · {unit}
+        {title} – {unit}
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>

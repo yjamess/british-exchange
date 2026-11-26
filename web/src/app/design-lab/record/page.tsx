@@ -3,7 +3,7 @@ import { BrandRoot } from "@/brand/BrandRoot";
 import { RecordLab } from "./RecordLab";
 
 export const metadata: Metadata = {
-  title: "Figure record · Design lab",
+  title: "Figure record – Design lab",
   description: "Lab: one place for a figure’s definition, method and data link. Not production.",
 };
 

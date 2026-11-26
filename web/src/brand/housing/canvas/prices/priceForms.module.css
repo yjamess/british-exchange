@@ -1,0 +1,107 @@
+/* Prices › Property types (plate ladder) and the per-year squares on Transactions.
+ * The calendar itself is the shared ToneGrid. Tokens only. */
+
+/* ——— plate ladder ——— */
+.ladder { margin: 0 0 var(--bo-s6); width: 100%; min-width: 0; }
+.plot { display: grid; grid-template-columns: 3.5rem 1fr; height: 26rem; }
+.axis { position: relative; font: 500 var(--bo-t-micro) var(--bo-f-data); color: var(--bo-text); }
+.axis span { position: absolute; right: var(--bo-s3); transform: translateY(50%); }
+.rungs {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--bo-s4);
+  border-bottom: 1px solid var(--bo-ink);
+  padding-top: 7.5rem; /* headroom for the tallest plate */
+}
+.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--bo-ink-10); }
+.rung { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.lift { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.plate {
+  position: absolute;
+  bottom: 100%;
+  width: min(9.5rem, 92%);
+  aspect-ratio: 1;
+  /* The specimen's ground sits ~80% down its square: drop it so the home stands on its price mark. */
+  transform: translateY(19%);
+  background: var(--bo-ink);
+  mask-size: contain; mask-repeat: no-repeat; mask-position: center bottom;
+  -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center bottom;
+}
+.price {
+  position: absolute;
+  top: calc(var(--bo-s3) * -1);
+  left: calc(50% + var(--bo-s5));
+  font-size: var(--bo-t-fig);
+  line-height: 1;
+  color: var(--bo-ink);
+  white-space: nowrap;
+  background: var(--bo-paper);
+  padding: 0 var(--bo-s1);
+}
+.price[data-side="left"] { left: auto; right: calc(50% + var(--bo-s5)); }
+.mark { width: var(--bo-s5); border-top: 2px solid var(--bo-ink); }
+.stem { flex: 1; width: 0; border-left: 1px dashed var(--bo-ink); }
+.name {
+  position: absolute;
+  top: calc(100% + var(--bo-s3));
+  left: 0;
+  right: 0;
+  font: 500 var(--bo-t-label) var(--bo-f-data);
+  letter-spacing: var(--bo-track-label);
+  text-transform: uppercase;
+  color: var(--bo-text);
+  text-align: center;
+}
+.namePrice { display: none; }
+
+/* ——— Transactions: a year's total counted in squares (unit from the data) ——— */
+.trailBody {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bo-s3);
+  min-width: 0;
+}
+.squares {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(var(--n), 0.7rem);
+  gap: 3px;
+  vertical-align: middle;
+}
+.squares i {
+  display: block;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--bo-ink);
+}
+.squares i[data-open="true"] {
+  background: var(--bo-paper);
+  outline: 1px solid var(--bo-ink);
+  outline-offset: -1px;
+}
+/* Same data face as ToneGrid cells — not Archivo figures (those are for the figure strip). */
+.totalFig {
+  display: inline-block;
+  font: 500 var(--bo-t-micro) var(--bo-f-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--bo-ink);
+  vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+  .plot { height: 20rem; grid-template-columns: 2.75rem 1fr; }
+  .plate { width: min(5.5rem, 92%); }
+  .price { display: none; }
+  .name { font-size: var(--bo-t-micro); }
+  .namePrice {
+    display: block;
+    margin-top: var(--bo-s1);
+    font-size: var(--bo-t-ui);
+    color: var(--bo-ink);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .ladder { margin-bottom: var(--bo-s8); }
+}

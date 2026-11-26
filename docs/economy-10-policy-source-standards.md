@@ -1,7 +1,7 @@
 # Economy Domain 10 — policy-event schema and source standards
 
-**Date:** 2026-11-15 · **Owner:** Orchestrator (schema lives in `src/britain_exchange/policy_event.py`)  
-**Brief:** Notion · 10 Economic policy (user brief 2026-11-15). Build priority 1: define the common schema and source standards.
+**Date:** 2026-11-15 – **Owner:** Orchestrator (schema lives in `src/britain_exchange/policy_event.py`)  
+**Brief:** Notion – 10 Economic policy (user brief 2026-11-15). Build priority 1: define the common schema and source standards.
 
 The Economy register reuses the shared policy-event shape that Housing and Energy already load. This note records what was added for the Economy brief and the standards every record must meet. Nothing here changes how the Housing or Energy files load.
 
@@ -10,9 +10,9 @@ The Economy register reuses the shared policy-event shape that Housing and Energ
 | Brief field | Shared field | Notes |
 |-------------|--------------|-------|
 | Policy name | `title`, `aliases` | Official title first; common name as an alias |
-| Date | `announcement_date` · `enactment_date` · `commencements[]` · `start_date` / `end_date` · `repealed_date` | Never collapsed. Mark date is Royal Assent (act), made date (instrument) or `start_date` (programme, institution) |
+| Date | `announcement_date` – `enactment_date` – `commencements[]` – `start_date` / `end_date` – `repealed_date` | Never collapsed. Mark date is Royal Assent (act), made date (instrument) or `start_date` (programme, institution) |
 | Government / institution | `institution` | Responsible department, Parliament or independent body |
-| Policy type | `type` (act · statutory_instrument · programme · institution) and `policy_area` | `policy_area` is one of the ten areas below |
+| Policy type | `type` (act – statutory_instrument – programme – institution) and `policy_area` | `policy_area` is one of the ten areas below |
 | Background | `dossier.background` | What was happening; sourced |
 | Stated objectives | `dossier.objectives` | Quoted from the Act, statement or document |
 | Mechanism | `dossier.mechanism` | How it was meant to work |
@@ -23,7 +23,7 @@ The Economy register reuses the shared policy-event shape that Housing and Energ
 | Evaluation | `dossier.evaluations[]` | `label`, `url`, `publisher`, `date`, `finding` |
 | Sources | `sources[]` | See §3 |
 | Related policies | `relationships[]` (typed edges) and `dossier.related[]` (cross-register pointers) | |
-| Policy status | `status` | announced · proposed · enacted_text_only · partially_in_force · in_force · amended · active · closed · expired · reversed · repealed · dissolved · succeeded |
+| Policy status | `status` | announced – proposed – enacted_text_only – partially_in_force – in_force – amended – active – closed – expired – reversed – repealed – dissolved – succeeded |
 
 The dossier is optional on a record. When present, its four prose fields are required and its lists may be empty. An empty list is a labelled gap, never a guess.
 
@@ -71,4 +71,4 @@ The loader rejects: an unknown `policy_area`; a `repealed_date` on a programme, 
 
 ## 5. Packs and cloud
 
-`economy.policy-events` → `data/economy/economic-policy/events.json` · `economy.policy-pledges` → `data/economy/economic-policy/pledges.json`, registered in `britain_exchange.packs` and served by `GET /packs/{id}` from Supabase Storage. The web never imports the data folder.
+`economy.policy-events` → `data/economy/economic-policy/events.json` – `economy.policy-pledges` → `data/economy/economic-policy/pledges.json`, registered in `britain_exchange.packs` and served by `GET /packs/{id}` from Supabase Storage. The web never imports the data folder.

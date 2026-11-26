@@ -5,7 +5,7 @@ import { PEN_STYLES, PenMoney } from "./PenMoney";
 import s from "./pen.module.css";
 
 export const metadata: Metadata = {
-  title: "Pen styles · Design lab",
+  title: "Pen styles – Design lab",
   description: "Lab: one emoji drawn in five pen-and-ink styles, to choose one before drawing the set.",
 };
 
@@ -15,10 +15,10 @@ export default function Page() {
       <div className={s.page}>
         <nav className={s.nav}>
           <Link href="/design-lab/emoji">Sector emoji</Link>
-          <span className="bo-label">Lab · style study</span>
+          <span className="bo-label">Lab – style study</span>
         </nav>
         <header className={s.header}>
-          <p className={s.eyebrow}>Design lab · pen styles</p>
+          <p className={s.eyebrow}>Design lab – pen styles</p>
           <h1>One emoji, five pens</h1>
           <p>Money with wings, lit from the upper left each time. Only the way the pen makes the shade changes.</p>
         </header>

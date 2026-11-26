@@ -32,7 +32,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Affordability for purchase budgets and earnings context.",
     readiness: "ready",
     honesty: "Price and affordability are different publications — not a household quote.",
-    destinationLabel: "Affordability · Budget",
+    destinationLabel: "Affordability – Budget",
     primary: true,
   },
 
@@ -52,7 +52,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Affordability › Rent burden for the ratio reading.",
     readiness: "ready",
     honesty: "Private rents and rent-to-earnings are different series.",
-    destinationLabel: "Affordability · Rent burden",
+    destinationLabel: "Affordability – Rent burden",
     primary: true,
   },
 
@@ -72,7 +72,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open House prices › History for the average price trajectory.",
     readiness: "ready",
     honesty: "The ratio is not the price series; definitions stay separate.",
-    destinationLabel: "Prices · History",
+    destinationLabel: "Prices – History",
     primary: true,
   },
 
@@ -92,7 +92,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Construction and supply › Supply machine.",
     readiness: "ready",
     honesty: "Stock and net additions are different tables — do not treat stock change as completions alone.",
-    destinationLabel: "Supply · Supply machine",
+    destinationLabel: "Supply – Supply machine",
     primary: true,
   },
 
@@ -112,7 +112,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Planning and land › Planning decisions.",
     readiness: "ready",
     honesty: "Starts, completions and decisions are separate publications.",
-    destinationLabel: "Land · Planning decisions",
+    destinationLabel: "Land – Planning decisions",
     primary: true,
   },
 
@@ -132,7 +132,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Construction and supply › Supply machine.",
     readiness: "ready",
     honesty: "Planning and completions stay separate instruments.",
-    destinationLabel: "Supply · Supply machine",
+    destinationLabel: "Supply – Supply machine",
     primary: true,
   },
 
@@ -154,7 +154,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     readiness: "ready",
     honesty:
       "English Housing Survey / EPC ratings are not DESNZ household bills — different publishers and definitions.",
-    destinationLabel: "Energy · Dissected Bill",
+    destinationLabel: "Energy – Dissected Bill",
     primary: true,
   },
 
@@ -174,7 +174,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Housing stock › Composition for tenure and dwelling mix.",
     readiness: "ready",
     honesty: "Survey / EPC condition is not Live Table dwelling stock.",
-    destinationLabel: "Stock · Composition",
+    destinationLabel: "Stock – Composition",
     primary: true,
   },
 
@@ -194,7 +194,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Affordability › Rent burden for rent as a share of earnings.",
     readiness: "ready",
     honesty: "RO4 money flows are not rent-to-earnings or purchase affordability.",
-    destinationLabel: "Affordability · Rent burden",
+    destinationLabel: "Affordability – Rent burden",
     primary: true,
   },
 
@@ -214,7 +214,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Renting › Social rent for new lettings.",
     readiness: "ready",
     honesty: "Statutory homelessness and CORE lettings are different systems.",
-    destinationLabel: "Renting · Social rent",
+    destinationLabel: "Renting – Social rent",
     primary: true,
   },
 
@@ -234,7 +234,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Affordability › Budget to set a purchase scenario.",
     readiness: "ready",
     honesty: "Approvals and rates are not a typical household payment.",
-    destinationLabel: "Affordability · Budget",
+    destinationLabel: "Affordability – Budget",
     primary: true,
   },
 
@@ -254,7 +254,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Housing stock › Tenure over time for owner-occupation and renting.",
     readiness: "ready",
     honesty: "Land Registry company titles and ONS tenure are different universes.",
-    destinationLabel: "Stock · Tenure over time",
+    destinationLabel: "Stock – Tenure over time",
     primary: true,
   },
 
@@ -274,7 +274,7 @@ export const HOUSING_CONNECTIONS: readonly Connection[] = [
     learn: "Open Construction and supply › Supply machine for net additions.",
     readiness: "ready",
     honesty: "Acts and pledges are not completions or net additional dwellings.",
-    destinationLabel: "Supply · Supply machine",
+    destinationLabel: "Supply – Supply machine",
     primary: true,
   },
 ] as const satisfies readonly Connection[];

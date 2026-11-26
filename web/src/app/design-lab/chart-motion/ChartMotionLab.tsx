@@ -147,7 +147,7 @@ function Replay({ onClick }: { onClick: () => void }) {
   );
 }
 
-/* ——— 01 · Drawn by the carriage ——— */
+/* ——— 01 – Drawn by the carriage ——— */
 
 function DrawOn({ line }: { line: LabData["line"] }) {
   const reduced = useReduced();
@@ -224,7 +224,7 @@ function DrawOn({ line }: { line: LabData["line"] }) {
           </svg>
           {done && (
             <div className={s.latest} style={{ left: x(last.t) + 14, top: y(last.v) - 22 }}>
-              <span className="bo-label">Latest · provisional</span>
+              <span className="bo-label">Latest – provisional</span>
               <span className={`bo-fig ${s.latestFig}`}>
                 <FlickerFigure value={fmt.gbp(last.v)} replayKey={run} />
               </span>
@@ -237,7 +237,7 @@ function DrawOn({ line }: { line: LabData["line"] }) {
   );
 }
 
-/* ——— 02 · Retime: the axes travel, the line stays the same line ——— */
+/* ——— 02 – Retime: the axes travel, the line stays the same line ——— */
 
 const SPANS = [
   { id: "5", label: "5 years" },
@@ -344,7 +344,7 @@ function Retime({ line }: { line: LabData["line"] }) {
   );
 }
 
-/* ——— 03 · Inspect: the guide is a carriage too ——— */
+/* ——— 03 – Inspect: the guide is a carriage too ——— */
 
 function Inspect({ line }: { line: LabData["line"] }) {
   const reduced = useReduced();
@@ -441,7 +441,7 @@ function Inspect({ line }: { line: LabData["line"] }) {
   );
 }
 
-/* ——— 04 · Columns set like type ——— */
+/* ——— 04 – Columns set like type ——— */
 
 function Columns({ columns }: { columns: LabData["columns"] }) {
   const reduced = useReduced();
@@ -527,7 +527,7 @@ function Columns({ columns }: { columns: LabData["columns"] }) {
   );
 }
 
-/* ——— 05 · Ranked bars re-sort ——— */
+/* ——— 05 – Ranked bars re-sort ——— */
 
 type RankMeasure = "price" | "change";
 
@@ -600,7 +600,7 @@ function Ranks({ ranks }: { ranks: LabData["ranks"] }) {
           onChange={setMeasure}
         />
       }
-      source={`${ranks.source} · ${period}`}
+      source={`${ranks.source} – ${period}`}
     >
       <div ref={wrap} className={s.plotWrap}>
         <svg width={width} height={H} role="img" aria-label={`Places ranked by ${measure === "price" ? "average price" : "annual change"}, ${period}`}>
@@ -637,7 +637,7 @@ export function ChartMotionLab({ data }: { data: LabData | null }) {
   return (
     <div className={s.page}>
       <header className={`bo-wrap ${s.head}`}>
-        <p className="bo-label">Design lab · charts</p>
+        <p className="bo-label">Design lab – charts</p>
         <h1 className="bo-d2">Charts that move like instruments.</h1>
         <p className="bo-prose">
           Five studies for motion in the brand charts, on real Exchange series. Motion moves the marks only: lines are printed, axes travel,

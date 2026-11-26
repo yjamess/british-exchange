@@ -1,6 +1,6 @@
 # QA report — 2026-11-11
 
-**Owner:** Validation · **Domain:** Economy 01 Inflation & Prices  
+**Owner:** Validation – **Domain:** Economy 01 Inflation & Prices  
 **Kickoff:** `docs/agent-kickoff-validation-economy-01-coicop-basket.md`  
 **CDID map:** `docs/economy-01-coicop-cdid-map.md`
 
@@ -25,7 +25,7 @@ No curated files were rewritten.
 | B-spot | Bananas + white bread × 3 months vs xlsx | **pass** | 2018-01, 2022-06, 2025-01 |
 | B-span | 802 rows, 2018-01→2025-01 | **pass** | |
 
-**Total:** 26 checks · **FAIL:** 0 · **WARN:** 0
+**Total:** 26 checks – **FAIL:** 0 – **WARN:** 0
 
 ## Summary
 

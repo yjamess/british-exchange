@@ -99,6 +99,6 @@ release, indicator id. Example: `plate_regions` (UK HPI average price by region,
 
 ## Treatments (applied in CSS, not in the file)
 
-print (electric on paper, default) · night (union on electric, imagery only) ·
-negative (paper on electric, section breaks) · film (motion only, lavender highlights
+print (electric on paper, default) – night (union on electric, imagery only) ·
+negative (paper on electric, section breaks) – film (motion only, lavender highlights
 with live grain). Copy over a plate always sits on a solid panel.

@@ -14,7 +14,7 @@ export type Series = {
   id: string;
   label: string;
   points: Pt[];
-  /** primary = ink · signal = the one highlight · context = ink tint */
+  /** primary = ink – signal = the one highlight – context = ink tint */
   role?: "primary" | "signal" | "context";
 };
 
@@ -50,9 +50,13 @@ export const fmt = {
     return `£${Math.round(v).toLocaleString("en-GB")}`;
   },
   gbpCompact(v: number): string {
-    if (Math.abs(v) >= 1e6) return `£${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}m`;
-    if (Math.abs(v) >= 1e3) return `£${(v / 1e3).toFixed(v >= 1e5 ? 0 : 1).replace(/\.0$/, "")}k`;
-    return `£${Math.round(v)}`;
+    // Sign before the £ ("−£4.8m"), with a billions step so £2,344m reads £2.3bn.
+    const sign = v < 0 ? "−" : "";
+    const a = Math.abs(v);
+    if (a >= 1e9) return `${sign}£${(a / 1e9).toFixed(a >= 1e11 ? 0 : 1)}bn`;
+    if (a >= 1e6) return `${sign}£${(a / 1e6).toFixed(a >= 1e7 ? 0 : 1)}m`;
+    if (a >= 1e3) return `${sign}£${(a / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, "")}k`;
+    return `${sign}£${Math.round(a)}`;
   },
   pct(v: number, dp = 1): string {
     return `${v.toFixed(dp)}%`;
@@ -64,12 +68,21 @@ export const fmt = {
     return `${v.toFixed(1)}×`;
   },
   count(v: number): string {
-    return Math.round(v).toLocaleString("en-GB");
+    // True minus (U+2212), not a hyphen.
+    const r = Math.round(v);
+    return r < 0 ? `−${Math.abs(r).toLocaleString("en-GB")}` : r.toLocaleString("en-GB");
+  },
+  /** Signed count for changes: "+1,440", "−4,632", "0". */
+  countSigned(v: number): string {
+    const r = Math.round(v);
+    return r === 0 ? "0" : `${r > 0 ? "+" : "−"}${Math.abs(r).toLocaleString("en-GB")}`;
   },
   countCompact(v: number): string {
-    if (Math.abs(v) >= 1e6) return `${(v / 1e6).toFixed(1)}m`;
-    if (Math.abs(v) >= 1e3) return `${(v / 1e3).toFixed(0)}k`;
-    return String(Math.round(v));
+    const sign = v < 0 ? "−" : "";
+    const a = Math.abs(v);
+    if (a >= 1e6) return `${sign}${(a / 1e6).toFixed(1)}m`;
+    if (a >= 1e3) return `${sign}${(a / 1e3).toFixed(0)}k`;
+    return `${sign}${Math.round(a)}`;
   },
 };
 

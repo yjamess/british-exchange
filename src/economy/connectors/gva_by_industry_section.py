@@ -259,7 +259,7 @@ class GvaByIndustrySectionConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=SOURCE_LANDING_URL,
-            series_id="GDP(O) LLA · SIC sections A–T · KKP5 family",
+            series_id="GDP(O) LLA – SIC sections A–T – KKP5 family",
             geography="United Kingdom (K02000001)",
             frequency="annual+quarterly",
             unit="£ million (current prices SA; chained volume SA)",

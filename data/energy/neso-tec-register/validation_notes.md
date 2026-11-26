@@ -1,6 +1,6 @@
 # Validation notes — `transmission-entry-capacity-register`
 
-**Prepared:** 2026-11-07 · Energy agent (Gate 3 B3)  
+**Prepared:** 2026-11-07 – Energy agent (Gate 3 B3)  
 **Status:** **Ready** (Orchestrator after Validation pass — `data/qa/qa_report_transmission_entry_capacity_register_2026-11-07.md`)
 
 ## Reproduce
@@ -17,7 +17,7 @@ uv run python -m energy.connectors.neso_tec_register
 | sha256 | `35ec21f98e34e89c1e8e861fe1922c9fc852d69e9154f253539d5bce3bd9a097` |
 | Download URL (pinned) | `https://api.neso.energy/dataset/cbd45e54-e6e2-4a38-99f1-8de6fd96d7c1/resource/17becbab-e3e8-473f-b303-3806f43a6a10/download/tec-register-05-november-2026.csv` |
 | Curated rows | 2211 |
-| Gates in curated | 1 · 2 · unassigned |
+| Gates in curated | 1 – 2 – unassigned |
 | Connector | `energy.connectors.neso_tec_register` |
 
 ## Sample checks (Energy self-check vs pinned CSV)

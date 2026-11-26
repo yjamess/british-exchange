@@ -1,0 +1,44 @@
+indicator_id: social-letting-rents
+title: Weekly rent of new social housing lettings (CORE)
+sector: housing-land
+publisher: MHCLG
+source_url: https://www.gov.uk/government/statistics/social-housing-lettings-in-england-april-2024-to-march-2025
+series_id: CORE Tables 2di/2dii (England) and 2ei/2eii (regions) — weekly rent of
+  new lettings
+geography: England (E92000001) and English regions (E12)
+frequency: annual financial year
+unit: GBP per week
+definition: Mean and median weekly rent of new social housing lettings, excluding
+  service and support charges, by rent type (social / affordable / intermediate),
+  needs type (general needs / supported) and landlord (local authority / private registered
+  provider).
+licence: Open Government Licence v3.0
+agent_owner: housing
+connector_module: housing.connectors.social_housing_lettings
+curated_path: curated/observations.csv
+update_cadence: annual
+raw_evidence:
+- path: raw/2026-11-04/CORE_social_housing_lettings_tenancies_2024-25.ods
+  retrieved_at: '2026-11-25T19:32:57.534727+00:00'
+  checksum_sha256: 73718478033f96bceec3e0ce6bdd97325a128aae068b4b84f6c55dfb56527c9e
+  content_type: application/vnd.oasis.opendocument.spreadsheet
+  official_release_date: '2025-11-13'
+  http_status: null
+  source_url: https://assets.publishing.service.gov.uk/media/69147610eba5bda2026fc827/Social_Housing_Lettings_in_England__Tenancies_Summary_Tables__2024-25.ods
+transformations: England = Table_2di/2dii 'All' bedrooms row; regions = Table_2ei/2eii.
+  series = rent type × needs × landlord, plus total; stat = mean | median. [s] suppressed,
+  [na] and blank cells kept as missing.
+revision_notes: Added 2026-11-25 for Renting › Social rent (what a week costs).
+caveats: Rents of new lettings in the year, not of all social homes. Net of service
+  and support charges (note 14). Regional figures are unweighted, as reported; only
+  England is weighted (note 9), so regions need not average to England. Affordable
+  Rent from 2011/12 (note 7). Intermediate rent 2017/18–2021/22 is Rent to Buy only
+  (note 3). 2009/10 PRP coverage ~90% (note 4). Not the same measure as ONS private
+  rents (monthly, all current tenancies).
+status_note: ''
+related_indicator_ids:
+- social-housing-lettings
+- private-rental-prices
+open_questions: []
+notion_registry_url: ''
+schema_version: '1.0'

@@ -182,7 +182,7 @@ export function domesticBillSeries(
   const filtered = domesticBillRows(rows, payment, tariff);
   return {
     id: `bill-${payment}-${tariff}`,
-    label: `${payment} · ${tariff}`,
+    label: `${payment} – ${tariff}`,
     points: filtered
       .filter((r) => r.value != null && Number.isFinite(r.value))
       .map((r) => ({
@@ -207,7 +207,7 @@ export function industrialPriceSeries(
   const filtered = industrialBandRows(rows, band);
   return {
     id: `ind-${band}`,
-    label: `${band} · quarterly · before Climate Change Levy`,
+    label: `${band} – quarterly – before Climate Change Levy`,
     points: filtered
       .filter((r) => r.value != null && Number.isFinite(Number(r.value)))
       .map((r) => ({
@@ -331,7 +331,7 @@ export function realBillSeries(
   }
   return {
     id: `${cash.id}-real`,
-    label: `${cash.label} · ${base.year} pounds`,
+    label: `${cash.label} – ${base.year} pounds`,
     points,
     baseYear: base.year,
   };

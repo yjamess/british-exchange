@@ -1,4 +1,4 @@
-# QA report — Economy 06 Tax Machine statute pin · 2026-11-15
+# QA report — Economy 06 Tax Machine statute pin – 2026-11-15
 
 ## Scope
 
@@ -7,7 +7,7 @@
 - Handover: `docs/handover-economy-06-tax-machine.md`
 - Kickoff: `docs/agent-kickoff-validation-economy-06-tax-machine.md`
 - Script: `validation.qa_economy_06_tax_machine_2026_11_15`
-- Vintage: raw `2026-11-15` · tax years **2025–26** and **2026–27**
+- Vintage: raw `2026-11-15` – tax years **2025–26** and **2026–27**
 
 ## Independence
 

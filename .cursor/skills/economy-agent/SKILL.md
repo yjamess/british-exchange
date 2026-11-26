@@ -19,7 +19,7 @@ Deliver one **Economy & Public Finance** research domain hand-off: verified sour
 - Registry: https://app.notion.com/p/8780d864ff89472cac966464c4db7558
 - Kickoff template: `docs/agent-kickoff-economy-domain.md`
 - Overlap matrix: `docs/economy-overlap-matrix.md`
-- Contract: `docs/brief.md` · `docs/connector-contract.md`
+- Contract: `docs/brief.md` – `docs/connector-contract.md`
 
 ## Workflow (domain-scoped)
 

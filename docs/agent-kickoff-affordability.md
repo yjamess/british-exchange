@@ -7,7 +7,7 @@
 ## Non-negotiables
 
 - Reuse house prices (Domain 01) and rents (Domain 02) — no duplicate connectors.
-- Visible labels: **OFFICIAL** (published ratios) · **DERIVED** (Exchange formulas on official inputs) · **ILLUSTRATIVE** (user scenario).
+- Visible labels: **OFFICIAL** (published ratios) – **DERIVED** (Exchange formulas on official inputs) – **ILLUSTRATIVE** (user scenario).
 - Never present the experiment as mortgage eligibility or financial advice.
 - Workplace vs residence earnings, personal vs household income, England vs UK — never mix silently.
 
@@ -21,7 +21,7 @@
 
 1. **Experiment** (default): earnings / deposit / rate / term / LTI; annuity math; deposit|loan instrument; OFFICIAL / DERIVED / ILLUSTRATIVE; assumptions panel; URL `earn/dep/rate/term/lti`.
 2. **Map:** `afford-atlas.json` from AFF1 Tables 1c + 5c (England & Wales LAs; Scotland/NI blank by publisher).
-3. **Ratio** · **Table** unchanged (England official series).
+3. **Ratio** – **Table** unchanged (England official series).
 
 ## Later
 

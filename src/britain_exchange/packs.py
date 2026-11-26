@@ -43,6 +43,8 @@ PACK_REGISTRY: dict[str, str] = {
     "energy.industrial-policy-events": "energy/industrial-policy/events.json",
     "energy.industrial-policy-pledges": "energy/industrial-policy/pledges.json",
     "energy.imports-shock-events": "energy/energy-imports-security/shock-events.json",
+    # NESO half-hourly GB generation mix + national demand (one pin year; Storage blob).
+    "energy.gb-half-hourly": "energy/gb-half-hourly/curated/half_hourly.json",
     "economy.policy-events": "economy/economic-policy/events.json",
     "economy.policy-pledges": "economy/economic-policy/pledges.json",
     "people.population": "people/subnational-population-estimate/curated/population.json",

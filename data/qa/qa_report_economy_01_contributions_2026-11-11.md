@@ -1,6 +1,6 @@
 # QA report — 2026-11-11
 
-**Owner:** Validation (Orchestrator-run sample) · **Domain:** Economy 01 Inflation & Prices  
+**Owner:** Validation (Orchestrator-run sample) – **Domain:** Economy 01 Inflation & Prices  
 **CDID map:** `docs/economy-01-coicop-cdid-map.md` (contributions section)
 
 ## Scope
@@ -18,7 +18,7 @@ No curated files were rewritten after ingest.
 | C-sum | Aug 2026 sum of divisions vs headline `cpih-inflation` | **pass** | 3.28pp vs 3.3% (residual 0.02pp) |
 | C-family | Titles are CPIH contributions, not rates / not CPI | **pass** | ONS titles verified at ingest |
 
-**Total:** 14 checks · **FAIL:** 0 · **WARN:** 0
+**Total:** 14 checks – **FAIL:** 0 – **WARN:** 0
 
 ## Summary
 

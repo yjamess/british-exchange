@@ -1,6 +1,6 @@
 /**
  * Iconography — "engraved line".
- * 24px grid · 1.25 stroke · square caps, mitred joins · no fills.
+ * 24px grid – 1.25 stroke – square caps, mitred joins – no fills.
  * One engraving cue per icon at most (a hatch or a stipple), never decoration.
  */
 

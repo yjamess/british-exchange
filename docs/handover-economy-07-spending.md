@@ -1,7 +1,7 @@
-# Handover — Economy Domain 07 · Public Spending & Services (Wave B, Gate 2 Phase 0)
+# Handover — Economy Domain 07 – Public Spending & Services (Wave B, Gate 2 Phase 0)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-14  
-**Notion plan:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Author:** Economy domain subagent – **Date:** 2026-11-14  
+**Notion plan:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Kickoff:** [agent-kickoff-economy-07-spending.md](agent-kickoff-economy-07-spending.md)  
 **Overlap matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
 **Work plan:** EC-G2-07  
@@ -30,9 +30,9 @@
 | Raw path | `data/economy/total-managed-expenditure/raw/2026-11-14/ebft_pusf.json` |
 | Raw sha256 | `2669443f7b262618fe67a0346c5b0c58fba700f1091fd234dfb9977a5268cfbc` |
 | Curated sha256 | `7eea65f50b019359cd8054a03b489fc7fbaaee170619f4c6d86df8fcbb1b13e9` |
-| Rows | **354** monthly · 1997-04-01 → 2026-09-01 · 0 missing · 0 dupes |
-| Latest | **2026-09 = 123,791** (£m NSA) · status **provisional** |
-| Prior month | 2026-08 = 116,488 · status **final** |
+| Rows | **354** monthly – 1997-04-01 → 2026-09-01 – 0 missing – 0 dupes |
+| Latest | **2026-09 = 123,791** (£m NSA) – status **provisional** |
+| Prior month | 2026-08 = 116,488 – status **final** |
 | Status fix | **353 final + 1 provisional** (was all-provisional on 2026-11-03 pin) |
 
 Reproduce: `uv run python -m economy.connectors.total_managed_expenditure`
@@ -137,7 +137,7 @@ Related (link only): `tax-receipts`, `public-sector-net-borrowing`, `public-sect
 
 ## Artefact 3 — Notion plan status
 
-Page: [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)
+Page: [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)
 
 Updated this pass (2026-11-14):
 

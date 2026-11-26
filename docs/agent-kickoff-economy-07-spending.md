@@ -1,10 +1,10 @@
 # Kickoff — Economy Domain 07 Public Spending & Services
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Notion plan:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
 **Overlap:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
-**Wave:** B · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`  
+**Wave:** B – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`  
 **Opened:** 2026-11-14 (thin Notion stub + kickoff refresh; deepen plan in G2)
 
 **Question (provisional):** What does the state spend, and where does managed expenditure go?

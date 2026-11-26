@@ -1,13 +1,13 @@
-# Orchestrator kickoff — Economy Domain 10 · Economic Policy deepen
+# Orchestrator kickoff — Economy Domain 10 – Economic Policy deepen
 
 **Opened:** 2026-11-17  
 **Role:** Domain Orchestrator for **10 only** (parallel track with Domain 09)  
-**Skill:** `.cursor/skills/orchestrator/SKILL.md` · UI: `.claude/skills/exchange-domain-view/SKILL.md`  
+**Skill:** `.cursor/skills/orchestrator/SKILL.md` – UI: `.claude/skills/exchange-domain-view/SKILL.md`  
 **Sector control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
-**Notion plan:** [10 · Economic Policy & History](https://app.notion.com/p/41465471768581e49f4ad2516c4c5b99)  
+**Notion plan:** [10 – Economic Policy & History](https://app.notion.com/p/41465471768581e49f4ad2516c4c5b99)  
 **Prior kickoff:** [agent-kickoff-economy-10-policy.md](agent-kickoff-economy-10-policy.md)  
 **Standards:** [economy-10-policy-source-standards.md](economy-10-policy-source-standards.md)  
-**Work plan:** `docs/work-plan.md` → *Economy & Public Finance · Domain 10*
+**Work plan:** `docs/work-plan.md` → *Economy & Public Finance – Domain 10*
 
 ## Mission
 
@@ -17,8 +17,8 @@ Take Domain 10 from **Gate 2 seed** to **Gate 4 complete**, so the sector-wide s
 
 | Own | Do not touch |
 |-----|----------------|
-| `data/economy/economic-policy/` · packs `economy.policy-events` · `economy.policy-pledges` | `InvestmentCanvas.tsx`, trade / FDI / goods connectors and packs |
-| `web/src/brand/economy/PolicyCanvas.tsx` · `policy-model.ts` | Domain 09 restructure UI |
+| `data/economy/economic-policy/` – packs `economy.policy-events` – `economy.policy-pledges` | `InvestmentCanvas.tsx`, trade / FDI / goods connectors and packs |
+| `web/src/brand/economy/PolicyCanvas.tsx` – `policy-model.ts` | Domain 09 restructure UI |
 | Shared `britain_exchange.policy_event` only for Economy register needs; keep Housing/Energy loaders green | Copying Housing/Energy events into this register |
 
 Delegate new evidence rows / source pins to **Economy** when bulk ingest is needed; date/source QA to **Validation**; you own schema honesty, catalogue depth, UI, Notion, Gates 3–4.
@@ -47,7 +47,7 @@ Delegate new evidence rows / source pins to **Economy** when bulk ingest is need
 ## Already shipped (Gate 2 seed — 2026-11-15)
 
 - Schema + source standards; 19 records with evidence; 7 evaluations; 5 eras; 11 relationships
-- Pledges listed (none scored); Storage packs; six-view canvas (Ledger · Institutions · Eras · Changes · Evidence · Promises)
+- Pledges listed (none scored); Storage packs; six-view canvas (Ledger – Institutions – Eras – Changes – Evidence – Promises)
 - Tests in `tests/test_economy_policy_events.py`
 
 ## Exit criteria

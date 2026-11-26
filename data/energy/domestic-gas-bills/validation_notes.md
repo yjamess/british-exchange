@@ -1,7 +1,7 @@
 # Validation notes — `domestic-gas-bills`
 
 **For:** Validation agent  
-**Prepared:** 2026-11-07 (Energy / Prices lane · Wave B4)  
+**Prepared:** 2026-11-07 (Energy / Prices lane – Wave B4)  
 **Claim:** Ingest complete → Status **Validation** (do not mark Ready in this note)
 
 ## Hand-off paths

@@ -1,6 +1,6 @@
 # inactivity-reason-retired (LF6B)
 
-**Owner:** Economy · Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
+**Owner:** Economy – Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
 **Registry:** https://app.notion.com/p/41865471768581e7a232f1f1ea7afc01
 
 ## Raw evidence

@@ -1011,7 +1011,7 @@ def write_report(
     ready = verdict == "pass"
 
     lines = [
-        "# QA report — Economy 07 real-terms pins · 2026-11-15",
+        "# QA report — Economy 07 real-terms pins – 2026-11-15",
         "",
         "## Scope",
         "",
@@ -1020,7 +1020,7 @@ def write_report(
         "- Handover: `docs/handover-economy-07-real-pin.md`",
         "- Kickoff: `docs/agent-kickoff-validation-economy-07-real.md`",
         "- Script: `validation.qa_economy_07_real_2026_11_15`",
-        "- Vintage: raw `2026-11-15` · HMT file updated **2026-07-29**",
+        "- Vintage: raw `2026-11-15` – HMT file updated **2026-07-29**",
         "- Read-only context: Ready `tme-del-ame` (Table 1.1) and Table 4.2 in the same Chapter 4 workbook. Table 4.2 is not a curated series.",
         "",
         "## Independence",

@@ -1,10 +1,10 @@
 # Kickoff — Economy Domain 06 Taxation & Revenue
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
 **Overlap:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
-**Wave:** B · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`  
+**Wave:** B – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`  
 **Opened:** 2026-11-14 (deep brief approved 2026-11-12; thin kickoff 2026-11-11 superseded)
 
 **Question (provisional):** How does Britain raise public money, who contributes, and how has the tax system changed?

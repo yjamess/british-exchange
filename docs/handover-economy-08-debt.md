@@ -1,8 +1,8 @@
 # Handover — Economy Domain 08 Public Debt & Government Finances
 
-**Gate:** G2 (evidence only — no frontend) · **Wave:** A · **Owner:** Economy
-**Prepared:** 2026-11-11 · **Kickoff:** [agent-kickoff-economy-08-debt.md](agent-kickoff-economy-08-debt.md)
-**Notion plan:** [08 · Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3)
+**Gate:** G2 (evidence only — no frontend) – **Wave:** A – **Owner:** Economy
+**Prepared:** 2026-11-11 – **Kickoff:** [agent-kickoff-economy-08-debt.md](agent-kickoff-economy-08-debt.md)
+**Notion plan:** [08 – Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3)
 **Overlap matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)
 
 **Status line:** Validation-**ready**, not **Ready**. Economy self-QA passed (2026-11-03). Independent Validation has not run on these three indicators (no report under `data/qa/`). Do not treat any series below as Ready, or as trusted for UI, until Validation files a PASS.
@@ -141,7 +141,7 @@ I do not recommend building this fallback. It would recreate an official ONS ser
 
 ## Artefact 3 — Notion plan
 
-Matured at [08 · Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3). The page holds the question, pin table with live-check results, flagship, planned-not-ready graphics, tech requirements, gap list and checklist. This file and the Notion page must stay consistent. If they diverge, the Notion page is the plan and this file is the evidence.
+Matured at [08 – Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3). The page holds the question, pin table with live-check results, flagship, planned-not-ready graphics, tech requirements, gap list and checklist. This file and the Notion page must stay consistent. If they diverge, the Notion page is the plan and this file is the evidence.
 
 Registry rows for the three indicators were moved from **Ready** to **Validation** on 2026-11-11, because the Ready status was set on self-QA only. See "Registry status" below.
 

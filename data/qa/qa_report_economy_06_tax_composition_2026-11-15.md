@@ -1,4 +1,4 @@
-# QA report — Economy 06 tax-receipts-composition · 2026-11-15
+# QA report — Economy 06 tax-receipts-composition – 2026-11-15
 
 ## Scope
 
@@ -8,7 +8,7 @@
 - Handover: `docs/handover-economy-06-anatomy-pin.md`
 - Kickoff: `docs/agent-kickoff-validation-economy-06-anatomy.md`
 - Script: `validation.qa_economy_06_tax_composition_2026_11_15`
-- Vintage: raw `2026-11-15` · PUSF JSON release **2026-10-20** · Appendix D **2026-10-21**
+- Vintage: raw `2026-11-15` – PUSF JSON release **2026-10-20** – Appendix D **2026-10-21**
 
 ## Independence
 

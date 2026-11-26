@@ -17,7 +17,7 @@ export const SITE_PAGES = [
 /**
  * Site mast, on every route (root layout). Paper, one rule under it.
  *
- *   wordmark · Index (opens the site index: sectors and pages) · Data · About · Contribution
+ *   wordmark – Index (opens the site index: sectors and pages) – Data – About – Contribution
  *
  * Sector pages keep their own crumb under the mast; the hero plate and the loud sector name
  * stay in `SectorPage`. The mast itself never carries a plate.

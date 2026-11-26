@@ -312,7 +312,7 @@ class WorkforceJobsByIndustryConnector(Connector):
             sector="economy-public-finance",
             publisher="ONS",
             source_url=LANDING_URL,
-            series_id="JOBS02 WFJ SA · SIC A–T",
+            series_id="JOBS02 WFJ SA – SIC A–T",
             geography="United Kingdom (K02000001); excl. Crown dependencies",
             frequency="quarterly",
             unit="Thousands of jobs, SA",

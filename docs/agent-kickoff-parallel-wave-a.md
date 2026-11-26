@@ -1,4 +1,4 @@
-# Kickoff — Parallel Wave A (Energy Domains 03–05 · ingest only)
+# Kickoff — Parallel Wave A (Energy Domains 03–05 – ingest only)
 
 **Opened:** 2026-11-07  
 **Launched:** 2026-11-07 (A1–A3 agents in flight)  

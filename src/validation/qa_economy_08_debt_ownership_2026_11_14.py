@@ -25,7 +25,7 @@ Run:
 Refs: pathlib https://docs.python.org/3/library/pathlib.html ·
 csv https://docs.python.org/3/library/csv.html ·
 tempfile https://docs.python.org/3/library/tempfile.html ·
-pypdf https://pypdf.readthedocs.io/ · xlrd https://xlrd.readthedocs.io/ ·
+pypdf https://pypdf.readthedocs.io/ – xlrd https://xlrd.readthedocs.io/ ·
 PEP 8 https://peps.python.org/pep-0008/
 """
 
@@ -469,8 +469,8 @@ def check_gilt_holdings(f: Findings) -> None:
     gross_gilts_mv = (pc_rows.get("market-value-gross-conventional-gilts", 0) + pc_rows.get("market-value-gross-index-linked-gilts", 0)) * 1000
     ons_total = cur[("total", "2025-07-01")]
     f.extra["g_vs_dmo"] = (
-        f"ONS total Q3 2025 £{ons_total / 1000:,.2f}bn · DMO net gilt market value (Sep 2025) £{net_gilts_mv / 1000:,.2f}bn "
-        f"({ons_total / net_gilts_mv - 1:+.2%}) · DMO gross gilt market value £{gross_gilts_mv / 1000:,.2f}bn ({ons_total / gross_gilts_mv - 1:+.2%})"
+        f"ONS total Q3 2025 £{ons_total / 1000:,.2f}bn – DMO net gilt market value (Sep 2025) £{net_gilts_mv / 1000:,.2f}bn "
+        f"({ons_total / net_gilts_mv - 1:+.2%}) – DMO gross gilt market value £{gross_gilts_mv / 1000:,.2f}bn ({ons_total / gross_gilts_mv - 1:+.2%})"
     )
     f.add(
         "G9",
@@ -759,7 +759,7 @@ def check_portfolio(f: Findings) -> None:
         "P5",
         "Spot check Sep & Dec 2025 gross/net uplifted nominal (conv / IL / T-bills / total) vs PDF",
         all(" ✓ |" in ln for ln in lines),
-        f"{len(lines)} cells in table below (Dec 2025 gross: conv 2,125.59 · IL 693.56 · T-bills 89.50 · total 2,908.65)",
+        f"{len(lines)} cells in table below (Dec 2025 gross: conv 2,125.59 – IL 693.56 – T-bills 89.50 – total 2,908.65)",
     )
 
     # P6 labelling
@@ -857,7 +857,7 @@ def render(f: Findings) -> str:
     return f"""# QA report — Economy Domain 08: debt ownership / official holdings / portfolio composition — 2026-11-14
 
 **Agent:** Validation
-**Overall verdict:** **{overall}** ({counts['pass']} pass · {counts['warn']} warn · {counts['fail']} fail)
+**Overall verdict:** **{overall}** ({counts['pass']} pass – {counts['warn']} warn – {counts['fail']} fail)
 **Script:** `src/validation/qa_economy_08_debt_ownership_2026_11_14.py`
 **Independence:** Raw QR PDF re-parsed with `pypdf` layout mode and raw D4L `.xls` re-summed with `xlrd` + `math.fsum`, using Validation's own parsers. `economy.connectors` is only imported for the `*-REPRO` re-run, which runs inside a temp folder. Nothing under `data/economy/` was edited.
 **Related:** D8B + D1A already Validation-passed in `qa_report_economy_08_dmo_d8b_d1a_2026-11-14.md`.
@@ -872,9 +872,9 @@ def render(f: Findings) -> str:
 
 | Label | Valuation | ≠ |
 |-------|-----------|---|
-| Who owns gilts (ONS via QR) | Market value | ≠ D4L · ≠ D1A · ≠ uplifted-nominal portfolio · ≠ PSND (HF6W) |
-| Official holdings (D4L) | Nominal | ≠ Who Owns the Debt (excludes BoE, local authorities, public corporations) · ≠ PSND |
-| Portfolio composition (QR) | Uplifted nominal / market value, gross and net | T-bills = debt-management only · ≠ PSND · never sum across valuations |
+| Who owns gilts (ONS via QR) | Market value | ≠ D4L – ≠ D1A – ≠ uplifted-nominal portfolio – ≠ PSND (HF6W) |
+| Official holdings (D4L) | Nominal | ≠ Who Owns the Debt (excludes BoE, local authorities, public corporations) – ≠ PSND |
+| Portfolio composition (QR) | Uplifted nominal / market value, gross and net | T-bills = debt-management only – ≠ PSND – never sum across valuations |
 
 Live re-fetch from DMO/ONS was **not** attempted (matrix: Perfdrive/captcha on DMO). "Official release" comparison is against the hash-verified pinned QR PDF and D4L workbook.
 
@@ -953,7 +953,7 @@ def main() -> int:
         print(f"{c.cid:4} {c.result.upper():5} {c.name}\n       {c.notes}")
     fails = sum(1 for c in f.checks if c.result == "fail")
     warns = sum(1 for c in f.checks if c.result == "warn")
-    print(f"\n{len(f.checks) - fails - warns} pass · {warns} warn · {fails} fail → {REPORT.relative_to(ROOT)}")
+    print(f"\n{len(f.checks) - fails - warns} pass – {warns} warn – {fails} fail → {REPORT.relative_to(ROOT)}")
     return 1 if fails else 0
 
 

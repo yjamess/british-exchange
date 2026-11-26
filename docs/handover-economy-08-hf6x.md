@@ -1,8 +1,8 @@
-# Handover — Economy Domain 08 · HF6X (debt % of GDP)
+# Handover — Economy Domain 08 – HF6X (debt % of GDP)
 
-**Gate:** G2 (evidence only — no frontend) · **Owner:** Economy · **Date:** 2026-11-11
+**Gate:** G2 (evidence only — no frontend) – **Owner:** Economy – **Date:** 2026-11-11
 **Follows:** [handover-economy-08-debt.md](handover-economy-08-debt.md) (closes its blocker B3)
-**Notion plan:** [08 · Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3)
+**Notion plan:** [08 – Public Debt & Government Finances](https://app.notion.com/p/414654717685811cb155f725cba481a3)
 **Registry row:** [Public sector net debt (% of GDP)](https://app.notion.com/p/41565471768581e6ad97d6c10b9a5a1a) — status **Validation**
 
 **Status line:** Ingested and self-checked. **Not Ready.** Independent Validation has not run.

@@ -1,4 +1,4 @@
-# Gate 1 — The Dissected Bill · composition studies
+# Gate 1 — The Dissected Bill – composition studies
 
 **Domain:** 03 Energy Prices & Costs  
 **Notion:** https://app.notion.com/p/41065471768581b6a1f2c431166de362  

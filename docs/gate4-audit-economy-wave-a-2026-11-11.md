@@ -1,8 +1,8 @@
 # Gate 4 audit — Economy Wave A (2026-11-11)
 
 **Mode:** B — finishing sector / Wave A domains  
-**Scope:** `web/src/brand/economy/` · rail in `sector-pages.ts` · contract `docs/economy-visual-contract.md`  
-**References:** Energy Consumption / Generation · Housing Explorer shell  
+**Scope:** `web/src/brand/economy/` – rail in `sector-pages.ts` – contract `docs/economy-visual-contract.md`  
+**References:** Energy Consumption / Generation – Housing Explorer shell  
 **Skill:** `.cursor/skills/structural-consistency-audit/SKILL.md`  
 **Read-only:** yes — no fixes in this pass
 
@@ -16,8 +16,8 @@ Gate 2 (instruments live) ≠ Gate 4 (this audit). Wave A G3 UI + cloud Ready lo
 
 | Area | Status |
 |------|--------|
-| Ready canvases | Inflation · Wages · Growth · Debt |
-| Prep rail | employment · household · tax · spending · investment · policy (EmptyStage) |
+| Ready canvases | Inflation – Wages – Growth – Debt |
+| Prep rail | employment – household – tax – spending – investment – policy (EmptyStage) |
 | REF_ICON plates | Ten `economy*` plates — **owner-placed / ticked** |
 | Phone 390px | **Not inspected** (no CDP session this pass) |
 | Follow registry | **Absent** — intentional until Economy connections module |
@@ -34,7 +34,7 @@ Gate 2 (instruments live) ≠ Gate 4 (this audit). Wave A G3 UI + cloud Ready lo
 | S5 Charts | **Pass** | No `leaders={true}`; sentence-case `stageTitle`; Data = titled tables |
 | S6–S7 Maps | **N/A** | No Economy maps |
 | S8 Signal/ink | **Pass** | No `tokens.css` fork; no Signal-on-prose hits |
-| S9 URL/Reset | **Pass** | `domain` · `view` · `measure` in URL; Reset restores defaults |
+| S9 URL/Reset | **Pass** | `domain` – `view` – `measure` in URL; Reset restores defaults |
 | S10 Docs lock | **Pass** | Contract + identity + explorer-stage agree |
 | S11 Energy frame | **Pass** | Frame order matches Consumption/Generation |
 | S12 Follow | **Fail → P1** | No `connections/economy.ts`; Ready stages have no primary Follow |
@@ -57,11 +57,11 @@ Gate 2 (instruments live) ≠ Gate 4 (this audit). Wave A G3 UI + cloud Ready lo
 
 | Domain › view | Control | URL key | Default | Options | Drives |
 |---------------|---------|---------|---------|---------|--------|
-| inflation › rate | Measure | `measure` | `cpi` | CPI · CPIH | TimeChart series |
+| inflation › rate | Measure | `measure` | `cpi` | CPI – CPIH | TimeChart series |
 | inflation › index / data | — | — | — | — | dual index / tables |
-| wages › * | — | `view` | `real` | real · vs-prices · cash · data | canvas body |
-| debt › dial | Measure | `measure` | `debt` | debt · borrowing · interest · percent | TimeChart |
-| growth › produce | Measure | `measure` | `gdp` | gdp · per-head · productivity | TimeChart |
+| wages › * | — | `view` | `real` | real – vs-prices – cash – data | canvas body |
+| debt › dial | Measure | `measure` | `debt` | debt – borrowing – interest – percent | TimeChart |
+| growth › produce | Measure | `measure` | `gdp` | gdp – per-head – productivity | TimeChart |
 
 ## What’s consistent
 

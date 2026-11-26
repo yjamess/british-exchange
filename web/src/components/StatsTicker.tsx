@@ -6,7 +6,7 @@ export function StatsTicker({ stats }: { stats: TickerStat[] }) {
   if (stats.length === 0) {
     return (
       <div className={styles.ticker} role="status">
-        <span className={styles.item}>Live ticker · awaiting API</span>
+        <span className={styles.item}>Live ticker – awaiting API</span>
       </div>
     );
   }

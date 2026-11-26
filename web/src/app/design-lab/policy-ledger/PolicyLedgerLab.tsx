@@ -2,7 +2,7 @@
 
 /**
  * Design lab only — Decision Ledger colour-break studies.
- * Shell locked: A · Slab invert (electric closed → paper open).
+ * Shell locked: A – Slab invert (electric closed → paper open).
  * This pass compares how the open dossier is organised.
  * Does not change live `/energy?domain=policy`.
  */
@@ -39,7 +39,7 @@ const SAMPLES: Sample[] = [
     status: "Repealed",
     mark: "13 August 1947",
     markKind: "Royal Assent",
-    applies: "England · Wales · Scotland",
+    applies: "England – Wales – Scotland",
     summary:
       "Established the British Electricity Authority and Area Boards, transferring electricity undertakers into public ownership.",
     extent:
@@ -68,7 +68,7 @@ const SAMPLES: Sample[] = [
     status: "In force",
     mark: "27 July 1989",
     markKind: "Royal Assent",
-    applies: "England · Wales · Scotland",
+    applies: "England – Wales – Scotland",
     summary:
       "Replaced the nationalised boards with a licensing framework for generation, transmission and supply.",
     extent:
@@ -130,10 +130,10 @@ function InteriorReading(event: Sample) {
     <div className={s.dossier}>
       <p className={s.lead}>{event.summary}</p>
       <p className={s.quietLine}>
-        {event.type} · {event.citation} · {event.status}
-        <span aria-hidden="true"> · </span>
+        {event.type} – {event.citation} – {event.status}
+        <span aria-hidden="true"> – </span>
         {event.markKind} {event.mark}
-        <span aria-hidden="true"> · </span>
+        <span aria-hidden="true"> – </span>
         {event.applies}
       </p>
       <p className={s.body}>{event.extent}</p>
@@ -336,7 +336,7 @@ function InteriorChapters(event: Sample) {
   return (
     <div className={s.dossier}>
       <p className={s.quietLine}>
-        {event.type} · {event.citation} · {event.status}
+        {event.type} – {event.citation} – {event.status}
       </p>
       {chapters.map((ch) => (
         <section key={ch.n} className={s.chapter}>
@@ -407,7 +407,7 @@ const SPECIMENS = [
     id: "2",
     name: "Instrument strip",
     mark: "Facts on top",
-    why: "Four key facts as a figure strip (Record, Assent, Status, Applies), then the summary, then a split: what it covers · where to go. Matches the Explorer’s strip language.",
+    why: "Four key facts as a figure strip (Record, Assent, Status, Applies), then the summary, then a split: what it covers – where to go. Matches the Explorer’s strip language.",
     Interior: InteriorStrip,
   },
   {
@@ -437,10 +437,10 @@ export function PolicyLedgerLab() {
       </nav>
 
       <header className={s.header}>
-        <p className="bo-label">Design lab · policy ledger</p>
+        <p className="bo-label">Design lab – policy ledger</p>
         <h1>Slab locked — how should the file read?</h1>
         <p>
-          Shell is <strong>A · Slab invert</strong>. Interior <strong>3 · Catalogue
+          Shell is <strong>A – Slab invert</strong>. Interior <strong>3 – Catalogue
           card</strong> ships as brand <code>DecisionLedger</code> +{" "}
           <code>CatalogueDossier</code> in <code>web/src/brand/policy/</code>. Housing
           and Energy import it. Specimens 1, 2 and 4 below are lab only.
@@ -459,7 +459,7 @@ export function PolicyLedgerLab() {
         <section key={id} className={s.specimen} aria-labelledby={`specimen-${id}`}>
           <div className={s.caption}>
             <p className="bo-label">
-              Interior {id} · {mark}
+              Interior {id} – {mark}
             </p>
             <h2 id={`specimen-${id}`}>{name}</h2>
             <p>{why}</p>

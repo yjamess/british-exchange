@@ -66,7 +66,7 @@ export function CombBars({
       </svg>
       {hi !== null ? (
         <Readout x={x(points[hi]!.t)} f={f} head={fmtT(points[hi]!.t, cadence)}
-          rows={[{ label, value: `${format(points[hi]!.v)}${points[hi]!.provisional ? " · provisional" : ""}` }]} />
+          rows={[{ label, value: `${format(points[hi]!.v)}${points[hi]!.provisional ? " – provisional" : ""}` }]} />
       ) : null}
     </div>
   );

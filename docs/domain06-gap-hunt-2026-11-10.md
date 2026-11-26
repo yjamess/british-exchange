@@ -1,6 +1,6 @@
 # Domain 06 gap hunt — allocations, appeals, applications
 
-Retrieved: 2026-11-10 · Re-probe: 2026-11-10 (post-appeals) · Bulk-file probe + T14 map fix: 2026-11-10 afternoon
+Retrieved: 2026-11-10 – Re-probe: 2026-11-10 (post-appeals) – Bulk-file probe + T14 map fix: 2026-11-10 afternoon
 
 Domain question: *How is Britain's land used, who decides what can be built on it, and how do those decisions shape the country?*
 
@@ -30,14 +30,14 @@ Field profile of the current file (sheet `Data Set`, release 2026-10-26), for Va
 |-------|--------|
 | Cases | 91,216 rows, 91,216 unique case numbers |
 | Decision date span | 2021-10-01 → 2026-09-30 — first and last years are part years |
-| Decision | Dismissed 53,525 · Allowed 24,326 · Unknown 3,186 · rest enforcement outcomes and split decisions |
+| Decision | Dismissed 53,525 – Allowed 24,326 – Unknown 3,186 – rest enforcement outcomes and split decisions |
 | LPA | Named on every row; 3,163 rows coded `Legacy LPA` instead of an ONS code |
-| Site Green Belt | Yes 8,631 · No 80,380 · blank 2,205 |
+| Site Green Belt | Yes 8,631 – No 80,380 – blank 2,205 |
 | Number of residences | Populated (> 0) on 25,200 rows |
 | Site location | Free-text `Site Address` only — no coordinates, no UPRN |
 | Errors seen | One `Received Date` after retrieval (2026-12-09); some `Call In Date` values are Excel serials |
 
-- Allowed share (planning + householder + CAS, April–March years, allowed ÷ allowed + dismissed): 2022-23 30.8% · 2023-24 30.8% · 2024-25 31.0% · 2025-26 32.4%. T15's calendar-year, all-casework rates are 31.1–33.2%: same picture, different basis. Check both against the PINS official statistics release before the registry row moves past Validation.
+- Allowed share (planning + householder + CAS, April–March years, allowed ÷ allowed + dismissed): 2022-23 30.8% – 2023-24 30.8% – 2024-25 31.0% – 2025-26 32.4%. T15's calendar-year, all-casework rates are 31.1–33.2%: same picture, different basis. Check both against the PINS official statistics release before the registry row moves past Validation.
 - Green Belt sites: 7,595 planning appeals, 2,263 allowed and 5,172 dismissed. Candidate follow-up panel linking appeals to Historical Change (table, not map).
 
 ## Local-plan allocations — LABELLED GAP (national)
@@ -63,7 +63,7 @@ Bulk files on `files.planning.data.gov.uk/dataset/` (afternoon probe):
 | `development-plan-timetable.csv` | **200** | 2.6 MB |
 
 - Still no allocation polygons, so the gap stands.
-- **Local-plan status is available, though.** `local-plan.csv` has 987 plan records across 331 organisations. Stage: adopted 421 · regulation 18 67 · draft 35 · examination 24 · regulation 19 16 · submitted 11 · withdrawn 9 · **blank 403**. `required-housing` on 367 rows; boundary reference on 855; adoption date and plan period present.
+- **Local-plan status is available, though.** `local-plan.csv` has 987 plan records across 331 organisations. Stage: adopted 421 – regulation 18 67 – draft 35 – examination 24 – regulation 19 16 – submitted 11 – withdrawn 9 – **blank 403**. `required-housing` on 367 rows; boundary reference on 855; adoption date and plan period present.
 - It answers "who decides" at plan level (which councils have an adopted plan, how old, how many homes it requires). Blank stage on 41% of rows must be labelled as missing, not inferred.
 - **Shipped T17 (2026-11-10):** `local-plan` + `organisation` → `local-plan-status`. 293 of 310 LPAs have an adopted plan in the data; 212 adopted 5+ years ago; 137 preparing a new plan. Adoption date falls back to `start-date` (blank `adopted-date`) for 202 plans; joint plans credited to every member. `local-plan-boundary` and `development-plan-timetable` not used yet (timetable `actual-date` / `predicted-date` are blank; dates sit in `start-date` — usable for a later milestones view). Validation samples 10 councils' own plan pages.
 
@@ -71,7 +71,7 @@ Bulk files on `files.planning.data.gov.uk/dataset/` (afternoon probe):
 
 - planning-application dataset JSON: HTTP 503
 - entity API limit=1: HTTP 503
-- dump /dataset/planning-application.csv: HTTP 403 (re-probed afternoon, still 403 · 111 bytes)
+- dump /dataset/planning-application.csv: HTTP 403 (re-probed afternoon, still 403 – 111 bytes)
 - Decision: **labelled gap**. Keep Live Tables P120 as the applications/decisions product. Do not scrape LPA portals.
 
 ## Historical Green Belt (T14) — map fixed

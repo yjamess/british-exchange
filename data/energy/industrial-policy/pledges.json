@@ -2,7 +2,7 @@
   "registry_id": "energy-pledges",
   "retrieved_at": "2026-11-10",
   "status": "draft — owner review before any UI wiring or registry rows",
-  "note": "Promise vs Delivery register for Energy Domain 10, same shape as housing-pledges. A promise is set beside a result only when the pledge and the series share unit and period, and geography matches or is bounded (stated in measure_definition). Every other pledge is listed with the reason it is not scored, and its match is null. Delivered values are never stored here; the UI computes them from the API using match. context_indicator_ids are context to show nearby, not a score. Statements are short verbatim quotations from official or manifesto text, checked on retrieved_at. Overlap between a pledge and a series is not evidence that the policy caused the result. Schema extension: match.direction ('at_or_above' default, 'at_or_below' for phase-outs) — the Housing per-period scorer only counts v >= target and must honour direction before coal can be scored.",
+  "note": "Promise vs Delivery register for Energy Domain 10. status_note and not_scored_reason are short public sentences for the open card. Method detail (geography bounds, table codes, match rules) lives only in measure_definition and period_note for Notes.",
   "pledges": [
     {
       "id": "government-2021-end-coal-power-october-2024",
@@ -11,7 +11,11 @@
       "made_date": "2021-06-30",
       "made_date_precision": null,
       "made_date_note": "Publication date of the GOV.UK press release. It brought forward the 1 October 2025 deadline confirmed in 2017, which followed Amber Rudd's 18 November 2015 proposal to consult on closing coal by 2025.",
-      "nations": ["England", "Wales", "Scotland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland"
+      ],
       "statement": "\"From 1 October 2024 Great Britain will no longer use coal to generate electricity, a year earlier than planned\"",
       "sources": [
         {
@@ -45,13 +49,19 @@
         "unit": "TWh",
         "aggregation": "per-period",
         "direction": "at_or_below",
-        "dimensions": { "fuel": "Coal" }
+        "dimensions": {
+          "fuel": "Coal"
+        }
       },
       "scorable": true,
-      "measure_definition": "Electricity generated from coal in a calendar quarter, all generating companies, Energy Trends table 5.1. The series is United Kingdom, the pledge Great Britain. Generation cannot be negative, so a UK value of zero means Great Britain is also zero; a UK value above zero is an upper bound for Great Britain, not a GB figure.",
+      "measure_definition": "Electricity generated from coal in a calendar quarter, all generating companies, Energy Trends table 5.1. The series is United Kingdom, the pledge Great Britain. Generation cannot be negative, so a UK value of zero means Great Britain is also zero; a UK value above zero is an upper bound for Great Britain, not a GB figure. Q4 2024 shows 0.0028 TWh (UK, final); every quarter from Q1 2025 is zero. The Q4 2024 residual is UK-wide and is not attributed to a site here.",
       "not_scored_reason": null,
-      "status_note": "Q4 2024 shows 0.0028 TWh of coal generation (UK, final); every quarter from Q1 2025 is zero. Ratcliffe-on-Soar, the last plant, closed on 30 September 2024. The Q4 2024 residual is UK-wide and is not attributed to a site here.",
-      "context_indicator_ids": ["electricity-generation-by-source", "electricity-generation-long-run", "uk-power-stations-dukes"],
+      "status_note": "Britain's last coal plant closed in September 2024. From 2025, official figures show no coal used to make electricity.",
+      "context_indicator_ids": [
+        "electricity-generation-by-source",
+        "electricity-generation-long-run",
+        "uk-power-stations-dukes"
+      ],
       "linked_event_ids": [],
       "funding": []
     },
@@ -62,7 +72,12 @@
       "made_date": "2019-12-12",
       "made_date_precision": null,
       "made_date_note": "Polling day of the 2019 general election. The manifesto's own publication date is not pinned (the PDF carries no date). The same 40GW target was restated in the Ten Point Plan (November 2020) with 1GW of floating wind.",
-      "nations": ["England", "Wales", "Scotland", "Northern Ireland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland",
+        "Northern Ireland"
+      ],
       "statement": "\"Our world-leading offshore wind industry will reach 40GW by 2030, and we will enable new floating wind farms.\"",
       "sources": [
         {
@@ -87,7 +102,7 @@
         "geography_code": "K02000001",
         "period_start": "2019-12-31",
         "period_end": "2030-12-31",
-        "period_note": "Installed capacity at the end of 2030. Years before 2030 are progress, not a verdict."
+        "period_note": "Installed capacity at the end of 2030. Years before 2030 are progress, not a verdict. 16,650 MW at end-2025."
       },
       "match": {
         "indicator_id": "electricity-capacity-by-technology",
@@ -96,13 +111,19 @@
         "unit": "MW",
         "aggregation": "latest",
         "direction": "at_or_above",
-        "dimensions": { "fuel": "Wind (offshore)" }
+        "dimensions": {
+          "fuel": "Wind (offshore)"
+        }
       },
       "scorable": true,
       "measure_definition": "Installed (nameplate) offshore wind capacity at the end of each calendar year, United Kingdom, DUKES 5.12. The manifesto does not define capacity; nameplate is the measure DESNZ reports against.",
       "not_scored_reason": null,
-      "status_note": "Not yet due. 16,650 MW at end-2025 against 40,000 MW by end-2030. Superseded as policy by the 50GW ambition of April 2022.",
-      "context_indicator_ids": ["electricity-capacity-by-technology", "renewable-energy-planning-pipeline", "renewable-electricity-load-factors"],
+      "status_note": "Due by 2030. About 16.7 GW was in place by the end of 2025. A later plan raised the aim to 50 GW.",
+      "context_indicator_ids": [
+        "electricity-capacity-by-technology",
+        "renewable-energy-planning-pipeline",
+        "renewable-electricity-load-factors"
+      ],
       "linked_event_ids": [],
       "funding": []
     },
@@ -113,7 +134,11 @@
       "made_date": "2022-04-07",
       "made_date_precision": null,
       "made_date_note": "The GOV.UK page shows 'Updated 7 April 2022', the publication day.",
-      "nations": ["England", "Wales", "Scotland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland"
+      ],
       "statement": "\"Our ambition is to deliver up to 50GW by 2030, including up to 5GW of innovative floating wind.\"",
       "sources": [
         {
@@ -133,7 +158,7 @@
         "geography_code": "K03000001",
         "period_start": "2022-04-07",
         "period_end": "2030-12-31",
-        "period_note": "'Up to' is a ceiling on the ambition, not a floor; scored against the 50GW figure as the stated ambition. Years before 2030 are progress."
+        "period_note": "'Up to' is a ceiling on the ambition, not a floor; scored against the 50GW figure as the stated ambition. Years before 2030 are progress. 16,650 MW at end-2025. The Clean Power 2030 Action Plan (December 2024) later gave a 43–50 GW range for 2030."
       },
       "match": {
         "indicator_id": "electricity-capacity-by-technology",
@@ -142,13 +167,19 @@
         "unit": "MW",
         "aggregation": "latest",
         "direction": "at_or_above",
-        "dimensions": { "fuel": "Wind (offshore)" }
+        "dimensions": {
+          "fuel": "Wind (offshore)"
+        }
       },
       "scorable": true,
       "measure_definition": "Installed offshore wind capacity at the end of each calendar year, DUKES 5.12, United Kingdom. The strategy applies to Great Britain. The Renewable Energy Planning Database (Q2 2026) lists no Northern Ireland offshore wind project at any status, so the UK figure equals Great Britain for this technology. Re-check on each REPD release.",
       "not_scored_reason": null,
-      "status_note": "Not yet due. 16,650 MW at end-2025. The Clean Power 2030 Action Plan (December 2024) later gave a 43–50 GW range for 2030.",
-      "context_indicator_ids": ["electricity-capacity-by-technology", "renewable-energy-planning-pipeline", "transmission-entry-capacity-register"],
+      "status_note": "Due by 2030. About 16.7 GW was in place by the end of 2025.",
+      "context_indicator_ids": [
+        "electricity-capacity-by-technology",
+        "renewable-energy-planning-pipeline",
+        "transmission-entry-capacity-register"
+      ],
       "linked_event_ids": [],
       "funding": []
     },
@@ -159,7 +190,11 @@
       "made_date": "2022-04-07",
       "made_date_precision": null,
       "made_date_note": null,
-      "nations": ["England", "Wales", "Scotland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland"
+      ],
       "statement": "\"Up to 70GW of solar by 2035\"",
       "sources": [
         {
@@ -183,10 +218,13 @@
       },
       "match": null,
       "scorable": false,
-      "measure_definition": "Installed solar PV capacity in Great Britain.",
-      "not_scored_reason": "No Great Britain solar capacity series. DUKES 5.12 is United Kingdom, and Northern Ireland solar is not zero: the Renewable Energy Planning Database (Q2 2026) lists at least 209 MW operational there from sites of 150 kW and over, with smaller rooftop systems uncounted. The UK figure therefore overstates Great Britain by an unknown amount.",
-      "status_note": "Not yet due. UK installed solar is shown as context only. The Clean Power 2030 Action Plan gives 45–47 GW for 2030.",
-      "context_indicator_ids": ["electricity-capacity-by-technology", "renewable-energy-planning-pipeline"],
+      "measure_definition": "Installed solar PV capacity in Great Britain. No Great Britain solar capacity series: DUKES 5.12 is United Kingdom, and Northern Ireland solar is not zero — the Renewable Energy Planning Database (Q2 2026) lists at least 209 MW operational there from sites of 150 kW and over, with smaller rooftop systems uncounted. The UK figure therefore overstates Great Britain by an unknown amount.",
+      "not_scored_reason": "Official figures for Great Britain alone are not published yet.",
+      "status_note": null,
+      "context_indicator_ids": [
+        "electricity-capacity-by-technology",
+        "renewable-energy-planning-pipeline"
+      ],
       "linked_event_ids": [],
       "funding": []
     },
@@ -197,7 +235,12 @@
       "made_date": "2024-06-13",
       "made_date_precision": null,
       "made_date_note": "From the manifesto page's published-date metadata; the page body prints no date.",
-      "nations": ["England", "Wales", "Scotland", "Northern Ireland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland",
+        "Northern Ireland"
+      ],
       "statement": "\"Labour will work with the private sector to double onshore wind, triple solar power, and quadruple offshore wind by 2030.\"",
       "sources": [
         {
@@ -212,14 +255,16 @@
         "geography_code": null,
         "period_start": "2024-07-05",
         "period_end": "2030-12-31",
-        "period_note": "Multiples (2x, 3x, 4x) with no stated baseline year, unit or GW figure."
+        "period_note": "Multiples (2x, 3x, 4x) with no stated baseline year, unit or GW figure. Choosing a baseline would be the Exchange setting the target. The Clean Power 2030 Action Plan's GW ranges are a later, separate document."
       },
       "match": null,
       "scorable": false,
       "measure_definition": "Not defined by the pledge.",
-      "not_scored_reason": "The manifesto gives multiples without a baseline year or a capacity figure. Choosing a baseline would be the Exchange setting the target. The Clean Power 2030 Action Plan's GW ranges are a later, separate document and are listed on their own.",
-      "status_note": "Capacity by technology is shown as context only.",
-      "context_indicator_ids": ["electricity-capacity-by-technology"],
+      "not_scored_reason": "The manifesto does not say from which starting point those multiples are counted.",
+      "status_note": null,
+      "context_indicator_ids": [
+        "electricity-capacity-by-technology"
+      ],
       "linked_event_ids": [],
       "funding": []
     },
@@ -230,7 +275,11 @@
       "made_date": "2024-12-13",
       "made_date_precision": null,
       "made_date_note": "Publication date on the GOV.UK landing page; the plan was updated on 15 April 2025.",
-      "nations": ["England", "Wales", "Scotland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland"
+      ],
       "statement": "\"clean sources produce at least as much power as Great Britain consumes in total over the whole year, and at least 95% of Great Britain’s generation\"",
       "sources": [
         {
@@ -254,10 +303,14 @@
       },
       "match": null,
       "scorable": false,
-      "measure_definition": "Share of Great Britain electricity generation from clean sources over a year, on a typical-weather basis.",
-      "not_scored_reason": "No Ready series counts the same thing. Energy Trends 5.1 is UK, not GB; the NESO GB mix is loaded for 2024 only; the target is a share of generation on a typical-weather basis, which observed years do not report; and the scorer compares one series to a target, not a computed share.",
-      "status_note": "Not yet due. Low-carbon share of total energy (a different measure) is context only.",
-      "context_indicator_ids": ["gb-generation-mix-half-hourly", "electricity-generation-by-source", "low-carbon-energy-share"],
+      "measure_definition": "Share of Great Britain electricity generation from clean sources over a year, on a typical-weather basis. Energy Trends 5.1 is UK, not GB; the NESO GB mix is loaded for 2024 only; observed years do not report a typical-weather share.",
+      "not_scored_reason": "No official figure is published yet that matches this target.",
+      "status_note": null,
+      "context_indicator_ids": [
+        "gb-generation-mix-half-hourly",
+        "electricity-generation-by-source",
+        "low-carbon-energy-share"
+      ],
       "linked_event_ids": [],
       "funding": []
     },
@@ -268,7 +321,11 @@
       "made_date": "2022-04-07",
       "made_date_precision": null,
       "made_date_note": null,
-      "nations": ["England", "Wales", "Scotland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland"
+      ],
       "statement": "\"increasing our plans for deployment of civil nuclear to up to 24GW by 2050\"",
       "sources": [
         {
@@ -287,10 +344,13 @@
       },
       "match": null,
       "scorable": false,
-      "measure_definition": "Installed civil nuclear capacity.",
-      "not_scored_reason": "DUKES 5.12 splits nuclear into AGR, Magnox and PWR rows; the scorer reads one dimension value, not a sum. Could be scored once match supports summing dimension values. Not due until 2050.",
-      "status_note": "Capacity by reactor type is context only.",
-      "context_indicator_ids": ["electricity-capacity-by-technology", "plant-load-factors"],
+      "measure_definition": "Installed civil nuclear capacity. DUKES 5.12 splits nuclear into AGR, Magnox and PWR rows; the scorer reads one dimension value, not a sum. Could be scored once match supports summing dimension values.",
+      "not_scored_reason": "The target year is 2050 — still a long way off.",
+      "status_note": null,
+      "context_indicator_ids": [
+        "electricity-capacity-by-technology",
+        "plant-load-factors"
+      ],
       "linked_event_ids": [],
       "funding": []
     },
@@ -301,7 +361,12 @@
       "made_date": "2022-04-07",
       "made_date_precision": null,
       "made_date_note": "Doubled the 5GW ambition in the Ten Point Plan (November 2020).",
-      "nations": ["England", "Wales", "Scotland", "Northern Ireland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland",
+        "Northern Ireland"
+      ],
       "statement": "\"We will double our UK ambition for hydrogen production to up to 10GW by 2030, with at least half of this from electrolytic hydrogen.\"",
       "sources": [
         {
@@ -325,11 +390,13 @@
       },
       "match": null,
       "scorable": false,
-      "measure_definition": "Low-carbon hydrogen production capacity.",
-      "not_scored_reason": "No hydrogen production capacity series in the registry.",
+      "measure_definition": "Low-carbon hydrogen production capacity. No hydrogen production capacity series in the registry.",
+      "not_scored_reason": "No official figure is published yet that matches this target.",
       "status_note": null,
       "context_indicator_ids": [],
-      "linked_event_ids": ["energy-act-2023"],
+      "linked_event_ids": [
+        "energy-act-2023"
+      ],
       "funding": []
     },
     {
@@ -339,7 +406,11 @@
       "made_date": "2022-04-07",
       "made_date_precision": null,
       "made_date_note": "The British energy security strategy is the page where this wording was verified; the Ten Point Plan's version was not checked.",
-      "nations": ["England", "Wales", "Scotland"],
+      "nations": [
+        "England",
+        "Wales",
+        "Scotland"
+      ],
       "statement": "\"introducing a package of measures to increase deployment of heat pumps to 600,000 installations per year by 2028\"",
       "sources": [
         {
@@ -358,10 +429,12 @@
       },
       "match": null,
       "scorable": false,
-      "measure_definition": "Heat pumps installed in a year.",
-      "not_scored_reason": "No installations series in the registry. Housing's ehs-heating is a share of the English dwelling stock, not installations a year.",
+      "measure_definition": "Heat pumps installed in a year. No installations series in the registry. Housing's ehs-heating is a share of the English dwelling stock, not installations a year.",
+      "not_scored_reason": "No official figure is published yet that matches this target.",
       "status_note": null,
-      "context_indicator_ids": ["ehs-heating"],
+      "context_indicator_ids": [
+        "ehs-heating"
+      ],
       "linked_event_ids": [],
       "funding": []
     }

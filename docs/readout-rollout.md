@@ -1,4 +1,4 @@
-# Shared readout rollout · 15 November 2026
+# Shared readout rollout – 15 November 2026
 
 `ReadoutCard` in `web/src/brand/instrument/` is the Tax Machine reference card: paper, ink rule, mono heading, labelled value rows. Exported from `@/brand`. Charts own inspection state. Use `placement="inline"` for map records, selected features and scenario summaries; values wrap on narrow screens. Data, calculations, links, legends and source notes retain their existing roles.
 

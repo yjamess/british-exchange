@@ -1,4 +1,4 @@
-# Gate 1 — The Energy Metabolism · three expressions
+# Gate 1 — The Energy Metabolism – three expressions
 
 Brief: [Energy Consumption](https://app.notion.com/p/410654717685812499c8ca3a99f1b9c2). Same explorer chrome as Housing / Generation; **different** visual language (flows / decomposition).
 

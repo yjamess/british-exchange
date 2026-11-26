@@ -1,7 +1,7 @@
 indicator_id: ehs-heating
 title: EHS heating systems
 sector: housing-land
-publisher: MHCLG · English Housing Survey
+publisher: MHCLG – English Housing Survey
 source_url: https://www.gov.uk/government/statistical-data-sets/energy-performance
 series_id: DA6101 / DA6102 Heating — dwellings / areas
 geography: England (E92000001); ONS regions E12000001–E12000009 from 2020; EHS sub-national

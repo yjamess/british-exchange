@@ -14,17 +14,17 @@ Provisional domain map (01–10) stays mutable until G1 lock. This matrix is the
 | `indicator_id` | Series | Publisher | Provisional domain | Notes |
 |----------------|--------|-----------|--------------------|-------|
 | `cpi-inflation` | D7G7 | ONS | 01 Inflation & Prices | Headline CPI annual rate |
-| `cpi-index` | D7BT | ONS | 01 | Index level; Housing real house prices · **Ready 2026-11-11** |
+| `cpi-index` | D7BT | ONS | 01 | Index level; Housing real house prices – **Ready 2026-11-11** |
 | `cpih-index` | L522 | ONS | 01 | Energy real-terms bills **link** |
-| `cpih-inflation` | L55O | ONS | 01 | CPIH annual rate · **Ready 2026-11-11** |
+| `cpih-inflation` | L55O | ONS | 01 | CPIH annual rate – **Ready 2026-11-11** |
 | `nominal-earnings` | KAI7 | ONS | 02 Wages, Earnings & Income | AWE regular pay, cash |
 | `real-earnings` | A2FC | ONS | 02 | AWE regular pay, real |
-| `employment-rate` | LF24 | ONS | 03 Employment & Labour Market | UK 16–64 SA · re-pin 2026-11-14 |
-| `employment-level` | LF2G | ONS | 03 | UK 16–64 SA thousands · flagship count |
+| `employment-rate` | LF24 | ONS | 03 Employment & Labour Market | UK 16–64 SA – re-pin 2026-11-14 |
+| `employment-level` | LF2G | ONS | 03 | UK 16–64 SA thousands – flagship count |
 | `unemployment-rate` | LF2Q | ONS | 03 | UK 16–64 SA % of economically active (not MGSX) |
-| `unemployment-level` | LF2I | ONS | 03 | UK 16–64 SA thousands · flagship count |
-| `economic-inactivity-rate` | LF2S | ONS | 03 | UK 16–64 SA · re-pin 2026-11-14 |
-| `economic-inactivity-level` | LF2M | ONS | 03 | UK 16–64 SA thousands · flagship count |
+| `unemployment-level` | LF2I | ONS | 03 | UK 16–64 SA thousands – flagship count |
+| `economic-inactivity-rate` | LF2S | ONS | 03 | UK 16–64 SA – re-pin 2026-11-14 |
+| `economic-inactivity-level` | LF2M | ONS | 03 | UK 16–64 SA thousands – flagship count |
 | `mortgage-rate-2yr-fixed` | IUMBV34 | BoE | 04 Household Finances | Housing already links |
 | `real-gdp` | ABMI | ONS | 05 Productivity & Economic Growth | |
 | `real-gdp-per-head` | IHXW | ONS | 05 | |
@@ -34,8 +34,8 @@ Provisional domain map (01–10) stays mutable until G1 lock. This matrix is the
 | `total-managed-expenditure` | EBFT | ONS | 07 Public Spending | TME |
 | `public-sector-net-debt` | HF6W | ONS | 08 Public Debt | **Ready 2026-11-11** |
 | `public-sector-net-borrowing` | DZLS | ONS | 08 | **Ready 2026-11-11** |
-| `public-sector-debt-interest` | NMFX | ONS | 08 | CG interest · **Ready 2026-11-11** |
-| `public-sector-net-debt-percent-gdp` | HF6X | ONS | 08 | Official %GDP · **Ready 2026-11-11** (OBR forecast tail warn) |
+| `public-sector-debt-interest` | NMFX | ONS | 08 | CG interest – **Ready 2026-11-11** |
+| `public-sector-net-debt-percent-gdp` | HF6X | ONS | 08 | Official %GDP – **Ready 2026-11-11** (OBR forecast tail warn) |
 
 All of the above live under `src/economy/connectors/` + `data/economy/<id>/`. Treat as **candidate inventory** until Validation + Review Gate — not “UI Ready” for a ten-domain explorer.
 

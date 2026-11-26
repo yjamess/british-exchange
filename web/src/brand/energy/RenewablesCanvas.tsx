@@ -2,38 +2,38 @@
 
 /**
  * Energy Domain 06 — Renewables & Nuclear.
- * Field Guide (flagship) · Capacity ≠ Output · Pipeline · Buildout Chronology.
+ * Field Guide (flagship) – Capacity ≠ Output – Pipeline – Buildout Chronology.
  * Nuclear is low-carbon, not renewable. Renewable LF = DUKES 6.3; nuclear LF = DUKES 5.10.
  */
 
+import { energyTerms } from "./terms";
 import { useCallback, useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEnergyNavigation } from "./navigation";
+import { StageColumns } from "../instrument/StageColumns";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
-import { EventRail } from "../instrument/EventRail";
 import {
+  ChartTableControl,
   ControlRow,
   EmptyStage,
   ExplorerHead,
   FigureRecord,
   FigureStrip,
   MenuControl,
+  RankSurface,
   ResetButton,
+  SeriesSurface,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
 import { energySource } from "./source";
 import type { CapacityPack, GenerationPack } from "./packs";
-import {
-  EMPTY_POLICY_EVENTS_PACK,
-  markYear,
-  orderedPolicyEvents,
-  type PolicyEventsPack,
-} from "./policy-events";
 import {
   CAPACITY_ID,
   FIELD_TECHS,
@@ -112,7 +112,7 @@ function PipelineArchiveTable({
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Planning pipeline · by stage and technology · MW
+        Planning pipeline – by stage and technology – MW
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -147,12 +147,10 @@ export function RenewablesCanvas({
   pack,
   generation,
   capacity,
-  policyEvents = EMPTY_POLICY_EVENTS_PACK,
 }: {
   pack: RenewablesPack;
   generation: GenerationPack | null;
   capacity: CapacityPack | null;
-  policyEvents?: PolicyEventsPack;
 }) {
   const searchParams = useSearchParams();
   const { sync: writeUrl } = useEnergyNavigation("low-carbon");
@@ -166,7 +164,16 @@ export function RenewablesCanvas({
   const [view, setView] = useState(() =>
     VIEWS.some((v) => v.id === searchParams.get("view")) ? searchParams.get("view")! : "guide",
   );
-  const [techId, setTechId] = useState<FieldTechId>(() => asTech(searchParams.get("tech")));
+  const read = asSurfaceRead(searchParams.get("read"));
+  const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
+  const chartableView = view === "capacity" || view === "pipeline" || view === "buildout";
+  // Guide starts with the full specimen wall (no tech) until a card is clicked — Housing Types pattern.
+  const [techId, setTechId] = useState<FieldTechId | null>(() => {
+    const raw = searchParams.get("tech");
+    const initialView = searchParams.get("view");
+    if ((!initialView || initialView === "guide") && !raw) return null;
+    return asTech(raw);
+  });
   const [basis, setBasis] = useState<LoadBasis>(() => asBasis(searchParams.get("lf_basis")));
   const [measure, setMeasure] = useState<GuideMeasure>(() =>
     asGuideMeasure(searchParams.get("measure")),
@@ -179,7 +186,7 @@ export function RenewablesCanvas({
     asPipelineTech(searchParams.get("pipe_tech")),
   );
 
-  const tech = fieldTechById(techId);
+  const tech = fieldTechById(techId ?? asTech(null));
   const lfSeries = loadFactorSeries(lfRows, tech, basis);
   const plantLfSeries = plantLoadFactorSeries(plantLfRows);
   const genSeries = generationSeries(genRows, tech);
@@ -210,20 +217,18 @@ export function RenewablesCanvas({
   const [year, setYear] = useState(() =>
     clampYear(Number(searchParams.get("year") || latest), yearPool.length ? yearPool : [latest], latest),
   );
-  const [eventId, setEventId] = useState<string | null>(() => searchParams.get("event"));
 
   const sync = useCallback(
     (
       patch: Partial<{
         view: string;
         year: number;
-        tech: FieldTechId;
+        tech: FieldTechId | null;
         lf_basis: LoadBasis;
         measure: GuideMeasure;
         lane: PipelineLane;
         stage: string;
         pipe_tech: FieldTechId | "all";
-        event: string | null;
       }>,
     ) => {
       const next = {
@@ -235,11 +240,18 @@ export function RenewablesCanvas({
         lane,
         stage: stageId,
         pipe_tech: pipeTech,
-        event: eventId,
         ...patch,
       };
       if (patch.lane != null && patch.stage == null) {
         next.stage = asPipelineStageId(null, next.lane);
+      }
+      // Capacity / buildout / data always need a concrete technology.
+      if (next.view !== "guide" && next.view !== "pipeline" && next.tech == null) {
+        next.tech = asTech(null);
+      }
+      // Leaving guide for pipeline keeps or clears pipe_tech separately; guide wall = no tech.
+      if (next.view === "guide" && patch.view === "guide" && patch.tech === undefined) {
+        // keep tech as-is when only other guide controls change
       }
       setView(next.view);
       setYear(next.year);
@@ -249,7 +261,6 @@ export function RenewablesCanvas({
       setLane(next.lane);
       setStageId(asPipelineStageId(next.stage, next.lane));
       setPipeTech(next.pipe_tech);
-      setEventId(next.event);
       writeUrl({
         view: next.view,
         year: next.year,
@@ -259,10 +270,9 @@ export function RenewablesCanvas({
         lane: next.lane,
         stage: next.stage,
         pipe_tech: next.pipe_tech,
-        event: next.event || null,
       });
     },
-    [view, year, techId, basis, measure, lane, stageId, pipeTech, eventId, writeUrl],
+    [view, year, techId, basis, measure, lane, stageId, pipeTech, writeUrl],
   );
 
   const y = clampYear(year, yearPool.length ? yearPool : [latest], latest);
@@ -321,13 +331,13 @@ export function RenewablesCanvas({
     {
       label: `${y} capacity`,
       value: capacityMw != null ? fmtGw(capacityMw) : "—",
-      note: tech.nuclear ? "Nuclear fleet · sum of reactors" : "Installed capacity",
+      note: tech.nuclear ? "Nuclear fleet – sum of reactors" : "Installed capacity",
     },
     {
       label: `${y} generation`,
       value: genY != null ? fmtTwh(genY.value) : "—",
       note: genY?.provisional
-        ? `Sum of ${genY.quarters} quarters · provisional or incomplete`
+        ? `Sum of ${genY.quarters} quarters – provisional or incomplete`
         : "Annual sum of quarters",
     },
     {
@@ -357,23 +367,46 @@ export function RenewablesCanvas({
     },
   ];
 
-  const guideFigures: ExplorerFigure[] = [
-    {
-      label: `${y} · ${tech.label}`,
-      value: capacityMw != null ? fmtGw(capacityMw) : "—",
-      note: "Installed capacity",
-    },
-    {
-      label: "Generation",
-      value: genY != null ? fmtTwh(genY.value) : "—",
-      note: "Annual",
-    },
-    {
-      label: "Load factor",
-      value: loadY != null ? fmtLoadPct(loadY) : "—",
-      note: tech.nuclear ? "Nuclear stations" : "Published load factor",
-    },
-  ];
+  const guideFigures: ExplorerFigure[] = techId
+    ? [
+        {
+          label: `${y} – ${tech.label}`,
+          value: capacityMw != null ? fmtGw(capacityMw) : "—",
+          note: "Installed capacity",
+        },
+        {
+          label: "Generation",
+          value: genY != null ? fmtTwh(genY.value) : "—",
+          note: "Annual",
+        },
+        {
+          label: "Load factor",
+          value: loadY != null ? fmtLoadPct(loadY) : "—",
+          note: tech.nuclear ? "Nuclear stations" : "Published load factor",
+        },
+      ]
+    : [
+        {
+          label: `${y}`,
+          value: String(guideSlices.length),
+          note: "Technologies on the wall",
+        },
+        {
+          label: "Measure",
+          value:
+            measure === "built"
+              ? "Built"
+              : measure === "generating"
+                ? "Generating"
+                : "Running",
+          note: "Comparison on every card",
+        },
+        {
+          label: "Open a card",
+          value: "→",
+          note: "Annotated plate and figures",
+        },
+      ];
 
   const earlyCap = capacityMwInYear(capRows, tech, earliest);
   const buildoutFigures: ExplorerFigure[] = [
@@ -412,31 +445,24 @@ export function RenewablesCanvas({
   const dialFormat = dialIsLoad ? (v: number) => fmtLoadPct(v) : (v: number) => fmtTwh(v);
   const dialCadence = "annual" as const;
 
-  const buildoutMarks = orderedPolicyEvents(policyEvents.events).flatMap((e) => {
-    const yr = markYear(e);
-    if (yr == null || yr < earliest || yr > latest) return [];
-    const topics = e.topics ?? [];
-    if (!topics.some((t) => ["electricity", "energy", "renewables", "climate", "nuclear"].includes(t))) {
-      return [];
-    }
-    return [{ id: e.id, t: yr, label: String(yr), title: e.title }];
-  });
   const showTechControl = view !== "pipeline" && view !== "guide";
   const showPipeTechControl = view === "pipeline";
   const showYear = view === "capacity" || view === "guide" || view === "buildout";
   const showBasis =
     (view === "capacity" || view === "guide" || view === "data") && !tech.nuclear && lfReady;
 
-  // Reset = only the settings this tab exposes (controls or plate/event selection) that differ
-  // from the tab's real default. Defaults come from the same `as*(null)` parsers that read the
-  // URL, so "no params" and "reset" can never disagree. Empty patch → no Reset button.
+  // Reset = only the settings this tab exposes that differ from the tab's real default.
+  // Defaults come from the same `as*(null)` parsers that read the URL.
   const resetPatch: Parameters<typeof sync>[0] = {};
   const defaultTech = asTech(null);
-  if (view !== "pipeline" && techId !== defaultTech) resetPatch.tech = defaultTech;
+  if (view === "guide") {
+    if (techId != null) resetPatch.tech = null;
+  } else if (view !== "pipeline" && techId !== defaultTech) {
+    resetPatch.tech = defaultTech;
+  }
   if (showYear && y !== latest) resetPatch.year = latest;
   if (view === "guide" && measure !== asGuideMeasure(null)) resetPatch.measure = asGuideMeasure(null);
   if (showBasis && basis !== asBasis(null)) resetPatch.lf_basis = asBasis(null);
-  if (view === "buildout" && eventId) resetPatch.event = null;
   if (view === "pipeline") {
     const defaultLane = asPipelineLane(null);
     if (lane !== defaultLane) resetPatch.lane = defaultLane;
@@ -445,7 +471,7 @@ export function RenewablesCanvas({
     if (stageId !== defaultStage || resetPatch.lane) resetPatch.stage = defaultStage;
     if (pipeTech !== asPipelineTech(null)) resetPatch.pipe_tech = asPipelineTech(null);
   }
-  const showReset = Object.keys(resetPatch).length > 0;
+  const showReset = Object.keys(resetPatch).length > 0 || read === "table";
   const stripFigures =
     view === "pipeline"
       ? pipelineFigures
@@ -457,20 +483,31 @@ export function RenewablesCanvas({
 
   return (
     <>
-      <ExplorerHead views={VIEWS} view={view} onView={(id) => sync({ view: id })} />
+      <ExplorerHead
+        views={VIEWS}
+        view={view}
+        onView={(id) =>
+          sync({
+            view: id,
+            // Opening guide returns to the wall; other tabs need a concrete tech.
+            tech: id === "guide" ? null : techId ?? asTech(null),
+          })
+        }
+      />
       {(view === "capacity" ||
         view === "pipeline" ||
         view === "guide" ||
         view === "buildout") && <FigureStrip figures={stripFigures} />}
 
       <ControlRow>
+        {chartableView && <ChartTableControl value={read} onChange={setRead} />}
         {showTechControl && (
           <MenuControl
             label="Technology"
-            value={techId}
+            value={techId ?? asTech(null)}
             options={FIELD_TECHS.map((ft) => ({
               value: ft.id,
-              label: ft.nuclear ? `${ft.label} · low-carbon` : ft.label,
+              label: ft.nuclear ? `${ft.label} – low-carbon` : ft.label,
             }))}
             onChange={(v) => sync({ tech: v as FieldTechId })}
           />
@@ -494,9 +531,9 @@ export function RenewablesCanvas({
             label="Measure"
             value={measure}
             options={[
-              { value: "built", label: "Built · MW" },
+              { value: "built", label: "Built – MW" },
               { value: "generating", label: "Electricity generated" },
-              { value: "running", label: "Running · %" },
+              { value: "running", label: "Running – %" },
             ]}
             onChange={(v) => sync({ measure: v as GuideMeasure })}
           />
@@ -539,33 +576,40 @@ export function RenewablesCanvas({
             onChange={(v) => sync({ stage: v })}
           />
         )}
-        {showReset && <ResetButton onClick={() => sync(resetPatch)} />}
+        {showReset && (
+          <ResetButton
+            onClick={() => {
+              sync(resetPatch);
+              if (read === "table") setRead("chart");
+            }}
+          />
+        )}
       </ControlRow>
 
       <Stage
         title={
           view === "data"
-            ? "Data · Renewables and nuclear"
+            ? "Data – Renewables and nuclear"
             : view === "pipeline"
-              ? `Project pipeline · ${stage.label} · ${pinLabel}`
+              ? `Project pipeline – ${stage.label} – ${pinLabel}`
               : view === "guide"
-                ? `Energy field guide · ${y}`
+                ? `Energy field guide – ${y}`
                 : view === "buildout"
-                  ? `Buildout chronology · ${tech.label} · ${earliest}–${latest}`
-                  : `Capacity and output · ${tech.label} · ${y}`
+                  ? `Buildout chronology – ${tech.label} – ${earliest}–${latest}`
+                  : `Capacity and output – ${tech.label} – ${y}`
         }
         meta={
           view === "data"
-            ? `${tech.label} · UK · observation tables`
+            ? `${tech.label} – UK – observation tables`
             : view === "pipeline"
-              ? "Planning capacity · MW · not generation · not nuclear"
+              ? "Planning capacity – MW – not generation – not nuclear"
               : view === "guide"
-                ? "Illustrative plates · measured MW · TWh · % · not to plate scale"
+                ? "Illustrative plates – measured MW – TWh – % – not to plate scale"
                 : view === "buildout"
-                  ? "Installed capacity and generation over time · UK"
+                  ? "Installed capacity and generation over time – UK"
                   : tech.nuclear
-                    ? "Low-carbon · MW · TWh · %"
-                    : `MW · TWh · % · ${earliest}–${latest}`
+                    ? "Low-carbon – MW – TWh – %"
+                    : `MW – TWh – % – ${earliest}–${latest}`
         }
         follow={
           view === "data" ? null : (
@@ -573,7 +617,7 @@ export function RenewablesCanvas({
               domain="low-carbon"
               view={view}
               selection={{ tech: techId, year: y }}
-              label={`Low-carbon · ${tech.label}`}
+              label={`Low-carbon – ${tech.label}`}
             />
           )
         }
@@ -600,12 +644,12 @@ export function RenewablesCanvas({
                   : view === "guide"
                     ? [
                         "Specimen plates for each technology with sourced capacity, generation and load factor. Plate drawings are illustrative forms — their area is not a measure.",
+                        "Open a card for the annotated plate. Part labels are form language (what the part does); megawatts, terawatt-hours and load factors are Ready technology measures, not part-level sizes.",
                         "Nuclear is low-carbon electricity, not a renewable energy source. Built / Generating / Running switch the comparison mark on every card.",
                       ]
                     : view === "buildout"
                       ? [
                           "How installed capacity and annual generation for one technology have changed over the published years.",
-                          "Policy marks are context from the Industrial Policy register — not effects of those decisions alone.",
                         ]
                       : [
                           "Field card for one technology: installed capacity (MW), annual generation (TWh), and load factor (%).",
@@ -626,16 +670,17 @@ export function RenewablesCanvas({
                       "Sums electrical capacity from the same quarterly planning database as the operational atlas, excluding Operational.",
                       "Stages group publisher status labels; MW is planning capacity, not generation and not built capacity on the field card.",
                       "The planning database covers projects at or above its published size threshold. Nuclear is not in it.",
+                      "Stages read left to right in planning order. Every square is the same capacity (shown in the key); a part square is the remainder. Not proceeding shows separate outcomes, not steps.",
                     ]
                   : view === "guide"
                     ? [
                         "Capacity from the Digest of UK Energy Statistics; generation from Energy Trends; renewable load factors from the Digest of UK Energy Statistics; nuclear load factor from the Digest of UK Energy Statistics.",
                         "Active planning MW sums projects not yet operating in the planning database for mapped technologies. Specimens share one camera; drawing size is never MW.",
+                        "Part glosses on the annotated plate are editorial form notes — not Digest or Trends statistics. Click a numbered tag to read one part; Ready figures stay on the readout.",
                       ]
                     : view === "buildout"
                       ? [
                           "Annual capacity from the Digest of UK Energy Statistics (nuclear = sum of reactor-type rows). Annual generation is the calendar-year sum of Energy Trends quarters.",
-                          "EventRail marks use Royal Assent or programme start years from Ready industrial-policy events that mention electricity, renewables or climate.",
                         ]
                       : [
                           "Capacity from the Digest of UK Energy Statistics (nuclear is the sum of its reactor types). Generation is the calendar-year sum of Energy Trends quarters; a year appears once all four quarters are published.",
@@ -654,6 +699,7 @@ export function RenewablesCanvas({
                     ? `/data?record=${PLANT_LOAD_FACTORS_ID}`
                     : `/data?record=${LOAD_FACTORS_ID}`
             }
+            terms={energyTerms("low-carbon", view)}
           />
         }
       >
@@ -665,7 +711,7 @@ export function RenewablesCanvas({
           ) : (
             <div className={s.stack}>
               <AnnualSeriesTable
-                title={`${tech.label} · installed capacity`}
+                title={`${tech.label} – installed capacity`}
                 unit="MW"
                 points={capSeries.points}
                 format={(v) =>
@@ -674,7 +720,7 @@ export function RenewablesCanvas({
                 emptyLabel="Capacity unavailable"
               />
               <AnnualSeriesTable
-                title={`${tech.label} · generation`}
+                title={`${tech.label} – generation`}
                 unit="TWh"
                 points={genSeries.points}
                 format={(v) => fmtTwh(v).replace(/\s*TWh$/, "")}
@@ -682,7 +728,7 @@ export function RenewablesCanvas({
               />
               {!tech.nuclear ? (
                 <AnnualSeriesTable
-                  title={`${tech.label} · load factor`}
+                  title={`${tech.label} – load factor`}
                   unit="%"
                   points={lfSeries.points}
                   format={(v) => v.toFixed(1)}
@@ -690,7 +736,7 @@ export function RenewablesCanvas({
                 />
               ) : (
                 <AnnualSeriesTable
-                  title="Nuclear stations · plant load factor"
+                  title="Nuclear stations – plant load factor"
                   unit="%"
                   points={plantLfSeries.points}
                   format={(v) => v.toFixed(1)}
@@ -709,16 +755,17 @@ export function RenewablesCanvas({
             <div className={s.stack}>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  {lane === "active" ? "Active stages" : "Not proceeding"} · MW · {pinLabel}
+                  {lane === "active" ? "Active stages" : "Not proceeding"} – MW – {pinLabel}
                 </h3>
                 {stageRanks.length === 0 ? (
                   <EmptyStage label="No capacity in this lane">
                     Try another technology filter or the other lane.
                   </EmptyStage>
                 ) : (
-                  <RankBars
-                    label={`${lane === "active" ? "Active" : "Closed"} pipeline stages`}
-                    rows={stageRanks}
+                  <StageColumns
+                    label={`${lane === "active" ? "Active" : "Closed"} pipeline stages, in order, each square the same capacity`}
+                    stages={stageRanks}
+                    sequence={lane === "active"}
                     format={(v) => fmtGw(v)}
                     onSelect={(id) => sync({ stage: id })}
                   />
@@ -727,18 +774,20 @@ export function RenewablesCanvas({
 
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Technologies · {stage.label}
+                  Technologies – {stage.label}
                 </h3>
                 {techRanks.length === 0 ? (
                   <EmptyStage label="No technologies in this stage">
                     Pick another stage or clear the technology filter.
                   </EmptyStage>
                 ) : (
-                  <RankBars
-                    label={`Technologies in ${stage.label}`}
-                    rows={techRanks}
-                    format={(v) => fmtGw(v)}
-                  />
+                  <RankSurface read={read} rows={techRanks} format={(v) => fmtGw(v)}>
+                    <RankBars
+                      label={`Technologies in ${stage.label}`}
+                      rows={techRanks}
+                      format={(v) => fmtGw(v)}
+                    />
+                  </RankSurface>
                 )}
               </section>
             </div>
@@ -766,89 +815,131 @@ export function RenewablesCanvas({
             <div className={s.stack}>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Policy context · {earliest}–{latest}
-                </h3>
-                {buildoutMarks.length === 0 ? (
-                  <EmptyStage label="No policy marks in this span">
-                    Industrial policy events outside this period stay on the Policy domain.
-                  </EmptyStage>
-                ) : (
-                  <EventRail
-                    label="Industrial policy marks on the buildout span"
-                    marks={buildoutMarks}
-                    time={[earliest, latest]}
-                    selected={eventId}
-                    onSelect={(id) => sync({ event: id === eventId ? null : id })}
-                  />
-                )}
-              </section>
-              <section className={s.panel}>
-                <h3 className={t.stageTitle}>
-                  Installed capacity · GW · {earliest}–{latest}
+                  Installed capacity – GW – {earliest}–{latest}
                 </h3>
                 {capSeries.points.length === 0 ? (
                   <EmptyStage label="No capacity points">
                     Try another technology.
                   </EmptyStage>
                 ) : (
-                  <TimeChart
-                    label={capSeries.label}
-                    series={[capSeries]}
-                    cadence="annual"
-                    kind="line"
-                    format={(v) => fmtGw(v)}
-                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  />
+                  <SeriesSurface read={read} series={[capSeries]} cadence="annual" format={(v) => fmtGw(v)}>
+                    <TimeChart
+                      label={capSeries.label}
+                      series={[capSeries]}
+                      cadence="annual"
+                      kind="line"
+                      showTable={false}
+                      format={(v) => fmtGw(v)}
+                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    />
+                  </SeriesSurface>
                 )}
               </section>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Annual generation · TWh · {earliest}–{latest}
+                  Annual generation – TWh – {earliest}–{latest}
                 </h3>
                 {genSeries.points.length === 0 ? (
                   <EmptyStage label="No generation points">
                     Try another technology.
                   </EmptyStage>
                 ) : (
-                  <TimeChart
-                    label={genSeries.label}
-                    series={[genSeries]}
-                    cadence="annual"
-                    kind="line"
-                    format={(v) => fmtTwh(v)}
-                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  />
+                  <SeriesSurface read={read} series={[genSeries]} cadence="annual" format={(v) => fmtTwh(v)}>
+                    <TimeChart
+                      label={genSeries.label}
+                      series={[genSeries]}
+                      cadence="annual"
+                      kind="line"
+                      showTable={false}
+                      format={(v) => fmtTwh(v)}
+                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    />
+                  </SeriesSurface>
                 )}
               </section>
             </div>
           )
-        ) : !capReady && !genReady && !lfReady && !plantLfReady ? (
-          <EmptyStage label="Low-carbon series unavailable">
-            Capacity, generation and load factor figures are not available right now.
-          </EmptyStage>
+        ) : view === "capacity" ? (
+          !capReady && !genReady && !lfReady && !plantLfReady ? (
+            <EmptyStage label="Low-carbon series unavailable">
+              Capacity, generation and load factor figures are not available right now.
+            </EmptyStage>
+          ) : (
+            <div className={s.stack}>
+              <section className={s.panel}>
+                <h3 className={t.stageTitle}>
+                  Installed capacity – GW – {earliest}–{latest}
+                </h3>
+                {capSeries.points.length === 0 ? (
+                  <EmptyStage label="No capacity points">
+                    Try another technology.
+                  </EmptyStage>
+                ) : (
+                  <SeriesSurface read={read} series={[capSeries]} cadence="annual" format={(v) => fmtGw(v)}>
+                    <TimeChart
+                      label={capSeries.label}
+                      series={[capSeries]}
+                      cadence="annual"
+                      kind="line"
+                      showTable={false}
+                      format={(v) => fmtGw(v)}
+                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    />
+                  </SeriesSurface>
+                )}
+              </section>
+              <section className={s.panel}>
+                <h3 className={t.stageTitle}>
+                  Annual generation – TWh – {earliest}–{latest}
+                </h3>
+                {genSeries.points.length === 0 ? (
+                  <EmptyStage label="No generation points">
+                    Try another technology.
+                  </EmptyStage>
+                ) : (
+                  <SeriesSurface read={read} series={[genSeries]} cadence="annual" format={(v) => fmtTwh(v)}>
+                    <TimeChart
+                      label={genSeries.label}
+                      series={[genSeries]}
+                      cadence="annual"
+                      kind="line"
+                      showTable={false}
+                      format={(v) => fmtTwh(v)}
+                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    />
+                  </SeriesSurface>
+                )}
+              </section>
+              <section className={s.panel}>
+                <h3 className={t.stageTitle}>
+                  {tech.nuclear ? "Plant load factor" : "Load factor"} – % – {earliest}–{latest}
+                </h3>
+                {dialSeries.points.length === 0 || !dialIsLoad ? (
+                  <EmptyStage label="No load-factor points">
+                    {tech.nuclear
+                      ? "Nuclear plant load factor is not available for this span."
+                      : "Try another technology or load-factor basis. Unchanged-configuration rows start later for some fuels."}
+                  </EmptyStage>
+                ) : (
+                  <SeriesSurface read={read} series={[dialSeries]} cadence={dialCadence} format={dialFormat}>
+                    <TimeChart
+                      label={dialSeries.label}
+                      series={[dialSeries]}
+                      cadence={dialCadence}
+                      kind="line"
+                      showTable={false}
+                      format={dialFormat}
+                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    />
+                  </SeriesSurface>
+                )}
+              </section>
+            </div>
+          )
         ) : (
-          <div className={s.stack}>
-            <section className={s.panel}>
-              <h3 className={t.stageTitle}>
-                Over time ·{" "}
-                {dialIsLoad ? `load factor · %` : `generation · TWh`} · {earliest}–{latest}
-              </h3>
-              {dialSeries.points.length === 0 ? (
-                <EmptyStage label="No dial points for this technology">
-                  Try another technology or year. Unchanged-configuration rows start later for some fuels.
-                </EmptyStage>
-              ) : (
-                <TimeChart
-                  label={dialSeries.label}
-                  series={[dialSeries]}
-                  cadence={dialCadence}
-                  kind="line"
-                  format={dialFormat}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                />
-              )}
-            </section>
-          </div>
+          <EmptyStage label="View unavailable">
+            Choose another tab on this domain.
+          </EmptyStage>
         )}
       </Stage>
     </>

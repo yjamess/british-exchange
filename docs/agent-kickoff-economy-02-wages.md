@@ -1,9 +1,9 @@
 # Kickoff — Economy Domain 02 Wages, Earnings & Income
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [02 · Wages, Earnings & Income](https://app.notion.com/p/41465471768581018788fcb363cb4734)  
+**Notion plan:** [02 – Wages, Earnings & Income](https://app.notion.com/p/41465471768581018788fcb363cb4734)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
-**Wave:** A · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`
+**Wave:** A – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`
 
 **Question (provisional):** Are earnings keeping up with prices, and how does pay differ across the country and workforce?
 

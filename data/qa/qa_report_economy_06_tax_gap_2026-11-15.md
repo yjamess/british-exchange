@@ -1,4 +1,4 @@
-# QA report — Economy 06 hmrc-tax-gap · 2026-11-15
+# QA report — Economy 06 hmrc-tax-gap – 2026-11-15
 
 ## Scope
 
@@ -7,7 +7,7 @@
 - Handover: `docs/handover-economy-06-tax-gap.md`
 - Kickoff: `docs/agent-kickoff-validation-economy-06-tax-gap.md`
 - Script: `validation.qa_economy_06_tax_gap_2026_11_15`
-- Vintage: Measuring tax gaps **2026** edition · tax year **2024–25** · release **2026-06-23** · raw `2026-11-15`
+- Vintage: Measuring tax gaps **2026** edition – tax year **2024–25** – release **2026-06-23** – raw `2026-11-15`
 
 ## Independence
 

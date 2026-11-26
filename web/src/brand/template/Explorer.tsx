@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublishStageNotes, useStageRecordTarget } from "../reference/StageRecord";
 import {
   createContext,
   useContext,
@@ -18,13 +19,14 @@ import { PrintMultiSelect, PrintSelect, type PrintMultiOption, type PrintOption 
 import type { ChartSeries, Cadence } from "../instrument/TimeChart";
 import { fmtT } from "../data";
 import { TermScopeProvider, useGlossary, useTermScope } from "../term/GlossaryProvider";
+import { termListTitle } from "../term/title";
 import s from "./explorer.module.css";
 
 /**
  * Brand template — Explorer. The canonical sector canvas (docs/visual-identity.md → Explorer):
  *
  *   <Explorer sector domains active onSelectDomain>        rail: one index of photo plates
- *     <ExplorerHead views view onView />                    crumb · question · view tabs (ink carriage)
+ *     <ExplorerHead views view onView />                    crumb – question – view tabs (ink carriage)
  *     <FigureStrip figures />                               dual-scramble on change
  *     <ControlRow> <MenuControl/> <MultiMenuControl/> <PeriodControl/> <ResetButton/> </ControlRow>
  *     <Stage title foot={<FigureRecord …/>}> …plot… </Stage>  fixed frame; every state fills it
@@ -309,7 +311,7 @@ function Rail({
   );
 }
 
-/* ——— 1 · Head ——— */
+/* ——— 1 – Head ——— */
 
 export function ExplorerHead({
   views = [],
@@ -382,7 +384,7 @@ export function ExplorerHead({
   );
 }
 
-/* ——— 2 · Figures ——— */
+/* ——— 2 – Figures ——— */
 
 export function FigureStrip({ figures }: { figures: ExplorerFigure[] }) {
   if (figures.length === 0) return null;
@@ -403,7 +405,7 @@ export function FigureStrip({ figures }: { figures: ExplorerFigure[] }) {
   );
 }
 
-/* ——— 3 · Controls ——— */
+/* ——— 3 – Controls ——— */
 
 export function ControlRow({ children, label = "View controls" }: { children: ReactNode; label?: string }) {
   return (
@@ -486,7 +488,8 @@ export function MultiMenuControl<T extends string>({
   );
 }
 
-/** Free-text search in the control row; `note` sits beside the field (e.g. what the search covers). */
+/** Free-text search in the control row; `note` sits beside the field (e.g. what the search covers).
+ *  `wide` (or a note) gives the field room for a long hint; otherwise it stays in the strip. */
 export function SearchControl({
   label,
   value,
@@ -494,6 +497,7 @@ export function SearchControl({
   placeholder,
   note,
   suggestions,
+  wide = false,
 }: {
   label: string;
   value: string;
@@ -502,12 +506,16 @@ export function SearchControl({
   note?: ReactNode;
   /** Optional datalist choices (e.g. local authorities). Keep the list short — filter before passing. */
   suggestions?: { value: string; label: string }[];
+  /** Widen the field so a long placeholder is readable (also true when `note` is set). */
+  wide?: boolean;
 }) {
   const listId = suggestions?.length ? `${label.replace(/\s+/g, "-").toLowerCase()}-suggestions` : undefined;
+  const expand = wide || Boolean(note);
   return (
-    <Control label={label} wide>
+    // `wide` on Control takes the full strip so a long placeholder cannot be flex-shrunk.
+    <Control label={label} wide={expand}>
       {(id) => (
-        <div className={s.search}>
+        <div className={`${s.search}${expand ? ` ${s.searchWide}` : ""}`}>
           <input
             type="search"
             aria-labelledby={id}
@@ -515,6 +523,7 @@ export function SearchControl({
             placeholder={placeholder}
             autoComplete="off"
             list={listId}
+            size={Math.max(placeholder?.length ?? 0, 24)}
             onChange={(e) => onChange(e.target.value)}
           />
           {listId && suggestions && (
@@ -623,7 +632,7 @@ export function ResetButton({ onClick }: { onClick: () => void }) {
   return <TextButton onClick={onClick}>Reset</TextButton>;
 }
 
-/* ——— 4 · Stage ——— */
+/* ——— 4 – Stage ——— */
 
 export function Stage({
   title,
@@ -712,7 +721,7 @@ export function Stage({
               aria-controls={`${uid}-stage`}
               onClick={() => setExpanded((v) => !v)}
             >
-              {isOpen ? "Close · Esc" : "Expand"}
+              {isOpen ? "Close – Esc" : "Expand"}
             </button>
           </span>
         )}
@@ -787,10 +796,10 @@ export function shortPublisher(publisher: string): string {
 /**
  * Notes source row grammar (every sector).
  *
- *   Publisher · series · [Boundaries: …] · geography · [period / as at / release]
+ *   Publisher – series – [Boundaries: …] – geography – [period / as at / release]
  *
  * Pass only the parts that apply; empty parts are dropped. Do not smash publisher
- * and series into one token (`MHCLG · Live Table 104`, not `MHCLG Live Table 104`).
+ * and series into one token (`MHCLG – Live Table 104`, not `MHCLG Live Table 104`).
  * Multi-publisher Data tabs list each publisher once, then the series they feed.
  * Full academic citations belong on Data provenance desks only — not chart feet.
  */
@@ -798,7 +807,7 @@ export function formatSource(...parts: Array<string | null | undefined | false>)
   return parts
     .map((part) => (typeof part === "string" ? part.trim() : ""))
     .filter(Boolean)
-    .join(" · ");
+    .join(" – ");
 }
 
 /**
@@ -809,7 +818,7 @@ export function formatSource(...parts: Array<string | null | undefined | false>)
  * - How it is counted (`method`) — counting rules, caveats, what not to infer
  * - Terms — glossary only (acronyms / terms of art); never a second explanation of the chart
  *
- * The source stays on the row: publisher · series · geography · period (`formatSource`).
+ * The source stays on the row: publisher – series – geography – period (`formatSource`).
  * Data always goes to the catalogue. Release, indicator id and the file live there.
  */
 export function FigureRecord({
@@ -836,6 +845,15 @@ export function FigureRecord({
   const slugs = [...new Set([...(scope?.slugs ?? []), ...(terms ?? [])])];
   const marked = slugs.map((slug) => glossary.get(slug)).filter((x): x is NonNullable<typeof x> => x != null);
   const hasNotes = define.length > 0 || counted.length > 0 || marked.length > 0;
+  // On a sector page the notes go to the reference band (SectorPage provides the target).
+  const recordId = useId();
+  const toBand = useStageRecordTarget() != null;
+  usePublishStageNotes(
+    recordId,
+    { definition: define, method: counted, terms: slugs },
+    JSON.stringify([define, counted, slugs]),
+  );
+  if (toBand) return null;
   if (!source && !hasNotes && !dataHref) return null;
   return (
     <div className={s.record} data-notes={hasNotes ? "true" : "false"}>
@@ -882,7 +900,8 @@ export function FigureRecord({
                       <tr key={t.slug}>
                         <th scope="row">
                           <a className={s.recordTermLink} href={`/glossary#${t.slug}`}>
-                            {t.short}
+                            {termListTitle(t)}
+                            {termListTitle(t) !== t.short ? ` (${t.short})` : ""}
                           </a>
                         </th>
                         <td>{t.definition}</td>
@@ -940,9 +959,10 @@ export function SourceLine({
   const named = rows.find((row) => SOURCE_LABELS.has(row.label));
   const source =
     sources.length === 1
-      ? `${sources[0]!.title} · ${shortPublisher(sources[0]!.publisher)}`
+      ? formatSource(shortPublisher(sources[0]!.publisher), sources[0]!.title)
       : sources.length > 1
-        ? `${sources.length} series · ${publishers.join(" · ")}`
+        ? // Publisher first (source grammar); series named, not counted.
+          formatSource(publishers.join(" and "), sources.map((src) => src.title).join("; "))
         : named?.text ?? (rows.length === 1 ? rows[0]!.text : undefined);
   const definition = rows.flatMap((row) => {
     if (sources.length === 0 && rows.length === 1 && !named) return [];
@@ -986,7 +1006,7 @@ export function DataTable({ series, cadence, format, limit = 36 }: { series: Cha
   );
 }
 
-/* ——— 5 · Coverage ——— */
+/* ——— 5 – Coverage ——— */
 
 export function Coverage({ items }: { items: { label: string; value: ReactNode }[] }) {
   if (items.length === 0) return null;

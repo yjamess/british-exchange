@@ -25,7 +25,7 @@ Do not open Domain 03 (Prices) until Notion brief gaps are closed or explicitly 
 
 ## Ready series (Domain 02)
 
-- `final-energy-consumption-by-sector` · `primary-energy-flow-allocation` · `domestic-end-use` · `cross-sector-end-use` · `subnational-final-consumption`
+- `final-energy-consumption-by-sector` – `primary-energy-flow-allocation` – `domestic-end-use` – `cross-sector-end-use` – `subnational-final-consumption`
 
 ## Remaining blockers before Domain 03
 

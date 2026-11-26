@@ -1,7 +1,7 @@
 # QA report — Economy 05 GDP vintage-band — 2026-11-11
 
 **Agent:** Validation  
-**Overall verdict:** **pass** (0 fails · 0 warns)
+**Overall verdict:** **pass** (0 fails – 0 warns)
 
 | Pack | Verdict | Ready recommendation |
 |------|---------|----------------------|
@@ -10,7 +10,7 @@
 ## Scope
 
 - Pack: `data/economy/gdp-vintage-band/curated/band.json` (read only)
-- Inputs: `real-gdp/raw/2026-11-11/abmi_{pn2,qna}.json` · `real-gdp-per-head/raw/2026-11-11/ihxw_{pn2,qna}.json`
+- Inputs: `real-gdp/raw/2026-11-11/abmi_{pn2,qna}.json` – `real-gdp-per-head/raw/2026-11-11/ihxw_{pn2,qna}.json`
 - Prior: QNA series QA in `qa_report_economy_growth_qna_2026-11-11.md` (unchanged)
 - Kickoff: `docs/agent-kickoff-validation-economy-05-vintage-band.md`
 
@@ -31,8 +31,8 @@ QNA raw checksums match the Growth QNA freeze table. PN2 ABMI matches the supers
 |----|-------|--------|-------|
 | V1 | Raw SHA-256 = pack `checksum_sha256` (×4) | **pass** | See Freeze |
 | V2 | Independent rebase to 2019 Q4 = 100 | **pass** | 0 mismatches ×4; first index point = 100.0 at 2019-10-01; n=27 quarters each |
-| V3 | Release dates from ONS description | **pass** | PN2 2026-08-12 · QNA 2026-09-29 |
-| V4 | Spot recompute (ratio · since-ref %) | **pass** | GDP ratio **1.0448**; since 2019 Q4 PN2 **+6.2569%** / QNA **+6.2142%**; per-head **1.0448** / **+1.7701%** / **+1.7220%** |
+| V3 | Release dates from ONS description | **pass** | PN2 2026-08-12 – QNA 2026-09-29 |
+| V4 | Spot recompute (ratio – since-ref %) | **pass** | GDP ratio **1.0448**; since 2019 Q4 PN2 **+6.2569%** / QNA **+6.2142%**; per-head **1.0448** / **+1.7701%** / **+1.7220%** |
 | V5 | Quarterly contiguity of index | **pass** | No gaps 2019 Q4 → 2026 Q2 |
 | V6 | Honesty string present | **pass** | States absolute £ levels are not comparable across vintages |
 | V7 | Index ≠ absolute level | **pass** | Chart values ~100–106; levels remain £m / £ per head in spot only |
@@ -40,7 +40,7 @@ QNA raw checksums match the Growth QNA freeze table. PN2 ABMI matches the supers
 
 ## Summary
 
-- Pass: 19 · Warn: 0 · Fail: **0**
+- Pass: 19 – Warn: 0 – Fail: **0**
 - Blockers: none for this pin set
 - Recommended follow-ups (not blockers):
   1. **Economy** — rebuild pack after 12 Nov GDP re-pin (new dated raw folder).

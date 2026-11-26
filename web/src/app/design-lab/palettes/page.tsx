@@ -4,7 +4,7 @@ import { fetchIndicator, fetchObservations } from "@/lib/api";
 import { tesFunctionStack } from "@/brand/economy/spending-function-model";
 import { PaletteLab } from "./PaletteLab";
 
-export const metadata: Metadata = { title: "Colour studies · Design lab" };
+export const metadata: Metadata = { title: "Colour studies – Design lab" };
 export const dynamic = "force-dynamic";
 
 export default async function Page() {

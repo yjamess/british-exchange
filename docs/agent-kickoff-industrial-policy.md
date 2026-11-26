@@ -19,8 +19,8 @@ Archive of decisions connected to measured results — not a heroic causal timel
 |------|----------|
 | Gate 1 inventory | `data/energy/industrial-policy/` |
 | Gate 1 composition | `GATE1_COMPOSITION.md` — **Study C locked** |
-| Events seed (6) | `events.json` · validated by `britain_exchange.policy_event` |
-| **Gate 2 UI** | `/energy?domain=policy` · expandable electric titles · dossiers · exact table |
+| Events seed (6) | `events.json` – validated by `britain_exchange.policy_event` |
+| **Gate 2 UI** | `/energy?domain=policy` – expandable electric titles – dossiers – exact table |
 
 ## Gate 2 routes
 

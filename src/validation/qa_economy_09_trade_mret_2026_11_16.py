@@ -148,7 +148,7 @@ def main() -> None:
         "# QA — Economy Domain 09 Tranche A (UK Trade MRET)",
         "",
         f"**Date:** 2026-11-16  ",
-        f"**Packages:** `uk-trade-mret` · `uk-trade-ex-precious-metals`  ",
+        f"**Packages:** `uk-trade-mret` – `uk-trade-ex-precious-metals`  ",
         f"**Result:** **{'PASS' if failed == 0 else 'FAIL'}** ({passed} pass / {failed} fail)",
         "",
         "| Check | Result | Detail |",

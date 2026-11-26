@@ -1,7 +1,7 @@
-# Handover — Economy Domain 06 · Taxation & Revenue (Wave B, Gate 2 Phase 0)
+# Handover — Economy Domain 06 – Taxation & Revenue (Wave B, Gate 2 Phase 0)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-14  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Author:** Economy domain subagent – **Date:** 2026-11-14  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Kickoff:** [agent-kickoff-economy-06-tax.md](agent-kickoff-economy-06-tax.md)  
 **Overlap matrix:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
 **Work plan:** EC-G2-06  
@@ -30,9 +30,9 @@
 | Raw path | `data/economy/tax-receipts/raw/2026-11-14/ahhy_pusf.json` |
 | Raw sha256 | `ea9d05903b6d5287484b95bd8c7d7eb5985d2e4b897d30070be6be3f65748ed1` |
 | Curated sha256 | `27c387e42e3e8df2dc8fcc55c5f3ed05e4592a6dbc4f390b970da8652acafa48` |
-| Rows | **354** monthly · 1997-04-01 → 2026-09-01 · 0 missing · 0 dupes |
-| Latest | **2026-09 = 88,127** (£m NSA) · status **provisional** |
-| Prior month | 2026-08 = 88,626 · status **final** |
+| Rows | **354** monthly – 1997-04-01 → 2026-09-01 – 0 missing – 0 dupes |
+| Latest | **2026-09 = 88,127** (£m NSA) – status **provisional** |
+| Prior month | 2026-08 = 88,626 – status **final** |
 | Status fix | **353 final + 1 provisional** (was all-provisional on 2026-11-03 pin) |
 
 Reproduce: `uv run python -m economy.connectors.tax_receipts`
@@ -121,9 +121,9 @@ Related (link only): `public-sector-net-borrowing`, `public-sector-net-debt`, `p
 | Experience | Status | Evidence / sources (inventory) | Gap |
 |------------|--------|--------------------------------|-----|
 | **What Britain Raises** | **Scoped → Validation-ready** (AHHY pin) | This package | Independent Validation PASS; optional official tax/GDP series (not derived) |
-| **The Tax Machine** | **Statute pin Validation-ready (2026-11-15)** — UI still planned-not-ready | Package `tax-machine-income-tax-rules` · [handover-economy-06-tax-machine.md](handover-economy-06-tax-machine.md); GOV.UK Income Tax + NICs + Scottish rates | Independent Validation `EC-VAL-06C`; no React until PASS + Review Gate |
+| **The Tax Machine** | **Statute pin Validation-ready (2026-11-15)** — UI still planned-not-ready | Package `tax-machine-income-tax-rules` – [handover-economy-06-tax-machine.md](handover-economy-06-tax-machine.md); GOV.UK Income Tax + NICs + Scottish rates | Independent Validation `EC-VAL-06C`; no React until PASS + Review Gate |
 | **Anatomy of Revenue** | **Scoped (inventory only)** | PSA6D / Appendix D / ESA NTL; HMRC cash tables | No ingest until reconcile path + registry rows |
-| **Who Bears the Tax Burden?** | **Validation-ready pin (2026-11-15)** — UI EmptyStage | Package `effects-of-taxes-and-benefits` · [handover-economy-06-burden.md](handover-economy-06-burden.md); ONS ETB Table 8 + Table 2a FYE 2024 | Independent Validation `EC-VAL-06D`; no invented direct×disposable/expenditure shares; Domain 04 link |
+| **Who Bears the Tax Burden?** | **Validation-ready pin (2026-11-15)** — UI EmptyStage | Package `effects-of-taxes-and-benefits` – [handover-economy-06-burden.md](handover-economy-06-burden.md); ONS ETB Table 8 + Table 2a FYE 2024 | Independent Validation `EC-VAL-06D`; no invented direct×disposable/expenditure shares; Domain 04 link |
 | **The Tax Time Machine** | **Planned-not-ready** | Same rates/allowances histories; Commons Library tax briefings; fiscal-drag explainers | Historical rule archive + explicit counterfactual assumptions; Scotland ≠ rUK |
 | **The Tax Gap** | **Planned-not-ready** | HMRC [Measuring tax gaps tables](https://www.gov.uk/government/statistics/measuring-tax-gaps-tables); 2024–25 provisional gap ~6.4% / £59.2bn (HMRC news, Jun 2026) | Methodology breaks; do not equate gap with fraud |
 
@@ -137,7 +137,7 @@ Related (link only): `public-sector-net-borrowing`, `public-sector-net-debt`, `p
 
 ## Artefact 3 — Notion plan status
 
-Page: [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)
+Page: [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)
 
 Updated this pass (2026-11-14):
 

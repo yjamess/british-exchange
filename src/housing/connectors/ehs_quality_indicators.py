@@ -4,14 +4,14 @@ Emits England (and, where EHS publishes it, region) survey estimates of the
 share of dwellings that are:
 
 - ``ehs-decent-homes`` — non-decent, plus each failed criterion
-  (DA3201 dwellings · DA3202 areas · DT3101 trend)
+  (DA3201 dwellings – DA3202 areas – DT3101 trend)
 - ``ehs-category-1-hazards`` — any HHSRS Category 1 hazard, excess cold, any
-  falls, other hazards (DA4101 · DA4102 · annex AT1.6 / AT1.8 hazard types)
+  falls, other hazards (DA4101 – DA4102 – annex AT1.6 / AT1.8 hazard types)
 - ``ehs-damp-surveyor`` — any surveyor-recorded damp, rising, penetrating,
-  condensation/mould (DA5101 · DA5102 · annex AT1.9 history / AT1.10)
-- ``ehs-energy-efficiency-bands`` — EER band shares (DA7101 · DA7102)
+  condensation/mould (DA5101 – DA5102 – annex AT1.9 history / AT1.10)
+- ``ehs-energy-efficiency-bands`` — EER band shares (DA7101 – DA7102)
 - ``ehs-disrepair`` — standardised basic repair cost bands (repairs needed)
-  and all five electrical safety features (DA5201 · DA5202)
+  and all five electrical safety features (DA5201 – DA5202)
 
 Breakdowns are only what EHS publishes: tenure, dwelling age band, dwelling
 type, usable floor area band and region (2020+; three sub-national areas
@@ -720,7 +720,7 @@ class EhsQualityConnector(Connector):
             indicator_id=self.spec.indicator_id,
             title=self.spec.title,
             sector="housing-land",
-            publisher="MHCLG · English Housing Survey",
+            publisher="MHCLG – English Housing Survey",
             source_url=self.spec.source_url,
             series_id=self.spec.series_id,
             geography=(

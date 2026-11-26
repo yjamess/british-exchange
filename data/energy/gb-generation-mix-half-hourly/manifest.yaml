@@ -33,10 +33,11 @@ caveats: Geography is Great Britain (NESO), not the United Kingdom — do not bl
   from ET 5.1 and DUKES. Values are Exchange-derived monthly totals from half-hourly
   averages; NESO may revise recent periods. Batteries net discharge and transmission
   solar may sit in OTHER until NESO splits them.
+status_note: ''
 related_indicator_ids: []
 open_questions:
-- Extend pin beyond 2024 or store daily grain for denser Year charts.
-- Optional carbon-intensity companion series from the same NESO resource.
+- Extend pin beyond 2024.
+- 'Half-hourly grain: Storage pack energy.gb-half-hourly (data/energy/gb-half-hourly/)
+  — do not duplicate pipelines.'
 notion_registry_url: https://app.notion.com/410654717685819b956fe16c3456a80b
 schema_version: '1.0'
-status_note: "The Exchange holds calendar year 2024 from this source."

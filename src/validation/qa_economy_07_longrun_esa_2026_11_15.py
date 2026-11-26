@@ -676,7 +676,7 @@ def main() -> None:
             esa_rows.append([str(year), fmt_m(b.esa_cells[("_T", year)]), fmt_m(b.esa_cells[("GF07", year)]), fmt_m(b.esa_cells[("GF09", year)]), fmt_m(b.esa_cells[("GF10", year)]), fmt_m(sum(b.esa_cells[(c, year)] for c in COFOG_CODES) - b.esa_cells[("_T", year)])])
 
     lines = [
-        "# QA report — Economy 07 long-run Table 4.2 + ESA Table 11 · 2026-11-15",
+        "# QA report — Economy 07 long-run Table 4.2 + ESA Table 11 – 2026-11-15",
         "",
         "## Scope",
         "",
@@ -684,7 +684,7 @@ def main() -> None:
         "- Handover: `docs/handover-economy-07-longrun-esa.md`",
         "- Kickoff: `docs/agent-kickoff-validation-economy-07-longrun-esa.md`",
         "- Script: `validation.qa_economy_07_longrun_esa_2026_11_15`",
-        "- Vintage: raw `2026-11-15` · HMT file updated **2026-07-29** · ONS published **2026-04-23**",
+        "- Vintage: raw `2026-11-15` – HMT file updated **2026-07-29** – ONS published **2026-04-23**",
         "- Read-only context: Ready `tes-by-function` (£ million Table 5.4) for the rounding guard; Table 4.3 on the same Chapter 4 workbook",
         "",
         "## Independence",

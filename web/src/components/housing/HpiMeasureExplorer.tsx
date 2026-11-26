@@ -92,10 +92,10 @@ export function HpiMeasureExplorer({
       </div>
       <p className={styles.hint}>
         {mode === "type"
-          ? "United Kingdom · property types from 2010"
+          ? "United Kingdom – property types from 2010"
           : mode === "volume"
-            ? "United Kingdom · monthly sales count"
-            : "United Kingdom · average house price"}
+            ? "United Kingdom – monthly sales count"
+            : "United Kingdom – average house price"}
       </p>
       <CompareLines series={series} unit={unit} frequency="monthly" height={340} />
     </div>

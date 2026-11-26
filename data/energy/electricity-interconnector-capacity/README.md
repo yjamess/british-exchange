@@ -1,6 +1,6 @@
 # electricity-interconnector-capacity
 
-**Owner:** Energy agent (Domain 05 · Britain's Connectors capacity companion)  
+**Owner:** Energy agent (Domain 05 – Britain's Connectors capacity companion)  
 **Status:** **Ready** (Validation 2026-11-08 — `data/qa/qa_report_electricity_interconnector_capacity_2026-11-08.md`)  
 **indicator_id:** `electricity-interconnector-capacity`
 

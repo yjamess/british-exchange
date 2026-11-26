@@ -1,10 +1,10 @@
-# Gate 4 — Economy & Public Finance · Sector structural audit
+# Gate 4 — Economy & Public Finance – Sector structural audit
 
 **Mode:** B — Finishing sector  
 **Date:** 2026-11-17  
 **Skill:** `.cursor/skills/structural-consistency-audit/SKILL.md`  
-**Under audit:** `/economy` domains 01–10 · ten canvases under `web/src/brand/economy/` · `connections/economy.ts` · `domain-sources.ts` · `sector-pages.ts` · `ECONOMY_READY_DOMAINS`  
-**References:** Housing Explorer + Energy Consumption/Generation shell · prior domain Gate 4 audits (Wave A through Domains 09–10)  
+**Under audit:** `/economy` domains 01–10 – ten canvases under `web/src/brand/economy/` – `connections/economy.ts` – `domain-sources.ts` – `sector-pages.ts` – `ECONOMY_READY_DOMAINS`  
+**References:** Housing Explorer + Energy Consumption/Generation shell – prior domain Gate 4 audits (Wave A through Domains 09–10)  
 **Rule:** Read-only — no fixes in this pass
 
 ## Verdict
@@ -49,7 +49,7 @@ Gate 2 (instruments live) ≠ Gate 4 (this sector bar).
 | S9 URL / Reset | **Pass** | `sync` pattern on all Ready canvases |
 | S10 Docs lock | **Pass** | Identity + explorer-stage + domain-view + `formatSource` |
 | S11 Energy frame | **Pass** | Head → figures → ControlRow → Stage → one Notes → Follow |
-| S12 Follow | **Pass** (fixed) | Primary edges added for Tax machine/burden/gap · Spending deepen · Policy institutions/eras/changes |
+| S12 Follow | **Pass** (fixed) | Primary edges added for Tax machine/burden/gap – Spending deepen – Policy institutions/eras/changes |
 | S13 Labelled gaps | **Pass** | Deferred instruments stay labelled (e.g. numeric PS Borrowing Machine; Policy unscored pledges; OSCAR blocked) |
 | S14 Stocks ≠ flows | **Pass** | Debt / Investment / Household / Spending Notes keep unlike quantities apart |
 | S15 Atlas chrome | **Pass** | Place views use RegionMap / WorldChoropleth / AreaMap peers |
@@ -64,9 +64,9 @@ Gate 2 (instruments live) ≠ Gate 4 (this sector bar).
 
 | Domain | Status after fix |
 |--------|------------------|
-| Tax | `machine` → Wages value · `burden` → Household ledger · `gap` → Debt borrowing |
-| Spending | `function` · `delame` · `real` · `services` · `esa` → Tax raises |
-| Policy | `institutions` · `changes` → Debt borrowing · `eras` → Growth produce |
+| Tax | `machine` → Wages value – `burden` → Household ledger – `gap` → Debt borrowing |
+| Spending | `function` – `delame` – `real` – `services` – `esa` → Tax raises |
+| Policy | `institutions` – `changes` → Debt borrowing – `eras` → Growth produce |
 | All others | already covered |
 
 Fix landed in `web/src/brand/connections/economy.ts` (2026-11-17) after owner authorisation.
@@ -84,13 +84,13 @@ Fix landed in `web/src/brand/connections/economy.ts` (2026-11-17) after owner au
 | ID | Where | Issue | Canonical | Pri | File |
 |----|-------|-------|-----------|-----|------|
 | SEC-01…03 | Tax / Spending / Policy Follow gaps | Closed 2026-11-17 | S12 | **done** | `connections/economy.ts` |
-| SEC-04 | `docs/gate4-audit-economy-06-tax.md` | Still describes Anatomy / Machine as EmptyStage | Live canvas: raises · machine · burden · gap · data | **P2** | audit doc only |
+| SEC-04 | `docs/gate4-audit-economy-06-tax.md` | Still describes Anatomy / Machine as EmptyStage | Live canvas: raises – machine – burden – gap – data | **P2** | audit doc only |
 | SEC-05…06 | `sector-pages` comment + OTS series id | Closed 2026-11-17 with Follow fix | Catalogue / rail docs | **done** | `sector-pages.ts` |
 | SEC-07 | Phone 390px | Only Tax Machine measured this sector pass | Measure all domains (or accept domain-audit deferrals) | **P2** | browser |
 
 ## Intentional variations to keep
 
-- Compact Economy source feet (publisher · series only)
+- Compact Economy source feet (publisher – series only)
 - Tax Anatomy folded into Raises; Time Machine folded into Tax Machine focus
 - Numeric public-sector Borrowing Machine deferred (Debt)
 - Full Growth Revision Archive deferred
@@ -122,7 +122,7 @@ Fix landed in `web/src/brand/connections/economy.ts` (2026-11-17) after owner au
 - **Blocked:** none
 - **Next:** Mark Economy sector Gate 4 closed in Notion Control; optional Domain 06 audit doc refresh + phone sweep
 
-## Independent re-audit · 2026-11-18
+## Independent re-audit – 2026-11-18
 
 Run separately from the 2026-11-17 pass. It tested the live pages instead of relying on domain audits and code reading, then fixed what it found (authorised by the owner).
 
@@ -139,11 +139,11 @@ Run separately from the 2026-11-17 pass. It tested the live pages instead of rel
 |----|---------|-----|--------|
 | RA-01 | Tax › Machine / Burden / Gap showed **no Follow**. Edges were added 2026-11-17 (SEC-01) but `TaxCanvas` rendered `follow` only for `raises` / `data`. SEC-01 above was closed on the connections file, not the live page | **P1** | **fixed** — `Stage follow` always renders `EconomyStageFollow`; verified live at both widths |
 | RA-02 | Thirteen visible Follow lines used survey codes (AWE, LFS, ASHE, ETB, NPEL, BoP, ESA, PSF); two read as team instructions ("Link only — never fork…") | P2 | **fixed** — rewritten in plain words in `connections/economy.ts` |
-| RA-03 | Employment › Workforce tile "Unemployed 4.0%" (share of all 16–64s) sits one tab from the official "Unemployment rate 5.0%" (share of the economically active). Both correct; easy to misread | P2 | **fixed** — share tiles now say "Share of people aged 16 to 64 · {month}" |
+| RA-03 | Employment › Workforce tile "Unemployed 4.0%" (share of all 16–64s) sits one tab from the official "Unemployment rate 5.0%" (share of the economically active). Both correct; easy to misread | P2 | **fixed** — share tiles now say "Share of people aged 16 to 64 – {month}" |
 | RA-04 | `test_economy_figure_terms_resolve` failed: Inflation passes named term lists (`[...RATE_TERMS]`); all 16 slugs resolve | P2 (test) | **fixed** — test resolves `*_TERMS` constants in the same file |
 | RA-05 | `test_industrial_policy_seed_loads_and_assent_dates` (Energy) pinned `retrieved_at` 2026-11-07; committed registry says 2026-11-10 | P2 (test) | **fixed** — pin updated |
 | RA-06 | SEC-07 phone 390px | — | **closed** — all 63 views measured; no document overflow |
-| RA-07 | This audit's Follow table names Policy `institutions` / `eras`; Policy's views are `ledger` · `changes` · `promise`, and each has an edge | P2 (doc) | noted here; code is correct |
+| RA-07 | This audit's Follow table names Policy `institutions` / `eras`; Policy's views are `ledger` – `changes` – `promise`, and each has an edge | P2 (doc) | noted here; code is correct |
 | RA-08 | Headlines show the latest final value and drop the newest provisional month (e.g. CPIH Sep 2026 3.6%, PSND Sep 2026 £3,005bn are served but not headlined) | — | **owner decision** — consistent across the sector via `finalObs`; confirm it is intended |
 | RA-09 | Hydration warning on Inflation › Basket and a blank selected tab on Inflation › What's driving it during the sweep | — | **not reproduced** on fresh loads; transient under build load |
 

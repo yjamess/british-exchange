@@ -36,14 +36,14 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "statutory-homelessness-assessments",
     label: "Assessments owed prevention or relief",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.assessmentsOwed,
     cadence: "quarterly",
   },
   {
     id: "assessments-total",
     label: "Initial assessments (total)",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.assessmentsTotal,
     cadence: "quarterly",
     source: "statutory-homelessness-assessments",
@@ -51,14 +51,14 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "homelessness-prevention-outcomes",
     label: "Prevention duties ended",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.preventionEnded,
     cadence: "quarterly",
   },
   {
     id: "prevention-secured",
     label: "Prevention ended with accommodation secured",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.preventionSecured,
     cadence: "quarterly",
     source: "homelessness-prevention-outcomes",
@@ -66,14 +66,14 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "homelessness-relief-outcomes",
     label: "Relief duties ended",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.reliefEnded,
     cadence: "quarterly",
   },
   {
     id: "relief-secured",
     label: "Relief ended with accommodation secured",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.reliefSecured,
     cadence: "quarterly",
     source: "homelessness-relief-outcomes",
@@ -81,14 +81,14 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "homelessness-main-duty",
     label: "Main duty decisions",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.mainDutyTotal,
     cadence: "quarterly",
   },
   {
     id: "main-duty-accepted",
     label: "Main duty accepted",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.mainDutyAccepted,
     cadence: "quarterly",
     source: "homelessness-main-duty",
@@ -96,7 +96,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "temporary-accommodation-households",
     label: "Households in temporary accommodation",
-    measure: "Stock · quarter end",
+    measure: "Stock – quarter end",
     points: (d) => d.taHouseholds,
     cadence: "quarterly",
     asStock: true,
@@ -104,7 +104,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "ta-households-with-children",
     label: "Households with children in temporary accommodation",
-    measure: "Stock · quarter end",
+    measure: "Stock – quarter end",
     points: (d) => d.taWithChildren,
     cadence: "quarterly",
     asStock: true,
@@ -113,7 +113,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "temporary-accommodation-children",
     label: "Children in temporary accommodation",
-    measure: "Stock · quarter end",
+    measure: "Stock – quarter end",
     points: (d) => d.taChildren,
     cadence: "quarterly",
     asStock: true,
@@ -121,7 +121,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "rough-sleeping-snapshot",
     label: "Rough sleeping autumn snapshot",
-    measure: "Stock · one autumn night",
+    measure: "Stock – one autumn night",
     points: (d) => d.roughSleeping,
     cadence: "annual",
     asStock: true,
@@ -129,14 +129,14 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "possession-claims",
     label: "Landlord possession claims",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.possessionLandlordClaims,
     cadence: "quarterly",
   },
   {
     id: "landlord-orders",
     label: "Landlord possession orders",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.possessionLandlordOrders,
     cadence: "quarterly",
     source: "possession-claims",
@@ -144,7 +144,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "landlord-warrants",
     label: "Landlord possession warrants",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.possessionLandlordWarrants,
     cadence: "quarterly",
     source: "possession-claims",
@@ -152,7 +152,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "landlord-repossessions",
     label: "Landlord repossessions by bailiffs",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.possessionLandlordRepossessions,
     cadence: "quarterly",
     source: "possession-claims",
@@ -160,7 +160,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "mortgage-claims",
     label: "Mortgage possession claims",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.possessionMortgageClaims,
     cadence: "quarterly",
     source: "possession-claims",
@@ -168,7 +168,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "social-housing-waiting-list",
     label: "Households on housing registers",
-    measure: "Stock · 31 March",
+    measure: "Stock – 31 March",
     points: (d) => d.waitingList,
     cadence: "annual",
     asStock: true,
@@ -176,28 +176,28 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "social-housing-lettings",
     label: "New social housing lettings",
-    measure: "Flow · financial year",
+    measure: "Flow – financial year",
     points: (d) => d.lettings,
     cadence: "annual",
   },
   {
     id: "homelessness-support-needs",
     label: "Owed a duty with support needs",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.supportNeedsSeries,
     cadence: "quarterly",
   },
   {
     id: "temporary-accommodation-spend",
     label: "Homelessness net expenditure",
-    measure: "Flow · £ thousand, financial year",
+    measure: "Flow – £ thousand, financial year",
     points: (d) => d.spendNet,
     cadence: "annual",
   },
   {
     id: "spend-gross",
     label: "Homelessness gross expenditure",
-    measure: "Flow · £ thousand, financial year",
+    measure: "Flow – £ thousand, financial year",
     points: (d) => d.spendGross,
     cadence: "annual",
     source: "temporary-accommodation-spend",
@@ -205,14 +205,14 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "homelessness-priority-need",
     label: "Main duty: vulnerable households",
-    measure: "Flow · quarter",
+    measure: "Flow – quarter",
     points: (d) => d.priorityNeedVulnerable,
     cadence: "quarterly",
   },
   {
     id: "temporary-accommodation-by-type",
-    label: "Temporary accommodation · B&B / shared annexes",
-    measure: "Stock · quarter end",
+    label: "Temporary accommodation – B&B / shared annexes",
+    measure: "Stock – quarter end",
     points: (d) => d.taByType.find((line) => line.id === "bb-shared-annexes")?.points ?? [],
     cadence: "quarterly",
     asStock: true,
@@ -220,31 +220,31 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "temporary-accommodation-duration",
     label: "Temporary accommodation under 6 months",
-    measure: "Stock · length so far · quarter end",
+    measure: "Stock – length so far – quarter end",
     points: (d) => d.taDurationUnder6,
     cadence: "quarterly",
     asStock: true,
   },
   {
     id: "temporary-accommodation-out-of-area",
-    label: "Out-of-area temporary accommodation · England",
-    measure: "Stock · quarter end",
+    label: "Out-of-area temporary accommodation – England",
+    measure: "Stock – quarter end",
     points: (d) => d.taOutOfAreaEngland,
     cadence: "quarterly",
     asStock: true,
   },
   {
     id: "rough-sleeping-framework",
-    label: "Rough sleeping framework · people seen in month",
-    measure: "Management information · month",
+    label: "Rough sleeping framework – people seen in month",
+    measure: "Management information – month",
     points: (d) => d.roughSleepingFramework,
     cadence: "monthly",
     asStock: true,
   },
   {
     id: "concealed-households",
-    label: "Concealed families · England",
-    measure: "Stock · Census Day",
+    label: "Concealed families – England",
+    measure: "Stock – Census Day",
     points: (d) => d.concealedFamilies,
     cadence: "annual",
     asStock: true,
@@ -252,7 +252,7 @@ export const INSECURITY_DATA_SERIES: SeriesDef[] = [
   {
     id: "homelessness-devolved-ta",
     label: "Devolved temporary accommodation",
-    measure: "Stock · jurisdiction-specific",
+    measure: "Stock – jurisdiction-specific",
     // Latest snapshot rows are drawn as a nation table, not a time series.
     points: () => [],
     cadence: "annual",
@@ -291,8 +291,8 @@ export function insecurityDataFoot(
         : "",
     ].filter(Boolean),
     source: src
-      ? [src.publisher, src.release, src.geography, src.unit].filter(Boolean).join(" · ")
-      : "Official releases · see catalogue",
+      ? [src.publisher, src.release, src.geography, src.unit].filter(Boolean).join(" – ")
+      : "Official releases – see catalogue",
     dataHref: src ? `/data?record=${srcKey}` : undefined,
   };
 }
@@ -340,8 +340,8 @@ export function InsecurityData({ insecurity, sources, seriesId }: Props) {
       {points.length > 0 && (
         <div className={t.tableGroup}>
           <p className={t.stageTitle} id={titleId}>
-            {def.label} · {def.measure}
-            {src?.unit ? ` · ${src.unit}` : ""}
+            {def.label} – {def.measure}
+            {src?.unit ? ` – ${src.unit}` : ""}
           </p>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={titleId}>
@@ -368,8 +368,8 @@ export function InsecurityData({ insecurity, sources, seriesId }: Props) {
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
             {activeId === "homelessness-devolved-ta"
-              ? "Devolved temporary accommodation · separate legal definitions"
-              : "Devolved temporary accommodation · separate legal definitions"}
+              ? "Devolved temporary accommodation – separate legal definitions"
+              : "Devolved temporary accommodation – separate legal definitions"}
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -401,23 +401,23 @@ export function InsecurityData({ insecurity, sources, seriesId }: Props) {
 
 /** Kept for model.tsx source-id lists. */
 export const INSECURITY_RECORDS: { id: string; measure: string; area: string }[] = [
-  { id: "statutory-homelessness-assessments", measure: "Flow · quarter", area: "Statutory homelessness" },
-  { id: "homelessness-prevention-outcomes", measure: "Flow · quarter", area: "Prevention" },
-  { id: "homelessness-relief-outcomes", measure: "Flow · quarter", area: "Prevention" },
-  { id: "homelessness-main-duty", measure: "Flow · quarter", area: "Statutory homelessness" },
-  { id: "homelessness-support-needs", measure: "Flow · quarter", area: "Households at risk" },
-  { id: "homelessness-priority-need", measure: "Flow · quarter", area: "Households at risk" },
-  { id: "temporary-accommodation-households", measure: "Stock · quarter end", area: "Temporary accommodation" },
-  { id: "temporary-accommodation-children", measure: "Stock · quarter end", area: "Temporary accommodation" },
-  { id: "temporary-accommodation-by-type", measure: "Stock · quarter end", area: "Temporary accommodation" },
-  { id: "temporary-accommodation-duration", measure: "Stock · length so far", area: "Temporary accommodation" },
-  { id: "temporary-accommodation-out-of-area", measure: "Stock · quarter end", area: "Displacement" },
-  { id: "rough-sleeping-snapshot", measure: "Stock · one autumn night", area: "Rough sleeping" },
-  { id: "rough-sleeping-framework", measure: "Management information · month", area: "Rough sleeping" },
-  { id: "possession-claims", measure: "Flow · quarter", area: "Evictions and repossessions" },
-  { id: "social-housing-waiting-list", measure: "Stock · 31 March", area: "Social housing registers" },
-  { id: "social-housing-lettings", measure: "Flow · financial year", area: "Social housing lettings" },
-  { id: "concealed-households", measure: "Stock · Census Day", area: "Hidden homelessness" },
-  { id: "temporary-accommodation-spend", measure: "Flow · £ thousand, financial year", area: "Council spending" },
-  { id: "homelessness-devolved-ta", measure: "Stock · jurisdiction-specific", area: "Devolved returns" },
+  { id: "statutory-homelessness-assessments", measure: "Flow – quarter", area: "Statutory homelessness" },
+  { id: "homelessness-prevention-outcomes", measure: "Flow – quarter", area: "Prevention" },
+  { id: "homelessness-relief-outcomes", measure: "Flow – quarter", area: "Prevention" },
+  { id: "homelessness-main-duty", measure: "Flow – quarter", area: "Statutory homelessness" },
+  { id: "homelessness-support-needs", measure: "Flow – quarter", area: "Households at risk" },
+  { id: "homelessness-priority-need", measure: "Flow – quarter", area: "Households at risk" },
+  { id: "temporary-accommodation-households", measure: "Stock – quarter end", area: "Temporary accommodation" },
+  { id: "temporary-accommodation-children", measure: "Stock – quarter end", area: "Temporary accommodation" },
+  { id: "temporary-accommodation-by-type", measure: "Stock – quarter end", area: "Temporary accommodation" },
+  { id: "temporary-accommodation-duration", measure: "Stock – length so far", area: "Temporary accommodation" },
+  { id: "temporary-accommodation-out-of-area", measure: "Stock – quarter end", area: "Displacement" },
+  { id: "rough-sleeping-snapshot", measure: "Stock – one autumn night", area: "Rough sleeping" },
+  { id: "rough-sleeping-framework", measure: "Management information – month", area: "Rough sleeping" },
+  { id: "possession-claims", measure: "Flow – quarter", area: "Evictions and repossessions" },
+  { id: "social-housing-waiting-list", measure: "Stock – 31 March", area: "Social housing registers" },
+  { id: "social-housing-lettings", measure: "Flow – financial year", area: "Social housing lettings" },
+  { id: "concealed-households", measure: "Stock – Census Day", area: "Hidden homelessness" },
+  { id: "temporary-accommodation-spend", measure: "Flow – £ thousand, financial year", area: "Council spending" },
+  { id: "homelessness-devolved-ta", measure: "Stock – jurisdiction-specific", area: "Devolved returns" },
 ];

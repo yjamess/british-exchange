@@ -1,9 +1,9 @@
-# Kickoff — Economy Domain 04 deepen · Ledger · Cost · Buffer · Debt
+# Kickoff — Economy Domain 04 deepen – Ledger – Cost – Buffer – Debt
 
-**Domain:** [04 · Household Finances](https://app.notion.com/p/4146547176858147ba12d76094388df9)  
+**Domain:** [04 – Household Finances](https://app.notion.com/p/4146547176858147ba12d76094388df9)  
 **Parent kickoff:** [agent-kickoff-economy-04-household.md](agent-kickoff-economy-04-household.md)  
 **Handover (Phase 1):** [handover-economy-04-household.md](handover-economy-04-household.md)  
-**Wave:** C deepen · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`  
+**Wave:** C deepen – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`  
 **Opened:** 2026-11-15  
 **Scope:** Domain 04 Phase 2–4 evidence only. Phase 1 RHDI already Ready. **No React** in this kickoff.
 

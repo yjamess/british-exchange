@@ -7,25 +7,32 @@
  * One Notes foot; chart titles use explorer stageTitle.
  */
 
+import { energyTerms } from "./terms";
 import { ReadoutCard } from "../instrument/ReadoutCard";
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEnergyNavigation } from "./navigation";
+import { StepRows } from "../instrument/StepRows";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
 import { RegionMap } from "../map";
 import {
+  ChartTableControl,
   ControlRow,
   EmptyStage,
   ExplorerHead,
   FigureRecord,
   FigureStrip,
   MenuControl,
+  RankSurface,
   ResetButton,
   SearchControl,
+  SeriesSurface,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
@@ -110,6 +117,17 @@ function clampYear(n: number, years: number[], fallback: number): number {
   return years.reduce((best, y) => (Math.abs(y - n) < Math.abs(best - n) ? y : best), years[0]!);
 }
 
+/** Plain words for the published Table W1 stages (ids stay the published names). */
+const FLOW_STEP_LABEL: Record<string, string> = {
+  "Primary energy": "Primary energy",
+  Transfers: "Transfers between fuels",
+  Transformation: "Lost turning fuels into electricity and refined fuels",
+  "Energy industry use": "Used by the energy industry itself",
+  Losses: "Lost in wires and pipes",
+  "Non-energy use": "Not burned: feedstock for plastics and chemicals",
+  "Final consumption": "Final consumption by homes, industry, transport and services",
+};
+
 export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
   const searchParams = useSearchParams();
   const { sync: writeUrl } = useEnergyNavigation("consumption");
@@ -120,6 +138,10 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
   const earliest = years[0] ?? 1970;
 
   const [view, setView] = useState(() => (VIEWS.some((v) => v.id === searchParams.get("view")) ? searchParams.get("view")! : "metabolism"));
+  const read = asSurfaceRead(searchParams.get("read"));
+  const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
+  const chartableView =
+    view === "metabolism" || view === "appetite" || view === "end-use" || view === "useful";
   const [measure, setMeasure] = useState<Measure>(() => {
     const m = searchParams.get("measure");
     return m === "share" || m === "index" || m === "absolute" ? m : "absolute";
@@ -461,7 +483,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
     {
       label: "Largest sector",
       value: topSector?.label ?? "—",
-      note: topShare != null ? `${topShare.toFixed(0)}% of final consumption · ${y}` : String(y),
+      note: topShare != null ? `${topShare.toFixed(0)}% of final consumption – ${y}` : String(y),
     },
     {
       label: "Primary energy",
@@ -484,10 +506,10 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
               ? (() => {
                   const it = totals(flowItems(usefulPack, ambientByYear, useSector, usefulEndUse, y, assume, overrides));
                   const tag = assume === "scenario" ? "User scenario — not a DESNZ statistic" : "Published estimate";
-                  const scopeName = usefulEndUse !== "all" ? `${usefulSectorLabel(useSector)} · ${usefulEndUse}` : usefulSectorLabel(useSector);
+                  const scopeName = usefulEndUse !== "all" ? `${usefulSectorLabel(useSector)} – ${usefulEndUse}` : usefulSectorLabel(useSector);
                   return [
-                    { label: `Useful energy · ${y}`, value: fmtKtoe(it.useful), note: `${scopeName} · ${tag}` },
-                    { label: `Lost energy · ${y}`, value: fmtKtoe(it.rejected), note: `${(it.useful + it.rejected > 0 ? (it.rejected / (it.useful + it.rejected)) * 100 : 0).toFixed(1)}% of the total` },
+                    { label: `Useful energy – ${y}`, value: fmtKtoe(it.useful), note: `${scopeName} – ${tag}` },
+                    { label: `Lost energy – ${y}`, value: fmtKtoe(it.rejected), note: `${(it.useful + it.rejected > 0 ? (it.rejected / (it.useful + it.rejected)) * 100 : 0).toFixed(1)}% of the total` },
                     {
                       label: "Heat from surroundings",
                       value: fmtKtoe(it.ambient),
@@ -500,7 +522,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                   {
                     label: `${y} UK subnational total`,
                     value: typeof ukAll === "number" ? fmtKtoe(ukAll) : "—",
-                    note: "All fuels · DESNZ subnational",
+                    note: "All fuels – DESNZ subnational",
                   },
                   {
                     label: "Largest English region",
@@ -518,6 +540,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
         />
       )}
       <ControlRow label="Consumption controls">
+        {chartableView && <ChartTableControl value={read} onChange={setRead} />}
         {(view === "metabolism" || view === "appetite") && (
           <MenuControl
             label="Measure"
@@ -643,7 +666,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
             />
             {useSector !== "all" && (
               <MenuControl
-                label={`End use · ${usefulLatest}`}
+                label={`End use – ${usefulLatest}`}
                 value={usefulEndUse}
                 options={[{ value: "all", label: "All end uses" }, ...usefulEndUses.map((id) => ({ value: id, label: id }))]}
                 onChange={(v) => sync({ effEndUse: v, ...(v !== "all" ? { year: usefulLatest } : {}) })}
@@ -764,10 +787,11 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                   : view === "appetite" ? ["year", "measure", "compare", "indexBase", "lens", "sector"]
                     : ["year", "measure", "compare", "indexBase", "sector"];
           const patch = viewReset(current, defaults, keys);
-          return (Object.keys(patch).length > 0 || (view === "geography" && Boolean(placeQ))) && (
+          return (Object.keys(patch).length > 0 || (view === "geography" && Boolean(placeQ)) || (chartableView && read === "table")) && (
             <ResetButton onClick={() => {
               if (view === "geography") setPlaceQ("");
               sync(patch);
+              if (read === "table") setRead("chart");
             }} />
           );
         })()}
@@ -776,38 +800,38 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
       <Stage
         title={
           view === "data"
-            ? `Data · ${CONSUMPTION_DATA_SERIES.find((x) => x.id === dataSeries)?.label ?? "archive"}`
+            ? `Data – ${CONSUMPTION_DATA_SERIES.find((x) => x.id === dataSeries)?.label ?? "archive"}`
             : view === "appetite"
-              ? `Long-run demand · ${earliest}–${latest}`
+              ? `Long-run demand – ${earliest}–${latest}`
               : view === "useful"
-                ? `Useful energy experiment · ${assume === "scenario" ? "user scenario — not a DESNZ statistic" : "published estimate"} · ${y}`
+                ? `Useful energy experiment – ${assume === "scenario" ? "user scenario — not a DESNZ statistic" : "published estimate"} – ${y}`
                 : view === "end-use"
                   ? endScope === "cross"
-                    ? `Energy use across sectors · ${crossEndActive === "all" ? "all end uses" : crossEndActive}`
-                    : `Energy use in homes · ${endUse === "all" ? "all end uses" : endUse}`
+                    ? `Energy use across sectors – ${crossEndActive === "all" ? "all end uses" : crossEndActive}`
+                    : `Energy use in homes – ${endUse === "all" ? "all end uses" : endUse}`
                   : view === "geography"
-                    ? `Energy geography · ${geoYears[0] ?? 2005}–${geoYears.at(-1) ?? 2024}`
-                    : `Energy metabolism · ${earliest}–${latest} · ${measure === "share" ? "share of all final users" : "Mtoe"}`
+                    ? `Map – subnational consumption – ${geoYears[0] ?? 2005}–${geoYears.at(-1) ?? 2024}`
+                    : `Energy metabolism – ${earliest}–${latest} – ${measure === "share" ? "share of all final users" : "Mtoe"}`
         }
         meta={
           view === "end-use"
             ? endScope === "cross"
-              ? "UK · by end use across sectors · transport excluded"
-              : "UK · how homes use energy"
+              ? "UK – by end use across sectors – transport excluded"
+              : "UK – how homes use energy"
             : view === "geography"
-              ? "English regions and local authorities · DESNZ subnational final consumption"
+              ? "English regions and local authorities – DESNZ subnational final consumption"
               : view === "useful"
                 ? assume === "scenario"
-                  ? "Energy used → useful and lost · user scenario — not a DESNZ statistic"
-                  : "Energy used → useful and lost · DESNZ modelled estimates"
-                : "UK · calendar year · final consumption"
+                  ? "Energy used → useful and lost – user scenario — not a DESNZ statistic"
+                  : "Energy used → useful and lost – DESNZ modelled estimates"
+                : "UK – calendar year – final consumption"
         }
         follow={
           <EnergyStageFollow
             domain="consumption"
             view={view}
             selection={{ year: y }}
-            label={`Consumption · ${view}`}
+            label={`Consumption – ${view}`}
           />
         }
         foot={
@@ -888,7 +912,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                           "All final users is the published total — not stacked as a fifth band.",
                           `Primary allocation (Table W1) appears from ${W1_FROM} and is Official Statistics in Development. It is national — Fuel sector does not filter W1.`,
                           `Modelled useful and lost energy lives under Useful energy experiment (from ${USEFUL_FROM}) — not on this metabolism strip.`,
-                          `Primary allocation stages follow ECUK Table W1 order: ${FLOW_STAGES.join(" · ")}. Transfers can be signed in the source; the bars use magnitude for reading.`,
+                          `The steps follow the published order (${FLOW_STAGES.join(" – ")}). Each step is taken off the bar above it, so primary energy steps down to final consumption; the published destinations add up to primary energy. A step that is negative in the source is drawn adding back.`,
                           "The all-fuels total for each sector is published separately; the fuel rows are not added to it.",
                           pack.final.meta.caveats,
                           pack.flow?.meta.caveats,
@@ -905,6 +929,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                     ? PRIMARY_FLOW_ID
                     : FINAL_CONSUMPTION_ID
             }`}
+            terms={energyTerms("consumption", view)}
           />
         }
       >
@@ -917,6 +942,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
             indexBase={baseY}
             yearA={yearA}
             yearB={yearB}
+            read={read}
           />
         ) : view === "useful" ? (
           <ConsumptionUseful
@@ -926,6 +952,7 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
             endUse={usefulEndUse}
             year={y}
             assume={assume}
+            read={read}
             overrides={overrides}
             onOverride={(id, value) => {
               const next = { ...overrides };
@@ -942,20 +969,16 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                 Regional and local energy consumption figures are not available right now.
               </EmptyStage>
             ) : (
-              <div
-                className={`${s.atlasLayout} ${
-                  selectedPlace || region || placeQ.trim() ? "" : s.atlasLayoutMapOnly
-                }`}
-              >
+              <div className={s.stack}>
+                {/* size=wide: Housing Stock Geography. size=stage capped at 26rem and stacked the legend. */}
                 <div className={s.atlasMap}>
                   <RegionMap
-                    size="stage"
-                    data={geoMapRanks
-                      .map((r) => ({
-                        code: r.id,
-                        value: r.v,
-                        display: intensityOn ? fmtToePerResident(r.v) : fmtKtoe(r.v),
-                      }))}
+                    size="wide"
+                    data={geoMapRanks.map((r) => ({
+                      code: r.id,
+                      value: r.v,
+                      display: intensityOn ? fmtToePerResident(r.v) : fmtKtoe(r.v),
+                    }))}
                     selected={mapRegion || null}
                     onSelect={(code) => {
                       setPlaceQ("");
@@ -970,11 +993,11 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                 </div>
 
                 {(selectedPlace || region || placeQ.trim()) && (
-                  <aside className={s.geoPanel} aria-label="Place reading">
+                  <aside className={s.stationRecord} aria-label="Place reading">
                     <div className={s.geoPanelHead}>
                       <p className="bo-label">
                         {y}
-                        {intensityOn ? " · per resident" : " · total"}
+                        {intensityOn ? " – per resident" : " – total"}
                       </p>
                       <button
                         type="button"
@@ -989,50 +1012,117 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                     </div>
 
                     {selectedPlace ? (
-                      <>
-                        <ReadoutCard placement="inline" head={`${selectedPlace.la} · ${y}`} rows={[
-                          { label: intensityOn ? "Tonnes of oil equivalent per resident" : "Consumption · Mtoe", value: intensityOn && selectedPop && typeof selectedKtoe === "number" ? toePerResident(selectedKtoe, selectedPop.persons).toLocaleString("en-GB", { maximumFractionDigits: 2 }) : typeof selectedKtoe === "number" ? (selectedKtoe / 1000).toLocaleString("en-GB", { maximumFractionDigits: 2 }) : "—" },
-                          ...(selectedRegionPlace ? [{ label: "Region", value: selectedRegionPlace.label.replace(/ \(inc unallocated\)/i, "") }] : []),
-                          ...([["domestic", "Domestic"], ["transport", "Transport"], ["industry-commercial", "Industry & commercial"]] as const).flatMap(([sec, label]) => {
+                      <ReadoutCard
+                        placement="inline"
+                        head={`${selectedPlace.la} – ${y}`}
+                        rows={[
+                          {
+                            label: intensityOn
+                              ? "Tonnes of oil equivalent per resident"
+                              : "Consumption – Mtoe",
+                            value:
+                              intensityOn && selectedPop && typeof selectedKtoe === "number"
+                                ? toePerResident(selectedKtoe, selectedPop.persons).toLocaleString("en-GB", {
+                                    maximumFractionDigits: 2,
+                                  })
+                                : typeof selectedKtoe === "number"
+                                  ? (selectedKtoe / 1000).toLocaleString("en-GB", {
+                                      maximumFractionDigits: 2,
+                                    })
+                                  : "—",
+                          },
+                          ...(selectedRegionPlace
+                            ? [
+                                {
+                                  label: "Region",
+                                  value: selectedRegionPlace.label.replace(/ \(inc unallocated\)/i, ""),
+                                },
+                              ]
+                            : []),
+                          ...(
+                            [
+                              ["domestic", "Domestic"],
+                              ["transport", "Transport"],
+                              ["industry-commercial", "Industry & commercial"],
+                            ] as const
+                          ).flatMap(([sec, label]) => {
                             const ktoe = selectedPlace.sectors[sec]?.[String(y)] ?? 0;
                             if (ktoe <= 0) return [];
-                            const v = intensityOn && selectedPop ? toePerResident(ktoe, selectedPop.persons) : ktoe / 1000;
-                            return [{ label, value: v.toLocaleString("en-GB", { maximumFractionDigits: 2 }) }];
+                            const v =
+                              intensityOn && selectedPop
+                                ? toePerResident(ktoe, selectedPop.persons)
+                                : ktoe / 1000;
+                            return [
+                              {
+                                label,
+                                value: v.toLocaleString("en-GB", { maximumFractionDigits: 2 }),
+                              },
+                            ];
                           }),
-                          ...(selectedChangePct != null && !intensityOn ? [{ label: `Change · ${earliestGeo}–${y}`, value: `${selectedChangePct > 0 ? "+" : ""}${selectedChangePct.toFixed(1)}%` }] : []),
-                          ...(placeShareOfRegion != null ? [{ label: "Share of region", value: `${placeShareOfRegion.toFixed(1)}%` }] : []),
-                          ...(selectedPop ? [{ label: `Residents · mid-${selectedPop.denomYear}`, value: Math.round(selectedPop.persons).toLocaleString("en-GB") }] : []),
-                        ]} />
-                      </>
+                          ...(selectedChangePct != null && !intensityOn
+                            ? [
+                                {
+                                  label: `Change – ${earliestGeo}–${y}`,
+                                  value: `${selectedChangePct > 0 ? "+" : ""}${selectedChangePct.toFixed(1)}%`,
+                                },
+                              ]
+                            : []),
+                          ...(placeShareOfRegion != null
+                            ? [{ label: "Share of region", value: `${placeShareOfRegion.toFixed(1)}%` }]
+                            : []),
+                          ...(selectedPop
+                            ? [
+                                {
+                                  label: `Residents – mid-${selectedPop.denomYear}`,
+                                  value: Math.round(selectedPop.persons).toLocaleString("en-GB"),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
                     ) : region && !placeQ.trim() ? (
                       <>
-                        <ReadoutCard placement="inline" head={`${selectedRegionPlace?.label.replace(/ \(inc unallocated\)/i, "") ?? "Region"} · ${y}`} rows={[
-                          { label: intensityOn ? "Tonnes of oil equivalent per resident" : "Consumption · Mtoe", value: (() => {
-                            const row = geoRanks.find((r) => r.id === region);
-                            if (!row) return "—";
-                            return intensityOn ? row.v.toLocaleString("en-GB", { maximumFractionDigits: 2 }) : (row.v / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 });
-                          })() },
-                        ]} />
-                        <p className="bo-label">Authorities in this area</p>
+                        <ReadoutCard
+                          placement="inline"
+                          head={`${selectedRegionPlace?.label.replace(/ \(inc unallocated\)/i, "") ?? "Region"} – ${y}`}
+                          rows={[
+                            {
+                              label: intensityOn
+                                ? "Tonnes of oil equivalent per resident"
+                                : "Consumption – Mtoe",
+                              value: (() => {
+                                const row = geoRanks.find((r) => r.id === region);
+                                if (!row) return "—";
+                                return intensityOn
+                                  ? row.v.toLocaleString("en-GB", { maximumFractionDigits: 2 })
+                                  : (row.v / 1000).toLocaleString("en-GB", {
+                                      maximumFractionDigits: 1,
+                                    });
+                              })(),
+                            },
+                          ]}
+                        />
                         {laRanks.length === 0 ? (
                           <p className={s.links}>No local-authority rows for this selection.</p>
                         ) : (
-                          <ul className={s.stationList}>
-                            {laRanks.map((r) => (
-                              <li key={r.id}>
-                                <button type="button" onClick={() => openPlace(r.id)}>
-                                  <span>{r.label.replace(/ \([^)]+\)\s*$/, "")}</span>
-                                  <span className="bo-fig">
-                                    {intensityOn
-                                      ? r.v.toLocaleString("en-GB", { maximumFractionDigits: 2 })
-                                      : (r.v / 1000).toLocaleString("en-GB", {
-                                          maximumFractionDigits: 2,
-                                        })}
-                                  </span>
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
+                          <section className={s.panel}>
+                            <h3 className={t.stageTitle}>Authorities in this area – {intensityOn ? "toe per resident" : "Mtoe"}</h3>
+                            <RankBars
+                              label={`Local authorities in ${selectedRegionPlace?.label.replace(/ \(inc unallocated\)/i, "") ?? "this region"}, ${y}`}
+                              format={(v) =>
+                                intensityOn
+                                  ? v.toLocaleString("en-GB", { maximumFractionDigits: 2 })
+                                  : (v / 1000).toLocaleString("en-GB", { maximumFractionDigits: 2 })
+                              }
+                              onSelect={(id) => openPlace(id)}
+                              rows={laRanks.slice(0, 12).map((r) => ({
+                                id: r.id,
+                                label: r.label.replace(/ \([^)]+\)\s*$/, ""),
+                                v: r.v,
+                                active: false,
+                              }))}
+                            />
+                          </section>
                         )}
                       </>
                     ) : (
@@ -1080,34 +1170,42 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                   <section className={s.panel}>
                     <h3 className={t.stageTitle}>
                       {crossEndActive === "all"
-                        ? "Cross-sector end uses · over time · Mtoe"
-                        : `${crossEndActive} · over time · Mtoe`}
+                        ? "Cross-sector end uses – over time – Mtoe"
+                        : `${crossEndActive} – over time – Mtoe`}
                     </h3>
-                    <TimeChart
-                      key={`cross-end-${crossEndActive}`}
-                      label={
-                        crossEndActive === "all"
-                          ? "UK end-use consumption across sectors"
-                          : `UK ${crossEndActive} consumption across sectors`
-                      }
-                      series={crossStack}
-                      cadence="annual"
-                      kind="line"
-                      zero
-                      showTable={false}
-                      format={fmtMtoeAxis}
-                    />
+                    <SeriesSurface read={read} series={crossStack} cadence="annual" format={fmtMtoeAxis}>
+                      <TimeChart
+                        key={`cross-end-${crossEndActive}`}
+                        label={
+                          crossEndActive === "all"
+                            ? "UK end-use consumption across sectors"
+                            : `UK ${crossEndActive} consumption across sectors`
+                        }
+                        series={crossStack}
+                        cadence="annual"
+                        kind="line"
+                        zero
+                        showTable={false}
+                        format={fmtMtoeAxis}
+                      />
+                    </SeriesSurface>
                   </section>
                   {crossEndActive !== "all" && (
                     <section className={s.panel}>
-                      <h3 className={t.stageTitle}>Who uses it · {crossEndActive} · {y}</h3>
+                      <h3 className={t.stageTitle}>Who uses it – {crossEndActive} – {y}</h3>
                       {crossSectors.length > 0 ? (
-                        <RankBars
-                          key={`cross-sectors-${crossEndActive}-${y}`}
-                          label={`${crossEndActive} by sector, ${y}`}
+                        <RankSurface
+                          read={read}
                           rows={crossSectors.map((r) => ({ id: r.id, label: r.label, v: r.v / 1000 }))}
                           format={(v) => `${v.toFixed(2)} Mtoe`}
-                        />
+                        >
+                          <RankBars
+                            key={`cross-sectors-${crossEndActive}-${y}`}
+                            label={`${crossEndActive} by sector, ${y}`}
+                            rows={crossSectors.map((r) => ({ id: r.id, label: r.label, v: r.v / 1000 }))}
+                            format={(v) => `${v.toFixed(2)} Mtoe`}
+                          />
+                        </RankSurface>
                       ) : (
                         <p className={s.links}>No positive sector rows for this end use in {y}.</p>
                       )}
@@ -1124,36 +1222,44 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
                     {endUse === "all"
-                      ? "Homes · all end uses · over time · Mtoe"
-                      : `${(endUse.charAt(0).toUpperCase() + endUse.slice(1))} in homes · over time · Mtoe`}
+                      ? "Homes – all end uses – over time – Mtoe"
+                      : `${(endUse.charAt(0).toUpperCase() + endUse.slice(1))} in homes – over time – Mtoe`}
                   </h3>
-                  <TimeChart
-                    key={`end-use-${endUse}`}
-                    label={
-                      endUse === "all"
-                        ? "UK domestic energy consumption by end use"
-                        : `UK domestic ${endUse} consumption`
-                    }
-                    series={endStack}
-                    cadence="annual"
-                    kind="line"
-                    zero
-                    showTable={false}
-                    format={fmtMtoeAxis}
-                  />
+                  <SeriesSurface read={read} series={endStack} cadence="annual" format={fmtMtoeAxis}>
+                    <TimeChart
+                      key={`end-use-${endUse}`}
+                      label={
+                        endUse === "all"
+                          ? "UK domestic energy consumption by end use"
+                          : `UK domestic ${endUse} consumption`
+                      }
+                      series={endStack}
+                      cadence="annual"
+                      kind="line"
+                      zero
+                      showTable={false}
+                      format={fmtMtoeAxis}
+                    />
+                  </SeriesSurface>
                 </section>
                 {endUse !== "all" && (
                   <section className={s.panel}>
                     <h3 className={t.stageTitle}>
-                      Fuels · {(endUse.charAt(0).toUpperCase() + endUse.slice(1))} · {y}
+                      Fuels – {(endUse.charAt(0).toUpperCase() + endUse.slice(1))} – {y}
                     </h3>
                     {endFuels.length > 0 ? (
-                      <RankBars
-                        key={`end-fuels-${endUse}-${y}`}
-                        label={`Domestic ${endUse} by fuel, ${y}`}
+                      <RankSurface
+                        read={read}
                         rows={endFuels.map((f) => ({ id: f.id, label: f.label, v: f.v / 1000 }))}
                         format={(v) => `${v.toFixed(2)} Mtoe`}
-                      />
+                      >
+                        <RankBars
+                          key={`end-fuels-${endUse}-${y}`}
+                          label={`Domestic ${endUse} by fuel, ${y}`}
+                          rows={endFuels.map((f) => ({ id: f.id, label: f.label, v: f.v / 1000 }))}
+                          format={(v) => `${v.toFixed(2)} Mtoe`}
+                        />
+                      </RankSurface>
                     ) : (
                       <p className={s.links}>
                         No fuel split for this end use in {y}. Some early years leave appliances or fuels
@@ -1170,36 +1276,49 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
                 {sector === "all-final"
-                  ? `Final consumption by sector · ${measure === "share" ? "share of all final users" : "Mtoe"}`
-                  : `${sectorLabel} · ${measure === "share" ? "share of all final users" : "Mtoe"}`}
+                  ? `Final consumption by sector – ${measure === "share" ? "share of all final users" : "Mtoe"}`
+                  : `${sectorLabel} – ${measure === "share" ? "share of all final users" : "Mtoe"}`}
               </h3>
-              <TimeChart
-                key={`metabolism-${sector}-${measure}`}
-                label={
-                  sector === "all-final"
-                    ? "UK final energy consumption by sector"
-                    : `UK final energy consumption · ${sectorLabel}`
-                }
+              <SeriesSurface
+                read={read}
                 series={stack}
                 cadence="annual"
-                kind={sector === "all-final" && measure === "share" ? "stack" : "line"}
-                zero
-                showTable={false}
                 format={(v) => (measure === "share" ? `${(v * 100).toFixed(0)}%` : `${(v / 1000).toFixed(1)} Mtoe`)}
-              />
+              >
+                <TimeChart
+                  key={`metabolism-${sector}-${measure}`}
+                  label={
+                    sector === "all-final"
+                      ? "UK final energy consumption by sector"
+                      : `UK final energy consumption – ${sectorLabel}`
+                  }
+                  series={stack}
+                  cadence="annual"
+                  kind={sector === "all-final" && measure === "share" ? "stack" : "line"}
+                  zero
+                  showTable={false}
+                  format={(v) => (measure === "share" ? `${(v * 100).toFixed(0)}%` : `${(v / 1000).toFixed(1)} Mtoe`)}
+                />
+              </SeriesSurface>
             </section>
 
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Fuels · {SECTORS.find((x) => x.id === fuelSector)?.label} · {y} · Mtoe
+                Fuels – {SECTORS.find((x) => x.id === fuelSector)?.label} – {y} – Mtoe
               </h3>
               {fuels.length > 0 ? (
-                <RankBars
-                  key={`fuels-${fuelSector}-${y}`}
-                  label={`Final consumption by fuel, ${fuelSector}, ${y}`}
+                <RankSurface
+                  read={read}
                   rows={fuels.map((f) => ({ id: f.id, label: f.label, v: f.v / 1000 }))}
                   format={(v) => `${v.toFixed(2)} Mtoe`}
-                />
+                >
+                  <RankBars
+                    key={`fuels-${fuelSector}-${y}`}
+                    label={`Final consumption by fuel, ${fuelSector}, ${y}`}
+                    rows={fuels.map((f) => ({ id: f.id, label: f.label, v: f.v / 1000 }))}
+                    format={(v) => `${v.toFixed(2)} Mtoe`}
+                  />
+                </RankSurface>
               ) : (
                 <p className={t.stageTitle}>No positive fuel rows for this sector and year.</p>
               )}
@@ -1207,21 +1326,21 @@ export function ConsumptionCanvas({ pack }: { pack: ConsumptionPack }) {
 
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Primary allocation · {y >= W1_FROM ? y : `from ${W1_FROM}`}
+                From primary energy to final use – United Kingdom – {y >= W1_FROM ? y : `from ${W1_FROM}`} – Mtoe
               </h3>
               {y >= W1_FROM && flow.length > 0 ? (
-                <>
-                  <RankBars
-                    key={`flow-${y}`}
-                    label={`Primary energy allocation by destination, ${y}`}
-                    rows={flow.map((f) => ({
-                      id: f.id,
-                      label: f.label,
-                      v: Math.abs(f.v) / 1000,
-                    }))}
-                    format={(v) => `${v.toFixed(1)} Mtoe`}
-                  />
-                </>
+                <StepRows
+                  key={`flow-${y}`}
+                  label={`Primary energy stepping down to final consumption, ${y}`}
+                  rows={flow.map((f) => ({
+                    id: f.id,
+                    label: FLOW_STEP_LABEL[f.id] ?? f.label,
+                    v: f.v / 1000,
+                    kind: f.id === "Primary energy" || f.id === "Final consumption" ? "total" : "step",
+                  }))}
+                  format={(v) => `${v.toFixed(1)} Mtoe`}
+                  keyLabels={{ total: "Energy in the system", step: "Taken off before final use" }}
+                />
               ) : (
                 <EmptyStage label={`Published from ${W1_FROM}`}>Choose {W1_FROM} or later.</EmptyStage>
               )}

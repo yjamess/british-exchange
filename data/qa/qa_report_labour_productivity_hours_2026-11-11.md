@@ -1,6 +1,6 @@
 # QA report — 2026-11-11
 
-**Owner:** Validation · **Domain:** Economy 05 Productivity & Economic Growth  
+**Owner:** Validation – **Domain:** Economy 05 Productivity & Economic Growth  
 **Indicator:** `labour-productivity-hours` (LZVA / PRDY)  
 **Registry:** [labour-productivity-hours](https://app.notion.com/p/41565471768581e788f5d9373c99e34c)
 
@@ -20,7 +20,7 @@ Independent checks only — curated files not rewritten. Companion to Ready `lab
 | H-caveat | Manifest: hours index, not employment; LFS not accredited | **pass** | |
 | H-unit | Index 2023=100 SA | **pass** | Matches series title |
 
-**Total:** 7 checks · **FAIL:** 0 · **WARN:** 0
+**Total:** 7 checks – **FAIL:** 0 – **WARN:** 0
 
 ## Method note (Engine)
 

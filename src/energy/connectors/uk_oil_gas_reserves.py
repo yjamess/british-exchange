@@ -92,14 +92,14 @@ def parse_workbook(path: Path, *, as_of: date) -> list[Observation]:
     observations: list[Observation] = []
 
     series_specs: list[tuple[str, str, str, str]] = [
-        ("oil_1p", "oil_1p_mt", "million tonnes", "Oil reserves · 1P (proved)"),
-        ("oil_2p", "oil_2p_mt", "million tonnes", "Oil reserves · 2P (proved + probable)"),
-        ("oil_3p", "oil_3p_mt", "million tonnes", "Oil reserves · 3P"),
-        ("oil_2c", "oil_2c_mt", "million tonnes", "Oil contingent resources · 2C"),
-        ("gas_1p", "gas_1p_bcm", "billion cubic metres", "Gas reserves · 1P (proved)"),
-        ("gas_2p", "gas_2p_bcm", "billion cubic metres", "Gas reserves · 2P"),
-        ("gas_3p", "gas_3p_bcm", "billion cubic metres", "Gas reserves · 3P"),
-        ("gas_2c", "gas_2c_bcm", "billion cubic metres", "Gas contingent resources · 2C"),
+        ("oil_1p", "oil_1p_mt", "million tonnes", "Oil reserves – 1P (proved)"),
+        ("oil_2p", "oil_2p_mt", "million tonnes", "Oil reserves – 2P (proved + probable)"),
+        ("oil_3p", "oil_3p_mt", "million tonnes", "Oil reserves – 3P"),
+        ("oil_2c", "oil_2c_mt", "million tonnes", "Oil contingent resources – 2C"),
+        ("gas_1p", "gas_1p_bcm", "billion cubic metres", "Gas reserves – 1P (proved)"),
+        ("gas_2p", "gas_2p_bcm", "billion cubic metres", "Gas reserves – 2P"),
+        ("gas_3p", "gas_3p_bcm", "billion cubic metres", "Gas reserves – 3P"),
+        ("gas_2c", "gas_2c_bcm", "billion cubic metres", "Gas contingent resources – 2C"),
         (
             "oil_production_mt",
             "oil_production_mt",

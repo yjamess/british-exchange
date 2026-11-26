@@ -51,7 +51,7 @@ export function SourcePanel({
               <dt>Geography</dt>
               <dd>
                 {meta.geography}
-                {chart?.england_only ? " · England only" : ""}
+                {chart?.england_only ? " – England only" : ""}
               </dd>
             </div>
             <div>
@@ -62,11 +62,11 @@ export function SourcePanel({
               <dt>Unit</dt>
               <dd>
                 {meta.unit}
-                {chart?.is_cpi ? " · CPI (not CPIH)" : ""}
+                {chart?.is_cpi ? " – CPI (not CPIH)" : ""}
                 {chart?.is_gva_cvm_weight
-                  ? " · CVM industry weights, not current-price share"
+                  ? " – CVM industry weights, not current-price share"
                   : ""}
-                {chart?.is_rail_ppm ? " · Public Performance Measure (PPM)" : ""}
+                {chart?.is_rail_ppm ? " – Public Performance Measure (PPM)" : ""}
               </dd>
             </div>
             <div>

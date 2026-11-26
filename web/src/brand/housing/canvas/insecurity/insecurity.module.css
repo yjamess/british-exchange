@@ -218,26 +218,6 @@
   border-top: 1px dashed var(--bo-ink-60);
 }
 
-.keySwatch {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--bo-ink);
-}
-
-.keySwatch[data-fill="solid"] {
-  background: var(--bo-ink);
-}
-
-.keySwatch[data-fill="screen"] {
-  background-image: radial-gradient(circle, var(--bo-ink) 1px, transparent 1.4px);
-  background-size: 3px 3px;
-}
-
-.keySwatch[data-fill="open"] {
-  background: var(--bo-paper);
-}
-
 /* ——— Rows (context lane, narrow fallback, composition) ——— */
 
 .rows {
@@ -442,35 +422,6 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* ——— Housing Need: inventory ——— */
-
-.inventory {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  border: var(--bo-rule);
-}
-
-.inventory > .section {
-  padding: var(--bo-s4);
-}
-
-.neq {
-  display: grid;
-  place-items: center;
-  padding: 0 var(--bo-s3);
-  border-inline: var(--bo-hair);
-  font-family: var(--bo-f-fig);
-  font-stretch: var(--bo-fig-wdth);
-  font-size: var(--bo-t-readout);
-  color: var(--bo-ink);
-}
-
-.dotGrid {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 /* ——— Displacement map (Prices map chrome: map + readout, legend in the aside) ——— */
 
 .mapGrid {
@@ -548,16 +499,6 @@
 }
 
 @media (max-width: 640px) {
-  .inventory {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .neq {
-    padding: var(--bo-s2) 0;
-    border-inline: 0;
-    border-block: var(--bo-hair);
-  }
-
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
   }

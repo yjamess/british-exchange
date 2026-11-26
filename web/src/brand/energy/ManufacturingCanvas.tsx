@@ -2,26 +2,35 @@
 
 /**
  * Energy Domain 08 — Manufacturing.
- * Tabs: Anatomy · Output vs Jobs · Places · Data.
+ * Tabs: Anatomy – Output vs Jobs – Map – Data.
  * Index ≠ % GVA ≠ jobs ≠ productivity — never one unmarked axis.
  */
 
+import { energyTerms } from "./terms";
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEnergyNavigation } from "./navigation";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
+import { RegionMap } from "../map";
+import { ReadoutCard } from "../instrument/ReadoutCard";
 import {
+  ChartTableControl,
+  CompareRowsSurface,
   ControlRow,
   EmptyStage,
   ExplorerHead,
   FigureRecord,
   FigureStrip,
   MenuControl,
+  RankSurface,
   ResetButton,
+  SeriesSurface,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { ENERGY_SOURCE } from "./citations";
@@ -108,6 +117,8 @@ function fmtPctChange(v: number): string {
 export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
   const searchParams = useSearchParams();
   const { sync: writeUrl } = useEnergyNavigation("manufacturing");
+  const read = asSurfaceRead(searchParams.get("read"));
+  const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
   const outputRows = pack.output?.observations ?? [];
   const shareRows = pack.share?.observations ?? [];
   const employmentRows = pack.employment?.observations ?? [];
@@ -143,6 +154,8 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
   const [measure, setMeasure] = useState<AnatomyMeasure>(() => asMeasure(searchParams.get("measure")));
   const [level, setLevel] = useState<IopLevel>(() => asLevel(searchParams.get("level")));
   const [industry, setIndustry] = useState(() => searchParams.get("industry") || "all");
+  /** Map selection on Map — English region code, or nation code from the ranked list. */
+  const [region, setRegion] = useState(() => searchParams.get("region") || "");
 
   const branches = useMemo(() => listIopBranches(iopRows, level), [iopRows, level]);
   const iopYears = useMemo(() => iopYearsOf(iopRows, level), [iopRows, level]);
@@ -150,6 +163,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
   const bresYearsAll = useMemo(() => bresYearsOf(bresRows), [bresRows]);
 
   const activeView = view === "structure" ? "output-jobs" : view;
+  const chartableView = activeView === "anatomy" || activeView === "output-jobs";
   const weightsReady = weightYears.length > 0;
   const shareMode = activeView === "anatomy" && measure === "share" && weightsReady;
   const selectedBranch = industry === "all" ? null : branches.find((b) => b.id === industry) ?? null;
@@ -199,6 +213,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
         measure: AnatomyMeasure;
         level: IopLevel;
         industry: string;
+        region: string;
       }>,
     ) => {
       const next = {
@@ -208,6 +223,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
         measure,
         level,
         industry,
+        region,
         ...patch,
       };
       const nextView =
@@ -223,6 +239,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
       setMeasure(next.measure);
       setLevel(next.level);
       setIndustry(nextIndustry);
+      setRegion(next.region);
       writeUrl({
         view: nextView,
         year: next.year,
@@ -230,9 +247,10 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
         measure: next.measure === "share" ? null : next.measure,
         level: next.level === "subsection" ? null : next.level,
         industry: nextIndustry === "all" ? null : nextIndustry,
+        region: next.region || null,
       });
     },
-    [activeView, y, fromYear, measure, level, industry, defaultFrom, writeUrl],
+    [activeView, y, fromYear, measure, level, industry, region, defaultFrom, writeUrl],
   );
 
   const yearOutput = outputIndexYearMean(outputRows, y);
@@ -296,23 +314,23 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
             label: `${y} employee jobs`,
             value: bresSum != null ? fmtBresThousands(bresSum) : "—",
             note: placesBranchMode
-              ? `${shortName(selectedBranch!.label)} · sum of published GB regions`
-              : "Thousands · sum of published regions",
+              ? `${shortName(selectedBranch!.label)} – sum of published GB regions`
+              : "Thousands – sum of published regions",
           },
           {
             label: "Regions",
             value: String(bresRegions),
             note: placesBranchMode
-              ? "Great Britain · no Northern Ireland in Nomis open access"
+              ? "Great Britain – no Northern Ireland in Nomis open access"
               : y >= 2024
-                ? "2024 provisional · no Northern Ireland"
+                ? "2024 provisional – no Northern Ireland"
                 : "UK countries and English regions",
           },
           {
             label: "Compared",
             value: `${fromY}→${y}`,
             note: placesBranchMode
-              ? `${shortName(selectedBranch!.label)} · employee jobs in both years`
+              ? `${shortName(selectedBranch!.label)} – employee jobs in both years`
               : "Employee jobs in both years",
           },
         ]
@@ -326,7 +344,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
             {
               label: `${y} workforce jobs`,
               value: yearJobs != null ? fmtJobsThousands(yearJobs) : "—",
-              note: "Thousands · average of quarters",
+              note: "Thousands – average of quarters",
             },
             {
               label: `${y} share of the economy`,
@@ -337,7 +355,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
         : shareMode && selectedBranch
           ? [
               {
-                label: `Share · ${y}`,
+                label: `Share – ${y}`,
                 value: (() => {
                   const v = shareOf(selectedBranch.id, y);
                   return v != null ? fmtShareOfMfg(v) : "—";
@@ -345,7 +363,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 note: `of manufacturing`,
               },
               {
-                label: `Share · ${fromY}`,
+                label: `Share – ${fromY}`,
                 value: (() => {
                   const v = shareOf(selectedBranch.id, fromY);
                   return v != null ? fmtShareOfMfg(v) : "—";
@@ -353,7 +371,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 note: `of manufacturing`,
               },
               {
-                label: `Volume · ${fromY}→${y}`,
+                label: `Volume – ${fromY}→${y}`,
                 value: branchChange != null ? fmtPctChange(branchChange) : "—",
                 note: "Change in the branch's own output",
               },
@@ -361,17 +379,17 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
           : shareMode
             ? [
                 {
-                  label: `Largest · ${y}`,
+                  label: `Largest – ${y}`,
                   value: largest ? fmtShareOfMfg(largest.share) : "—",
                   note: largest ? shortName(largest.label) : "",
                 },
                 {
-                  label: `Biggest gain · ${fromY}→${y}`,
+                  label: `Biggest gain – ${fromY}→${y}`,
                   value: gain ? `${fmtShareOfMfg(gain.from)}→${fmtShareOfMfg(gain.to)}` : "—",
                   note: gain ? shortName(gain.label) : "",
                 },
                 {
-                  label: `Biggest fall · ${fromY}→${y}`,
+                  label: `Biggest fall – ${fromY}→${y}`,
                   value: fall ? `${fmtShareOfMfg(fall.from)}→${fmtShareOfMfg(fall.to)}` : "—",
                   note: fall ? shortName(fall.label) : "",
                 },
@@ -381,10 +399,10 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   {
                     label: `${y} volume index`,
                     value: branchYear != null ? fmtIndex(branchYear) : "—",
-                    note: `${shortName(selectedBranch.label)} · average of months`,
+                    note: `${shortName(selectedBranch.label)} – average of months`,
                   },
                   {
-                    label: `Volume · ${fromY}→${y}`,
+                    label: `Volume – ${fromY}→${y}`,
                     value: branchChange != null ? fmtPctChange(branchChange) : "—",
                     note: "Change in the branch's own output",
                   },
@@ -398,15 +416,15 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   {
                     label: `${y} all manufacturing`,
                     value: yearOutput != null ? fmtIndex(yearOutput) : "—",
-                    note: "Volume index · average of months",
+                    note: "Volume index – average of months",
                   },
                   {
-                    label: `Fastest growth · ${fromY}→${y}`,
+                    label: `Fastest growth – ${fromY}→${y}`,
                     value: fastest ? fmtPctChange(fastest.v) : "—",
                     note: fastest ? shortName(fastest.label) : "",
                   },
                   {
-                    label: `Steepest fall · ${fromY}→${y}`,
+                    label: `Steepest fall – ${fromY}→${y}`,
                     value: slowest ? fmtPctChange(slowest.v) : "—",
                     note: slowest ? shortName(slowest.label) : "",
                   },
@@ -420,19 +438,21 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
   ];
 
   const dirty =
+    read === "table" ||
     y !== latest ||
     fromY !== defaultFrom ||
+    (activeView === "places" && Boolean(region)) ||
     ((activeView === "anatomy" || activeView === "places") &&
       (level !== "subsection" || industry !== "all")) ||
     (activeView === "anatomy" && measure !== "share");
 
   const anatomyTitle = selectedBranch
-    ? `The production anatomy · ${selectedBranch.label} · ${fromY}→${y}`
-    : `The production anatomy · ${measureLabel(shareMode ? "share" : "volume").toLowerCase()} · ${fromY}→${y}`;
+    ? `The production anatomy – ${selectedBranch.label} – ${fromY}→${y}`
+    : `The production anatomy – ${measureLabel(shareMode ? "share" : "volume").toLowerCase()} – ${fromY}→${y}`;
 
   const placesTitle = selectedBranch
-    ? `Where ${shortName(selectedBranch.label).toLowerCase()} jobs are · regions · ${fromY}→${y}`
-    : `Where manufacturing jobs are · regions · ${fromY}→${y}`;
+    ? `Where ${shortName(selectedBranch.label).toLowerCase()} jobs are – regions – ${fromY}→${y}`
+    : `Where manufacturing jobs are – regions – ${fromY}→${y}`;
 
   return (
     <>
@@ -441,6 +461,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
 
       {activeView !== "data" && (
         <ControlRow>
+          {chartableView && <ChartTableControl value={read} onChange={setRead} />}
           {activeView === "anatomy" && iopReady && (
             <>
               <MenuControl
@@ -514,9 +535,17 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
           )}
           {dirty ? (
             <ResetButton
-              onClick={() =>
-                sync({ year: latest, from: 0, level: "subsection", industry: "all", measure: "share" })
-              }
+              onClick={() => {
+                sync({
+                  year: latest,
+                  from: 0,
+                  level: "subsection",
+                  industry: "all",
+                  measure: "share",
+                  region: "",
+                });
+                if (read === "table") setRead("chart");
+              }}
             />
           ) : null}
         </ControlRow>
@@ -525,32 +554,32 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
       <Stage
         title={
           activeView === "data"
-            ? "Data · Manufacturing"
+            ? "Data – Manufacturing"
             : activeView === "output-jobs"
-              ? `Output and jobs · all manufacturing · ${y}`
+              ? `Output and jobs – all manufacturing – ${y}`
               : activeView === "places"
                 ? placesTitle
                 : anatomyTitle
         }
         meta={
           activeView === "output-jobs"
-            ? "UK · volume index · thousands of jobs · % of the economy"
+            ? "UK – volume index – thousands of jobs – % of the economy"
             : activeView === "places"
               ? placesBranchMode
-                ? "Great Britain regions · thousands of employee jobs · one branch"
-                : "UK countries and English regions · thousands of employee jobs"
+                ? "Great Britain regions – thousands of employee jobs – one branch"
+                : "UK countries and English regions – thousands of employee jobs"
               : activeView === "data"
-                ? "UK · branches, all manufacturing and regions"
+                ? "UK – branches, all manufacturing and regions"
                 : shareMode
-                  ? "UK · share of manufacturing · ONS production weights"
-                  : "UK · volume index · each branch against itself"
+                  ? "UK – share of manufacturing – ONS production weights"
+                  : "UK – volume index – each branch against itself"
         }
         follow={
           <EnergyStageFollow
             domain="manufacturing"
             view={activeView}
             selection={{ year: y, industry: selectedBranch?.id ?? null }}
-            label={`Manufacturing · ${activeView}`}
+            label={`Manufacturing – ${activeView}`}
           />
         }
         foot={
@@ -574,11 +603,11 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   ? placesBranchMode
                     ? [
                         `Employee jobs in ${selectedBranch!.label.toLowerCase()} by Great Britain region, from the ONS Business Register and Employment Survey.`,
-                        "Counts workplaces for that branch, not plants on a map. Broad branches sum their detailed divisions.",
+                        "The map draws English regions; Scotland and Wales stay in the ranked list. Counts workplaces for that branch, not plants. Broad branches sum their detailed divisions.",
                       ]
                     : [
                         "Manufacturing employee jobs by UK region from BRES Table 4, for one year and between two years.",
-                        "Counts where people are employed, not where factories are. Pick an industry to see one branch’s places.",
+                        "The map draws English regions; nations stay in the ranked list. Counts where people are employed, not where factories are. Pick an industry to see one branch.",
                       ]
                   : activeView === "data"
                     ? [
@@ -603,11 +632,11 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 : activeView === "places"
                   ? placesBranchMode
                     ? [
-                        "Nomis NM_189_1 Employees · SIC divisions × GB regions. Values stored as thousands of employee jobs.",
+                        "Nomis NM_189_1 Employees – SIC divisions × GB regions. Values stored as thousands of employee jobs.",
                         "Great Britain only — Northern Ireland is not in the open-access extract. Rounded counts.",
                       ]
                     : [
-                        "Thousands of employee jobs as published in BRES Table 4 (Manufacturing · Total employees).",
+                        "Thousands of employee jobs as published in BRES Table 4 (Manufacturing – Total employees).",
                         "2024 is provisional and has no Northern Ireland figure. Branch cuts use Nomis open access.",
                       ]
                   : activeView === "data"
@@ -637,6 +666,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                     ? `/data?record=${IOP_BY_DIVISION_ID}`
                     : `/data?record=${OUTPUT_INDEX_ID}`
             }
+            terms={energyTerms("manufacturing", activeView)}
           />
         }
       >
@@ -655,7 +685,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               {iopReady ? (
                 <div className={t.tableGroup}>
                   <p className={t.stageTitle}>
-                    Volume index by branch · annual average · {y}
+                    Volume index by branch – annual average – {y}
                   </p>
                   <div className={t.tableWrap}>
                     <table className={t.table}>
@@ -711,7 +741,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   return (
                     <div className={t.tableGroup}>
                       <p className={t.stageTitle}>
-                        Production weights by branch · parts per thousand of all production · {wy}
+                        Production weights by branch – parts per thousand of all production – {wy}
                       </p>
                       <div className={t.tableWrap}>
                         <table className={t.table}>
@@ -751,7 +781,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               {bresReady ? (
                 <div className={t.tableGroup}>
                   <p className={t.stageTitle}>
-                    Manufacturing employee jobs by region · thousands ·{" "}
+                    Manufacturing employee jobs by region – thousands –{" "}
                     {bresYearsAll.includes(y) ? y : (bresYearsAll.at(-1) ?? y)}
                   </p>
                   <div className={t.tableWrap}>
@@ -790,7 +820,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 </div>
               ) : null}
               <AnnualSeriesTable
-                title="Manufacturing volume index · all manufacturing"
+                title="Manufacturing volume index – all manufacturing"
                 unit="index"
                 points={outputSeries.points}
                 format={(v) => fmtIndex(v)}
@@ -815,7 +845,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
               />
               <AnnualSeriesTable
                 title="Manufacturing output per hour"
-                unit="index · 2023 = 100"
+                unit="index – 2023 = 100"
                 points={prodLine.points}
                 format={(v) => fmtIndex(v)}
                 emptyLabel="Productivity unavailable"
@@ -830,37 +860,115 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                 ? "Jobs by industry and region are not available for this industry."
                 : "Manufacturing employee jobs by region are not available right now."}
             </EmptyStage>
+          ) : bresRanks.length === 0 ? (
+            <EmptyStage label="No regions for this year">
+              Try another Year in the control row.
+            </EmptyStage>
           ) : (
             <div className={s.stack}>
-              <section className={s.panel}>
-                <h3 className={t.stageTitle}>
-                  Employee jobs · thousands · {y}
-                  {placesBranchMode
-                    ? ` · ${shortName(selectedBranch!.label)}`
-                    : y >= 2024
-                      ? " · Northern Ireland not published"
-                      : ""}
-                </h3>
-                {bresRanks.length === 0 ? (
-                  <EmptyStage label="No regions for this year">
-                    Try another Year in the control row.
-                  </EmptyStage>
-                ) : (
-                  <RankBars
+              <div
+                className={`${s.atlasLayout} ${region ? "" : s.atlasLayoutMapOnly}`}
+              >
+                <div className={s.atlasMap}>
+                  <h3 className={t.stageTitle}>
+                    Employee jobs – English regions – thousands – {y}
+                    {placesBranchMode ? ` – ${shortName(selectedBranch!.label)}` : ""}
+                  </h3>
+                  <RegionMap
+                    size="wide"
+                    data={bresRanks
+                      .filter((r) => r.id.startsWith("E12"))
+                      .map((r) => ({
+                        code: r.id,
+                        value: r.v,
+                        display: fmtBresThousands(r.v),
+                      }))}
+                    selected={region.startsWith("E12") ? region : null}
+                    onSelect={(code) => sync({ region: region === code ? "" : code })}
                     label={
                       placesBranchMode
-                        ? `${shortName(selectedBranch!.label)} employee jobs · ${y}`
-                        : `Manufacturing employee jobs · ${y}`
+                        ? `${shortName(selectedBranch!.label)} employee jobs by English region, ${y}`
+                        : `Manufacturing employee jobs by English region, ${y}`
                     }
-                    rows={bresRanks}
-                    format={fmtBresThousands}
+                    legendFormat={fmtBresThousands}
+                    legendUnit="Thousands of employee jobs"
                   />
-                )}
+                </div>
+                {region ? (
+                  <aside className={s.geoPanel} aria-label="Region reading">
+                    <div className={s.geoPanelHead}>
+                      <p className="bo-label">Region</p>
+                      <button
+                        type="button"
+                        className={t.textButton}
+                        onClick={() => sync({ region: "" })}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    {(() => {
+                      const row = bresRanks.find((r) => r.id === region);
+                      const change = bresChanges.find((r) => r.id === region);
+                      if (!row) {
+                        return <p className={s.links}>No figure for this region in {y}.</p>;
+                      }
+                      return (
+                        <ReadoutCard
+                          placement="inline"
+                          head={`${row.label} – ${y}`}
+                          rows={[
+                            {
+                              label: "Employee jobs",
+                              value: `${fmtBresThousands(row.v)} thousand`,
+                            },
+                            ...(change
+                              ? [
+                                  {
+                                    label: `Change – ${fromY}→${y}`,
+                                    value: fmtPctChange(change.v),
+                                  },
+                                ]
+                              : []),
+                          ]}
+                        />
+                      );
+                    })()}
+                    {!region.startsWith("E12") ? (
+                      <p className={s.links}>
+                        Not drawn on the English map — use the ranked list for nations.
+                      </p>
+                    ) : null}
+                  </aside>
+                ) : null}
+              </div>
+
+              <section className={s.panel}>
+                <h3 className={t.stageTitle}>
+                  All published regions – thousands – {y}
+                  {placesBranchMode
+                    ? ` – ${shortName(selectedBranch!.label)}`
+                    : y >= 2024
+                      ? " – Northern Ireland not published"
+                      : ""}
+                </h3>
+                <RankBars
+                  label={
+                    placesBranchMode
+                      ? `${shortName(selectedBranch!.label)} employee jobs – ${y}`
+                      : `Manufacturing employee jobs – ${y}`
+                  }
+                  rows={bresRanks.map((r) => ({
+                    ...r,
+                    active: region ? r.id === region : false,
+                  }))}
+                  format={fmtBresThousands}
+                  onSelect={(id) => sync({ region: region === id ? "" : id })}
+                />
               </section>
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Change · {fromY}→{y} · employee jobs
-                  {placesBranchMode ? ` · ${shortName(selectedBranch!.label)}` : ""}
+                  Change – {fromY}→{y} – employee jobs
+                  {placesBranchMode ? ` – ${shortName(selectedBranch!.label)}` : ""}
                 </h3>
                 {bresChanges.length === 0 ? (
                   <EmptyStage label="No overlapping region years">
@@ -869,12 +977,12 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   </EmptyStage>
                 ) : (
                   <ChangeRows
-                    label={`Employee jobs · ${fromY} to ${y}`}
+                    label={`Employee jobs – ${fromY} to ${y}`}
                     fromLabel={String(fromY)}
                     toLabel={String(y)}
                     rows={bresChanges.map((r) => ({
                       id: r.id,
-                      label: `${r.label} · ${fmtPctChange(r.v)}`,
+                      label: `${r.label} – ${fmtPctChange(r.v)}`,
                       from: r.from,
                       to: r.to,
                     }))}
@@ -888,43 +996,49 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Volume index · {outputYears[0] ?? "—"}–{outputYears.at(-1) ?? "—"}
+                Volume index – {outputYears[0] ?? "—"}–{outputYears.at(-1) ?? "—"}
               </h3>
               {!outputReady || outputSeries.points.length === 0 ? (
                 <EmptyStage label="Output index unavailable">
                   Manufacturing volume figures are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="Manufacturing output index"
-                  series={[outputSeries]}
-                  cadence="monthly"
-                  kind="line"
-                  format={(v) => fmtIndex(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                />
+                <SeriesSurface read={read} series={[outputSeries]} cadence="monthly" format={fmtIndex}>
+                  <TimeChart
+                    label="Manufacturing output index"
+                    series={[outputSeries]}
+                    cadence="monthly"
+                    kind="line"
+                    showTable={false}
+                    format={(v) => fmtIndex(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
-              <h3 className={t.stageTitle}>Workforce jobs · thousands · seasonally adjusted</h3>
+              <h3 className={t.stageTitle}>Workforce jobs – thousands – seasonally adjusted</h3>
               {!jobsReady || jobsLine.points.length === 0 ? (
                 <EmptyStage label="Employment series unavailable">
                   Workforce jobs figures are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="Manufacturing workforce jobs"
-                  series={[jobsLine]}
-                  cadence="quarterly"
-                  kind="line"
-                  format={(v) => fmtJobsThousands(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                />
+                <SeriesSurface read={read} series={[jobsLine]} cadence="quarterly" format={fmtJobsThousands}>
+                  <TimeChart
+                    label="Manufacturing workforce jobs"
+                    series={[jobsLine]}
+                    cadence="quarterly"
+                    kind="line"
+                    showTable={false}
+                    format={(v) => fmtJobsThousands(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Share of the economy · % of gross value added · {gvaShareYears[0] ?? "—"}–
+                Share of the economy – % of gross value added – {gvaShareYears[0] ?? "—"}–
                 {gvaShareYears.at(-1) ?? "—"}
               </h3>
               {shareLine.points.length === 0 ? (
@@ -932,14 +1046,17 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   Manufacturing share of the economy is not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label="Manufacturing share of the economy"
-                  series={[shareLine]}
-                  cadence="annual"
-                  kind="line"
-                  format={(v) => fmtSharePct(v)}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                />
+                <SeriesSurface read={read} series={[shareLine]} cadence="annual" format={fmtSharePct}>
+                  <TimeChart
+                    label="Manufacturing share of the economy"
+                    series={[shareLine]}
+                    cadence="annual"
+                    kind="line"
+                    showTable={false}
+                    format={(v) => fmtSharePct(v)}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                  />
+                </SeriesSurface>
               )}
             </section>
           </div>
@@ -951,7 +1068,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Share of manufacturing · {levelLabel(level).toLowerCase()} · {y}
+                Share of manufacturing – {levelLabel(level).toLowerCase()} – {y}
               </h3>
               {toCells.length === 0 ? (
                 <EmptyStage label="No weights for this year">Try another Year.</EmptyStage>
@@ -961,7 +1078,7 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   const max = Math.max(...cards.map((c) => c.share), 1e-6);
                   const was = new Map(fromCells.map((c) => [c.id, c.share]));
                   return (
-                    <ul className={s.specimens} aria-label={`Share of manufacturing by branch · ${y}`}>
+                    <ul className={s.specimens} aria-label={`Share of manufacturing by branch – ${y}`}>
                       {cards.map((c) => {
                         const plate = MANUFACTURING_PLATES[c.sic as keyof typeof MANUFACTURING_PLATES];
                         const before = was.get(c.id);
@@ -1001,80 +1118,102 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
                   );
                 })()
               ) : (
-                <RankBars
-                  label={`Share of manufacturing by branch · ${y}`}
+                <RankSurface
+                  read={read}
                   rows={[...toCells]
                     .sort((a, b) => b.share - a.share)
-                    .map((c) => ({
-                      id: c.id,
-                      label: c.label,
-                      v: c.share,
-                      active: selectedBranch?.id === c.id,
-                    }))}
+                    .map((c) => ({ id: c.id, label: c.label, v: c.share }))}
                   format={fmtShareOfMfg}
-                  onSelect={(id) => sync({ industry: selectedBranch?.id === id ? "all" : id })}
-                />
+                >
+                  <RankBars
+                    label={`Share of manufacturing by branch – ${y}`}
+                    rows={[...toCells]
+                      .sort((a, b) => b.share - a.share)
+                      .map((c) => ({
+                        id: c.id,
+                        label: c.label,
+                        v: c.share,
+                        active: selectedBranch?.id === c.id,
+                      }))}
+                    format={fmtShareOfMfg}
+                    onSelect={(id) => sync({ industry: selectedBranch?.id === id ? "all" : id })}
+                  />
+                </RankSurface>
               )}
             </section>
             {selectedBranch ? (
               <>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Share of manufacturing · {shortName(selectedBranch.label)} · {weightYears[0]}–{weightYears.at(-1)}
+                    Share of manufacturing – {shortName(selectedBranch.label)} – {weightYears[0]}–{weightYears.at(-1)}
                   </h3>
                   {!branchShareLine || branchShareLine.points.length === 0 ? (
                     <EmptyStage label="No weights for this branch">Try another industry.</EmptyStage>
                   ) : (
+                    <SeriesSurface read={read} series={[branchShareLine]} cadence="annual" format={fmtShareOfMfg}>
                     <TimeChart
                       label={branchShareLine.label}
                       series={[branchShareLine]}
                       cadence="annual"
                       kind="line"
                       marks
+                      showTable={false}
                       format={(v) => fmtShareOfMfg(v)}
                       rules={[
                         { id: "from", t: fromY, label: String(fromY), active: false },
                         { id: "year", t: y, label: String(y), active: true },
                       ]}
                     />
+                    </SeriesSurface>
                   )}
                 </section>
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    Volume index · {shortName(selectedBranch.label)} · {iopFirst}–{iopLast}
+                    Volume index – {shortName(selectedBranch.label)} – {iopFirst}–{iopLast}
                   </h3>
                   {!branchSeries || branchSeries.points.length === 0 ? (
                     <EmptyStage label="No volume figures for this branch">Try another industry.</EmptyStage>
                   ) : (
-                    <TimeChart
-                      label={branchSeries.label}
-                      series={[branchSeries]}
-                      cadence="monthly"
-                      kind="line"
-                      format={(v) => fmtIndex(v)}
-                      rules={[
-                        { id: "from", t: fromY, label: String(fromY), active: false },
-                        { id: "year", t: y, label: String(y), active: true },
-                      ]}
-                    />
+                    <SeriesSurface read={read} series={[branchSeries]} cadence="monthly" format={fmtIndex}>
+                      <TimeChart
+                        label={branchSeries.label}
+                        series={[branchSeries]}
+                        cadence="monthly"
+                        kind="line"
+                        showTable={false}
+                        format={(v) => fmtIndex(v)}
+                        rules={[
+                          { id: "from", t: fromY, label: String(fromY), active: false },
+                          { id: "year", t: y, label: String(y), active: true },
+                        ]}
+                      />
+                    </SeriesSurface>
                   )}
                 </section>
               </>
             ) : (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Share of manufacturing · {fromY}→{y} · largest first
+                  Share of manufacturing – {fromY}→{y} – largest first
                 </h3>
                 {shareChanges.length === 0 ? (
                   <EmptyStage label="No branches in both years">Try another From year.</EmptyStage>
                 ) : (
-                  <ChangeRows
-                    label={`Share of manufacturing · ${fromY} to ${y}`}
+                  <CompareRowsSurface
+                    read={read}
                     fromLabel={String(fromY)}
                     toLabel={String(y)}
                     rows={shareChanges}
                     format={fmtShareOfMfg}
-                  />
+                  >
+                    <ChangeRows
+                      label={`Share of manufacturing – ${fromY} to ${y}`}
+                      fromLabel={String(fromY)}
+                      toLabel={String(y)}
+                      rows={shareChanges}
+                      format={fmtShareOfMfg}
+                    />
+                  </CompareRowsSurface>
                 )}
               </section>
             )}
@@ -1084,44 +1223,60 @@ export function ManufacturingCanvas({ pack }: { pack: ManufacturingPack }) {
             {selectedBranch ? (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Volume index · {shortName(selectedBranch.label)} · {iopFirst}–{iopLast}
+                  Volume index – {shortName(selectedBranch.label)} – {iopFirst}–{iopLast}
                 </h3>
                 {!branchSeries || branchSeries.points.length === 0 ? (
                   <EmptyStage label="No volume figures for this branch">Try another industry.</EmptyStage>
                 ) : (
-                  <TimeChart
-                    label={branchSeries.label}
-                    series={[branchSeries]}
-                    cadence="monthly"
-                    kind="line"
-                    format={(v) => fmtIndex(v)}
-                    rules={[
-                      { id: "from", t: fromY, label: String(fromY), active: false },
-                      { id: "year", t: y, label: String(y), active: true },
-                    ]}
-                  />
+                  <SeriesSurface read={read} series={[branchSeries]} cadence="monthly" format={fmtIndex}>
+                    <TimeChart
+                      label={branchSeries.label}
+                      series={[branchSeries]}
+                      cadence="monthly"
+                      kind="line"
+                      showTable={false}
+                      format={(v) => fmtIndex(v)}
+                      rules={[
+                        { id: "from", t: fromY, label: String(fromY), active: false },
+                        { id: "year", t: y, label: String(y), active: true },
+                      ]}
+                    />
+                  </SeriesSurface>
                 )}
               </section>
             ) : (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  Volume index · {fromY}→{y} · {levelLabel(level).toLowerCase()}
+                  Volume index – {fromY}→{y} – {levelLabel(level).toLowerCase()}
                 </h3>
                 {changeRanks.length === 0 ? (
                   <EmptyStage label="No branches in both years">Try another From year.</EmptyStage>
                 ) : (
-                  <ChangeRows
-                    label={`Volume index · ${fromY} to ${y}`}
+                  <CompareRowsSurface
+                    read={read}
                     fromLabel={String(fromY)}
                     toLabel={String(y)}
                     rows={changeRanks.map((r) => ({
                       id: r.id,
-                      label: `${r.label} · ${fmtPctChange(r.v)}`,
+                      label: `${r.label} – ${fmtPctChange(r.v)}`,
                       from: r.from,
                       to: r.to,
                     }))}
                     format={fmtIndex}
-                  />
+                  >
+                    <ChangeRows
+                      label={`Volume index – ${fromY} to ${y}`}
+                      fromLabel={String(fromY)}
+                      toLabel={String(y)}
+                      rows={changeRanks.map((r) => ({
+                        id: r.id,
+                        label: `${r.label} – ${fmtPctChange(r.v)}`,
+                        from: r.from,
+                        to: r.to,
+                      }))}
+                      format={fmtIndex}
+                    />
+                  </CompareRowsSurface>
                 )}
               </section>
             )}

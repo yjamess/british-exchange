@@ -10,7 +10,7 @@ Approach (beginner-friendly):
 4. Self-check: for months where every component is valued, sum(LHS+adj) == MW4W.
 
 Best practices: pathlib, type hints, fail loudly — never invent residuals.
-Refs: https://docs.python.org/3/library/pathlib.html · typing docs · PEP 8.
+Refs: https://docs.python.org/3/library/pathlib.html – typing docs – PEP 8.
 """
 
 from __future__ import annotations

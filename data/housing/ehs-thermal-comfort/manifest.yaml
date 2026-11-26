@@ -1,7 +1,7 @@
 indicator_id: ehs-thermal-comfort
 title: EHS thermal comfort (unable to keep warm, overheating, energy actions)
 sector: housing-land
-publisher: MHCLG · English Housing Survey
+publisher: MHCLG – English Housing Survey
 source_url: https://www.gov.uk/government/statistics/english-housing-survey-2024-to-2025-perceptions-and-impacts-of-housing-quality
 series_id: EHS 2024-25 PIQ annex AT2.9 / AT2.11–2.13 + weather resilient homes annex
   AT1.1–1.3

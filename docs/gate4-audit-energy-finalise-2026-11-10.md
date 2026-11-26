@@ -2,8 +2,8 @@
 
 **Mode:** B — Finishing sector (all 10 domains) + Mode S menus×served-data spot  
 **Date:** 2026-11-10  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Housing · Consumption / Generation  
-**Under audit:** `web/src/brand/energy/**` · `connections/energy.ts` · local API `store=postgres`  
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Housing – Consumption / Generation  
+**Under audit:** `web/src/brand/energy/**` – `connections/energy.ts` – local API `store=postgres`  
 **Owner open list:** re-checked against EA01–EA04 (claimed done) + served data
 
 ## 1. Verdict
@@ -16,7 +16,7 @@ Gate 2 (instruments live) ≠ Gate 4 (this full shell + menus×data bar).
 
 | Item | Covered |
 |------|---------|
-| Domains | All 10: generation · consumption · prices · fossil · imports · low-carbon · networks · manufacturing · industrial-work · policy |
+| Domains | All 10: generation – consumption – prices – fossil – imports – low-carbon – networks – manufacturing – industrial-work – policy |
 | S1–S17 | Mechanical code sweeps + Housing sample |
 | S18–S27 | Spot audit vs local API `/indicators` + `/packs` (risk years + missing IDs) |
 | Menu inventory | Compact table from view registries + canvases (see §3) |
@@ -29,7 +29,7 @@ Gate 2 (instruments live) ≠ Gate 4 (this full shell + menus×data bar).
 
 | ID | Verdict | Notes |
 |----|---------|-------|
-| S1 Source | **Pass** (2026-11-10) | Structure: `energySource` → `formatSource` on every canvas; 47/47 geo+period. Voice aligned to Housing: `citations.ts` uses `Publisher · series` (table numbers inside series; no bare ET/DUKES/QEP/BRES/ASHE/TEC; multi-publisher listed first). Slash / mid-`·` geographies and acronym-only periods cleaned. |
+| S1 Source | **Pass** (2026-11-10) | Structure: `energySource` → `formatSource` on every canvas; 47/47 geo+period. Voice aligned to Housing: `citations.ts` uses `Publisher – series` (table numbers inside series; no bare ET/DUKES/QEP/BRES/ASHE/TEC; multi-publisher listed first). Slash / mid-`·` geographies and acronym-only periods cleaned. |
 | S2 Notes | Pass | One `FigureRecord` foot; no Coverage strip; no body ledes |
 | S3 Controls | Pass | Outer `ControlRow` |
 | S4 Empty | **Fail** | Prep branch in `EnergyCanvas.tsx` dumps catalogue links in body |
@@ -64,15 +64,15 @@ Full control inventory lives in the audit run notes; summary by domain:
 
 | Domain | Views | Key URL controls |
 |--------|-------|------------------|
-| generation | current · compare · capacity · atlas · year · data | measure, year, fuel/group, from/to, layout, atlas, family, dataset |
-| consumption | metabolism · appetite · end-use · geography · useful · data | measure, year, sector, base, compare, lens, place, assume |
-| prices | bill · afford · shock · regions · wholesale | bill_fuel, year, vs, region, payment, tariff, kwh, band, cap_*, mpp_measure |
-| fossil | fields · extraction · gap · reserves · data | atlas_year, scale, fuel, status, field, q, year, dataset |
-| imports | lifelines · resilience · shock · connectors · trade · data | year, fuel, flow, mode, list, partner, basis, event, dataset |
-| low-carbon | guide · capacity · pipeline · buildout · data | tech, measure, year, lf_basis, pipe_tech, lane, stage, dataset |
-| networks | border · queue · grid · night · data | year, flow, basis, gate, status, area, layer, lines, site, dataset |
-| manufacturing | anatomy · output · places · data | measure, level, industry, from, year, dataset |
-| industrial-work | landscape · productivity · pay · data | year, measure, pay_measure, sheet |
+| generation | current – compare – capacity – atlas – year – data | measure, year, fuel/group, from/to, layout, atlas, family, dataset |
+| consumption | metabolism – appetite – end-use – geography – useful – data | measure, year, sector, base, compare, lens, place, assume |
+| prices | bill – afford – shock – regions – wholesale | bill_fuel, year, vs, region, payment, tariff, kwh, band, cap_*, mpp_measure |
+| fossil | fields – extraction – gap – reserves – data | atlas_year, scale, fuel, status, field, q, year, dataset |
+| imports | lifelines – resilience – shock – connectors – trade – data | year, fuel, flow, mode, list, partner, basis, event, dataset |
+| low-carbon | guide – capacity – pipeline – buildout – data | tech, measure, year, lf_basis, pipe_tech, lane, stage, dataset |
+| networks | border – queue – grid – night – data | year, flow, basis, gate, status, area, layer, lines, site, dataset |
+| manufacturing | anatomy – output – places – data | measure, level, industry, from, year, dataset |
+| industrial-work | landscape – productivity – pay – data | year, measure, pay_measure, sheet |
 | policy | ledger | event |
 
 ## 4. What’s consistent
@@ -87,14 +87,14 @@ Full control inventory lives in the audit run notes; summary by domain:
 
 | ID | Where | Issue | Canonical | P | File / path |
 |----|-------|-------|-----------|---|-------------|
-| E-FIN-01 | Fossils › Reserves | `uk-oil-gas-reserves` 404; year menu uses crude; charts EmptyStage | S18 / cloud Ready | P0 | `load.ts` · `FossilsCanvas.tsx` · local `data/energy/uk-oil-gas-reserves/` |
-| E-FIN-02 | Imports › Resilience | `fossil-fuel-dependency`, `low-carbon-energy-share`, `natural-gas-storage` 404 | S18/S26 | P0 | `load.ts` · Imports canvas · sector-pages |
-| E-FIN-03 | Prices › Afford / Wholesale | `nominal-earnings`, `major-power-producer-fuel-prices` laptop CSV only | S17 / work-plan backlog | P0 | `data/economy/nominal-earnings/` · `data/energy/major-power-producer-fuel-prices/` |
-| E-FIN-04 | Manufacturing weights | Pack Ready in Storage; no Notion row; no QA; no Postgres indicator (404) | Cloud completeness | P0 | `energy.manufacturing-iop-weights` · connector · local `weights.json` |
+| E-FIN-01 | Fossils › Reserves | `uk-oil-gas-reserves` 404; year menu uses crude; charts EmptyStage | S18 / cloud Ready | P0 | `load.ts` – `FossilsCanvas.tsx` – local `data/energy/uk-oil-gas-reserves/` |
+| E-FIN-02 | Imports › Resilience | `fossil-fuel-dependency`, `low-carbon-energy-share`, `natural-gas-storage` 404 | S18/S26 | P0 | `load.ts` – Imports canvas – sector-pages |
+| E-FIN-03 | Prices › Afford / Wholesale | `nominal-earnings`, `major-power-producer-fuel-prices` laptop CSV only | S17 / work-plan backlog | P0 | `data/economy/nominal-earnings/` – `data/energy/major-power-producer-fuel-prices/` |
+| E-FIN-04 | Manufacturing weights | Pack Ready in Storage; no Notion row; no QA; no Postgres indicator (404) | Cloud completeness | P0 | `energy.manufacturing-iop-weights` – connector – local `weights.json` |
 | E-FIN-05 | Jobs Landscape years | Union of jobs ∪ output years | S19 | P1 | `JobsCanvas.tsx` |
 | E-FIN-06 | Reset leak | Prices / Consumption / Imports cross-tab dirty | S9 | P1 | `*Canvas.tsx` |
-| E-FIN-07 | Source feet | Missing geography · period via `formatSource` | S1/S10 | P1 | **Done** — `energySource` + view evidence; slash-geo cleanup 2026-11-10 |
-| E-FIN-08 | Follow gaps | Policy; networks queue/grid; jobs pay; LC capacity null | S12 | P1 | `connections/energy.ts` · canvases |
+| E-FIN-07 | Source feet | Missing geography – period via `formatSource` | S1/S10 | P1 | **Done** — `energySource` + view evidence; slash-geo cleanup 2026-11-10 |
+| E-FIN-08 | Follow gaps | Policy; networks queue/grid; jobs pay; LC capacity null | S12 | P1 | `connections/energy.ts` – canvases |
 | E-FIN-09 | Prep EmptyStage | Catalogue dump in preparation stage | S4 | P1 | `EnergyCanvas.tsx` |
 | E-FIN-10 | Policy Reset | `event` in URL, no Reset | S9 | P2 | `PolicyCanvas.tsx` |
 | E-FIN-11 | Menu labels | Units/acronyms in options | S27 | P2 | Consumption / Renewables / Generation / Imports |
@@ -198,7 +198,7 @@ Full control inventory lives in the audit run notes; summary by domain:
 **Use the chronological checklist:** [gate4-energy-domain-checklist-2026-11-10.md](gate4-energy-domain-checklist-2026-11-10.md)  
 That page merges this audit + the Codex availability pass into **§0 sector-wide once**, then **domains 01→10**. Prefer it over re-reading the wave/E-FIN matrices below.
 
-Evidence / code handoff: [availability](gate4-energy-availability-2026-11-10.md) · `data/qa/qa_energy_finalise_sources_2026-11-10.md`.
+Evidence / code handoff: [availability](gate4-energy-availability-2026-11-10.md) – `data/qa/qa_energy_finalise_sources_2026-11-10.md`.
 
 ## Implementation follow-up — after storage cutover
 
@@ -206,7 +206,7 @@ See [availability and closure handoff](gate4-energy-availability-2026-11-10.md) 
 
 - E-FIN-01–03 observation availability: six missing indicators loaded to production Postgres, 1,450 rows; all metadata/observations HTTP 200 through cloud-backed FastAPI, notes preserved. Existing live local API also returns earnings from Postgres. Reserves SSR HTTP 200, contains recoverable-reserves content and no reserves-unavailable message.
 - E-FIN-04: Storage-only weights delivery verified, source QA recorded, registry row created. Kept the existing Storage representation and local dev pin; did not duplicate the pack into Postgres merely to expose an indicator endpoint.
-- E-FIN-05–07/09–11: local year/Reset/source/preparation and sampled label fixes; Policy Reset implemented. **E-FIN-07 / S1 / S10 re-verified 2026-11-10:** browser feet show publisher · series · geography · period; seven slash geographies and two mid-string `·` geographies rewritten in `views/*.ts`.
+- E-FIN-05–07/09–11: local year/Reset/source/preparation and sampled label fixes; Policy Reset implemented. **E-FIN-07 / S1 / S10 re-verified 2026-11-10:** browser feet show publisher – series – geography – period; seven slash geographies and two mid-string `·` geographies rewritten in `views/*.ts`.
 - E-FIN-08: Policy, Jobs Pay and Low-carbon Capacity Follow added; destination series cloud-verified. Networks Queue/Grid held under existing operator restriction.
 - E-FIN-12: demand gaps and bill-component comparison fixed; missing oil display uses a dash. Broader Fossils suppression/glyph triage remains open.
 - Validation: TypeScript and 38 web tests pass; source checks pass. Browser access host unavailable, so visual desktop/390px remains open. Full stale-menu sweep and Railway verification remain open. No final Gate 4 tick.
@@ -218,15 +218,15 @@ See [availability and closure handoff](gate4-energy-availability-2026-11-10.md) 
 | Check | Result |
 |-------|--------|
 | Defaults draw data | **Pass** — all 51 views |
-| Notes foot (publisher · series · geography · period) | **Pass** — every drawn view |
+| Notes foot (publisher – series – geography – period) | **Pass** — every drawn view |
 | 390px no horizontal scroll | **Pass** after RankBars long-label wrap (Pay was a 504px layout; re-measured 390) |
 | URL / history | **Pass** — matches `explorer-url-contract.md` (replace on tab/control, push on domain); unknown `view=` → default |
 | Reset only when dirty | **Pass** (fixed same day) — Imports Connectors + Trade opened on Lifelines `latest` while Reset defaulted to `yearPool.at(-1)`; default now `clampYear(latest, yearPool, latest)`, re-verified |
-| Follow | **Pass** — Low-carbon Capacity → Generation · History (no self-loop) |
+| Follow | **Pass** — Low-carbon Capacity → Generation – History (no self-loop) |
 | Honest availability (S26) | **Pass** (resolved same day) — Prices 404s (`domestic-economy7-electricity-bills`, `ofgem-default-tariff-cap-regional`) cleared by a later Postgres load. `nsta-field-production` (QA pass 2026-11-07, never loaded) loaded to Supabase Postgres, release 185, 104 obs — Fossils loader + Data deep links now resolve |
 | Console | **P2** — hydration attribute mismatch on Fossils › North Sea and Networks › Invisible grid; SSEN duplicate keys fixed |
 | Networks Data | **Fixed** — interconnector table one row per year (was quarters labelled by year) |
-| S18/S19 Reserves years | **Pass** (fixed same day) — year pool = intersection of oil 2P · gas 2P · oil extracted → 1973–2024; `year=1970` resolves to 1973 |
+| S18/S19 Reserves years | **Pass** (fixed same day) — year pool = intersection of oil 2P – gas 2P – oil extracted → 1973–2024; `year=1970` resolves to 1973 |
 | S20 Fossils map | **Pass** (fixed same day) — no blanks in source, so no invented zeros; suppressed gas no longer tops All-fuel "Largest in" (Hewett / Frigg / Strathspey). All-fuel list now ranks and shows oil + gas as oil equivalent (DUKES A.1 2025 gross CVs, 0.883 t per thousand m³) |
 
-**Remaining for sector Gate 4 final:** Session B desktop 01–05 · Railway pool deploy + re-check + pin delete · hydration P2s. Tracked in the checklist's "What's left" table.
+**Remaining for sector Gate 4 final:** Session B desktop 01–05 – Railway pool deploy + re-check + pin delete – hydration P2s. Tracked in the checklist's "What's left" table.

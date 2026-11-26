@@ -1,6 +1,6 @@
 # QA report — estates-residential-property
 
-Date: 2026-11-10 · Validation agent · release: HMRC Inheritance Tax assets in estates by range of net estate (Table 12.4 to July 2022, Table 12.3 from July 2023), editions July 2015 to 30 July 2026
+Date: 2026-11-10 – Validation agent – release: HMRC Inheritance Tax assets in estates by range of net estate (Table 12.4 to July 2022, Table 12.3 from July 2023), editions July 2015 to 30 July 2026
 
 Independent re-read of all 12 pinned HMRC editions (Table 12.4a to July 2022, 12.3a from July 2023) with this script's own reader — zipfile + ElementTree for .ods, openpyxl for .xlsx, xlrd for .xls; no Housing connector code. The tax year is taken from the title inside each file and the first `Total` column is read (the September 2019 file carries a 2015-16 comparison block to its right). Compared with the current Postgres release; the current edition is re-downloaded from GOV.UK.
 

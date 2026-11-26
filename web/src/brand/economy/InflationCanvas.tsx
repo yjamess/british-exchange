@@ -361,7 +361,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
             value: headlineAtCoicop != null ? fmtRate(headlineAtCoicop) : "—",
             note:
               contribSum != null
-                ? `Groups add up to ${fmtPp(contribSum)} · ${coicopLabel ?? ""}`
+                ? `Groups add up to ${fmtPp(contribSum)} – ${coicopLabel ?? ""}`
                 : (coicopLabel ?? "—"),
           },
         ];
@@ -432,7 +432,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
         <PoundBuys worth={worth} measure={measureLabel} />
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Cost of £1 of {worth.year} spending · <Term slug={measure}>{measureLabel}</Term> · {worth.year}–{fmtT(worth.latestT)} · £
+            Cost of £1 of {worth.year} spending – <Term slug={measure}>{measureLabel}</Term> – {worth.year}–{fmtT(worth.latestT)} – £
           </h3>
           <TimeChart
             key={`pound-${measure}-${worth.year}`}
@@ -494,8 +494,8 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
             {isContrib
-              ? `CPIH contribution by category · ${coicopLabel} · pp`
-              : `CPIH annual rate by category · ${coicopLabel} · %`}
+              ? `CPIH contribution by category – ${coicopLabel} – pp`
+              : `CPIH annual rate by category – ${coicopLabel} – %`}
           </h3>
           <RankBars
             key={`coicop-${catLens}-${coicopMonth}`}
@@ -578,7 +578,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              <Term slug={measure}>{measureLabel}</Term> annual rate · {fmtT(first.t)}–{fmtT(last.t)} · %
+              <Term slug={measure}>{measureLabel}</Term> annual rate – {fmtT(first.t)}–{fmtT(last.t)} – %
             </h3>
             <TimeChart
               key={`rate-${measure}-${rateFromYear}`}
@@ -688,7 +688,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
         title={viewLabel(view)}
         follow={
           followViews.has(view) ? (
-            <EconomyStageFollow domain="inflation" view={view} label={`Inflation · ${viewLabel(view)}`} />
+            <EconomyStageFollow domain="inflation" view={view} label={`Inflation – ${viewLabel(view)}`} />
           ) : undefined
         }
         foot={foot}
@@ -701,10 +701,10 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
 
 function InflationData({ pack, seriesId }: { pack: InflationPack; seriesId: string }) {
   const tables = [
-    { id: "cpi-inflation", title: "CPI annual rate · %", pack: pack.cpiRate },
-    { id: "cpih-inflation", title: "CPIH annual rate · %", pack: pack.cpihRate },
-    { id: "cpi-index", title: "CPI index · 2015 = 100", pack: pack.cpiIndex },
-    { id: "cpih-index", title: "CPIH index · 2015 = 100", pack: pack.cpihIndex },
+    { id: "cpi-inflation", title: "CPI annual rate – %", pack: pack.cpiRate },
+    { id: "cpih-inflation", title: "CPIH annual rate – %", pack: pack.cpihRate },
+    { id: "cpi-index", title: "CPI index – 2015 = 100", pack: pack.cpiIndex },
+    { id: "cpih-index", title: "CPIH index – 2015 = 100", pack: pack.cpihIndex },
   ];
   const tbl = tables.find((x) => x.id === seriesId) ?? tables.find((x) => (x.pack?.observations.length ?? 0) > 0);
   if (!tbl) {

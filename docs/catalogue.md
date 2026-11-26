@@ -67,13 +67,13 @@
 | Indicator | Publisher | Frequency | Geography note |
 |-----------|-----------|-----------|----------------|
 | UK average house price | HM Land Registry / ONS | monthly | UK |
-| UK HPI measures (type and volume) | HM Land Registry / ONS | monthly | UK · series filter |
+| UK HPI measures (type and volume) | HM Land Registry / ONS | monthly | UK – series filter |
 | Private rental price index | ONS | monthly | |
 | House price to earnings ratio | ONS | annual | **England only** |
 | Housing completions | MHCLG | quarterly | **England only** |
 | Dwelling stock by tenure | MHCLG | annual | **England only** |
 | Green Belt area | MHCLG | annual | **England** + LA snapshot |
-| Land use stock | MHCLG | annual (2022 stock) | **England only** · series filter |
+| Land use stock | MHCLG | annual (2022 stock) | **England only** – series filter |
 | Planning decisions granted | MHCLG | quarterly | **England** district authorities |
 
 ### People & Society

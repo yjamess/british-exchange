@@ -1,0 +1,40 @@
+indicator_id: population-age-structure
+title: Population age structure
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland
+series_id: MYEB1 age bands 0-15/16-64/65+
+geography: United Kingdom and constituent countries
+frequency: annual
+unit: persons (mid-year estimate)
+definition: Mid-year usually resident population by broad age band (0–15, 16–64, 65+)
+  and sex, aggregated from ONS MYEB1 local-authority single year of age tables to
+  UK and nations.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.population_age_structure
+curated_path: curated/observations.csv
+update_cadence: annual (mid-year estimates)
+raw_evidence:
+- path: raw/2026-11-18/myebtablesuk20112025.xlsx
+  retrieved_at: '2026-11-18T21:58:30.898527+00:00'
+  checksum_sha256: d9ff4766d114ace7a40c351ba697f4a875e9e80270d9f58185319a26791f2c53
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-10-01'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/mid2011tomid2025/myebtablesuk20112025.xlsx
+transformations: 'MYEB1: sum LA rows by country and UK; map age to bands 0-15, 16-64,
+  65+ (age 90 = 90+); emit female, male, and all.'
+revision_notes: Pinned MYEB release 2026-10-01.
+caveats: Built from April 2023 LA codes (LAD23). Nation and UK totals are sums of
+  those LAs — compare to UKPOP/nation CDID series for levels; small rounding differences
+  expected. Not a population pyramid of single years of age. LAD25 Barnsley/Sheffield
+  codes are not in this source. Dependency ratios are not included (derive separately).
+status_note: ''
+related_indicator_ids:
+- uk-population-estimate
+- population-by-uk-nation
+- subnational-population-estimate
+open_questions: []
+notion_registry_url: https://app.notion.com/41c65471768581cda4dfd580c4023618
+schema_version: '1.0'

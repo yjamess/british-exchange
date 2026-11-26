@@ -158,7 +158,7 @@ class AsheManufacturingEarningsConnector(Connector):
             sector="energy-industry",
             publisher="ONS",
             source_url=SOURCE_LANDING_URL,
-            series_id="ASHE Table 4 · SIC 2007 2-digit · manufacturing",
+            series_id="ASHE Table 4 – SIC 2007 2-digit – manufacturing",
             geography="United Kingdom (K02000001)",
             frequency="annual",
             unit="GBP median (weekly gross or hourly excluding overtime)",

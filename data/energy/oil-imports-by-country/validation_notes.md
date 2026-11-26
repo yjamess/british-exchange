@@ -1,6 +1,6 @@
 # Validation notes — `oil-imports-by-country`
 
-**Prepared:** 2026-11-07 · Energy agent (Gate 3 B1 Lifelines)  
+**Prepared:** 2026-11-07 – Energy agent (Gate 3 B1 Lifelines)  
 **Status:** **Ready** (Orchestrator after Validation pass — `data/qa/qa_report_oil_imports_by_country_2026-11-07.md`)
 
 ## Reproduce

@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-16  
 **Owner:** Economy → **Validation**  
-**Status:** Ingested · not Ready
+**Status:** Ingested – not Ready
 
 ## Package
 
@@ -23,7 +23,7 @@
 
 ## Coverage
 
-- Years: 2023, 2024, 2025 (full) · 2026 YTD Jan–Sep (partial)
+- Years: 2023, 2024, 2025 (full) – 2026 YTD Jan–Sep (partial)
 - Grain: ISO2 partner × flow (exports/imports) × SITC section 0–9
 - Unit: £ million (GBP ÷ 1e6)
 - ~240 partner countries

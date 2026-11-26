@@ -1,8 +1,8 @@
-# Economy data prompt — Domain 05 next pins (Anatomy · Revisions · Engine output)
+# Economy data prompt — Domain 05 next pins (Anatomy – Revisions – Engine output)
 
-**Owner:** Economy · **Orchestrator:** schedule with BX-BACK-007 / 008 (and Engine upgrade)  
-**Domain:** [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
-**Paths:** `src/economy/`, `data/economy/` · no frontend in this wave  
+**Owner:** Economy – **Orchestrator:** schedule with BX-BACK-007 / 008 (and Engine upgrade)  
+**Domain:** [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
+**Paths:** `src/economy/`, `data/economy/` – no frontend in this wave  
 **Date locked:** 2026-11-11
 
 ## Design lock (do not reopen)
@@ -17,9 +17,9 @@
 |----------|-------------------------|--------|-----|
 | 1 | `labour-productivity-output` (name TBD) | ONS PRDY / *Output per hour worked, UK* — whole-economy **output (GVA) index** alongside LZVA hours + LZVB OPH | Engine upgrade: published output, not Exchange product |
 | 2 | Industry GVA breakdown (Anatomy) | Official GVA-by-industry (volume vs current price declared) | BX-BACK-007 |
-| 3 | Dated GDP vintages (Revision Archive) | Dated raw pins per GDP release under `raw/<date>/`; extend `economy.gdp-vintage-band` | BX-BACK-008 · after BX-BACK-005 re-pins |
+| 3 | Dated GDP vintages (Revision Archive) | Dated raw pins per GDP release under `raw/<date>/`; extend `economy.gdp-vintage-band` | BX-BACK-008 – after BX-BACK-005 re-pins |
 
-Also re-pin with **BX-BACK-005** when running: ABMI / IHXW (post-12 Nov) · LZVB + LZVA (post-17 Nov) · new output index on the same PRDY vintage.
+Also re-pin with **BX-BACK-005** when running: ABMI / IHXW (post-12 Nov) – LZVB + LZVA (post-17 Nov) – new output index on the same PRDY vintage.
 
 ## G2 deliverables (Economy)
 

@@ -190,7 +190,7 @@ function Allowance({ sc, y, h, to }: { sc: Scale; y: number; h: number; to: numb
   return x1 - x0 > 0 ? <rect x={x0} y={y} width={x1 - x0} height={h} className={s.segAllowance} /> : null;
 }
 
-/* ——— 1 · This year's rules: two strips ——— */
+/* ——— 1 – This year's rules: two strips ——— */
 
 const RULE_H = 112;
 const SEG_Y = 26;
@@ -270,14 +270,14 @@ export function TaxRuleStrips({
         <ul className={s.key} aria-label="Key">
           <li>
             <Swatch uid={uid} open />
-            <span>Personal allowance · 0%</span>
+            <span>Personal allowance – 0%</span>
             <b className="bo-num">{fmtWhole(result.allowance)}</b>
           </li>
           {result.bandSlices.map((b) => (
             <li key={b.bandId}>
               <Swatch uid={uid} pattern={bandPattern(b.bandId)} />
               <span>
-                {b.label} · {b.ratePercent}%
+                {b.label} – {b.ratePercent}%
               </span>
               <b className="bo-num">{b.tax > 0 ? formatGbp(b.tax) : "—"}</b>
             </li>
@@ -288,7 +288,7 @@ export function TaxRuleStrips({
       {/* Employee National Insurance — separate stage */}
       <div className={s.strip}>
         <div className={s.stripHead}>
-          <span className={`bo-label ${s.stripTitle}`}>Employee National Insurance · Class 1</span>
+          <span className={`bo-label ${s.stripTitle}`}>Employee National Insurance – Class 1</span>
           {result.employeeNics != null ? (
             <span className={s.stripFig}>
               {formatGbp(result.employeeNics)}
@@ -321,14 +321,14 @@ export function TaxRuleStrips({
             <ul className={s.key} aria-label="Key">
               <li>
                 <Swatch uid={uid} open />
-                <span>Below primary threshold · 0%</span>
+                <span>Below primary threshold – 0%</span>
                 <b className="bo-num">{result.nicSlices[0] ? fmtWhole(result.nicSlices[0].fromGross) : "—"}</b>
               </li>
               {result.nicSlices.map((n, i) => (
                 <li key={n.id}>
                   <Swatch uid={uid} pattern={i === 0 ? "solid" : "hatch"} />
                   <span>
-                    {n.label} · {n.ratePercent}%
+                    {n.label} – {n.ratePercent}%
                   </span>
                   <b className="bo-num">{n.tax > 0 ? formatGbp(n.tax) : "—"}</b>
                 </li>
@@ -341,7 +341,7 @@ export function TaxRuleStrips({
   );
 }
 
-/* ——— 2 · How the rules changed: one row per tax year ——— */
+/* ——— 2 – How the rules changed: one row per tax year ——— */
 
 const ROW_H = 26;
 const ROW_SEG_H = 14;
@@ -392,10 +392,10 @@ export function TaxYearRows({
       ? [{ label: "Bands", value: "not pinned" }]
       : [
           { label: "Personal allowance", value: hoverRow.personalAllowance != null ? fmtWhole(hoverRow.personalAllowance) : "—" },
-          ...hoverRow.bands.map((b) => ({ label: `${b.label} · ${b.ratePercent}%`, value: fmtRange(b.fromGross, b.toGross) })),
+          ...hoverRow.bands.map((b) => ({ label: `${b.label} – ${b.ratePercent}%`, value: fmtRange(b.fromGross, b.toGross) })),
           { label: `Income tax on ${fmtWhole(gross)}`, value: formatGbp(rowIncomeTax(hoverRow, gross)) },
           ...(hoverRow.nicPt != null && hoverRow.nicUel != null
-            ? [{ label: "National Insurance thresholds", value: `${fmtWhole(hoverRow.nicPt)} · ${fmtWhole(hoverRow.nicUel)}` }]
+            ? [{ label: "National Insurance thresholds", value: `${fmtWhole(hoverRow.nicPt)} – ${fmtWhole(hoverRow.nicUel)}` }]
             : [{ label: "National Insurance", value: "rates changed mid-year" }]),
         ]
     : [];
@@ -473,7 +473,7 @@ export function TaxYearRows({
   );
 }
 
-/* ——— 3 · Frozen thresholds: the earnings path walks up the rows ——— */
+/* ——— 3 – Frozen thresholds: the earnings path walks up the rows ——— */
 
 export function TaxDragRows({
   profile,

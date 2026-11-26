@@ -178,40 +178,107 @@
   padding-left: var(--bo-s3);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
-  gap: var(--bo-s5);
-  align-items: start;
-  min-height: min(72vh, 42rem);
-}
-
-.mapCol {
-  min-width: 0;
+/* Map | Data — same joined squares as TimeChart / explorer view tabs. */
+.mode {
   display: flex;
-  flex-direction: column;
-  gap: var(--bo-s3);
-  min-height: min(72vh, 42rem);
+  flex-wrap: wrap;
+  width: fit-content;
+  padding-left: 1px;
+  min-width: 0;
+}
+.modeTab {
+  appearance: none;
+  position: relative;
+  margin: 0 0 0 -1px;
+  height: 2rem;
+  padding: 0 var(--bo-s4);
+  border: var(--bo-rule);
+  border-radius: 0;
+  background: var(--bo-paper);
+  color: var(--bo-ink);
+  font-family: var(--bo-f-body);
+  font-size: var(--bo-t-note);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--bo-fast) var(--bo-ease),
+    color var(--bo-fast) var(--bo-ease);
+}
+.modeTab:hover:not([aria-selected="true"]) {
+  z-index: 1;
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+}
+.modeTab[aria-selected="true"] {
+  z-index: 1;
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+}
+.modeTab:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--bo-signal);
+  outline-offset: 2px;
 }
 
-.mapCol > div:first-child {
-  flex: 1;
-  min-height: min(62vh, 36rem);
+/* Shared stage — Map and Data swap in place (crossfade). Keeps MapLibre mounted. */
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: min(78vh, 48rem);
 }
 
-.places {
+.panel {
+  min-width: 0;
+  width: 100%;
+}
+
+.panel[data-surface="map"] {
   display: grid;
   gap: var(--bo-s3);
 }
 
-.places .tableWrap {
-  min-height: 0;
-  max-height: 24rem;
+.panel[data-surface="data"] {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.mapFrame {
+  position: relative;
+  min-width: 0;
+  min-height: min(70vh, 44rem);
+}
+
+.mapFrame > div:first-child {
+  min-height: min(70vh, 44rem);
+  height: 100%;
+}
+
+/* Floating place card sits on the map — readable while you look at the place. */
+.mapFrame :global([data-placement="floating"]),
+.mapFrame > :global(div[aria-live]) {
+  pointer-events: none;
+  z-index: 3;
+}
+
+.dataInner {
+  display: grid;
+  gap: var(--bo-s5);
+  min-width: 0;
+  padding-block: var(--bo-s2);
+}
+
+.history {
+  display: grid;
+  gap: var(--bo-s3);
+  min-width: 0;
 }
 
 .tableWrap {
-  min-height: min(62vh, 36rem);
-  max-height: min(72vh, 42rem);
+  min-height: 16rem;
+  max-height: min(64vh, 40rem);
   overflow: auto;
   border: var(--bo-hair);
 }
@@ -337,15 +404,6 @@
   color: var(--bo-text);
 }
 
-.readout {
-  display: grid;
-  gap: var(--bo-s2);
-  align-content: start;
-  padding-top: var(--bo-s1);
-  border-left: var(--bo-hair);
-  padding-left: var(--bo-s4);
-  min-width: 0;
-}
 
 .placeName {
   margin: 0;
@@ -396,33 +454,12 @@
   color: var(--bo-ink);
 }
 
-.compare {
-  display: grid;
-  gap: 6px;
-  margin-top: var(--bo-s4);
-}
-
-.compareReadout {
-  margin: 0;
-  display: flex;
-  justify-content: space-between;
-  gap: var(--bo-s3);
-  font-size: var(--bo-t-note);
-  color: var(--bo-text);
-}
-
-.compareReadout strong {
-  font-family: var(--bo-f-data);
-  font-weight: 500;
-  color: var(--bo-ink);
-}
 
 .trendHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--bo-s3);
-  margin-top: var(--bo-s5);
 }
 
 .textBtn {
@@ -441,11 +478,9 @@
 }
 
 .legend {
-  margin-top: var(--bo-s5);
-  padding-top: var(--bo-s4);
-  border-top: var(--bo-hair);
   display: grid;
-  gap: 6px;
+  gap: var(--bo-s2);
+  min-width: 0;
 }
 
 .legendDefs {
@@ -455,10 +490,17 @@
   overflow: hidden;
 }
 
+.legendStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
 .legendRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-family: var(--bo-f-data);
   font-size: var(--bo-t-micro);
   color: var(--bo-text);
@@ -472,14 +514,12 @@
 }
 
 @media (max-width: 960px) {
-  .grid {
-    grid-template-columns: 1fr;
+  .stage {
+    min-height: min(64vh, 36rem);
   }
-  .readout {
-    border-left: 0;
-    border-top: var(--bo-hair);
-    padding-left: 0;
-    padding-top: var(--bo-s4);
+  .mapFrame,
+  .mapFrame > div:first-child {
+    min-height: min(56vh, 32rem);
   }
   .download {
     margin-left: 0;

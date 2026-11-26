@@ -263,7 +263,7 @@
   max-width: 40rem;
 }
 
-/* ——— Interior 2 · Instrument strip ——— */
+/* ——— Interior 2 – Instrument strip ——— */
 
 .strip {
   display: grid;
@@ -323,7 +323,7 @@
   }
 }
 
-/* ——— Interior 3 · Catalogue card ——— */
+/* ——— Interior 3 – Catalogue card ——— */
 
 .catalogue {
   display: grid;
@@ -393,7 +393,7 @@
   display: block;
 }
 
-/* ——— Interior 4 · Chapters ——— */
+/* ——— Interior 4 – Chapters ——— */
 
 .chapter {
   margin: 0 0 0.15rem;

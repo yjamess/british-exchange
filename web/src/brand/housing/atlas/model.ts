@@ -56,6 +56,8 @@ export function breaks(measure: string, mode: Mode): number[] {
   if (measure === "net-additions") return [50, 100, 200, 400, 800, 1500];
   // Net additions per 1,000 dwellings at stock open (Table 100 / 109)
   if (measure === "net-additions-rate") return [1, 2, 4, 6, 8, 12];
+  // ONS mid-year population by local authority (persons)
+  if (measure === "population") return [50000, 100000, 150000, 200000, 300000, 500000];
   return [100000, 200000, 300000, 400000, 600000, 1000000];
 }
 /** Shared choropleth bands — canonical copy lives in `@/brand/map`. */

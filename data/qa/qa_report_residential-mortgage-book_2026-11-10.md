@@ -1,6 +1,6 @@
 # QA report — residential-mortgage-book
 
-Date: 2026-11-10 · Validation agent · release: MLAR statistics summary long run, September 2026 edition (Q2 2026)
+Date: 2026-11-10 – Validation agent – release: MLAR statistics summary long run, September 2026 edition (Q2 2026)
 
 Independent re-read of the pinned workbook `raw/2026-11-05/mlar-statistics-summary-long-run.xlsx` (openpyxl, rows located by hand-written sheet/row/label, no Housing connector code), compared with every observation in the current Postgres release. Headlines from the FCA *Mortgage lending statistics* page, Q2 2026 edition published 8 September 2026, fetched 2026-11-10.
 

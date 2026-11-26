@@ -143,7 +143,7 @@ export function PricePaidSearch({
       {payload && !down && (
         <>
           <p className={t.tableNote}>
-            {payload.returned} shown · {fmt.count(payload.count)} sales in calendar year {payload.year}
+            {payload.returned} shown – {fmt.count(payload.count)} sales in calendar year {payload.year}
           </p>
           {payload.results.length === 0 ? (
             <p className={t.tableNote}>No matching sales in calendar year {payload.year}.</p>
@@ -164,13 +164,13 @@ export function PricePaidSearch({
                     <tr key={r.transaction_id}>
                       <th scope="row">
                         {addressLine(r)}
-                        {r.new_build ? " · new" : ""}
+                        {r.new_build ? " – new" : ""}
                       </th>
                       <td>{r.postcode || "—"}</td>
                       <td>{fmtT(toT(r.transfer_date))}</td>
                       <td>
                         {r.property_type}
-                        {r.tenure ? ` · ${r.tenure}` : ""}
+                        {r.tenure ? ` – ${r.tenure}` : ""}
                       </td>
                       <td>{fmt.gbp(r.price)}</td>
                     </tr>

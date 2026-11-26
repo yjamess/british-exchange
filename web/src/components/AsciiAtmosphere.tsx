@@ -33,7 +33,7 @@ const FIELD = `
    .     |||||    .        |||||    .
          |||||             |||||
  .   .   '''''   .    .    '''''  .
-      .-.   .-.     crowns · flags · plans
+      .-.   .-.     crowns – flags – plans
      (   )-(   )    .     technical field
       '-'   '-'
    .      .:::.      .      .:::.

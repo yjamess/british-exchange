@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Domain 04 Oil, Gas & Fossil Fuels
+# Gate 4 — Structural consistency audit – Domain 04 Oil, Gas & Fossil Fuels
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-09  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Generation atlas · Renewables Gate 4  
-**Under audit:** `FossilsCanvas.tsx` · `FossilsData.tsx` · `/energy?domain=fossil`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Generation atlas – Renewables Gate 4  
+**Under audit:** `FossilsCanvas.tsx` – `FossilsData.tsx` – `/energy?domain=fossil`
 
 ## Verdict
 
@@ -13,17 +13,17 @@
 
 | Item | Covered |
 |------|---------|
-| Views | North Sea · Extraction · Gap · Reserves · Data |
-| Controls | Year · Status · Fuel · Scale · Search · Reset |
+| Views | North Sea – Extraction – Gap – Reserves – Data |
+| Controls | Year – Status – Fuel – Scale – Search – Reset |
 | Viewports | Code audit; narrow **Not inspected** live |
-| Cross-check | Generation atlas · Imports Resilience follow · Consumption |
-| Not inspected | Browser map size · keyboard-only · full a11y |
+| Cross-check | Generation atlas – Imports Resilience follow – Consumption |
+| Not inspected | Browser map size – keyboard-only – full a11y |
 
 ## What is consistent
 
 - Explorer slots locked; one Notes foot; Data via `tableGroup`.
 - Field map + aside as custom instrument (one ink).
-- Multi-unit honesty (Mt · bcm · Mtoe · %) labelled separately.
+- Multi-unit honesty (Mt – bcm – Mtoe – %) labelled separately.
 - Production Gap does not duplicate Imports dependency chart.
 
 ## Inconsistency matrix
@@ -55,4 +55,4 @@
 
 ## Close
 
-Domain 04 Gate 4 **passed with fixes applied 2026-11-09**. Residual: BGS coalfields · NSTA wells · editorial — not Gate 4 blockers.
+Domain 04 Gate 4 **passed with fixes applied 2026-11-09**. Residual: BGS coalfields – NSTA wells – editorial — not Gate 4 blockers.

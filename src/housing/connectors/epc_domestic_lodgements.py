@@ -363,7 +363,7 @@ class EpcDomesticLodgementsConnector(Connector):
                 else "Domestic EPC lodgements by energy efficiency band, by local authority"
             ),
             sector="housing-land",
-            publisher="MHCLG · Energy Performance of Buildings Certificates statistics",
+            publisher="MHCLG – Energy Performance of Buildings Certificates statistics",
             source_url=LIVE_TABLES,
             series_id=(
                 "EPB live tables D1 (all dwellings), EB1 (existing), NB1 (new) — energy efficiency rating"

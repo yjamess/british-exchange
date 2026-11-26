@@ -1,26 +1,25 @@
 "use client";
 
 /**
- * Domain 05 — Where Britain Is Building (Geography).
- * Latest financial-year net additions by English region (Table 118) and LA districts
- * (Table 122). Region choropleth selects a region; district AreaMap selects a council.
+ * Domain 05 — Where Britain Is Building (Map).
+ * One map: local-authority AreaMap (Live Table 122). Regions (Table 118) sit on Data —
+ * never a second choropleth on the same stage.
  * Rate = net additions ÷ dwelling stock at FY open × 1,000 (Tables 100 / 109).
  * Measure control lives in HousingExplorer.
  */
 
-import { ReadoutCard } from "../../../instrument/ReadoutCard";
-import { useMemo, useState } from "react";
-import { RegionMap, type RegionDatum } from "@/brand/map";
+import { useEffect, useMemo, useState } from "react";
 import { EmptyStage, MapLegend, explorerClasses as t } from "../../..";
 import { fmt } from "../../../data";
 import { RankBars } from "../../../instrument/TimeChart";
+import { ReadoutCard } from "../../../instrument/ReadoutCard";
+import inst from "../../../instrument/instrument.module.css";
 import { AreaMap } from "../../atlas/AreaMap";
 import { breaks, formatValue, type Area } from "../../atlas/model";
 import type { SupplyGeo } from "../../load";
 import { useGeometry } from "../insecurity/Displacement";
 import insecurity from "../insecurity/insecurity.module.css";
 import gen from "../../../energy/generation.module.css";
-import s from "./supply.module.css";
 
 type Props = {
   geography: SupplyGeo;
@@ -69,12 +68,6 @@ function formatMeasure(v: number, measure: GeographyMeasure): string {
   return fmt.count(v);
 }
 
-function formatMeasureCompact(v: number, measure: GeographyMeasure): string {
-  if (measure === "share") return `${v.toFixed(1)}%`;
-  if (measure === "rate") return `${v.toFixed(1)}`;
-  return fmt.countCompact(v);
-}
-
 export function geographyFoot(
   geography: SupplyGeo,
   measure: GeographyMeasure,
@@ -94,34 +87,44 @@ export function geographyFoot(
     method: [
       geography.england != null
         ? `England total: ${fmt.count(geography.england)} net additional dwellings${yearLabel ? `, ${yearLabel}` : ""}${geography.provisional ? ", provisional" : ""}${
-            geography.englandRate != null ? ` · ${geography.englandRate.toFixed(1)} per 1,000 dwellings` : ""
+            geography.englandRate != null ? ` – ${geography.englandRate.toFixed(1)} per 1,000 dwellings` : ""
           }.`
         : "",
-      "Regions are Live Table 118. Districts are Live Table 122. Metropolitan counties are totals of those districts, so they are not listed beside them.",
+      "The map is local authority districts (Live Table 122). English regions (Live Table 118) are under Map | Data.",
+      "Metropolitan counties are totals of those districts, so they are not listed beside them.",
       "Counts are net additions, not quarterly building-control completions.",
+      measure === "share"
+        ? "Share of England is a region reading. The district map stays on net additions."
+        : "",
       measure === "rate"
         ? `Per 1,000 dwellings = net additions ÷ stock open × 1,000. ${stockNote}`
         : stockNote,
-      `${measureLabel(measure)} is the map and ranked reading.`,
     ].filter(Boolean),
     source: [
-      "MHCLG · Live Table 118 · Live Table 122 · Live Table 100 · Live Table 109",
-      "Boundaries: ONS Regions (December 2025); local authorities for the district atlas",
+      "MHCLG – Live Table 118 – Live Table 122 – Live Table 100 – Live Table 109",
+      "Boundaries: local authorities for the district atlas",
       yearLabel,
       geography.provisional ? "provisional" : "",
     ]
       .filter(Boolean)
-      .join(" · "),
+      .join(" – "),
     dataHref: "/data#net-additional-dwellings",
   };
 }
 
 export function SupplyGeography({ geography, measure, area, onArea }: Props) {
-  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const [surface, setSurface] = useState<"map" | "data">("map");
   const { geometry, error } = useGeometry();
   const yearLabel = geography.yearLabel;
   const label = measureLabel(measure);
   const atlasMeasure = measure === "rate" ? "net-additions-rate" : "net-additions";
+  // Share of England is region-only; the district map stays on count.
+  const districtMeasure: GeographyMeasure = measure === "share" ? "count" : measure;
+  const districtLabel = measureLabel(districtMeasure);
+
+  useEffect(() => {
+    setSurface("map");
+  }, [measure]);
 
   const regionBars = useMemo(() => {
     return geography.regions
@@ -131,23 +134,11 @@ export function SupplyGeography({ geography, measure, area, onArea }: Props) {
           id: r.id,
           label: r.label,
           v: v ?? 0,
-          active: selectedRegion === r.id,
           missing: v == null,
         };
       })
       .filter((r) => !r.missing && r.v !== 0)
       .sort((a, b) => b.v - a.v);
-  }, [geography.regions, measure, selectedRegion]);
-
-  const mapData: RegionDatum[] = useMemo(() => {
-    return geography.regions.map((r) => {
-      const v = regionValue(r, measure);
-      return {
-        code: r.id,
-        value: v != null && v !== 0 ? v : null,
-        display: v != null && v !== 0 ? formatMeasureCompact(v, measure) : "—",
-      };
-    });
   }, [geography.regions, measure]);
 
   const areas: Area[] = useMemo(() => {
@@ -155,26 +146,19 @@ export function SupplyGeography({ geography, measure, area, onArea }: Props) {
       code: p.code,
       name: p.name,
       level: "local" as const,
-      values: [placeValue(p, measure === "share" ? "count" : measure)],
+      values: [placeValue(p, districtMeasure)],
     }));
-  }, [geography.mapPlaces, measure]);
+  }, [geography.mapPlaces, districtMeasure]);
 
   const rankedPlaces = useMemo(() => {
-    const rows = geography.mapPlaces
+    return geography.mapPlaces
       .map((p) => {
-        // Share of England is a region reading; the district atlas stays on count or rate.
-        const v = placeValue(p, measure === "share" ? "count" : measure);
+        const v = placeValue(p, districtMeasure);
         return { id: p.code, label: p.name, v: v ?? 0, missing: v == null };
       })
       .filter((r) => !r.missing)
       .sort((a, b) => b.v - a.v);
-    return rows;
-  }, [geography.mapPlaces, measure]);
-
-  const toggleRegion = (code: string) => {
-    if (!geography.regions.some((r) => r.id === code)) return;
-    setSelectedRegion((cur) => (cur === code ? null : code));
-  };
+  }, [geography.mapPlaces, districtMeasure]);
 
   if (geography.regions.length === 0 && geography.mapPlaces.length === 0) {
     return (
@@ -186,116 +170,153 @@ export function SupplyGeography({ geography, measure, area, onArea }: Props) {
 
   const selected = geography.mapPlaces.find((p) => p.code === area) ?? null;
   const rank = selected ? rankedPlaces.findIndex((r) => r.id === selected.code) + 1 : 0;
-  const districtMeasure: GeographyMeasure = measure === "share" ? "count" : measure;
-  const districtLabel = measureLabel(districtMeasure);
+  const hasDistrictMap = geography.mapPlaces.length > 0;
 
   return (
     <div className={gen.stack}>
-      {regionBars.length > 0 && (
-        <section className={gen.panel}>
-          <h3 className={t.stageTitle}>
-            English regions · {label.toLowerCase()}
-            {yearLabel ? ` · ${yearLabel}` : ""}
-          </h3>
-          <div className={s.geoSplit}>
-            <RegionMap
-              data={mapData}
-              selected={selectedRegion}
-              onSelect={toggleRegion}
-              label={`Net additional dwellings by English region · ${label.toLowerCase()}`}
-              legendFormat={(v) => formatMeasureCompact(v, measure)}
-              legendUnit={
-                measure === "count" ? "net additions" : measure === "share" ? "of England" : "per 1,000"
-              }
-            />
-            <RankBars
-              label="Net additional dwellings by English region"
-              rows={regionBars}
-              format={(v) => formatMeasure(v, measure)}
-              onSelect={toggleRegion}
-            />
-          </div>
-        </section>
-      )}
+      <div className={inst.mode} role="tablist" aria-label="Supply map display">
+        {(
+          [
+            ["map", "Map"],
+            ["data", "Data"],
+          ] as const
+        ).map(([id, tabLabel]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={surface === id}
+            className={inst.modeTab}
+            onClick={() => setSurface(id)}
+          >
+            {tabLabel}
+          </button>
+        ))}
+      </div>
 
-      {geography.mapPlaces.length > 0 && (
-        <section className={gen.panel}>
-          <h3 className={t.stageTitle}>
-            Local authority districts · {districtLabel.toLowerCase()}
-            {yearLabel ? ` · ${yearLabel}` : ""}
-          </h3>
-          {measure === "share" && (
-            <p className={insecurity.metaLine}>
-              Share of England is a region reading. The district atlas shows net additions.
-            </p>
-          )}
-          <div className={insecurity.mapGrid}>
-            <div className={insecurity.mapCol}>
-              {geometry ? (
-                <AreaMap
-                  shapes={geometry.shapes}
-                  areas={areas}
-                  month={0}
-                  measure={atlasMeasure}
-                  mode="price"
-                  selected={area}
-                  comparison=""
-                  onSelect={(code) => onArea(code === area ? null : code)}
-                  flow
-                  compact
-                  coverage="Local authorities · England"
-                  mapLabel={`Map of English local authorities, shaded by ${districtLabel.toLowerCase()}.`}
+      {surface === "map" ? (
+        hasDistrictMap ? (
+          <section className={gen.panel}>
+            <h3 className={t.stageTitle}>
+              Local authority districts – {districtLabel.toLowerCase()}
+              {yearLabel ? ` – ${yearLabel}` : ""}
+            </h3>
+            <div className={insecurity.mapGrid}>
+              <div className={insecurity.mapCol}>
+                {geometry ? (
+                  <AreaMap
+                    shapes={geometry.shapes}
+                    areas={areas}
+                    month={0}
+                    measure={atlasMeasure}
+                    mode="price"
+                    selected={area}
+                    comparison=""
+                    onSelect={(code) => onArea(code === area ? null : code)}
+                    flow
+                    compact
+                    coverage="Local authorities – England"
+                    mapLabel={`Map of English local authorities, shaded by ${districtLabel.toLowerCase()}.`}
+                  />
+                ) : (
+                  <EmptyStage label={error ? "Map unavailable" : "Loading map"}>
+                    {error || "Fetching local-authority boundaries…"}
+                  </EmptyStage>
+                )}
+              </div>
+
+              <aside className={insecurity.readout} aria-live="polite" aria-label="Place record">
+                <p className="bo-label">In focus</p>
+                {selected ? (
+                  <ReadoutCard
+                    placement="inline"
+                    head={`${selected.name}${yearLabel ? ` – ${yearLabel}` : ""}`}
+                    rows={[
+                      ...(rank > 0
+                        ? [{ label: "Rank", value: `${ordinal(rank)} of ${rankedPlaces.length}` }]
+                        : []),
+                      { label: "Net additions", value: fmt.count(selected.v) },
+                      {
+                        label: "Per 1,000 dwellings",
+                        value:
+                          selected.ratePerThousand != null
+                            ? selected.ratePerThousand.toFixed(1)
+                            : "Not available",
+                      },
+                    ]}
+                  />
+                ) : (
+                  <>
+                    {geography.england != null ? (
+                      <ReadoutCard
+                        placement="inline"
+                        head={`England${yearLabel ? ` – ${yearLabel}` : ""}`}
+                        rows={[
+                          { label: "Net additions", value: fmt.count(geography.england) },
+                          ...(geography.englandRate != null
+                            ? [
+                                {
+                                  label: "Per 1,000 dwellings",
+                                  value: geography.englandRate.toFixed(1),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
+                    ) : (
+                      <p className={insecurity.readoutMeta}>
+                        Select a local authority on the map. No place is chosen until you do.
+                      </p>
+                    )}
+                  </>
+                )}
+
+                <MapLegend
+                  title={districtMeasure === "rate" ? "per 1,000" : "net additions"}
+                  thresholds={breaks(atlasMeasure, "price")}
+                  format={(v) => formatValue(v, atlasMeasure, "price", true)}
                 />
-              ) : (
-                <EmptyStage label={error ? "Map unavailable" : "Loading map"}>
-                  {error || "Fetching local-authority boundaries…"}
-                </EmptyStage>
-              )}
+              </aside>
             </div>
-
-            <aside className={insecurity.readout} aria-live="polite" aria-label="Place record">
-              <p className="bo-label">In focus</p>
-              {selected ? (
-                <>
-                  <ReadoutCard placement="inline" head={`${selected.name}${yearLabel ? ` · ${yearLabel}` : ""}`} rows={[
-                    ...(rank > 0 ? [{ label: "Rank", value: `${ordinal(rank)} of ${rankedPlaces.length}` }] : []),
-                    { label: "Net additions", value: fmt.count(selected.v) },
-                    { label: "Per 1,000 dwellings", value: selected.ratePerThousand != null ? selected.ratePerThousand.toFixed(1) : "Not available" },
-                  ]} />
-                </>
-              ) : (
-                <>
-                  <p className={insecurity.readoutMeta}>
-                    Select a local authority on the map or in the ranking. No place is chosen until
-                    you do.
-                  </p>
-                  {geography.england != null && (
-                    <ReadoutCard placement="inline" head={`England${yearLabel ? ` · ${yearLabel}` : ""}`} rows={[
-                      { label: "Net additions", value: fmt.count(geography.england) },
-                      ...(geography.englandRate != null ? [{ label: "Per 1,000 dwellings", value: geography.englandRate.toFixed(1) }] : []),
-                    ]} />
-                  )}
-                </>
-              )}
-
-              <MapLegend
-                title={districtMeasure === "rate" ? "per 1,000" : "net additions"}
-                thresholds={breaks(atlasMeasure, "price")}
-                format={(v) => formatValue(v, atlasMeasure, "price", true)}
+          </section>
+        ) : (
+          <EmptyStage label="District map unavailable">
+            Local-authority net additions are not loaded. Open Data for English regions.
+          </EmptyStage>
+        )
+      ) : (
+        <div className={gen.stack}>
+          {regionBars.length > 0 && (
+            <section className={gen.panel}>
+              <h3 className={t.stageTitle}>
+                English regions – {label.toLowerCase()}
+                {yearLabel ? ` – ${yearLabel}` : ""}
+              </h3>
+              <RankBars
+                label="Net additional dwellings by English region"
+                rows={regionBars}
+                format={(v) => formatMeasure(v, measure)}
               />
-            </aside>
-          </div>
-
-          <RankBars
-            label="Net additional dwellings by local authority"
-            rows={rankedPlaces.slice(0, 20).map((r) => ({
-              ...r,
-              active: area === r.id,
-            }))}
-            format={(v) => formatMeasure(v, districtMeasure)}
-            onSelect={(code) => onArea(code === area ? null : code)}
-          />
-        </section>
+            </section>
+          )}
+          {rankedPlaces.length > 0 && (
+            <section className={gen.panel}>
+              <h3 className={t.stageTitle}>
+                Local authority districts – {districtLabel.toLowerCase()}
+                {yearLabel ? ` – ${yearLabel}` : ""}
+              </h3>
+              <RankBars
+                label="Net additional dwellings by local authority"
+                rows={rankedPlaces.slice(0, 20).map((r) => ({
+                  ...r,
+                  active: area === r.id,
+                }))}
+                format={(v) => formatMeasure(v, districtMeasure)}
+                onSelect={(code) => onArea(code === area ? null : code)}
+              />
+            </section>
+          )}
+        </div>
       )}
     </div>
   );

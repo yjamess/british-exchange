@@ -1,6 +1,6 @@
 # renewable-energy-planning-pipeline
 
-**Owner:** Energy agent (Gate 3 B3 · Field Guide)  
+**Owner:** Energy agent (Gate 3 B3 – Field Guide)  
 **Status:** **Ready** (Validation 2026-11-07 — `data/qa/qa_report_renewable_energy_planning_pipeline_2026-11-07.md`)  
 **indicator_id:** `renewable-energy-planning-pipeline`
 

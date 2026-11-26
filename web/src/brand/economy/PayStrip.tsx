@@ -111,12 +111,12 @@ export function PayStrip({
     <div ref={wrapRef} className={s.root} role="group" aria-label={aria}>
       <div className={s.strip}>
         <div className={s.stripHead}>
-          <span className={`bo-label ${s.stripTitle}`}>Real weekly pay · 2015 prices</span>
+          <span className={`bo-label ${s.stripTitle}`}>Real weekly pay – 2015 prices</span>
           <span className={s.stripFig}>
             {diff >= 0 ? "+" : "−"}
             {fmtGbpWeek(Math.abs(diff))} a week
             <small>
-              {fmtPct1(diffPct)} · about {yearly >= 0 ? "+" : "−"}£{Math.abs(Math.round(yearly / 10) * 10).toLocaleString("en-GB")} a year
+              {fmtPct1(diffPct)} – about {yearly >= 0 ? "+" : "−"}£{Math.abs(Math.round(yearly / 10) * 10).toLocaleString("en-GB")} a year
             </small>
           </span>
         </div>
@@ -222,7 +222,7 @@ export function PayStrip({
             <circle cx={xt(spell.troughT)} cy={ruleYT} r={5} className={s.pointerOpen} />
             {spell.regainedT != null ? <circle cx={xt(time.t1)} cy={ruleYT} r={6} className={s.pointer} /> : null}
             <text x={xt(time.t0)} y={ruleYT - 22} textAnchor="start" className={s.label}>
-              High {fmtGbpWeek(spell.peakV)} · {fmtT(spell.peakT)}
+              High {fmtGbpWeek(spell.peakV)} – {fmtT(spell.peakT)}
             </text>
             <text
               x={Math.min(Math.max(xt(spell.troughT), ruleL + 70), ruleR - 70)}
@@ -230,15 +230,15 @@ export function PayStrip({
               textAnchor="middle"
               className={s.label}
             >
-              Low {fmtGbpWeek(spell.troughV)} · {fmtT(spell.troughT)}
+              Low {fmtGbpWeek(spell.troughV)} – {fmtT(spell.troughT)}
             </text>
             {spell.regainedT != null ? (
               <text x={xt(time.t1)} y={ruleYT - (width < 560 ? 40 : 22)} textAnchor="end" className={s.label}>
-                Regained · {fmtT(spell.regainedT)}
+                Regained – {fmtT(spell.regainedT)}
               </text>
             ) : (
               <text x={xt(time.t1)} y={ruleYT - (width < 560 ? 40 : 22)} textAnchor="end" className={s.label}>
-                Still below · {fmtT(windowEndT)}
+                Still below – {fmtT(windowEndT)}
               </text>
             )}
           </svg>

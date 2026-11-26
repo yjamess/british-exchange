@@ -8,16 +8,16 @@ export const industrialWorkViews = {
   views: [
     {
       id: "landscape",
-      label: "Landscape",
+      label: "Overview",
       instrument: "The labour landscape",
-      params: ["year"],
+      params: ["year", "read"],
       evidence: {
         source: ENERGY_SOURCE.jobsLandscape,
         definition:
           "Manufacturing workforce jobs set beside output and output per hour — national labour landscape.",
         method: [
           "Workforce jobs and Index of Production are separate ONS publications aligned by year.",
-          "National manufacturing only — place ranks live on Manufacturing › Places.",
+          "National manufacturing only — place ranks live on Manufacturing › Map.",
         ],
         geography: "United Kingdom",
         period: "Annual means of quarterly jobs and monthly volume",
@@ -28,7 +28,7 @@ export const industrialWorkViews = {
       id: "productivity",
       label: "Productivity",
       instrument: "Productivity machine",
-      params: ["year", "measure"],
+      params: ["year", "measure", "read"],
       evidence: {
         source: ENERGY_SOURCE.jobsProductivity,
         definition:
@@ -46,7 +46,7 @@ export const industrialWorkViews = {
       id: "pay",
       label: "Pay",
       instrument: "Manufacturing pay",
-      params: ["pay_measure", "sheet"],
+      params: ["pay_measure", "sheet", "read"],
       evidence: {
         source: ENERGY_SOURCE.jobsPay,
         definition:

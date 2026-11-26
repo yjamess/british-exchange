@@ -5,12 +5,12 @@
  * Social-rent breakdown lives in HousingExplorer. Method lives in Notes.
  */
 
-import type { ReactNode } from "react";
 import { EmptyStage, explorerClasses as t } from "../../..";
 import { TimeChart } from "../../../instrument/TimeChart";
 import { fmt, fmtT, type Pt } from "../../../data";
 import type { HousingV1 } from "../../load";
 import gen from "../../../energy/generation.module.css";
+import { LettingSquares, type SquarePart } from "./LettingSquares";
 import s from "../explorer.module.css";
 import {
   columnHeader,
@@ -22,15 +22,14 @@ import {
 } from "./selection";
 
 export const LETTINGS_BREAKDOWN_OPTIONS: {
-  value: "history" | "rent" | "needs";
+  value: "rent" | "needs";
   label: string;
 }[] = [
-  { value: "history", label: "Annual lettings" },
   { value: "rent", label: "Rent type" },
   { value: "needs", label: "Who it's for" },
 ];
 
-export type LettingsDisplay = "history" | "rent" | "needs" | "data";
+export type LettingsDisplay = "rent" | "needs";
 
 export function lettingsFoot(display: LettingsDisplay): {
   definition: string;
@@ -40,19 +39,16 @@ export function lettingsFoot(display: LettingsDisplay): {
 } {
   const definition =
     display === "needs"
-      ? "General needs: housing not designated for a specific group requiring support. Supported housing: facilities or features for a group requiring support. Neither describes tenancy length or security."
-      : display === "rent"
-        ? "Social rent, affordable rent and intermediate rent are three ways of charging for the same new lettings. They are not monthly rents in pounds."
-        : display === "data"
-          ? "New social housing lettings in England, financial years April to March. Rent type and needs type are separate breakdowns of the same total."
-          : "Counts are new lettings, not unique households, newly built homes or private tenancy starts. Existing homes can be relet.";
+      ? "New social lettings each year, split into general needs and supported housing. Supported housing has facilities or support for a particular group; general needs is everything else."
+      : "New social lettings each year, split by how the rent is set. Social rent is the lowest. Affordable rent, introduced in 2011–12, can be up to 80% of local market rent. Intermediate rent sits between social and market rent.";
   return {
     definition,
     method: [
-      "Financial years run April to March.",
-      "The exact values for every year sit in the closed table under the chart.",
+      "Counts are new lettings in financial years (April to March), not households or newly built homes. Existing homes can be relet.",
+      "Each part is rounded to whole squares on its own, so a column can differ from the total by a square.",
+      "Exact values are under Chart | Table on the chart below. Every year for both breakdowns is on Data.",
     ],
-    source: "MHCLG · Social housing lettings · CORE · England",
+    source: "MHCLG – Social housing lettings – CORE – England",
     dataHref: "/data#social-housing-lettings",
   };
 }
@@ -64,12 +60,13 @@ export function rentDataFoot(placeName: string): {
   dataHref: string;
 } {
   return {
-    definition: `Private rent observations for ${placeName} on this domain. Index, change and bedroom series are not the same unit as a pounds-per-month average.`,
+    definition: `Private rent observations for ${placeName}, and new social housing lettings for England. Index, change and bedroom series are not the same unit as a pounds-per-month average.`,
     method: [
-      "The table follows the places, property type and period set in the controls.",
+      "The private-rent table follows the places, property type and period set in the controls.",
       "Official Price Index of Private Rents — not an advertised asking rent.",
+      "Social lettings are England totals by financial year (CORE).",
     ],
-    source: "ONS · Price Index of Private Rents · UK",
+    source: "ONS – Price Index of Private Rents – UK · MHCLG – Social housing lettings – CORE – England",
     dataHref: "/data#private-rental-prices",
   };
 }
@@ -85,7 +82,7 @@ export function RentCanvas({
   loading,
   error,
   insecurity,
-  lettingsView = "history",
+  lettingsView = "rent",
 }: {
   view: string;
   lettingsView?: LettingsDisplay;
@@ -114,15 +111,28 @@ export function RentCanvas({
   }
 
   if (view === "table") {
-    if (emptyReason && table.length === 0) {
-      return <EmptyStage label="In preparation">{emptyReason}</EmptyStage>;
-    }
+    const lettings = [...insecurity.lettingsBreakdown].sort((a, b) => a.t - b.t);
+    const financialYear = (year: number) => `${Math.floor(year)}–${String(Math.floor(year) + 1).slice(-2)}`;
     return (
       <div className={gen.stack}>
         <section className={gen.panel}>
           <h3 className={t.stageTitle}>Private rents · {placeName}</h3>
-          {emptyReason ? <p className={t.tableNote}>{emptyReason}</p> : null}
-          <RentTable columns={table} baseline={baseline} />
+          {emptyReason && table.length === 0 ? (
+            <EmptyStage label="In preparation">{emptyReason}</EmptyStage>
+          ) : (
+            <>
+              {emptyReason ? <p className={t.tableNote}>{emptyReason}</p> : null}
+              <RentTable columns={table} baseline={baseline} />
+            </>
+          )}
+        </section>
+        <section className={gen.panel}>
+          <h3 className={t.stageTitle}>Social housing lettings · England</h3>
+          {lettings.length === 0 ? (
+            <EmptyStage label="In preparation">Social housing lettings are not loaded. No estimated figures.</EmptyStage>
+          ) : (
+            <LettingsTable rows={lettings} financialYear={financialYear} />
+          )}
         </section>
       </div>
     );
@@ -192,90 +202,75 @@ function RentTable({
   );
 }
 
-function lettingsSeries(rows: HousingV1["insecurity"]["lettingsBreakdown"]): { id: string; label: string; points: Pt[] }[] {
-  const point = (pick: (row: (typeof rows)[number]) => number) =>
-    rows.map((row) => ({ t: row.t, v: pick(row) }));
-  return [
-    { id: "social", label: "Social rent", points: point((row) => row.social) },
-    { id: "affordable", label: "Affordable rent", points: point((row) => row.affordable) },
-    { id: "intermediate", label: "Intermediate rent", points: point((row) => row.intermediate) },
-  ];
-}
-
-/** One bar, two parts of the same lettings total. Solid ink is general needs; dots are supported housing. */
-function NeedsSplit({ general, supported, year }: { general: number; supported: number; year: string }) {
-  const share = (part: number) => `${((part / (general + supported)) * 100).toFixed(1)}%`;
-  return (
-    <figure className={s.needsSplit} aria-label={`New social lettings by needs type, England, ${year}`}>
-      <div className={s.needsTrack}>
-        <span className={s.needsSolid} style={{ flexGrow: general }} />
-        <span className={s.needsDots} style={{ flexGrow: supported }} />
-      </div>
-      <dl className={s.needsKey}>
-        <div>
-          <dt>
-            <span className={s.needsSolid} aria-hidden="true" /> General needs · {share(general)}
-          </dt>
-          <dd className="bo-fig">{fmt.count(general)}</dd>
-        </div>
-        <div>
-          <dt>
-            <span className={s.needsDots} aria-hidden="true" /> Supported housing · {share(supported)}
-          </dt>
-          <dd className="bo-fig">{fmt.count(supported)}</dd>
-        </div>
-      </dl>
-    </figure>
-  );
-}
-
-function LettingsYears({
+function LettingsTable({
   rows,
   financialYear,
-  open,
 }: {
   rows: HousingV1["insecurity"]["lettingsBreakdown"];
   financialYear: (year: number) => string;
-  open: boolean;
 }) {
   return (
-    <details className={s.lettingsYears} {...(open ? { open: true } : {})}>
-      <summary className="bo-disclosure">All years as a table</summary>
-      <div className={t.tableWrap}>
-        <table className={`${t.table} ${s.lettingsTable}`} aria-label="New social housing lettings in England">
-          <thead>
-            <tr>
-              {[
-                "Financial year",
-                "New lettings",
-                "General needs",
-                "Supported housing",
-                "Social rent",
-                "Affordable rent",
-                "Intermediate rent",
-              ].map((name) => (
-                <th scope="col" key={name}>
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[...rows].reverse().map((row) => (
-              <tr key={row.t}>
-                <th scope="row">{financialYear(row.t)}</th>
-                {[row.total, row.generalNeeds, row.supported, row.social, row.affordable, row.intermediate].map(
-                  (value, i) => (
-                    <td key={i}>{fmt.count(value)}</td>
-                  ),
-                )}
-              </tr>
+    <div className={`${t.tableWrap} ${s.tableSlot}`}>
+      <table className={`${t.table} ${s.lettingsTable}`} aria-label="New social housing lettings in England">
+        <thead>
+          <tr>
+            {[
+              "Financial year",
+              "New lettings",
+              "General needs",
+              "Supported housing",
+              "Social rent",
+              "Affordable rent",
+              "Intermediate rent",
+            ].map((name) => (
+              <th scope="col" key={name}>
+                {name}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
+          </tr>
+        </thead>
+        <tbody>
+          {[...rows].reverse().map((row) => (
+            <tr key={row.t}>
+              <th scope="row">{financialYear(row.t)}</th>
+              {[row.total, row.generalNeeds, row.supported, row.social, row.affordable, row.intermediate].map(
+                (value, i) => (
+                  <td key={i}>{fmt.count(value)}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
+}
+
+const LETTING_PARTS: Record<LettingsDisplay, SquarePart[]> = {
+  rent: [
+    { id: "social", label: "Social rent", print: "solid" },
+    { id: "affordable", label: "Affordable rent", print: "hatch" },
+    { id: "intermediate", label: "Intermediate rent", print: "paper" },
+  ],
+  needs: [
+    { id: "generalNeeds", label: "General needs", print: "solid" },
+    { id: "supported", label: "Supported housing", print: "hatch" },
+  ],
+};
+
+type LettingRow = HousingV1["insecurity"]["lettingsBreakdown"][number];
+const valuesOf = (r: LettingRow): Record<string, number> => ({
+  social: r.social,
+  affordable: r.affordable,
+  intermediate: r.intermediate,
+  generalNeeds: r.generalNeeds,
+  supported: r.supported,
+});
+
+/** A rent type has no lettings before it existed: leading zeros are gaps, not zero. */
+function fromFirst(points: Pt[]): Pt[] {
+  const i = points.findIndex((p) => p.v > 0);
+  return i < 0 ? [] : points.slice(i);
 }
 
 function LettingsView({
@@ -287,55 +282,39 @@ function LettingsView({
 }) {
   const rows = [...insecurity.lettingsBreakdown].sort((a, b) => a.t - b.t);
   const financialYear = (year: number) => `${Math.floor(year)}–${String(Math.floor(year) + 1).slice(-2)}`;
-  const latest = rows[rows.length - 1];
-  // Older links used lettings=data. That table now sits under the figure, open.
-  const breakdown = display === "data" ? "history" : display;
-
-  // Stage bar already carries the view title — no second stageTitle in a one-panel body.
-  let figure: ReactNode;
-  if (rows.length === 0 || !latest) {
-    figure = (
-      <EmptyStage label="In preparation">Social housing lettings are not loaded. No estimated figures.</EmptyStage>
-    );
-  } else if (breakdown === "rent") {
-    figure = (
-      <TimeChart
-        series={lettingsSeries(rows)}
-        cadence="annual"
-        periodLabel={financialYear}
-        format={fmt.count}
-        axisFormat={fmt.countCompact}
-        height={380}
-        label="New social housing lettings in England by rent type"
-      />
-    );
-  } else if (breakdown === "needs") {
-    figure = (
-      <NeedsSplit
-        general={latest.generalNeeds}
-        supported={latest.supported}
-        year={financialYear(latest.t)}
-      />
-    );
-  } else {
-    figure = (
-      <TimeChart
-        series={[{ id: "lettings", label: "New lettings", points: rows.map((row) => ({ t: row.t, v: row.total })) }]}
-        cadence="annual"
-        periodLabel={financialYear}
-        kind="bars"
-        format={fmt.count}
-        axisFormat={fmt.countCompact}
-        height={380}
-        label="New social housing lettings in England"
-      />
-    );
+  if (rows.length === 0) {
+    return <EmptyStage label="In preparation">Social housing lettings are not loaded. No estimated figures.</EmptyStage>;
   }
-
+  const parts = LETTING_PARTS[display];
+  const span = `${financialYear(rows[0]!.t)} to ${financialYear(rows.at(-1)!.t)}`;
   return (
     <div className={gen.stack}>
-      <section className={gen.panel}>{figure}</section>
-      {rows.length > 0 ? <LettingsYears rows={rows} financialYear={financialYear} open={display === "data"} /> : null}
+      <section className={gen.panel}>
+        <h3 className={t.stageTitle}>Every year counted out – England – {span}</h3>
+        <LettingSquares
+          years={rows.map((r) => ({ t: r.t, total: r.total, v: valuesOf(r) }))}
+          parts={parts}
+          per={5_000}
+          period={financialYear}
+          label={`New social housing lettings in England by ${display === "needs" ? "who they are for" : "rent type"}, ${span}, one square per 5,000 lettings`}
+        />
+      </section>
+      <section className={gen.panel}>
+        <h3 className={t.stageTitle}>Over time – England</h3>
+        <TimeChart
+          series={parts.map((p) => ({
+            id: p.id,
+            label: p.label,
+            points: fromFirst(rows.map((r) => ({ t: r.t, v: valuesOf(r)[p.id] ?? 0 }))),
+          }))}
+          cadence="annual"
+          periodLabel={financialYear}
+          format={fmt.count}
+          axisFormat={fmt.countCompact}
+          height={300}
+          label={`New social housing lettings in England by ${display === "needs" ? "who they are for" : "rent type"}`}
+        />
+      </section>
     </div>
   );
 }

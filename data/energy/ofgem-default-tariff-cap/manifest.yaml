@@ -75,7 +75,7 @@ raw_evidence:
   http_status: 200
   source_url: https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/energy-pricing-rules/energy-price-cap/energy-price-cap-default-tariff-levels
 transformations: 'Electricity single-rate: parse Annex 9 sheet 1b Historical level
-  tables (Other Payment Method · Typical consumption · Total inc VAT) for the full
+  tables (Other Payment Method – Typical consumption – Total inc VAT) for the full
   indicative timeline. Gas and dual-fuel: per-period 1a GB average,inc VAT from pinned
   Annex 9 workbooks. Record TDCV from sheet 1c on pin rows.'
 revision_notes: Sheet 1b is an indicative levelised reconstruction. TDCV revised Jan

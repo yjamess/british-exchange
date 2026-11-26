@@ -1,11 +1,11 @@
-# Kickoff — Economy Domain 06 · The Tax Machine (statute pin)
+# Kickoff — Economy Domain 06 – The Tax Machine (statute pin)
 
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Parent handover:** [handover-economy-06-tax.md](handover-economy-06-tax.md)  
 **Prior kickoff:** [agent-kickoff-economy-06-tax.md](agent-kickoff-economy-06-tax.md)  
 **Work plan:** `EC-G2-06C`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
-**Opened:** 2026-11-15 · Wave B deepen  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
+**Opened:** 2026-11-15 – Wave B deepen  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 
 **Question:** Through what verified rules does a taxable activity lead to a calculated statutory liability — for one scoped scenario?

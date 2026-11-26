@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * World-country choropleth — Natural Earth 110m paths, Housing map grammar
- * (stepped solid tones, paper borders, paper name tags, ink selection). Countries with no
- * value stay plain paper; valued partners get labels. Stays SVG: the InkMap basemap is UK-only.
+ * World-country choropleth — Natural Earth 110m paths, same grammar as InkMap RegionMap
+ * (engraved sea, stepped solid tones, paper borders, paper name tabs, ink selection).
+ * Stays SVG: the InkMap basemap is UK-only. Prefer `size="wide"` on explorer stages.
  */
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -31,12 +31,12 @@ const HOME = { x: 0, y: 0, z: 1 };
 const CX = VB_W / 2;
 const CY = VB_H / 2;
 
-/** Reading size on screen (CSS px under counter-scale). */
-const LABEL_PX = 12;
+/** Reading size on screen (CSS px under counter-scale) — mono tab size matches areaNames. */
+const LABEL_PX = 11;
 const LABEL_VALUE_PX = 11;
 
-/** Max labels on the idle map — denser than this becomes unreadable. */
-const LABEL_CAP = 12;
+/** Max partner name tabs on the idle map — denser than this becomes unreadable. */
+const LABEL_CAP = 10;
 
 /**
  * Centroids that land in the ocean / on a neighbour / across the dateline.
@@ -168,6 +168,7 @@ function focusBounds(shape: WorldCountryShape): [number, number, number, number]
   ];
 }
 
+/** Paper tab + mono name — same reading as InkMap `placeNames` / `areaNames`. */
 function CountryTag({
   name,
   value,
@@ -182,10 +183,10 @@ function CountryTag({
   emphasis?: boolean;
 }) {
   const lines = value ? [name, value] : [name];
-  const lineHeight = fontSize * 1.15;
+  const lineHeight = fontSize * 1.2;
   const longest = Math.max(...lines.map((l) => l.length), 1);
-  const tagW = longest * fontSize * 0.56 + (value ? 18 : 14);
-  const tagH = lines.length * lineHeight + (value ? 12 : 10);
+  const tagW = longest * fontSize * 0.62 + (value ? 16 : 12);
+  const tagH = lines.length * lineHeight + (value ? 10 : 8);
   return (
     <g pointerEvents="none">
       <rect
@@ -200,10 +201,10 @@ function CountryTag({
       />
       <text
         x={0}
-        y={value ? -lineHeight * 0.35 + fontSize * 0.35 : fontSize * 0.35}
+        y={value ? -lineHeight * 0.3 + fontSize * 0.35 : fontSize * 0.35}
         textAnchor="middle"
         fill="var(--bo-ink)"
-        className={s.regionLabel}
+        className={s.worldPlaceLabel}
         style={{ fontSize }}
       >
         {name}
@@ -231,7 +232,8 @@ export function WorldChoropleth({
   label,
   legendFormat,
   legendUnit,
-  size = "stage",
+  size = "wide",
+  emptyCaption = "Select a country",
 }: {
   data: WorldCountryDatum[];
   selected: string | null;
@@ -239,7 +241,9 @@ export function WorldChoropleth({
   label: string;
   legendFormat: (v: number) => string;
   legendUnit?: string;
-  size?: "panel" | "stage";
+  /** `wide` for explorer stages; `panel` / `stage` keep a shorter frame. */
+  size?: "panel" | "stage" | "wide";
+  emptyCaption?: string;
 }) {
   const uid = useId().replace(/:/g, "");
   const svg = useRef<SVGSVGElement>(null);
@@ -337,24 +341,23 @@ export function WorldChoropleth({
 
   const focusShape = hoverShape ?? selectShape;
   const focusData = hoverShape ? hoverData : selectData;
+  // RegionMap grammar: name – formatted value (never name – name – value).
   const caption = focusShape
-    ? `${shortName(focusShape)} · ${focusData?.display ?? "no data"}`
+    ? `${shortName(focusShape)} – ${
+        focusData?.value != null && Number.isFinite(focusData.value)
+          ? legendFormat(focusData.value)
+          : "no data"
+      }`
     : valuedShapes.length
       ? `${valuedShapes.length} partner countr${valuedShapes.length === 1 ? "y" : "ies"}`
-      : "Select a country";
+      : emptyCaption;
 
   return (
     <div
-      className={`${s.mapSurfaceRegion} ${s.mapSurfaceWorld} ${size === "stage" ? s.mapSurfaceStage : ""}`}
+      className={`${s.mapSurfaceRegion} ${s.mapSurfaceWorld} ${size === "stage" ? s.mapSurfaceStage : ""} ${size === "wide" ? s.mapSurfaceWide : ""}`}
     >
       <div className={s.mapCaption}>
-        <span className={s.worldCaptionPrimary}>{caption}</span>
-        {/* Always reserve the second line so hover does not jump the map frame. */}
-        <span className={s.worldCaptionSecondary} aria-hidden={focusShape ? true : undefined}>
-          {focusShape
-            ? "\u00a0"
-            : "Click a filled country · drag to pan · use + / − / home to zoom"}
-        </span>
+        <span>{caption}</span>
       </div>
 
       <div className={s.mapFrame}>
@@ -433,87 +436,106 @@ export function WorldChoropleth({
             setHover("");
           }}
         >
-        <rect x={0} y={0} width={VB_W} height={VB_H} fill="var(--bo-paper)" />
-        <BandScreenDefs idPrefix={uid} zoom={view.z} />
-        <g transform={`translate(${view.x} ${view.y}) scale(${view.z})`}>
-          {WORLD_COUNTRY_SHAPES.map((shape, i) => {
-            const bucket = bands[i]!;
-            const d = byId.get(shape.id);
-            const hasData = d != null && d.value != null;
-            return (
-              <path
-                key={shape.id}
-                d={shape.path}
-                // Tones for countries with data (paper borders); others are plain paper context.
-                fill={bucket === null ? "var(--bo-paper)" : `url(#${uid}-band-${bucket})`}
-                fillRule="evenodd"
-                stroke={hasData ? "var(--bo-paper)" : "var(--bo-ink-20)"}
-                strokeWidth={hasData ? 0.8 : 0.35}
-                vectorEffect="non-scaling-stroke"
-                className={hasData ? s.area : undefined}
-                style={hasData ? undefined : { cursor: "default", pointerEvents: "none" }}
-                onPointerEnter={() => {
-                  if (hasData) setHover(shape.id);
-                }}
-                onClick={() => {
-                  if (!panMoved.current && hasData) onSelect(shape.id);
-                }}
-              >
-                <title>{`${shortName(shape)}: ${d?.display ?? "no data"}`}</title>
-              </path>
-            );
-          })}
-
-          {hoverShape && (
-            <path
-              d={hoverShape.path}
-              fill="none"
-              stroke="var(--bo-ink)"
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-              pointerEvents="none"
-            />
-          )}
-          {selectShape && (
-            <g pointerEvents="none">
-              <path
-                d={selectShape.path}
-                fill="none"
-                stroke="var(--bo-paper)"
-                strokeWidth="4"
-                vectorEffect="non-scaling-stroke"
+          <defs>
+            {/* Engraved sea — same print idea as InkMap `sea` (horizontal hairlines). */}
+            <pattern id={`${uid}-sea`} width={4} height={4} patternUnits="userSpaceOnUse">
+              <rect width={4} height={4} fill="var(--bo-paper)" />
+              <line
+                x1={0}
+                y1={1}
+                x2={4}
+                y2={1}
+                stroke="var(--bo-ink)"
+                strokeWidth={0.45}
+                strokeOpacity={0.22}
               />
+            </pattern>
+          </defs>
+          <rect x={0} y={0} width={VB_W} height={VB_H} fill={`url(#${uid}-sea)`} />
+          <BandScreenDefs idPrefix={uid} zoom={view.z} />
+          <g transform={`translate(${view.x} ${view.y}) scale(${view.z})`}>
+            {WORLD_COUNTRY_SHAPES.map((shape, i) => {
+              const bucket = bands[i]!;
+              const d = byId.get(shape.id);
+              const hasData = d != null && d.value != null;
+              return (
+                <path
+                  key={shape.id}
+                  d={shape.path}
+                  // Tones for partners; other countries stay paper (context, not missing-slash).
+                  fill={bucket === null ? "var(--bo-paper)" : `url(#${uid}-band-${bucket})`}
+                  fillRule="evenodd"
+                  stroke={hasData ? "var(--bo-paper)" : "var(--bo-ink-20)"}
+                  strokeWidth={hasData ? 0.9 : 0.4}
+                  vectorEffect="non-scaling-stroke"
+                  className={hasData ? s.area : undefined}
+                  style={hasData ? undefined : { cursor: "default", pointerEvents: "none" }}
+                  onPointerEnter={() => {
+                    if (hasData) setHover(shape.id);
+                  }}
+                  onClick={() => {
+                    if (!panMoved.current && hasData) onSelect(shape.id);
+                  }}
+                >
+                  <title>
+                    {`${shortName(shape)}: ${
+                      d?.value != null ? legendFormat(d.value) : d?.display ?? "no data"
+                    }`}
+                  </title>
+                </path>
+              );
+            })}
+
+            {hoverShape && (
               <path
-                d={selectShape.path}
+                d={hoverShape.path}
                 fill="none"
                 stroke="var(--bo-ink)"
-                strokeWidth="2"
+                strokeWidth="1.5"
                 vectorEffect="non-scaling-stroke"
+                pointerEvents="none"
               />
-            </g>
-          )}
-
-          {[...labelIds].map((id) => {
-            const shape = WORLD_COUNTRY_SHAPES.find((sh) => sh.id === id);
-            if (!shape) return null;
-            const d = byId.get(id);
-            const [lx, ly] = LABEL_AT[id] ?? shape.label;
-            const emphasis = id === selected || id === hover;
-            const showValue = emphasis && d?.value != null;
-            return (
-              <g key={`label-${id}`} transform={`translate(${lx} ${ly}) scale(${1 / view.z})`}>
-                <CountryTag
-                  name={shortName(shape)}
-                  value={showValue ? legendFormat(d!.value!) : undefined}
-                  fontSize={LABEL_PX}
-                  valueSize={LABEL_VALUE_PX}
-                  emphasis={emphasis}
+            )}
+            {selectShape && (
+              <g pointerEvents="none">
+                <path
+                  d={selectShape.path}
+                  fill="none"
+                  stroke="var(--bo-paper)"
+                  strokeWidth="4"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  d={selectShape.path}
+                  fill="none"
+                  stroke="var(--bo-ink)"
+                  strokeWidth="2"
+                  vectorEffect="non-scaling-stroke"
                 />
               </g>
-            );
-          })}
-        </g>
-      </svg>
+            )}
+
+            {[...labelIds].map((id) => {
+              const shape = WORLD_COUNTRY_SHAPES.find((sh) => sh.id === id);
+              if (!shape) return null;
+              const d = byId.get(id);
+              const [lx, ly] = LABEL_AT[id] ?? shape.label;
+              const emphasis = id === selected || id === hover;
+              const showValue = emphasis && d?.value != null;
+              return (
+                <g key={`label-${id}`} transform={`translate(${lx} ${ly}) scale(${1 / view.z})`}>
+                  <CountryTag
+                    name={shortName(shape)}
+                    value={showValue ? legendFormat(d!.value!) : undefined}
+                    fontSize={LABEL_PX}
+                    valueSize={LABEL_VALUE_PX}
+                    emphasis={emphasis}
+                  />
+                </g>
+              );
+            })}
+          </g>
+        </svg>
       </div>
 
       <MapLegend

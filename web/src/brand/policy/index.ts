@@ -6,6 +6,6 @@
 export { DecisionLedger } from "./DecisionLedger";
 export { CatalogueDossier } from "./CatalogueDossier";
 export { ExactRegister } from "./ExactRegister";
-export { PromiseVerdict } from "./PromiseVerdict";
+export { PromiseVerdict, unwrapQuote } from "./PromiseVerdict";
 export type { PromiseVerdictProps } from "./PromiseVerdict";
 export type { LedgerEvent, LedgerSource, LedgerContextLink, LedgerRecord, LedgerRegisterRow } from "./types";

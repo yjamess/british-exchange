@@ -35,4 +35,4 @@
 
 ## Summary
 
-- Pass: **6** · Warn: **0** · Fail: **0** · Blockers: **none**
+- Pass: **6** – Warn: **0** – Fail: **0** – Blockers: **none**

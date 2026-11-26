@@ -1,7 +1,7 @@
 # GB generation mix (NESO half-hourly → monthly)
 
 **Indicator:** `gb-generation-mix-half-hourly`  
-**Publisher:** NESO · Historic GB Generation Mix  
+**Publisher:** NESO – Historic GB Generation Mix  
 **Geography:** Great Britain (`K03000001`) — not UK  
 **Pin year:** 2024
 

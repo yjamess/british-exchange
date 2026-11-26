@@ -44,7 +44,7 @@ export function whoBuildsFoot(mode: WhoBuildsMode): {
         "Home ownership schemes = shared ownership, other affordable home ownership and First Homes (Exchange grouping): shared ownership is only published on its own from 2014. The five lines add up to all affordable completions.",
         "The latest year can be provisional.",
       ],
-      source: "MHCLG · Live Table 1000 · England · financial years",
+      source: "MHCLG – Live Table 1000 – England – financial years",
       dataHref: "/data#affordable-housing-supply",
     };
   }
@@ -56,7 +56,7 @@ export function whoBuildsFoot(mode: WhoBuildsMode): {
       "A quarter is not a financial-year total.",
       "A dotted stroke marks a provisional quarter.",
     ],
-    source: `MHCLG · Live Table 213 · England · ${mode}`,
+    source: `MHCLG – Live Table 213 – England – ${mode}`,
     dataHref: mode === "starts" ? "/data#housing-starts" : "/data#housing-completions",
   };
 }
@@ -67,11 +67,11 @@ export function whoBuildsFigures(whoBuilds: HousingV1["whoBuilds"], mode: WhoBui
     const lines = whoBuilds.affordable
       .map((l) => {
         const pt = l.points[l.points.length - 1];
-        return pt ? { label: l.label, value: fmt.count(pt.v), note: `${fmtFY(pt.t)} · dwellings` } : null;
+        return pt ? { label: l.label, value: fmt.count(pt.v), note: `${fmtFY(pt.t)} – dwellings` } : null;
       })
       .filter(Boolean) as Figure[];
     return [
-      all && { label: "All affordable · England", value: fmt.count(all.v), note: `${fmtFY(all.t)} · not the builder` },
+      all && { label: "All affordable – England", value: fmt.count(all.v), note: `${fmtFY(all.t)} – not the builder` },
       ...lines.slice(0, 2),
     ].filter(Boolean) as Figure[];
   }
@@ -83,7 +83,7 @@ export function whoBuildsFigures(whoBuilds: HousingV1["whoBuilds"], mode: WhoBui
         ? {
             label: l.label,
             value: fmt.count(pt.v),
-            note: `${fmtT(pt.t, "quarterly")} · dwellings`,
+            note: `${fmtT(pt.t, "quarterly")} – dwellings`,
           }
         : null;
     })

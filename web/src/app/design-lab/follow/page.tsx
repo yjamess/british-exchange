@@ -3,7 +3,7 @@ import { BrandRoot } from "@/brand/BrandRoot";
 import { FollowLab } from "./FollowLab";
 
 export const metadata: Metadata = {
-  title: "Follow · Design lab",
+  title: "Follow – Design lab",
   description:
     "Lab: visual treatments for Explorer connections (Follow). Not production.",
 };

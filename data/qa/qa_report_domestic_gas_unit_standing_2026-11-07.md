@@ -19,16 +19,16 @@
 |------|-------|
 | Claimed SHA-256 | `e08e813e9f7e1b85457ab73aecc3d3e39c59b517d801cd03360ec919177a5ad8` |
 | Observed SHA-256 | `e08e813e9f7e1b85457ab73aecc3d3e39c59b517d801cd03360ec919177a5ad8` |
-| Asset | `table_234__1_.xlsx` · publication 2026-06-30 |
+| Asset | `table_234__1_.xlsx` – publication 2026-06-30 |
 | Rows | 1 920 (year × region × payment × measure) |
-| Coverage | Calendar years 2010–2025 · includes `region=United Kingdom` |
+| Coverage | Calendar years 2010–2025 – includes `region=United Kingdom` |
 
 ## Checks
 
 | ID | Check | Result | Notes |
 |----|-------|--------|-------|
 | C1 | Freeze — pinned raw SHA-256 | **pass** | Exact match |
-| C2 | Sheet 2.3.4 headers | **pass** | Year · Region · LDZ · Credit/DD/Prepay/Overall unit+fixed |
+| C2 | Sheet 2.3.4 headers | **pass** | Year – Region – LDZ – Credit/DD/Prepay/Overall unit+fixed |
 | C3 | Credit mapped to Standard credit | **pass** | Matches bill payment vocabulary |
 | C4 | Reconstruct UK Overall 2023 @ 11 200 kWh | **pass** | fixed + unit×11 200 = **1 094.44**; Ready `domestic-gas-bills` Overall/All 2023 = **1 094.441998…** |
 | C5 | Units distinct | **pass** | `GBP_per_kWh` vs `GBP_per_year` |

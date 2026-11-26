@@ -4,26 +4,34 @@
  * Energy Domain 03 — Energy Prices & Costs.
  * Flagship: The Dissected Bill (Study C engraved receipt) — electricity layers from QEP 2.2.4
  * + official total from 2.2.1; gas layers from 2.3.4 + total from 2.3.1.
- * Supporting: How far prices rose · Geography · Wholesale.
+ * Supporting: Map – How far prices rose – Wholesale – Data.
  * Real-terms uses Economy CPIH. Ofgem cap is a separate GB benchmark pin — never mixed as a DESNZ bill.
  */
 
+import { energyTerms } from "./terms";
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useEnergyNavigation } from "./navigation";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
 import {
+  ChartTableControl,
+  CompareRowsSurface,
   ControlRow,
   EmptyStage,
   ExplorerHead,
   FigureRecord,
   FigureStrip,
   MenuControl,
+  RankSurface,
   ResetButton,
+  SearchControl,
+  SeriesSurface,
   Stage,
+  asSurfaceRead,
   explorerClasses as t,
   type ExplorerFigure,
   type ExplorerView,
+  type SurfaceRead,
 } from "../template";
 import { EnergyStageFollow } from "../connections";
 import { fmtT } from "../data";
@@ -55,6 +63,7 @@ import {
   PAYMENTS,
   REGION_SOURCES,
   TARIFFS,
+  billLayersFor,
   cpihAnnualAverage,
   costShockSeries,
   domesticBillRows,
@@ -81,6 +90,8 @@ import {
   type RegionSource,
   type TariffId,
 } from "./prices-model";
+import { PricesGeography } from "./PricesGeography";
+import { PricesData, PRICES_DATA_SERIES, type PricesDataSeries } from "./PricesData";
 import s from "./generation.module.css";
 
 import { PRICES_VIEWS } from "./views";
@@ -139,6 +150,10 @@ function asMppMeasure(v: string | null): MppMeasure {
   return MPP_MEASURES.includes(v as MppMeasure) ? (v as MppMeasure) : "gas_mpp_p_kwh";
 }
 
+function asDataSeries(v: string | null): PricesDataSeries {
+  return PRICES_DATA_SERIES.some((x) => x.id === v) ? (v as PricesDataSeries) : "domestic";
+}
+
 type ReceiptLine = {
   key: string;
   label: string;
@@ -167,6 +182,10 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
   const industrialYears = yearsOf(industrialRows);
 
   const [view, setView] = useState(() => asView(searchParams.get("view")));
+  const read = asSurfaceRead(searchParams.get("read"));
+  const setRead = (next: SurfaceRead) => writeUrl({ read: next === "table" ? "table" : null });
+  const chartableView =
+    view === "bill" || view === "afford" || view === "shock" || view === "wholesale";
   const [requestedBillFuel, setBillFuel] = useState<BillFuel>(() => asBillFuel(searchParams.get("bill_fuel")));
   // Regional rebuild needs unit + standing layers, which Economy 7 does not have. A deep link
   // (view=regions&bill_fuel=economy7) must read as electricity, not rank standard rates under an
@@ -213,7 +232,11 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
   const [vs, setVs] = useState(() => Number(searchParams.get("vs")) || 0);
   const [kwh, setKwh] = useState(() => Number(searchParams.get("kwh")) || 0);
   const [capPeriod, setCapPeriod] = useState(() => searchParams.get("cap_period") || "");
-  /** Local region search on Geography — selection still syncs via `region`. */
+  const [dataSeries, setDataSeries] = useState<PricesDataSeries>(() =>
+    asDataSeries(searchParams.get("dataset")),
+  );
+  /** Local region search on Map — selection still syncs via `region`. */
+  const [regionQ, setRegionQ] = useState("");
 
   const sync = useCallback(
     (
@@ -231,6 +254,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         vs: number;
         kwh: number;
         capPeriod: string;
+        dataSeries: PricesDataSeries;
       }>,
     ) => {
       const next = {
@@ -247,6 +271,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         vs,
         kwh,
         capPeriod,
+        dataSeries,
         ...patch,
       };
       setView(asView(next.view));
@@ -262,6 +287,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
       setVs(next.vs);
       setKwh(next.kwh);
       setCapPeriod(next.capPeriod);
+      setDataSeries(asDataSeries(next.dataSeries));
       writeUrl({
         view: next.view,
         year: next.year,
@@ -276,6 +302,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         vs: next.vs || null,
         kwh: next.kwh || null,
         cap_period: next.capPeriod || null,
+        dataset: next.dataSeries === "domestic" ? null : next.dataSeries,
       });
     },
     [
@@ -292,6 +319,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
       vs,
       kwh,
       capPeriod,
+      dataSeries,
       writeUrl,
     ],
   );
@@ -408,7 +436,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
   const industrialSeries = {
     ...industrialQuarterly,
     label: industrialLatest
-      ? `${industrialQuarterly.label} · latest ${fmtT(industrialLatest.t, "quarterly")}`
+      ? `${industrialQuarterly.label} – latest ${fmtT(industrialLatest.t, "quarterly")}`
       : industrialQuarterly.label,
   };
   const industrialAvg = industrialYearAverage(industrialRows, band, y);
@@ -438,7 +466,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
   const wholesaleSeries = mppFuelSeries(wholesaleRows, mppMeasure);
   const annualEarnings = annualPay(earningsRows, y);
   const burden = yearBillCash != null && annualEarnings != null ? (Number(yearBillCash) / annualEarnings) * 100 : null;
-  // Share-of-pay lines follow Fuel · Meter: Economy 7 is an electricity meter cut, not a third fuel.
+  // Share-of-pay lines follow Fuel – Meter: Economy 7 is an electricity meter cut, not a third fuel.
   const affordSeries = (
     billFuel === "economy7"
       ? [
@@ -475,12 +503,12 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
             {
               label: `${y} bill`,
               value: yearBillCash != null ? fmtGbpBill(yearBillCash) : "—",
-              note: `${billFuelLabel} · cash · DESNZ`,
+              note: `${billFuelLabel} – cash – DESNZ`,
             },
             {
               label: `${y} average pay`,
               value: annualEarnings != null ? fmtGbpBill(annualEarnings) : "—",
-              note: "Average weekly pay × 52 · before tax",
+              note: "Average weekly pay × 52 – before tax",
             },
             {
               label: "Share of pay",
@@ -491,7 +519,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         : view === "wholesale"
           ? [
               {
-                label: wholesaleSeries.points.at(-1) ? `Latest · ${fmtT(wholesaleSeries.points.at(-1)!.t, "quarterly")}` : "Latest",
+                label: wholesaleSeries.points.at(-1) ? `Latest – ${fmtT(wholesaleSeries.points.at(-1)!.t, "quarterly")}` : "Latest",
                 value:
                   wholesaleSeries.points.at(-1) != null
                     ? fmtPenceKwh(wholesaleSeries.points.at(-1)!.v)
@@ -503,7 +531,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                 value: wholesaleSeries.points.length
                   ? `${Math.round(wholesaleSeries.points[0]!.t)}–${Math.round(wholesaleSeries.points.at(-1)!.t)}`
                   : "—",
-                note: "Quarterly · cash",
+                note: "Quarterly – cash",
               },
               (() => {
                 const last = wholesaleSeries.points.at(-1);
@@ -521,17 +549,17 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
             {
               label: "Index base",
               value: shock.baseYear != null ? String(shock.baseYear) : "—",
-              note: "Each line starts at 1× in this year · cash prices",
+              note: "Each line starts at 1× in this year – cash prices",
             },
             {
               label: `${y} electricity bill`,
               value: elecYearBill != null ? fmtGbpBill(elecYearBill) : "—",
-              note: "United Kingdom · cash",
+              note: "United Kingdom – cash",
             },
             {
               label: `${y} industry mean`,
               value: industrialAvg != null ? fmtPenceKwh(industrialAvg) : "—",
-              note: "Average of the year’s quarters · Great Britain · cash",
+              note: "Average of the year’s quarters – Great Britain – cash",
             },
           ]
         : view === "regions"
@@ -562,7 +590,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               {
                 label: `${regionY} United Kingdom`,
                 value: regionRanks.reference != null ? fmtGbpBill(regionRanks.reference.v) : "—",
-                note: `${payment} · ${assumedKwh.toLocaleString("en-GB")} kWh · cash`,
+                note: `${payment} – ${assumedKwh.toLocaleString("en-GB")} kWh – cash`,
               },
               {
                 label: "Highest region",
@@ -580,19 +608,19 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
             ]
           : [
               {
-                label: `Bill · ${y}`,
+                label: `Bill – ${y}`,
                 value:
                   billTotal != null
                     ? fmtGbpBill(billTotal)
                     : yearBillCash != null
                       ? fmtGbpBill(Number(yearBillCash))
                       : "—",
-                note: billTotal != null ? `${fmtKwh(billKwh)} · ${billRegion}` : `Published typical bill · ${fmtKwh(assumedKwh)}`,
+                note: billTotal != null ? `${fmtKwh(billKwh)} – ${billRegion}` : `Published typical bill – ${fmtKwh(assumedKwh)}`,
               },
               {
                 label: "Largest part",
                 value: largestPart && billTotal ? fmtGbpBill(largestPart.value) : "—",
-                note: largestPart && billTotal ? `${largestPart.label} · ${Math.round((largestPart.value / billTotal) * 100)}% of the bill` : "No cost split for this choice",
+                note: largestPart && billTotal ? `${largestPart.label} – ${Math.round((largestPart.value / billTotal) * 100)}% of the bill` : "No cost split for this choice",
               },
               {
                 label: realLine ? realLine.label : "In today's prices",
@@ -615,6 +643,20 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           ? ENERGY_SOURCE.pricesAfford
           : view === "wholesale"
             ? ENERGY_SOURCE.pricesWholesale
+            : view === "data"
+              ? dataSeries === "industrial"
+                ? ENERGY_SOURCE.pricesIndustrial
+                : dataSeries === "wholesale"
+                  ? ENERGY_SOURCE.pricesWholesale
+                  : dataSeries === "regions"
+                    ? regionSource === "ofgem"
+                      ? ENERGY_SOURCE.pricesOfgemRegional
+                      : ENERGY_SOURCE.pricesRegions
+                    : billFuel === "economy7"
+                      ? ENERGY_SOURCE.pricesEconomy7
+                      : billFuel === "gas"
+                        ? ENERGY_SOURCE.pricesDomesticGas
+                        : ENERGY_SOURCE.pricesDomesticElectricity
             : view === "regions"
               ? regionSource === "ofgem"
                 ? ENERGY_SOURCE.pricesOfgemRegional
@@ -635,9 +677,14 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           "How far prices rose: domestic electricity and gas bills with industrial electricity as multiples of a shared base year (1× = that year), all in cash (nominal) terms — not adjusted for inflation. Legend figures like 1.95× mean nearly twice the base-year level — not pounds, pence or a payment method.",
           "Cash household bills live on The dissected bill. The second chart here is industry in cash p/kWh (GB manufacturing), one point per quarter: its legend shows the latest quarter, while the figure above it is the selected year’s mean of quarters. Never plotted on the same axis as household £/year.",
         ]
-      : view === "regions"
+      : view === "data"
         ? [
-            "Geography: ranked bills by published region from the chosen source — DESNZ unit and standing rebuilt into a typical bill, or Ofgem’s price-cap regions.",
+            "Observation tables for the series behind Bill, Map, Shock, Afford and Wholesale.",
+            "One table per dataset. Catalogue downloads stay linked below.",
+          ]
+        : view === "regions"
+        ? [
+            "Map of regional bills from the chosen source — DESNZ unit and standing rebuilt into a typical bill, or Ofgem’s price-cap regions. English regions fill the map; every published area stays in the ranked list.",
             "DESNZ and Ofgem use different regional cuts. Neither is a postcode tariff.",
           ]
         : view === "afford"
@@ -669,12 +716,17 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           "Domestic geography is UK; industry is GB manufacturing, Climate Change Levy excluded. Bill payment and tariff cuts change which domestic bill is indexed — they are not the legend numbers.",
           "Not an Ofgem price-cap history and not a wholesale gas or power benchmark.",
         ]
-      : view === "regions"
+      : view === "data"
+        ? [
+            "Domestic bills use the payment and tariff cut from the control row. Industrial and wholesale tables are quarterly. Regional tables are a snapshot for the selected year or latest cap period.",
+            "Catalogue links stay in the Notes foot — this tab is observations, not a catalogue dump.",
+          ]
+        : view === "regions"
         ? [
             regionSource === "ofgem"
               ? "Ofgem figures are Annex 9 default-tariff caps by charge-restriction region, including VAT. Great Britain only — not Northern Ireland."
               : "DESNZ rebuild = fixed cost + unit rate × typical kWh for the selected payment and year. The United Kingdom dashed reference uses the same method for the UK cut.",
-            "Ranked bars cover every published area in the chosen source. Scotland, Wales and Northern Ireland appear when the publisher includes them.",
+            "The map draws English regions where publisher labels align. Scotland, Wales, Northern Ireland and cross-border areas stay in the ranked list.",
           ]
         : view === "afford"
           ? [
@@ -708,6 +760,16 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         ? `/data?record=${MPP_FUEL_PRICES_ID}`
         : view === "afford"
           ? `/data?record=${NOMINAL_EARNINGS_ID}`
+          : view === "data"
+            ? dataSeries === "industrial"
+              ? `/data?record=${INDUSTRIAL_PRICES_ID}`
+              : dataSeries === "wholesale"
+                ? `/data?record=${MPP_FUEL_PRICES_ID}`
+                : dataSeries === "regions"
+                  ? regionSource === "ofgem"
+                    ? `/data?record=${OFGEM_CAP_REGIONAL_ID}`
+                    : `/data?record=${layersRecordId}`
+                  : `/data?record=${billRecordId}`
           : view === "regions"
             ? regionSource === "ofgem"
               ? `/data?record=${OFGEM_CAP_REGIONAL_ID}`
@@ -716,46 +778,119 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               ? `/data?record=${layersRecordId}`
               : `/data?record=${billRecordId}`;
 
-  const resetState = { year: y, payment, tariff, band, billFuel, capMeasure, capPeriod, region, regionSource, mppMeasure, vs, kwh };
-  const resetDefaults: typeof resetState = { year: yearOptions.length ? Number(yearOptions.at(-1)!.value) : latest, payment: "Overall", tariff: "All", band: "Average", billFuel: "electricity", capMeasure: "elec_single", capPeriod: "", region: "", regionSource: "desnz", mppMeasure: "gas_mpp_p_kwh", vs: 0, kwh: 0 };
-  const resetKeys: (keyof typeof resetState)[] = view === "wholesale" ? ["mppMeasure"]
-    : view === "regions" ? ["year", "billFuel", "payment", "region", "regionSource", "capMeasure", "capPeriod"]
-      : view === "afford" ? ["year", "billFuel", "payment", "tariff"]
-        : view === "shock" ? ["year", "payment", "tariff", "band"]
-          : ["year", "billFuel", "payment", "region", "vs", "kwh"];
+  const resetState = {
+    year: y,
+    payment,
+    tariff,
+    band,
+    billFuel,
+    capMeasure,
+    capPeriod,
+    region,
+    regionSource,
+    mppMeasure,
+    vs,
+    kwh,
+    dataSeries,
+  };
+  const resetDefaults: typeof resetState = {
+    year: yearOptions.length ? Number(yearOptions.at(-1)!.value) : latest,
+    payment: "Overall",
+    tariff: "All",
+    band: "Average",
+    billFuel: "electricity",
+    capMeasure: "elec_single",
+    capPeriod: "",
+    region: "",
+    regionSource: "desnz",
+    mppMeasure: "gas_mpp_p_kwh",
+    vs: 0,
+    kwh: 0,
+    dataSeries: "domestic",
+  };
+  const resetKeys: (keyof typeof resetState)[] =
+    view === "wholesale"
+      ? ["mppMeasure"]
+      : view === "regions"
+        ? ["year", "billFuel", "payment", "region", "regionSource", "capMeasure", "capPeriod"]
+        : view === "data"
+          ? ["dataSeries", "year", "billFuel", "payment", "tariff", "band", "mppMeasure", "regionSource", "capMeasure"]
+          : view === "afford"
+            ? ["year", "billFuel", "payment", "tariff"]
+            : view === "shock"
+              ? ["year", "payment", "tariff", "band"]
+              : ["year", "billFuel", "payment", "region", "vs", "kwh"];
   const resetPatch = viewReset(resetState, resetDefaults, resetKeys);
+  const resetDirty = Object.keys(resetPatch).length > 0 || (chartableView && read === "table");
+
+  const mapRanks = regionSource === "ofgem" ? ofgemRanks.rows : regionRanks.rows;
+  const mapReference = regionSource === "ofgem" ? null : regionRanks.reference;
+  const selectedMapRow = mapRanks.find((r) => r.id === region) ?? null;
+  const selectedMapLayers =
+    regionSource === "desnz" && selectedMapRow
+      ? billLayersFor(layersForRegions, regionY, payment, assumedKwh, selectedMapRow.label)
+      : null;
+  const mapDetail = selectedMapRow
+    ? {
+        label: selectedMapRow.label,
+        value: selectedMapRow.v,
+        lines:
+          selectedMapLayers && selectedMapLayers.unitPrice != null && selectedMapLayers.fixedCost != null
+            ? [
+                {
+                  label: "Unit rate",
+                  value: `${fmtPence(selectedMapLayers.unitPrice * 100)} a kWh`,
+                },
+                {
+                  label: "Standing charge",
+                  value: fmtGbpBill(selectedMapLayers.fixedCost),
+                },
+                {
+                  label: "Assumed use",
+                  value: `${assumedKwh.toLocaleString("en-GB")} kWh`,
+                },
+              ]
+            : regionSource === "ofgem"
+              ? [{ label: "Price cap", value: OFGEM_MEASURE_LABEL[capMeasure] }]
+              : undefined,
+      }
+    : null;
 
   const stageTitle =
     view === "shock"
-        ? `Indexed prices · domestic and industry · cash · ${shock.baseYear ?? "base"} = 1×`
+        ? `Indexed prices – domestic and industry – cash – ${shock.baseYear ?? "base"} = 1×`
         : view === "afford"
           ? affordReady
-            ? `What can you afford? · ${billFuelLabel} · share of average pay · ${y}`
-            : `What can you afford? · ${billFuelLabel} · share of average pay`
+            ? `What can you afford? – ${billFuelLabel} – share of average pay – ${y}`
+            : `What can you afford? – ${billFuelLabel} – share of average pay`
           : view === "wholesale"
             ? wholesaleReady
-              ? `Wholesale fuels · ${MPP_MEASURE_LABEL[mppMeasure]} · generator input prices`
-              : "Wholesale fuels · generator input prices"
+              ? `Wholesale fuels – ${MPP_MEASURE_LABEL[mppMeasure]} – generator input prices`
+              : "Wholesale fuels – generator input prices"
+            : view === "data"
+              ? "Data – Energy prices"
             : view === "regions"
               ? regionSource === "ofgem"
-                ? `Geography · Ofgem cap · ${OFGEM_MEASURE_LABEL[capMeasure]} · ${ofgemPeriodLabel}`
-                : `Geography · DESNZ · ${billFuelLabel} · ${payment} · ${regionY}`
-              : `The dissected bill · ${billFuelLabel} · ${billRegion} · ${y}`;
+                ? `Map – Ofgem cap – ${OFGEM_MEASURE_LABEL[capMeasure]} – ${ofgemPeriodLabel}`
+                : `Map – DESNZ – ${billFuelLabel} – ${payment} – ${regionY}`
+              : `The dissected bill – ${billFuelLabel} – ${billRegion} – ${y}`;
 
   const stageMeta =
     view === "shock"
-        ? "Indexed domestic + industry · cash industry below · not one cash axis"
+        ? "Indexed domestic + industry – cash industry below – not one cash axis"
         : view === "afford"
-          ? "UK bills · GB average pay before tax · cash"
+          ? "UK bills – GB average pay before tax – cash"
           : view === "wholesale"
-            ? "DESNZ Quarterly Energy Prices · p/kWh · not day-ahead power · not household bills"
+            ? "DESNZ Quarterly Energy Prices – p/kWh – not day-ahead power – not household bills"
+            : view === "data"
+              ? "Observation tables – United Kingdom, Great Britain and regions"
             : view === "regions"
               ? regionSource === "ofgem"
-                ? "Ranked list · Ofgem GB charge-restriction regions"
-                : `Ranked list · DESNZ @ ${assumedKwh.toLocaleString("en-GB")} kWh`
+                ? "Map + ranked list – Ofgem GB charge-restriction regions"
+                : `Map + ranked list – DESNZ @ ${assumedKwh.toLocaleString("en-GB")} kWh`
               : layerRows.length
-                ? `${payment} · ${fmtKwh(billKwh)} a year · published averages · not a supplier tariff`
-                : `Published typical bill · UK · ${fmtKwh(assumedKwh)} a year`;
+                ? `${payment} – ${fmtKwh(billKwh)} a year – published averages – not a supplier tariff`
+                : `Published typical bill – UK – ${fmtKwh(assumedKwh)} a year`;
 
   return (
     <>
@@ -778,7 +913,11 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
         (view === "wholesale" && wholesaleReady)) && <FigureStrip figures={figures} />}
 
       <ControlRow>
-          {(view === "bill" || (view === "regions" && regionSource === "desnz") || view === "afford") &&
+          {chartableView && <ChartTableControl value={read} onChange={setRead} />}
+          {(view === "bill" ||
+            (view === "regions" && regionSource === "desnz") ||
+            view === "afford" ||
+            (view === "data" && (dataSeries === "domestic" || (dataSeries === "regions" && regionSource === "desnz")))) &&
             (electricityReady || gasReady) && (
               <MenuControl
                 label="Fuel"
@@ -798,7 +937,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                 }}
               />
             )}
-          {(view === "bill" || view === "afford") &&
+          {(view === "bill" || view === "afford" || (view === "data" && dataSeries === "domestic")) &&
             billFuel !== "gas" &&
             (electricityReady || economy7Ready) && (
               <MenuControl
@@ -806,10 +945,10 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                 value={billFuel === "economy7" ? "economy7" : "electricity"}
                 options={[
                   ...(electricityReady
-                    ? [{ value: "electricity", label: "Standard · one rate" }]
+                    ? [{ value: "electricity", label: "Standard – one rate" }]
                     : []),
                   ...(economy7Ready
-                    ? [{ value: "economy7", label: "Economy 7 · night and day rates" }]
+                    ? [{ value: "economy7", label: "Economy 7 – night and day rates" }]
                     : []),
                 ]}
                 onChange={(v) => {
@@ -823,7 +962,15 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                 }}
               />
             )}
-          {view === "regions" && (
+          {view === "data" && (
+            <MenuControl
+              label="Series"
+              value={dataSeries}
+              options={PRICES_DATA_SERIES.map((x) => ({ value: x.id, label: x.label }))}
+              onChange={(v) => sync({ dataSeries: v as PricesDataSeries })}
+            />
+          )}
+          {(view === "regions" || (view === "data" && dataSeries === "regions")) && (
             <MenuControl
               label="Region source"
               value={regionSource}
@@ -831,10 +978,11 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                 { value: "desnz", label: "DESNZ rates" },
                 { value: "ofgem", label: "Ofgem cap" },
               ]}
-              onChange={(v) => sync({ regionSource: v as RegionSource })}
+              onChange={(v) => sync({ regionSource: v as RegionSource, region: "" })}
             />
           )}
-          {view === "regions" && regionSource === "ofgem" && (
+          {(view === "regions" || (view === "data" && dataSeries === "regions")) &&
+            regionSource === "ofgem" && (
             <MenuControl
               label="Price cap"
               value={capMeasure}
@@ -842,7 +990,25 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               onChange={(v) => sync({ capMeasure: v as OfgemMeasure })}
             />
           )}
-          {view === "wholesale" && wholesaleReady && (
+          {view === "regions" && (
+            <SearchControl
+              label="Find a region"
+              value={regionQ}
+              placeholder="Type a region name…"
+              note={`${mapRanks.length} regions`}
+              onChange={(v) => {
+                setRegionQ(v);
+                const q = v.trim().toLowerCase();
+                if (!q) return;
+                const matches = mapRanks.filter((r) => r.label.toLowerCase().includes(q));
+                if (matches.length === 1) {
+                  sync({ region: matches[0]!.id });
+                  setRegionQ("");
+                }
+              }}
+            />
+          )}
+          {(view === "wholesale" || (view === "data" && dataSeries === "wholesale")) && wholesaleReady && (
             <MenuControl
               label="Fuel"
               value={mppMeasure}
@@ -871,11 +1037,19 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           {(view === "bill" ||
             view === "shock" ||
             (view === "regions" && regionSource === "desnz") ||
-            (view === "afford" && affordReady)) &&
-            (billReady || view === "shock") && (
+            (view === "afford" && affordReady) ||
+            (view === "data" &&
+              (dataSeries === "domestic" ||
+                (dataSeries === "regions" && regionSource === "desnz")))) &&
+            (billReady || view === "shock" || view === "data") && (
               <MenuControl
                 label="Year"
-                value={String(view === "regions" && regionSource === "desnz" ? regionY : y)}
+                value={String(
+                  (view === "regions" || (view === "data" && dataSeries === "regions")) &&
+                    regionSource === "desnz"
+                    ? regionY
+                    : y,
+                )}
                 options={yearOptions}
                 onChange={(v) => sync({ year: Number(v) })}
               />
@@ -894,7 +1068,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               value={String(billKwh)}
               options={usageOptions.map((k) => ({
                 value: String(k),
-                label: `${fmtKwh(k)}${k === assumedKwh ? " · typical" : ""}`,
+                label: `${fmtKwh(k)}${k === assumedKwh ? " – typical" : ""}`,
               }))}
               onChange={(v) => sync({ kwh: Number(v) === assumedKwh ? 0 : Number(v) })}
             />
@@ -902,8 +1076,11 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           {(view === "bill" ||
             view === "shock" ||
             (view === "regions" && regionSource === "desnz") ||
-            (view === "afford" && affordReady)) &&
-            billReady && (
+            (view === "afford" && affordReady) ||
+            (view === "data" &&
+              (dataSeries === "domestic" ||
+                (dataSeries === "regions" && regionSource === "desnz")))) &&
+            (billReady || view === "data") && (
               <MenuControl
                 label={view === "shock" ? "Bill payment" : "Payment"}
                 value={payment}
@@ -911,7 +1088,10 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                 onChange={(v) => sync({ payment: v as PaymentId })}
               />
             )}
-          {(view === "shock" || (view === "afford" && affordReady)) && billReady && (
+          {(view === "shock" ||
+            (view === "afford" && affordReady) ||
+            (view === "data" && dataSeries === "domestic")) &&
+            billReady && (
             <MenuControl
               label={view === "shock" ? "Bill tariff" : "Tariff"}
               value={tariff}
@@ -919,7 +1099,8 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               onChange={(v) => sync({ tariff: v as TariffId })}
             />
           )}
-          {view === "shock" && industrialReady && (
+          {(view === "shock" || (view === "data" && dataSeries === "industrial")) &&
+            industrialReady && (
             <MenuControl
               label="Industrial band"
               value={band}
@@ -944,19 +1125,28 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               onChange={(v) => sync({ vs: v === "none" ? 0 : Number(v) })}
             />
           )}
-          {Object.keys(resetPatch).length > 0 && <ResetButton onClick={() => sync(resetPatch)} />}
+          {resetDirty && (
+            <ResetButton
+              onClick={() => {
+                sync(resetPatch);
+                if (read === "table") setRead("chart");
+              }}
+            />
+          )}
         </ControlRow>
 
       <Stage
         title={stageTitle}
         meta={stageMeta}
         follow={
-          <EnergyStageFollow
-            domain="prices"
-            view={view}
-            selection={{ year: y }}
-            label={`Prices · ${view}`}
-          />
+          view === "data" ? null : (
+            <EnergyStageFollow
+              domain="prices"
+              view={view}
+              selection={{ year: y }}
+              label={`Prices – ${view}`}
+            />
+          )
         }
         foot={
           <FigureRecord
@@ -964,10 +1154,15 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
             definition={footDefinition}
             method={footMethod}
             dataHref={dataHref}
+            terms={energyTerms("prices", view)}
           />
         }
       >
-        {!billReady && view !== "shock" && view !== "wholesale" ? (
+        {!billReady &&
+        view !== "shock" &&
+        view !== "wholesale" &&
+        view !== "data" &&
+        !(view === "regions" && regionSource === "ofgem") ? (
           <EmptyStage label="Domestic bills unavailable">
             Household bill figures for this selection are not available right now.
           </EmptyStage>
@@ -975,31 +1170,43 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Domestic and industry as multiples of {shock.baseYear ?? "the base year"} · cash
+                Domestic and industry as multiples of {shock.baseYear ?? "the base year"} – cash
               </h3>
               {!shock.series.length ? (
                 <EmptyStage label="No overlapping years for an index">
                   Need domestic electricity, domestic gas and industrial prices in the same calendar years.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label={`How far prices rose · cash prices, times ${shock.baseYear ?? "base"} level`}
+                <SeriesSurface
+                  read={read}
                   series={shock.series}
                   cadence="annual"
-                  kind="line"
                   format={(v) =>
                     shock.baseYear != null
                       ? `${(v / 100).toFixed(2)}× ${shock.baseYear}`
                       : `${(v / 100).toFixed(2)}×`
                   }
-                  axisFormat={(v) => `${(v / 100).toFixed(1)}×`}
-                  rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                />
+                >
+                  <TimeChart
+                    label={`How far prices rose – cash prices, times ${shock.baseYear ?? "base"} level`}
+                    series={shock.series}
+                    cadence="annual"
+                    kind="line"
+                    showTable={false}
+                    format={(v) =>
+                      shock.baseYear != null
+                        ? `${(v / 100).toFixed(2)}× ${shock.baseYear}`
+                        : `${(v / 100).toFixed(2)}×`
+                    }
+                    axisFormat={(v) => `${(v / 100).toFixed(1)}×`}
+                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                  />
+                </SeriesSurface>
               )}
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Industry · electricity purchased · p/kWh · GB · {industrialYears[0] ?? "—"}–
+                Industry – electricity purchased – p/kWh – GB – {industrialYears[0] ?? "—"}–
                 {industrialYears.at(-1) ?? "—"}
               </h3>
               {!industrialReady || industrialSeries.points.length === 0 ? (
@@ -1007,60 +1214,71 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                   Industrial electricity prices are not available right now.
                 </EmptyStage>
               ) : (
-                <TimeChart
-                  label={`Industrial electricity price · ${band} · cash · before Climate Change Levy`}
-                  series={[industrialSeries]}
-                  cadence="quarterly"
-                  kind="line"
-                  format={(v) => fmtPenceKwh(v)}
-                />
+                <SeriesSurface read={read} series={[industrialSeries]} cadence="quarterly" format={fmtPenceKwh}>
+                  <TimeChart
+                    label={`Industrial electricity price – ${band} – cash – before Climate Change Levy`}
+                    series={[industrialSeries]}
+                    cadence="quarterly"
+                    kind="line"
+                    showTable={false}
+                    format={(v) => fmtPenceKwh(v)}
+                  />
+                </SeriesSurface>
               )}
             </section>
           </div>
-        ) : view === "regions" && regionSource === "ofgem" ? (
-          <div className={s.stack}>
-            <section className={s.panel}>
-              <h3 className={t.stageTitle}>
-                Ofgem price cap by region · {OFGEM_MEASURE_LABEL[capMeasure]} · {ofgemPeriodLabel} · £ a year
-              </h3>
-              {!ofgemRegionalReady || ofgemRanks.rows.length === 0 ? (
-                <EmptyStage label="No regional price cap for this period">Choose another year or fuel.</EmptyStage>
-              ) : (
-                <RankBars
-                  key={`ofgem-regions-${capMeasure}-${ofgemPeriod}`}
-                  label={`Ofgem price cap by region, ${OFGEM_MEASURE_LABEL[capMeasure]}, ${ofgemPeriodLabel}`}
-                  rows={ofgemRanks.rows.map((r) => ({ ...r, active: region ? r.id === region : false }))}
-                  format={fmtGbpBill}
-                  onSelect={(id) => sync({ region: region === id ? "" : id })}
-                />
-              )}
-            </section>
-          </div>
+        ) : view === "data" ? (
+          <PricesData
+            pack={pack}
+            series={dataSeries}
+            billFuel={billFuel}
+            payment={payment}
+            tariff={tariff}
+            band={band}
+            mppMeasure={mppMeasure}
+            regionSource={regionSource}
+            capMeasure={capMeasure}
+            year={regionSource === "desnz" ? regionY : y}
+          />
         ) : view === "regions" ? (
-          <div className={s.stack}>
-            <section className={s.panel}>
-              <h3 className={t.stageTitle}>
-                Bill by region, from DESNZ rates · {billFuelLabel} · {payment} · {regionY} ·{" "}
-                {assumedKwh.toLocaleString("en-GB")} kWh
-              </h3>
-              {!layersReady || regionRanks.rows.length === 0 ? (
-                <EmptyStage label="Regional layers unavailable">
-                  Regional bills are not available for this fuel, year and payment method. Choose another year or payment method.
-                </EmptyStage>
-              ) : (
-                <RankBars
-                  label={`Regional reconstructed ${billFuel} bill · ${regionY}`}
-                  rows={regionRanks.rows.map((r) => ({
-                    ...r,
-                    active: region ? r.id === region : false,
-                  }))}
-                  reference={regionRanks.reference ?? undefined}
-                  format={fmtGbpBill}
-                  onSelect={(id) => sync({ region: region === id ? "" : id })}
-                />
-              )}
-            </section>
-          </div>
+          regionSource === "ofgem" && (!ofgemRegionalReady || ofgemRanks.rows.length === 0) ? (
+            <EmptyStage label="No regional price cap for this period">
+              Choose another period or price-cap measure.
+            </EmptyStage>
+          ) : regionSource === "desnz" && (!layersReady || regionRanks.rows.length === 0) ? (
+            <EmptyStage label="Regional layers unavailable">
+              Regional bills are not available for this fuel, year and payment method. Choose another year or payment method.
+            </EmptyStage>
+          ) : (
+            <PricesGeography
+              mapTitle={
+                regionSource === "ofgem"
+                  ? `Ofgem price cap – English regions – ${OFGEM_MEASURE_LABEL[capMeasure]} – ${ofgemPeriodLabel}`
+                  : `Bill by region – English regions – ${billFuelLabel} – ${payment} – ${regionY}`
+              }
+              rankTitle={
+                regionSource === "ofgem"
+                  ? `All published regions – Ofgem – ${OFGEM_MEASURE_LABEL[capMeasure]} – ${ofgemPeriodLabel} – £ a year`
+                  : `All published regions – DESNZ – ${billFuelLabel} – ${payment} – ${regionY} – ${assumedKwh.toLocaleString("en-GB")} kWh`
+              }
+              ranks={mapRanks}
+              reference={mapReference}
+              selected={region}
+              onSelect={(id) => {
+                setRegionQ("");
+                sync({ region: region === id ? "" : id });
+              }}
+              query={regionQ}
+              onQuery={setRegionQ}
+              format={fmtGbpBill}
+              mapAria={
+                regionSource === "ofgem"
+                  ? `Ofgem price cap by English region, ${OFGEM_MEASURE_LABEL[capMeasure]}, ${ofgemPeriodLabel}`
+                  : `Reconstructed ${billFuel} bill by English region, ${regionY}`
+              }
+              detail={mapDetail}
+            />
+          )
         ) : view === "wholesale" ? (
           <div className={s.stack}>
             <section className={s.panel}>
@@ -1071,7 +1289,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               ) : wholesaleSeries.points.length === 0 ? (
                 <>
                   <h3 className={t.stageTitle}>
-                    {MPP_MEASURE_LABEL[mppMeasure]} · price paid by power stations
+                    {MPP_MEASURE_LABEL[mppMeasure]} – price paid by power stations
                   </h3>
                   <EmptyStage label="No prices for this fuel">
                     Choose another fuel from the control above.
@@ -1080,16 +1298,19 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               ) : (
                 <>
                   <h3 className={t.stageTitle}>
-                    {MPP_MEASURE_LABEL[mppMeasure]} · price paid by power stations · p/kWh
+                    {MPP_MEASURE_LABEL[mppMeasure]} – price paid by power stations – p/kWh
                   </h3>
-                  <TimeChart
-                    key={`wholesale-${mppMeasure}`}
-                    label={`${MPP_MEASURE_LABEL[mppMeasure]}, price paid by power stations`}
-                    series={[wholesaleSeries]}
-                    cadence="quarterly"
-                    kind="line"
-                    format={(v) => fmtPenceKwh(v)}
-                  />
+                  <SeriesSurface read={read} series={[wholesaleSeries]} cadence="quarterly" format={fmtPenceKwh}>
+                    <TimeChart
+                      key={`wholesale-${mppMeasure}`}
+                      label={`${MPP_MEASURE_LABEL[mppMeasure]}, price paid by power stations`}
+                      series={[wholesaleSeries]}
+                      cadence="quarterly"
+                      kind="line"
+                      showTable={false}
+                      format={(v) => fmtPenceKwh(v)}
+                    />
+                  </SeriesSurface>
                 </>
               )}
             </section>
@@ -1105,10 +1326,10 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
                   {billFuel === "economy7"
-                    ? `Economy 7 and standard electricity as a share of average pay · ${payment} · %`
+                    ? `Economy 7 and standard electricity as a share of average pay – ${payment} – %`
                     : billFuel === "gas"
-                      ? `Gas and electricity as a share of average pay · ${payment} · %`
-                      : `Electricity and gas as a share of average pay · ${payment} · %`}
+                      ? `Gas and electricity as a share of average pay – ${payment} – %`
+                      : `Electricity and gas as a share of average pay – ${payment} – %`}
                 </h3>
                 {affordSeries.every((sr) => sr.points.length === 0) ? (
                   <EmptyStage label="No matching years">
@@ -1116,34 +1337,44 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                     cut.
                   </EmptyStage>
                 ) : (
-                  <TimeChart
-                    key={`afford-${billFuel}-${payment}-${tariff}`}
-                    label={
-                      billFuel === "economy7"
-                        ? "Economy 7 and standard electricity bills as a share of average pay"
-                        : "Typical electricity and gas bills as a share of average pay"
-                    }
+                  <SeriesSurface
+                    read={read}
                     series={affordSeries.filter((sr) => sr.points.length > 0)}
                     cadence="annual"
-                    kind="line"
-                    marks
-                    zero
                     format={(v) => `${v.toFixed(1)}%`}
-                    rules={[{ id: "year", t: y, label: String(y), active: true }]}
-                  />
+                  >
+                    <TimeChart
+                      key={`afford-${billFuel}-${payment}-${tariff}`}
+                      label={
+                        billFuel === "economy7"
+                          ? "Economy 7 and standard electricity bills as a share of average pay"
+                          : "Typical electricity and gas bills as a share of average pay"
+                      }
+                      series={affordSeries.filter((sr) => sr.points.length > 0)}
+                      cadence="annual"
+                      kind="line"
+                      marks
+                      zero
+                      showTable={false}
+                      format={(v) => `${v.toFixed(1)}%`}
+                      rules={[{ id: "year", t: y, label: String(y), active: true }]}
+                    />
+                  </SeriesSurface>
                 )}
               </section>
               {affordByPayment.length > 0 && (
                 <section className={s.panel}>
                   <h3 className={t.stageTitle}>
-                    By way of paying · {billFuelLabel} · {y} · share of average pay
+                    By way of paying – {billFuelLabel} – {y} – share of average pay
                   </h3>
-                  <RankBars
-                    key={`afford-pay-${billFuel}-${y}-${tariff}`}
-                    label={`Typical ${billFuelLabel} bill as a share of average pay by payment method, ${y}`}
-                    rows={affordByPayment}
-                    format={(v) => `${v.toFixed(1)}%`}
-                  />
+                  <RankSurface read={read} rows={affordByPayment} format={(v) => `${v.toFixed(1)}%`}>
+                    <RankBars
+                      key={`afford-pay-${billFuel}-${y}-${tariff}`}
+                      label={`Typical ${billFuelLabel} bill as a share of average pay by payment method, ${y}`}
+                      rows={affordByPayment}
+                      format={(v) => `${v.toFixed(1)}%`}
+                    />
+                  </RankSurface>
                 </section>
               )}
             </div>
@@ -1157,12 +1388,12 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <BillReceipt
-                meta={`${payment} · ${fmtKwh(layerRows.length ? billKwh : assumedKwh)} a year`}
+                meta={`${payment} – ${fmtKwh(layerRows.length ? billKwh : assumedKwh)} a year`}
                 note={
                   billFuel === "economy7"
                     ? {
                         id: "economy7",
-                        label: "Cheaper at night, dearer by day · typical bill only",
+                        label: "Cheaper at night, dearer by day – typical bill only",
                         about:
                           "Economy 7 is an electricity meter tariff: about seven cheaper night hours and a higher day rate. It is not a separate fuel. DESNZ publishes a UK typical annual bill at 4,800 kWh — there is no unit-rate or standing-charge breakdown for this cut yet, so the receipt shows that published total only.",
                         href: `/data?record=${DOMESTIC_ECONOMY7_ID}`,
@@ -1186,8 +1417,8 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                 }
                 totalDetail={
                   billFuel === "economy7"
-                    ? `Published typical bill · ${fmtKwh(assumedKwh)} · cash`
-                    : `${fmtKwh(billKwh)} · cash`
+                    ? `Published typical bill – ${fmtKwh(assumedKwh)} – cash`
+                    : `${fmtKwh(billKwh)} – cash`
                 }
                 memos={[realLine]
                   .filter((l): l is ReceiptLine => l != null)
@@ -1196,7 +1427,7 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                   dissected && billTotal != null
                     ? {
                         title: "What pays for it",
-                        detail: `Split by the cost shares in Ofgem's price cap, ${y} · our calculation`,
+                        detail: `Split by the cost shares in Ofgem's price cap, ${y} – our calculation`,
                         total: billTotal,
                         lines: dissected.map(
                           (l): BillLine => ({
@@ -1215,14 +1446,14 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
             {ratesVs != null && (
               <section className={s.panel}>
                 <h3 className={t.stageTitle}>
-                  {vsYear} and {y} · {billRegion} · {payment} · {fmtKwh(billKwh)} a year
+                  {vsYear} and {y} – {billRegion} – {payment} – {fmtKwh(billKwh)} a year
                 </h3>
                 {ratesVs.reconstructed != null && billTotal != null && ratesVs.unitPrice != null && rates.unitPrice != null && ratesVs.fixedCost != null && rates.fixedCost != null ? (
-                  <ChangeRows
-                    key={`vs-${vsYear}-${y}-${billRegion}-${payment}-${billKwh}`}
-                    label={`Illustrative bill, ${vsYear} and ${y}`}
+                  <CompareRowsSurface
+                    read={read}
                     fromLabel={String(vsYear)}
                     toLabel={String(y)}
+                    format={fmtGbpBill}
                     rows={[
                       {
                         id: "energy",
@@ -1237,9 +1468,30 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
                         to: rates.fixedCost,
                       },
                     ]}
-                    reference={{ label: "Bill for the year", from: ratesVs.reconstructed, to: billTotal }}
-                    format={fmtGbpBill}
-                  />
+                  >
+                    <ChangeRows
+                      key={`vs-${vsYear}-${y}-${billRegion}-${payment}-${billKwh}`}
+                      label={`Illustrative bill, ${vsYear} and ${y}`}
+                      fromLabel={String(vsYear)}
+                      toLabel={String(y)}
+                      rows={[
+                        {
+                          id: "energy",
+                          label: "Energy used",
+                          from: ratesVs.unitPrice * billKwh,
+                          to: rates.unitPrice * billKwh,
+                        },
+                        {
+                          id: "standing",
+                          label: "Standing charge",
+                          from: ratesVs.fixedCost,
+                          to: rates.fixedCost,
+                        },
+                      ]}
+                      reference={{ label: "Bill for the year", from: ratesVs.reconstructed, to: billTotal }}
+                      format={fmtGbpBill}
+                    />
+                  </CompareRowsSurface>
                 ) : (
                   <EmptyStage label={`${billRegion} is not published for ${vsYear}`}>
                     Choose another year to compare, or United Kingdom.
@@ -1250,18 +1502,26 @@ export function PricesCanvas({ pack }: { pack: PricesPack }) {
 
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Published typical bill · UK · {fmtKwh(assumedKwh)} · {payment} · £ a year
+                Published typical bill – UK – {fmtKwh(assumedKwh)} – {payment} – £ a year
               </h3>
-              <TimeChart
-                key={`typical-${billFuel}-${payment}`}
-                label={`Published typical ${billFuelLabel} bill`}
+              <SeriesSurface
+                read={read}
                 series={[{ ...billSeries, label: "Typical bill" }]}
                 cadence="annual"
-                kind="line"
-                marks
-                format={(v) => fmtGbpBill(v)}
-                rules={historyRules}
-              />
+                format={fmtGbpBill}
+              >
+                <TimeChart
+                  key={`typical-${billFuel}-${payment}`}
+                  label={`Published typical ${billFuelLabel} bill`}
+                  series={[{ ...billSeries, label: "Typical bill" }]}
+                  cadence="annual"
+                  kind="line"
+                  marks
+                  showTable={false}
+                  format={(v) => fmtGbpBill(v)}
+                  rules={historyRules}
+                />
+              </SeriesSurface>
             </section>
           </div>
         )}

@@ -16,6 +16,8 @@ export const RENT_UK = "K02000001";
 /** Same cap as house-price history, so a comparison stays readable. */
 /** Five series at most on one chart (visual identity › Charts). */
 export const MAX_RENT_PLACES = 5;
+/** Cap for multi-selected bedroom / property-type lines (same chart budget). */
+export const MAX_RENT_CATEGORIES = 5;
 
 export type RentMeasure = "average-rent" | "annual-change" | "index";
 /** Which private-rent series the reader is inspecting. Bedrooms means the £ breakdown. */
@@ -195,9 +197,32 @@ export function chartColumns(
   columns: RentColumn[],
   view: string,
   focus: RentFocus,
-  category: string,
+  category: string | string[],
 ): { columns: RentColumn[]; emptyReason: string | null } {
-  const home = category || "all";
+  const categories = normalizeRentCategories(Array.isArray(category) ? category : [category || "all"]);
+  const homes = categories.filter((id) => id !== "all");
+  const home = categories[0] ?? "all";
+
+  // Several property types / bedroom sizes: one £ line each (chart budget).
+  if (homes.length >= 2) {
+    const measure = measureOf(view, focus);
+    if (measure !== "average-rent" && focus !== "bedrooms" && view !== "bedrooms") {
+      const what = measure === "index" ? "The rent index" : "Annual change";
+      return {
+        columns: [],
+        emptyReason: `${what} is published for all homes only. Pick All homes, or stay on Over time / Bedrooms to compare property types.`,
+      };
+    }
+    const cols = homes.flatMap((id) => {
+      const col = byId(columns, id, "average-rent");
+      return col && col.points.length > 0 ? [col] : [];
+    });
+    if (cols.length === 0) {
+      return { columns: [], emptyReason: "Nothing is published for these property types in this place." };
+    }
+    return { columns: cols, emptyReason: null };
+  }
+
   if (view === "bedrooms" || focus === "bedrooms") {
     const beds = columns.filter((col) => col.measure === "average-rent" && col.category.startsWith("bedrooms-"));
     if (home.startsWith("bedrooms-")) {
@@ -210,11 +235,7 @@ export function chartColumns(
       ? { columns: beds, emptyReason: null }
       : { columns: [], emptyReason: "Bedroom rents are not in this place's file." };
   }
-  const measure = view === "change" || focus === "annual-change"
-    ? "annual-change"
-    : view === "index" || focus === "index"
-      ? "index"
-      : "average-rent";
+  const measure = measureOf(view, focus);
   if (!isPublished(measure, home)) {
     const what = measure === "index" ? "The rent index" : "Annual change";
     return {
@@ -256,6 +277,40 @@ export function rentAreasParam(codes: string[]): string | null {
   return unique.join(",");
 }
 
+/** Read `bed` from the URL. One id still works. Several are comma-separated. */
+export function parseRentCategories(raw: string | null): string[] {
+  return normalizeRentCategories(
+    (raw ?? "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean),
+  );
+}
+
+/** "All homes" is exclusive; empty → all; cap at MAX_RENT_CATEGORIES. */
+export function normalizeRentCategories(ids: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const id of ids) {
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+  }
+  if (out.length === 0) return ["all"];
+  if (out.includes("all") && out.length > 1) {
+    return out.filter((id) => id !== "all").slice(0, MAX_RENT_CATEGORIES);
+  }
+  if (out.includes("all")) return ["all"];
+  return out.slice(0, MAX_RENT_CATEGORIES);
+}
+
+/** Write property types back to the URL. All homes alone leaves the param off. */
+export function rentCategoriesParam(ids: string[]): string | null {
+  const normalized = normalizeRentCategories(ids);
+  if (normalized.length === 1 && normalized[0] === "all") return null;
+  return normalized.join(",");
+}
+
 function measureOf(view: string, focus: RentFocus): RentMeasure {
   if (view === "change" || focus === "annual-change") return "annual-change";
   if (view === "index" || focus === "index") return "index";
@@ -264,20 +319,23 @@ function measureOf(view: string, focus: RentFocus): RentMeasure {
 
 /**
  * Chart columns for every selected place.
- * One place uses the normal view (including every bedroom size).
+ * One place uses the normal view (including every bedroom size / multi property).
  * Several places draw one line each, for the same home and measure.
+ * Several property types keep the first place only (same chart budget).
  */
 export function chartForPlaces(
   places: RentPlaceColumns[],
   view: string,
   focus: RentFocus,
-  category: string,
+  category: string | string[],
 ): { columns: RentColumn[]; emptyReason: string | null } {
+  const categories = normalizeRentCategories(Array.isArray(category) ? category : [category || "all"]);
+  const multiHomes = categories.filter((id) => id !== "all").length >= 2;
   const ready = places.filter((place) => place.columns.length > 0);
-  if (ready.length <= 1) {
-    return chartColumns(ready[0]?.columns ?? [], view, focus, category);
+  if (ready.length <= 1 || multiHomes) {
+    return chartColumns(ready[0]?.columns ?? [], view, focus, categories);
   }
-  const home = category || "all";
+  const home = categories[0] ?? "all";
   const comparingBedrooms = view === "bedrooms" || focus === "bedrooms";
   const categoryForPlace = comparingBedrooms && home === "all" ? "all" : home;
   const measure = comparingBedrooms ? "average-rent" : measureOf(view, focus);
@@ -292,7 +350,7 @@ export function chartForPlaces(
   for (const place of ready) {
     const col = byId(place.columns, categoryForPlace, measure);
     if (!col || col.points.length === 0) continue;
-    const homeLabel = categoryForPlace !== "all" ? ` · ${categoryLabel(categoryForPlace)}` : "";
+    const homeLabel = categoryForPlace !== "all" ? ` – ${categoryLabel(categoryForPlace)}` : "";
     columns.push({ ...col, id: `${place.code}|${col.id}`, label: `${place.name}${homeLabel}` });
   }
   if (columns.length === 0) {
@@ -305,20 +363,28 @@ export function chartForPlaces(
 export function tableForPlaces(
   places: RentPlaceColumns[],
   focus: RentFocus,
-  category: string,
+  category: string | string[],
 ): RentColumn[] {
-  if (places.length <= 1) return tableColumns(places[0]?.columns ?? [], focus, category);
-  return chartForPlaces(places, "table", focus, category).columns;
+  const categories = normalizeRentCategories(Array.isArray(category) ? category : [category || "all"]);
+  if (places.length <= 1 || categories.filter((id) => id !== "all").length >= 2) {
+    return tableColumns(places[0]?.columns ?? [], focus, categories);
+  }
+  return chartForPlaces(places, "table", focus, categories).columns;
 }
 
 /**
  * Table columns follow the Property control (and focus), same as the chart.
- * "All homes" → only the all-homes measures. A bedroom or type → that category only.
+ * "All homes" → only the all-homes measures. Selected bedrooms / types → those rows.
  */
-export function tableColumns(columns: RentColumn[], focus: RentFocus, category: string): RentColumn[] {
-  const home = category || "all";
-  if (home !== "all") {
-    return columns.filter((col) => col.category === home);
+export function tableColumns(
+  columns: RentColumn[],
+  focus: RentFocus,
+  category: string | string[],
+): RentColumn[] {
+  const categories = normalizeRentCategories(Array.isArray(category) ? category : [category || "all"]);
+  const homes = categories.filter((id) => id !== "all");
+  if (homes.length >= 1) {
+    return columns.filter((col) => homes.includes(col.category));
   }
   if (focus === "bedrooms") {
     return columns.filter((col) => col.measure === "average-rent" && col.category.startsWith("bedrooms-"));
@@ -352,18 +418,26 @@ export function privateRentReading(unit: string | undefined, focus: RentFocus): 
   return notes;
 }
 
-export function rentTitle(place: string, focus: RentFocus, category: string, unit: string | undefined): string {
-  const home = category && category !== "all" ? categoryLabel(category) : null;
-  const where = [home, place].filter(Boolean).join(" · ");
+export function rentTitle(
+  place: string,
+  focus: RentFocus,
+  category: string | string[],
+  unit: string | undefined,
+): string {
+  const categories = normalizeRentCategories(Array.isArray(category) ? category : [category || "all"]);
+  const homes = categories.filter((id) => id !== "all");
+  const home =
+    homes.length === 0 ? null : homes.length === 1 ? categoryLabel(homes[0]!) : `${homes.length} property types`;
+  const where = [home, place].filter(Boolean).join(" – ");
   if (focus === "index") {
     const baseline = indexBaseline(unit);
-    return `Private rental price index${baseline ? ` (${baseline})` : ""} · ${where}`;
+    return `Private rental price index${baseline ? ` (${baseline})` : ""} – ${where}`;
   }
-  if (focus === "annual-change") return `Annual change in private rents · ${where}`;
+  if (focus === "annual-change") return `Annual change in private rents – ${where}`;
   if (focus === "bedrooms") {
-    return home ? `Average monthly rent · ${home} · ${place}` : `Average monthly rent by bedroom · ${place}`;
+    return home ? `Average monthly rent – ${home} – ${place}` : `Average monthly rent by bedroom – ${place}`;
   }
-  return `Average monthly rent · ${where}`;
+  return `Average monthly rent – ${where}`;
 }
 
 export type RentFigure = { label: string; value: string; note: string };
@@ -372,25 +446,115 @@ function lastIn(points: Pt[]): Pt | undefined {
   return points[points.length - 1];
 }
 
-/** Headlines from the same points the chart is drawing — not a different month. */
+/** Month label for a figure note, marked when the publisher still calls it provisional. */
+export function pointWhen(point: Pt): string {
+  return point.provisional ? `${fmtT(point.t)} – provisional` : fmtT(point.t);
+}
+
+/**
+ * Figure strip for Renting — three cells that follow the place / property / measure
+ * on screen (same pattern as Prices), not only the lines currently plotted.
+ * A bedroom or type selection still shows All homes and year-change companions;
+ * annual change and the index are all-homes only in the ONS release.
+ */
 export function figuresForRent(
   place: string,
+  available: RentColumn[],
   plotted: RentColumn[],
   focus: RentFocus,
+  category: string | string[],
   emptyReason: string | null,
   singlePlace = true,
 ): RentFigure[] {
-  if (emptyReason || plotted.length === 0) {
-    return [{ label: place, value: "—", note: emptyReason ?? "No observations in this period." }];
+  if (emptyReason) {
+    return [{ label: place, value: "—", note: emptyReason }];
   }
-  return plotted.slice(0, singlePlace ? 3 : plotted.length).map((col) => {
+
+  const cell = (col: RentColumn | undefined, label?: string): RentFigure | null => {
+    if (!col) return null;
     const point = lastIn(col.points);
+    if (!point) return null;
     return {
-      label: col.label,
-      value: point ? formatRent(col.measure, point.v) : "—",
-      note: point ? (singlePlace ? `${place} · ${fmtT(point.t)}` : fmtT(point.t)) : place,
+      label: label ?? col.label,
+      value: formatRent(col.measure, point.v),
+      note: singlePlace ? `${place} – ${pointWhen(point)}` : pointWhen(point),
     };
-  });
+  };
+
+  // Several places: one cell per compared series (capped).
+  if (!singlePlace) {
+    if (plotted.length === 0) {
+      return [{ label: place, value: "—", note: "No observations in this period." }];
+    }
+    return plotted.slice(0, MAX_RENT_PLACES).map((col) => {
+      const point = lastIn(col.points);
+      return {
+        label: col.label,
+        value: point ? formatRent(col.measure, point.v) : "—",
+        note: point ? pointWhen(point) : place,
+      };
+    });
+  }
+
+  const categories = normalizeRentCategories(Array.isArray(category) ? category : [category || "all"]);
+  const homes = categories.filter((id) => id !== "all");
+  const home = categories[0] ?? "all";
+  const pool = available.length > 0 ? available : plotted;
+  const allAvg = byId(pool, "all", "average-rent");
+  const allChange = byId(pool, "all", "annual-change");
+  const allIndex = byId(pool, "all", "index");
+  const selectedAvg = home !== "all" ? byId(pool, home, "average-rent") : allAvg;
+  const beds = pool
+    .filter((col) => col.measure === "average-rent" && col.category.startsWith("bedrooms-"))
+    .sort((a, b) => a.category.localeCompare(b.category, "en-GB"));
+  const bedHighlight = beds.find((b) => b.category === "bedrooms-3") ?? beds[0];
+
+  // Several property types / bedroom sizes on the chart: up to three of those cells.
+  if (homes.length >= 2 || (focus === "bedrooms" && home === "all" && plotted.length >= 2)) {
+    const series = homes.length >= 2
+      ? homes.slice(0, 3).flatMap((id) => {
+          const f = cell(byId(pool, id, "average-rent"), categoryLabel(id));
+          return f ? [f] : [];
+        })
+      : plotted.slice(0, 3).flatMap((col) => {
+          const f = cell(col);
+          return f ? [f] : [];
+        });
+    if (series.length > 0) return series;
+  }
+
+  const out: RentFigure[] = [];
+  const push = (f: RentFigure | null) => {
+    if (!f) return;
+    if (out.some((x) => x.label === f.label && x.value === f.value)) return;
+    out.push(f);
+  };
+
+  if (focus === "annual-change") {
+    push(cell(allChange, "On a year earlier"));
+    push(cell(allAvg, "Average rent – all homes"));
+    push(cell(bedHighlight ?? allIndex));
+  } else if (focus === "index") {
+    push(cell(allIndex, "Index level"));
+    push(cell(allChange, "On a year earlier"));
+    push(cell(allAvg, "Average rent – all homes"));
+  } else if (home !== "all") {
+    push(cell(selectedAvg, categoryLabel(home)));
+    push(cell(allAvg, "All homes"));
+    push(cell(allChange, "All homes – on a year earlier"));
+  } else {
+    push(cell(allAvg, "Average rent – all homes"));
+    push(cell(allChange, "On a year earlier"));
+    push(cell(bedHighlight ?? allIndex));
+  }
+
+  if (out.length === 0) {
+    return plotted.slice(0, 3).flatMap((col) => {
+      const f = cell(col);
+      return f ? [f] : [];
+    });
+  }
+  return out.slice(0, 3);
 }
 
 export function rentCsv(placeCode: string, placeName: string, columns: RentColumn[]): string {
@@ -448,11 +612,11 @@ export function columnHeader(col: RentColumn, baseline: string | null): string {
   const named = col.label !== generic && col.label !== categoryLabel(col.category);
   if (col.measure === "index") {
     const index = baseline ? `Index (${baseline})` : "Index";
-    return named ? `${col.label} · ${index}` : index;
+    return named ? `${col.label} – ${index}` : index;
   }
   if (col.measure === "annual-change") {
-    return named ? `${col.label} · annual change` : `${col.category === "all" ? "All homes" : col.label} · annual change`;
+    return named ? `${col.label} – annual change` : `${col.category === "all" ? "All homes" : col.label} – annual change`;
   }
-  if (named || col.category !== "all") return `${col.label} · £`;
-  return "All homes · £";
+  if (named || col.category !== "all") return `${col.label} – £`;
+  return "All homes – £";
 }

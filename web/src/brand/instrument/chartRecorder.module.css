@@ -1,0 +1,7 @@
+/* Chart recorder paper — one ink. Hairlines are solid ink mixes (chrome), never opacity. */
+.minor { stroke: var(--bo-ink-10); stroke-width: 1; }
+.major { stroke: var(--bo-ink-40); stroke-width: 1; }
+.edge { fill: none; stroke: var(--bo-ink-40); stroke-width: 1; }
+.hole { fill: var(--bo-paper); stroke: var(--bo-ink-40); stroke-width: 1; }
+.day { font-family: var(--bo-f-data); font-size: var(--bo-t-micro); letter-spacing: 0.06em; text-transform: uppercase; fill: var(--bo-text); }
+.trace { fill: none; stroke: var(--bo-ink); stroke-width: 1.5; stroke-linejoin: round; }

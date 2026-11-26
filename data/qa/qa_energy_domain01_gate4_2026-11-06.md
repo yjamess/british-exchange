@@ -2,7 +2,7 @@
 
 ## Scope
 - Domain: Electricity Generation (`/energy?domain=generation`)
-- Views: Changing Current · Compare · Capacity ≠ Electricity · Renewables atlas · A Year in Power · Data
+- Views: Changing Current – Compare – Capacity ≠ Electricity – Renewables atlas – A Year in Power – Data
 - Reference: Housing Explorer stage rules (`.cursor/rules/explorer-stage.mdc`); `docs/visual-identity.md`
 
 ## Series checklist

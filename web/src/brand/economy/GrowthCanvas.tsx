@@ -3,7 +3,7 @@
 /**
  * Economy Domain 05 — Productivity & Economic Growth.
  * Deep brief: What Britain produces.
- * Flagship: GDP · per head · labour productivity (PN2/PRDY vintage stamp in Notes).
+ * Flagship: GDP – per head – labour productivity (PN2/PRDY vintage stamp in Notes).
  * Business investment Follows Domain 09 (not primary here).
  * Signature: Revisions vintage-band from `economy.gdp-vintage-band` (first estimate vs latest release, rebased).
  */
@@ -250,10 +250,10 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
     measure === "per-head" ? fmtPerHead : measure === "productivity" ? fmtIndex : fmtGdpM;
   const unit =
     measure === "per-head"
-      ? `£ per person · ${REF_YEAR} prices`
+      ? `£ per person – ${REF_YEAR} prices`
       : measure === "productivity"
-        ? "index · 2023 = 100"
-        : `£ million · ${REF_YEAR} prices`;
+        ? "index – 2023 = 100"
+        : `£ million – ${REF_YEAR} prices`;
   const sourceLine =
     measure === "per-head"
       ? ECONOMY_SOURCE.gdpPerHead
@@ -457,7 +457,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         {
           label: "Largest industry share",
           value: top ? fmtShare(top.sharePct) : "—",
-          note: top ? `${top.label} · ${labelQuarter(anatomyPeriod)}` : "Not loaded",
+          note: top ? `${top.label} – ${labelQuarter(anatomyPeriod)}` : "Not loaded",
         },
         {
           label: "Manufacturing share",
@@ -467,16 +467,16 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         {
           label: "Services share",
           value: services != null ? fmtShare(services) : "—",
-          note: services != null ? `All service industries · ${labelQuarter(anatomyPeriod)}` : "Not loaded",
+          note: services != null ? `All service industries – ${labelQuarter(anatomyPeriod)}` : "Not loaded",
         },
       ];
     }
     if (view === "ledger") {
       return [
         {
-          label: "Total output · latest quarter",
+          label: "Total output – latest quarter",
           value: gdpQoq != null ? fmtPct1(gdpQoq) : "—",
-          note: latestGdp ? `${labelQuarter(latestGdp.period_start)} · on the quarter before` : "Not loaded",
+          note: latestGdp ? `${labelQuarter(latestGdp.period_start)} – on the quarter before` : "Not loaded",
         },
         {
           label: `Total output since ${baseLabel}`,
@@ -496,17 +496,17 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         {
           label: "Output",
           value: reading ? fmtPct1(reading.outputPct) : "—",
-          note: reading ? `${span} · hours and output per hour together` : "Choose two quarters",
+          note: reading ? `${span} – hours and output per hour together` : "Choose two quarters",
         },
         {
           label: "Hours worked",
           value: reading ? fmtPct1(reading.hoursPct) : "—",
-          note: reading ? `${span} · whole economy` : "Not loaded",
+          note: reading ? `${span} – whole economy` : "Not loaded",
         },
         {
           label: "Output per hour",
           value: reading ? fmtPct1(reading.perHourPct) : "—",
-          note: reading ? `${span} · productivity` : "Not loaded",
+          note: reading ? `${span} – productivity` : "Not loaded",
         },
       ];
     }
@@ -521,12 +521,12 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         {
           label: `First estimate since ${PRE_PANDEMIC_LABEL}`,
           value: spot != null ? fmtPct1(spot.first_since_ref_pct) : "—",
-          note: first ? `Published ${labelDate(first.release_date)} · to ${to}` : "Not loaded",
+          note: first ? `Published ${labelDate(first.release_date)} – to ${to}` : "Not loaded",
         },
         {
           label: `Latest estimate since ${PRE_PANDEMIC_LABEL}`,
           value: spot != null ? fmtPct1(spot.latest_since_ref_pct) : "—",
-          note: latest ? `Published ${labelDate(latest.release_date)} · to ${to}` : "Not loaded",
+          note: latest ? `Published ${labelDate(latest.release_date)} – to ${to}` : "Not loaded",
         },
         {
           label: "Revision",
@@ -534,25 +534,25 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
             gap != null
               ? `${gap > 0.005 ? "+" : gap < -0.005 ? "−" : ""}${Math.abs(gap).toFixed(2)} points`
               : "—",
-          note: `Latest less first estimate · growth to ${to}`,
+          note: `Latest less first estimate – growth to ${to}`,
         },
       ];
     }
     const since = (q: string, v: number | null) =>
-      v != null ? `${q} · ${fmtPct1(v)} since ${PRE_PANDEMIC_LABEL}` : q;
+      v != null ? `${q} – ${fmtPct1(v)} since ${PRE_PANDEMIC_LABEL}` : q;
     return [
       {
-        label: "Total output · a quarter",
+        label: "Total output – a quarter",
         value: latestGdp?.value != null ? fmtGdpM(latestGdp.value) : "—",
         note: latestGdp ? since(labelQuarter(latestGdp.period_start), gdpSince2019) : "Not loaded",
       },
       {
-        label: "Per person · a quarter",
+        label: "Per person – a quarter",
         value: latestHead?.value != null ? fmtPerHead(latestHead.value) : "—",
         note: latestHead ? since(labelQuarter(latestHead.period_start), headSince2019) : "Not loaded",
       },
       {
-        label: "Per hour worked · index",
+        label: "Per hour worked – index",
         value: latestProd?.value != null ? fmtIndex(latestProd.value) : "—",
         note: latestProd ? since(labelQuarter(latestProd.period_start), prodSince) : "Not loaded",
       },
@@ -599,8 +599,8 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
     const revisionLast = vintageLatestPts.length
       ? fmtT(vintageLatestPts[vintageLatestPts.length - 1]!.t, "quarterly")
       : null;
-    const firstLabel = vintageFirst ? `First estimate · ${labelDate(vintageFirst.release_date)}` : "First estimate";
-    const latestLabel = vintageLatest ? `Latest estimate · ${labelDate(vintageLatest.release_date)}` : "Latest estimate";
+    const firstLabel = vintageFirst ? `First estimate – ${labelDate(vintageFirst.release_date)}` : "First estimate";
+    const latestLabel = vintageLatest ? `Latest estimate – ${labelDate(vintageLatest.release_date)}` : "Latest estimate";
     foot = (
       <FigureRecord terms={["gdp", "gdp-per-head", "cvm", "productivity", "seasonally-adjusted"]}
         source={economySource(
@@ -629,7 +629,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {measureLabel} · first and latest estimates · {PRE_PANDEMIC_LABEL} = 100 ·{" "}
+            {measureLabel} – first and latest estimates – {PRE_PANDEMIC_LABEL} = 100 –{" "}
             {fmtT(vintageLatestPts[0]!.t, "quarterly")}–{revisionLast}
           </h3>
           <TimeChart
@@ -685,7 +685,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Total output and output per person · {baseLabel} = 100 ·{" "}
+            Total output and output per person – {baseLabel} = 100 –{" "}
             {fmtT(gdpRebased[0]!.t, "quarterly")}–{fmtT(gdpRebased[gdpRebased.length - 1]!.t, "quarterly")}
           </h3>
           <TimeChart
@@ -706,7 +706,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Ledger · {baseLabel} to {latestGdp ? labelQuarter(latestGdp.period_start) : "now"} · {REF_YEAR} prices
+            Ledger – {baseLabel} to {latestGdp ? labelQuarter(latestGdp.period_start) : "now"} – {REF_YEAR} prices
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -721,14 +721,14 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
               </thead>
               <tbody>
                 <tr>
-                  <td>Total output · a quarter</td>
+                  <td>Total output – a quarter</td>
                   <td >{baseGdp != null ? fmtGdpM(baseGdp) : "—"}</td>
                   <td >{latestGdp?.value != null ? fmtGdpM(latestGdp.value) : "—"}</td>
                   <td >{gdpSince != null ? fmtPct1(gdpSince) : "—"}</td>
                   <td >{annualised(gdpSince) != null ? fmtPct1(annualised(gdpSince)!) : "—"}</td>
                 </tr>
                 <tr>
-                  <td>Per person · a quarter</td>
+                  <td>Per person – a quarter</td>
                   <td >{baseHead != null ? fmtPerHead(baseHead) : "—"}</td>
                   <td >{latestHead?.value != null ? fmtPerHead(latestHead.value) : "—"}</td>
                   <td >{headSince != null ? fmtPct1(headSince) : "—"}</td>
@@ -769,7 +769,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Share of total gross value added by industry · {periodLabel} · %
+            Share of total gross value added by industry – {periodLabel} – %
           </h3>
           <RankBars
             key={`growth-anatomy-${anatomyPeriod}`}
@@ -781,7 +781,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         {anatomyChange.length && anatomyFrom ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Change in industry share · {fromLabel} to {periodLabel} · percentage points of total
+              Change in industry share – {fromLabel} to {periodLabel} – percentage points of total
             </h3>
             <ChangeRows
               key={`growth-anatomy-change-${anatomyFrom}-${anatomyPeriod}`}
@@ -838,7 +838,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Hours, output per hour and output · {engineFromLabel} = 100 · {engineFromLabel}–
+            Hours, output per hour and output – {engineFromLabel} = 100 – {engineFromLabel}–
             {prodPts.length ? fmtT(prodPts[prodPts.length - 1]!.t, "quarterly") : ""}
           </h3>
           <TimeChart
@@ -859,7 +859,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Readings · {engineFromLabel} and {engineToLabel} · index, 2023 = 100
+            Readings – {engineFromLabel} and {engineToLabel} – index, 2023 = 100
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -944,7 +944,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              {label} · {fmtT(first.t, "quarterly")}–{fmtT(last.t, "quarterly")} · {unit}
+              {label} – {fmtT(first.t, "quarterly")}–{fmtT(last.t, "quarterly")} – {unit}
             </h3>
             <TimeChart
               key={`growth-${measure}-${produceFromYear}`}
@@ -960,7 +960,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
           {trioSeries.length > 1 && trioFirst && trioLast ? (
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Total, per person and per hour · {PRE_PANDEMIC_LABEL} = 100 ·{" "}
+                Total, per person and per hour – {PRE_PANDEMIC_LABEL} = 100 –{" "}
                 {fmtT(trioFirst.t, "quarterly")}–{fmtT(trioLast.t, "quarterly")}
               </h3>
               <TimeChart
@@ -1089,7 +1089,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
       <Stage
         title={viewLabel(view)}
         follow={
-          <EconomyStageFollow domain="growth" view={view} label={`Growth · ${viewLabel(view)}`} />
+          <EconomyStageFollow domain="growth" view={view} label={`Growth – ${viewLabel(view)}`} />
         }
         foot={foot}
       >
@@ -1105,25 +1105,25 @@ function growthDataTables(pack: GrowthPack) {
   return [
     {
       id: "real-gdp",
-      title: `Total output (real GDP) · £ million · ${REF_YEAR} prices · seasonally adjusted`,
+      title: `Total output (real GDP) – £ million – ${REF_YEAR} prices – seasonally adjusted`,
       pack: pack.gdp,
       fmt: fmtGdpM,
     },
     {
       id: "real-gdp-per-head",
-      title: `Output per person (GDP per head) · £ · ${REF_YEAR} prices · seasonally adjusted`,
+      title: `Output per person (GDP per head) – £ – ${REF_YEAR} prices – seasonally adjusted`,
       pack: pack.gdpPerHead,
       fmt: fmtPerHead,
     },
     {
       id: "labour-productivity",
-      title: "Output per hour worked · index · 2023 = 100",
+      title: "Output per hour worked – index – 2023 = 100",
       pack: pack.productivity,
       fmt: fmtIndex,
     },
     {
       id: "labour-productivity-hours",
-      title: "Hours worked · index · 2023 = 100",
+      title: "Hours worked – index – 2023 = 100",
       pack: pack.productivityHours,
       fmt: fmtIndex,
     },
@@ -1143,7 +1143,7 @@ function growthDataSeriesOptions(pack: GrowthPack): PrintOption<string>[] {
   const opts: PrintOption<string>[] = [];
   for (const tbl of growthDataTables(pack)) {
     if (finalObs(tbl.pack?.observations ?? []).length) {
-      opts.push({ value: tbl.id, label: tbl.title.split(" · ")[0] ?? tbl.title });
+      opts.push({ value: tbl.id, label: tbl.title.split(" – ")[0] ?? tbl.title });
     }
   }
   const { gvaSlice } = growthGvaSlice(pack);
@@ -1171,7 +1171,7 @@ function GrowthData({ pack, seriesId }: { pack: GrowthPack; seriesId: string }) 
       <div className={s.stack}>
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Value added by industry · {labelQuarter(gvaLatest)} · £ million · prices of the day ·
+            Value added by industry – {labelQuarter(gvaLatest)} – £ million – prices of the day –
             seasonally adjusted
           </p>
           <div className={t.tableWrap}>

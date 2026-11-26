@@ -1,6 +1,12 @@
-/* Domain 07 — Inside the Home: cutaway-specific rules only (plate, panel, type and controls come from ../plate.module.css + the template). */
+/* Domain 07 — Inside the home: cutaway frame + layer legend (stack panels come from generation.module.css). */
 
-/* Same organisation as a map legend: a caption under the drawing, then a row of swatch and name. */
+.cutaway {
+  min-width: 0;
+  border: var(--bo-rule);
+  overflow: hidden;
+}
+
+/* Same organisation as a map legend: caption under the drawing, then swatch + name. */
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -25,12 +31,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.patternName {
-  font-family: var(--bo-f-data);
-  font-size: var(--bo-t-micro);
-  letter-spacing: 0.04em;
-  color: var(--bo-text);
 }
 .swatch {
   width: 18px;
@@ -110,21 +110,4 @@
 .detailValue {
   font-size: var(--bo-t-fig);
   line-height: 1;
-}
-.fallback {
-  padding: var(--bo-s4);
-}
-
-.flag {
-  margin: 0;
-  padding: var(--bo-s2) var(--bo-s3);
-  border: 1px dashed var(--bo-ink);
-  font-size: var(--bo-t-note);
-  color: var(--bo-ink);
-}
-.caveat {
-  display: block;
-}
-.caveat + .caveat {
-  margin-top: 2px;
 }

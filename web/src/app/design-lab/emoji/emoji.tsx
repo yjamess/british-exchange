@@ -1,6 +1,6 @@
 /**
  * Design lab — sector emoji, drawn in the house "engraved line" grammar (see brand/icons.tsx).
- * 24px grid · square caps · mitred joins · no fills · one engraving cue per emoji (hatch, stipple
+ * 24px grid – square caps – mitred joins – no fills – one engraving cue per emoji (hatch, stipple
  * or a dotted line). Emoji differ from UI icons by telling a small scene (wings on a note, smoke
  * from a chimney), not by adding colour.
  *

@@ -1,4 +1,4 @@
-# Kickoff — Validation · Economy Domain 04 RHDI / living standards
+# Kickoff — Validation – Economy Domain 04 RHDI / living standards
 
 **Owner:** Validation  
 **Blocked until:** Economy handoff `docs/handover-economy-04-household.md` lists Validation-ready packages  

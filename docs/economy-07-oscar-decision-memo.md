@@ -1,6 +1,6 @@
 # OSCAR decision — Economy Domain 07
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
 **Work plan:** `EC-G2-07F-OSCAR`  
 **Matrix:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §D  
 **Verdict:** **`blocked-as-tme-composition`**

@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Domain 09 Jobs & Productivity
+# Gate 4 — Structural consistency audit – Domain 09 Jobs & Productivity
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-10  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Manufacturing Gate 4  
-**Under audit:** `JobsCanvas.tsx` · `jobs-model.ts` · `views/industrial-work.ts` · `/energy?domain=industrial-work`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Manufacturing Gate 4  
+**Under audit:** `JobsCanvas.tsx` – `jobs-model.ts` – `views/industrial-work.ts` – `/energy?domain=industrial-work`
 
 ## Verdict
 
@@ -13,11 +13,11 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Landscape · Atlas · Productivity · Pay · Data |
-| Controls | Year · From · Branches · Industry · Measure · Reset |
+| Views | Landscape – Atlas – Productivity – Pay – Data |
+| Controls | Year – From – Branches – Industry – Measure – Reset |
 | States | EmptyStage paths (code) |
-| Cross-check | Manufacturing Places · Productivity Machine formula |
-| Not inspected | Keyboard-only tour · full a11y scan · narrow mobile |
+| Cross-check | Manufacturing Places – Productivity Machine formula |
+| Not inspected | Keyboard-only tour – full a11y scan – narrow mobile |
 
 ## What is consistent
 
@@ -37,10 +37,10 @@
 | J-2 | Hours component deferred / invented risk | P0 | **Fixed** — Ready `manufacturing-productivity-hours` (DK3V) |
 | J-3 | Output-per-job twin missing | P1 | **Fixed** — Ready `manufacturing-output-per-job` (DJ4P) |
 | J-4 | Data tab was catalogue link dump | P1 | **Fixed** — observation tables |
-| J-5 | ASHE manufacturing pay | P1 | **Fixed** — Ready `ashe-manufacturing-earnings` · Pay tab |
+| J-5 | ASHE manufacturing pay | P1 | **Fixed** — Ready `ashe-manufacturing-earnings` – Pay tab |
 | J-6 | Industrial Lives | P2 | Deferred — owner sourcing verified plant openings/closures |
 | J-7 | Narrow mobile / keyboard tour | P2 | Not inspected |
 
 ## Close
 
-Domain 09 Gate 4 **complete** for Landscape · Atlas · Productivity · Pay · Data. Residual P2: Industrial Lives (verified openings/closures register) and optional ASHE multi-year / real £.
+Domain 09 Gate 4 **complete** for Landscape – Atlas – Productivity – Pay – Data. Residual P2: Industrial Lives (verified openings/closures register) and optional ASHE multi-year / real £.

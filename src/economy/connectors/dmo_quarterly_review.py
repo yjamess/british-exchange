@@ -9,7 +9,7 @@ The PDF has a clean text layer, so ``pypdf`` (already a project dependency) is e
 no OCR and no hand-keyed numbers. Each parser **fails loudly** when the layout is not
 what it expects, rather than returning partial data.
 
-Refs: pypdf https://pypdf.readthedocs.io/ · re https://docs.python.org/3/library/re.html
+Refs: pypdf https://pypdf.readthedocs.io/ – re https://docs.python.org/3/library/re.html
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
-# Validation kickoff — Economy 05 · GDP vintage-band
+# Validation kickoff — Economy 05 – GDP vintage-band
 
-**Owner:** Validation · **Date:** 2026-11-11  
-**Domain:** [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
+**Owner:** Validation – **Date:** 2026-11-11  
+**Domain:** [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
 **Prior QA:** [qa_report_economy_growth_qna_2026-11-11.md](../data/qa/qa_report_economy_growth_qna_2026-11-11.md) (QNA series — already pass)
 
 ## Scope
@@ -15,7 +15,7 @@ Independent QA only — do **not** rewrite curated files. File findings under `d
 | Pack id | `economy.gdp-vintage-band` |
 | Curated | `data/economy/gdp-vintage-band/curated/band.json` |
 | Builder | `economy.connectors.gdp_vintage_band` |
-| Inputs | `real-gdp/raw/2026-11-11/abmi_{pn2,qna}.json` · `real-gdp-per-head/raw/2026-11-11/ihxw_{pn2,qna}.json` |
+| Inputs | `real-gdp/raw/2026-11-11/abmi_{pn2,qna}.json` – `real-gdp-per-head/raw/2026-11-11/ihxw_{pn2,qna}.json` |
 
 ### Checks
 

@@ -23,7 +23,7 @@ export function EnergyStageFollow({
   domain: string;
   view?: string | null;
   selection?: ConnectionSelection;
-  /** Arrival chip label, e.g. "Consumption · Metabolism". */
+  /** Arrival chip label, e.g. "Consumption – Metabolism". */
   label: string;
 }) {
   const pathname = usePathname();

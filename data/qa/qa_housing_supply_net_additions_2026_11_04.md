@@ -1,4 +1,4 @@
-# QA — net-additional-dwellings (Domain 05) · 2026-11-04
+# QA — net-additional-dwellings (Domain 05) – 2026-11-04
 
 **Indicator:** `net-additional-dwellings`  
 **Source:** MHCLG Live Table 118 unrounded (`Live_Table_118.ods`, release 20 Nov 2025)  

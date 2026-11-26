@@ -348,7 +348,7 @@ export function reservesMeasureSeries(
 ): { id: string; label: string; points: Pt[] } {
   const labels: Record<string, string> = {
     oil_2p_mt: "Oil still counted as recoverable",
-    oil_1p_mt: "Oil still counted as recoverable · proven only",
+    oil_1p_mt: "Oil still counted as recoverable – proven only",
     oil_production_mt: "Oil extracted that year",
     gas_2p_bcm: "Gas still counted as recoverable",
     oil_2c_mt: "Oil contingent resources",
@@ -522,11 +522,11 @@ export function fieldYearStateLabel(state: FieldYearState, year: number): string
     case "reported":
       return `Production reported in ${year}`;
     case "quiet":
-      return `Started · none reported in ${year}`;
+      return `Started – none reported in ${year}`;
     case "after":
       return "After last reported production";
     case "archive":
-      return "Started · before production records";
+      return "Started – before production records";
     case "undated":
       return "Start date not published";
   }
@@ -655,7 +655,7 @@ export function closureDecadeCounts(fields: FieldPoint[]): { id: string; label: 
   const decades = [...byDecade.keys()].sort((a, b) => a - b);
   return {
     id: "closures-by-decade",
-    label: "Fields that later ceased · by production-start decade",
+    label: "Fields that later ceased – by production-start decade",
     points: decades.map((d) => ({ t: d, v: byDecade.get(d) ?? 0 })),
   };
 }

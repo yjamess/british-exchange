@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Energy Consumption · Data tab.
+ * Energy Consumption – Data tab.
  * Housing Stock/Land Data pattern: stageTitle + tableWrap, no catalogue index.
  * Unit lives in the title; cells are figures only (not “437 ktoe” in Archivo).
  */
@@ -171,7 +171,7 @@ function C1Table({ pack }: { pack: ConsumptionPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Final consumption by sector · all fuels · ktoe
+        Final consumption by sector – all fuels – ktoe
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -222,7 +222,7 @@ function W1Table({ pack }: { pack: ConsumptionPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Primary allocation · stages · ktoe
+        Primary allocation – stages – ktoe
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -278,7 +278,7 @@ function EndUseTable({ pack }: { pack: ConsumptionPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Domestic end use · all fuels · ktoe
+        Domestic end use – all fuels – ktoe
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -338,7 +338,7 @@ function CrossTable({ pack }: { pack: ConsumptionPack }) {
   return (
     <div className={t.tableGroup}>
       <p className={t.stageTitle} id={titleId}>
-        Cross-sector end use · ktoe
+        Cross-sector end use – ktoe
       </p>
       <div className={t.tableWrap}>
         <table className={t.table} aria-labelledby={titleId}>
@@ -405,7 +405,7 @@ function GeographyTable({
     <>
       <div className={t.tableGroup}>
         <p className={t.stageTitle} id={`${titleId}-regions`}>
-          Nations and English regions · {sectorLabel} · {y} · ktoe
+          Nations and English regions – {sectorLabel} – {y} – ktoe
         </p>
         <div className={t.tableWrap}>
           <table className={t.table} aria-labelledby={`${titleId}-regions`}>
@@ -430,7 +430,7 @@ function GeographyTable({
       </div>
       <div className={t.tableGroup}>
         <p className={t.stageTitle} id={`${titleId}-la`}>
-          Local authorities · {sectorLabel} · {y} · largest 40 · ktoe
+          Local authorities – {sectorLabel} – {y} – largest 40 – ktoe
         </p>
         <div className={t.tableWrap}>
           <table className={t.table} aria-labelledby={`${titleId}-la`}>

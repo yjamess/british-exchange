@@ -1,10 +1,10 @@
-# Handover — Economy Domain 04 · Household Finances & Living Standards
+# Handover — Economy Domain 04 – Household Finances & Living Standards
 
-**Wave:** C · **Gate:** G2 (evidence + Notion only — no frontend) · **Owner:** Economy  
+**Wave:** C – **Gate:** G2 (evidence + Notion only — no frontend) – **Owner:** Economy  
 **Date:** 2026-11-15  
 **Scope:** Domain **04 only** — not a sector-wide Economy close.  
-**Notion plan:** [04 · Household Finances & Living Standards](https://app.notion.com/p/4146547176858147ba12d76094388df9)  
-**Kickoff:** [agent-kickoff-economy-04-household.md](agent-kickoff-economy-04-household.md) · **Overlap:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
+**Notion plan:** [04 – Household Finances & Living Standards](https://app.notion.com/p/4146547176858147ba12d76094388df9)  
+**Kickoff:** [agent-kickoff-economy-04-household.md](agent-kickoff-economy-04-household.md) – **Overlap:** [economy-overlap-matrix.md](economy-overlap-matrix.md)  
 **Validation kickoff:** [agent-kickoff-validation-economy-04-rhdi.md](agent-kickoff-validation-economy-04-rhdi.md)
 
 > **Status: Validation-ready for Phase 1 living-standards pins, not Ready.**  
@@ -57,7 +57,7 @@ uv run python -m economy.connectors.household_saving_ratio
 |---|---|
 | Specs | `src/economy/connectors/household_series.py` |
 | Shared parser | `src/economy/connectors/ons_timeseries.py` (same as IHXW) |
-| Packages | `data/economy/real-household-disposable-income/` · `…-per-head/` · `household-saving-ratio/` |
+| Packages | `data/economy/real-household-disposable-income/` – `…-per-head/` – `household-saving-ratio/` |
 | Raw | `raw/2026-11-15/*.json` (git-ignored; restore from Storage / re-fetch) |
 | Curated | `curated/observations.csv` (committed) |
 
@@ -67,11 +67,11 @@ uv run python -m economy.connectors.household_saving_ratio
 |---|---|---|
 | `mortgage-rate-2yr-fixed` | Economy / Housing consumes | Credit-conditions **context** for Weight of Debt — not a burden measure |
 | `effects-of-taxes-and-benefits` | Domain **06** | Redistribution / income-group tax context — **Tax owns** |
-| `cpi-inflation` · `cpih-inflation` · `cpi-index` · `cpih-index` | Domain **01** | Price-change context; not spending shares |
-| `nominal-earnings` · `real-earnings` | Domain **02** | Employee pay ≠ household disposable resources |
-| `housing-purchase-affordability` · Housing Affordability / Ownership series | Housing | Housing burdens and property wealth |
-| `domestic-electricity-bills` · `domestic-gas-bills` | Energy Prices | Domestic bills |
-| `real-gdp` · `real-gdp-per-head` | Domain **05** | Growth vs living standards overlay (do not splice levels) |
+| `cpi-inflation` – `cpih-inflation` – `cpi-index` – `cpih-index` | Domain **01** | Price-change context; not spending shares |
+| `nominal-earnings` – `real-earnings` | Domain **02** | Employee pay ≠ household disposable resources |
+| `housing-purchase-affordability` – Housing Affordability / Ownership series | Housing | Housing burdens and property wealth |
+| `domestic-electricity-bills` – `domestic-gas-bills` | Energy Prices | Domestic bills |
+| `real-gdp` – `real-gdp-per-head` | Domain **05** | Growth vs living standards overlay (do not splice levels) |
 
 ### 1.5 Validation-ready notes (no Ready claim)
 

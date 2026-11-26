@@ -1,6 +1,6 @@
 # underemployment (EMP16)
 
-**Owner:** Economy · EC-G2-03c  
+**Owner:** Economy – EC-G2-03c  
 **What it is:** People aged 16 and over who want more hours (ONS underemployment). United Kingdom. **Not seasonally adjusted.** Quarterly.
 
 The workbook banner says “Levels, thousands”. The cells are **people**. Check: level ÷ employment × 100 equals the published rate. The connector stops if that check fails. Do not divide these numbers by 1,000.

@@ -5,6 +5,7 @@
  * Ready domains: generation…manufacturing, industrial-work, policy.
  */
 
+import type { ReferenceBandProps } from "../reference/ReferenceBand";
 import { EMPTY_POLICY_PLEDGES_PACK, type PolicyPledgesPack } from "./policy-pledges";
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
@@ -60,11 +61,14 @@ export function EnergyView({
   config,
   titles,
   data,
+  references,
 }: {
   config: SectorConfig;
   titles: Record<string, string>;
   /** Packed by column on the server (`packTree`). */
   data: Wire<EnergySectorData>;
+  /** ReferenceBand content per domain id (`buildReferences`). */
+  references?: Record<string, ReferenceBandProps>;
 }) {
   const initialData = useMemo(() => unpackTree(data), [data]);
   const hero = useHeroSize("generation");
@@ -78,7 +82,13 @@ export function EnergyView({
     decode: (json) => unpackTree(json as Wire<EnergySectorData>),
   });
   return (
-    <SectorPage name={config.name} label={config.label} hero={hero} plate={{ ...config.plate, treatment: "print" }}>
+    <SectorPage
+      name={config.name}
+      label={config.label}
+      hero={hero}
+      plate={{ ...config.plate, treatment: "print" }}
+      reference={references?.[urlDomain]}
+    >
       <EnergyCanvas config={config} titles={titles} {...hop.data} hop={hop} />
     </SectorPage>
   );
@@ -286,7 +296,6 @@ function EnergyCanvas({
           pack={renewables}
           generation={generation}
           capacity={capacity}
-          policyEvents={policyEvents}
         />
       ) : active === "networks" ? (
         <NetworksCanvas pack={networks} />

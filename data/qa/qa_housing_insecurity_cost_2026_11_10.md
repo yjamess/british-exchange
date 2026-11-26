@@ -1,4 +1,4 @@
-# QA addendum — Domain 08 Cost of Insecurity + TA net change · 2026-11-10
+# QA addendum — Domain 08 Cost of Insecurity + TA net change – 2026-11-10
 
 **Owner:** Validation  
 **Scope:** Multi-year RO4 England spend reload; Temporary Life net stock change honesty.  

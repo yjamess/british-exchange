@@ -1,6 +1,6 @@
 # ssen-dno-pilot
 
-**Owner:** Energy (Domain 07 Power Networks · Invisible Grid pilot)  
+**Owner:** Energy (Domain 07 Power Networks – Invisible Grid pilot)  
 **Status:** Ready (Validation QA 2026-11-09)  
 **indicator_id:** `ssen-distribution-network-atlas`
 
@@ -10,8 +10,8 @@ SSEN Distribution **SEPD + SHEPD** substations and overhead lines — a labelled
 
 | Asset | Landing | Licence (portal) |
 |-------|---------|------------------|
-| Substation Data | https://data.ssen.co.uk/@ssen-distribution/ssen-substation-data | CC BY 4.0 · IB1-O |
-| Overhead Lines | https://data.ssen.co.uk/@ssen-distribution/ssen-overhead-lines | CC BY 4.0 · IB1-O (confirm on portal) |
+| Substation Data | https://data.ssen.co.uk/@ssen-distribution/ssen-substation-data | CC BY 4.0 – IB1-O |
+| Overhead Lines | https://data.ssen.co.uk/@ssen-distribution/ssen-overhead-lines | CC BY 4.0 – IB1-O (confirm on portal) |
 
 Attribution: **© SSEN Distribution**.
 

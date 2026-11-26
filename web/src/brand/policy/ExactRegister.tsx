@@ -2,7 +2,8 @@
 
 /**
  * Exact register — closed disclosure under a Decision Ledger (or similar).
- * Same grammar as TimeChart “Exact values”: .bo-disclosure summary + table wrap.
+ * Closed disclosure for policy ledgers (.bo-disclosure summary + table wrap).
+ * TimeChart exact values use Chart | Table tabs instead.
  * No JSON paths on screen.
  */
 

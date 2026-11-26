@@ -43,7 +43,7 @@
 | C5_no_blend | pass | income_tax_bands.csv has no NICs columns/labels |
 
 ## Sample liability
-- `ewni_higher` · england-wales-ni · gross £80000.00 · 2025-26: income tax £19432.00; employee Class 1 NICs £3610.60
+- `ewni_higher` – england-wales-ni – gross £80000.00 – 2025-26: income tax £19432.00; employee Class 1 NICs £3610.60
 
 ## Blockers for Ready
 - Independent Validation task `EC-VAL-06C` not yet run under `data/qa/`.

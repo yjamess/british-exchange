@@ -10,7 +10,6 @@ import { EmptyStage, explorerClasses as xc } from "../../..";
 import { fmt } from "../../../data";
 import { RankBars, TimeChart } from "../../../instrument/TimeChart";
 import gen from "../../../energy/generation.module.css";
-import s from "./land.module.css";
 
 export type AppealsSummary = {
   casesDecided: number;
@@ -40,6 +39,32 @@ export type AppealsSummary = {
   notes: string[];
 };
 
+/** Years wholly inside the extract: after its first (part) year, up to the latest full year. */
+function fullAppealYears(appeals: AppealsSummary) {
+  return appeals.englandByYear.filter((r) => r.year > appeals.yearFrom && r.year <= appeals.latestFullYear);
+}
+
+/** Figure strip for the Appeals measure (Planning decisions tab). */
+export function appealsFigures(appeals: AppealsSummary | null): { label: string; value: string; note: string }[] {
+  if (!appeals) return [];
+  const row = appeals.englandByYear.find((r) => r.year === appeals.latestFullYear);
+  const full = fullAppealYears(appeals);
+  const first = full[0];
+  return [
+    row && { label: "Appeals decided", value: fmt.count(row.decided), note: `England – ${row.year}` },
+    row && row.allowRatePct != null
+      ? { label: "Allowed", value: `${row.allowRatePct.toFixed(1)}%`, note: `Of allowed and dismissed – ${row.year}` }
+      : null,
+    first && row && first.decided > 0
+      ? {
+          label: `Change since ${first.year}`,
+          value: fmt.pctSigned((row.decided / first.decided - 1) * 100),
+          note: `Appeals decided – ${first.year} to ${row.year}`,
+        }
+      : null,
+  ].filter(Boolean) as { label: string; value: string; note: string }[];
+}
+
 export function appealsFoot(appeals: AppealsSummary | null): {
   definition: string;
   method: string[];
@@ -56,14 +81,17 @@ export function appealsFoot(appeals: AppealsSummary | null): {
       "Unknown, withdrawn, invalid and turned-away outcomes are excluded from the allow rate. Enforcement notice outcomes sit in Other.",
       "Site address is published as text. The Exchange does not geocode it.",
       "Counts can differ from PINS quarterly Official Statistics (different compile day).",
+      appeals != null
+        ? `The extract starts part-way through ${appeals.yearFrom} and runs to part-way through ${appeals.yearTo}, so only the full years ${appeals.yearFrom + 1} to ${appeals.latestFullYear} are charted.`
+        : "",
       y != null && row != null
-        ? `${y}: ${fmt.count(row.decided)} decided · allow rate ${row.allowRatePct ?? "—"}% (Allowed vs Dismissed).`
+        ? `${y}: ${fmt.count(row.decided)} decided – allow rate ${row.allowRatePct == null ? "not available" : `${row.allowRatePct}%`} (Allowed vs Dismissed).`
         : "",
     ].filter(Boolean),
     source:
       appeals != null
-        ? `Planning Inspectorate · Casework Database · England · release ${appeals.source.release}`
-        : "Planning Inspectorate · Casework Database · England",
+        ? `Planning Inspectorate – Casework Database – England – release ${appeals.source.release}`
+        : "Planning Inspectorate – Casework Database – England",
     dataHref: "/data#planning-decisions-granted",
   };
 }
@@ -77,14 +105,15 @@ export function AppealsCasework({ appeals }: { appeals: AppealsSummary | null })
     );
   }
 
-  const decidedPts = appeals.englandByYear.map((r) => ({ t: r.year, v: r.decided }));
-  const allowedPts = appeals.englandByYear.map((r) => ({ t: r.year, v: r.allowed }));
-  const dismissedPts = appeals.englandByYear.map((r) => ({ t: r.year, v: r.dismissed }));
-  const ratePts = appeals.englandByYear
+  // The rolling extract covers part of its first and last calendar years: chart full years only.
+  const fullYears = fullAppealYears(appeals);
+  const decidedPts = fullYears.map((r) => ({ t: r.year, v: r.decided }));
+  const allowedPts = fullYears.map((r) => ({ t: r.year, v: r.allowed }));
+  const dismissedPts = fullYears.map((r) => ({ t: r.year, v: r.dismissed }));
+  const ratePts = fullYears
     .filter((r) => r.allowRatePct != null)
     .map((r) => ({ t: r.year, v: r.allowRatePct as number }));
 
-  const latest = appeals.englandByYear.find((r) => r.year === appeals.latestFullYear);
   const authRows = appeals.authorities.slice(0, 15).map((a) => ({
     id: a.code || a.name,
     label: a.name.replace(/^London Borough of /, "").replace(/ Council$/, ""),
@@ -99,24 +128,7 @@ export function AppealsCasework({ appeals }: { appeals: AppealsSummary | null })
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={xc.stageTitle}>
-          Decided appeals · England · {appeals.latestFullYear}
-        </h3>
-        <p className={s.note}>
-          {latest != null ? (
-            <>
-              <span className="bo-fig">{fmt.count(latest.decided)}</span> decided · allow rate{" "}
-              <span className="bo-fig">{latest.allowRatePct ?? "—"}%</span> (Allowed vs Dismissed) ·
-              Casework Database rolling extract, not P120.
-            </>
-          ) : (
-            "Latest full year totals are not available."
-          )}
-        </p>
-      </section>
-
-      <section className={gen.panel}>
-        <h3 className={xc.stageTitle}>Decided appeals by year · England</h3>
+        <h3 className={xc.stageTitle}>Decided appeals by year – England – full years</h3>
         <TimeChart
           series={[
             { id: "decided", label: "Decided", points: decidedPts },
@@ -132,7 +144,7 @@ export function AppealsCasework({ appeals }: { appeals: AppealsSummary | null })
       </section>
 
       <section className={gen.panel}>
-        <h3 className={xc.stageTitle}>Allow rate · Allowed vs Dismissed · %</h3>
+        <h3 className={xc.stageTitle}>Allow rate – allowed vs dismissed – England – full years – %</h3>
         <TimeChart
           series={[{ id: "rate", label: "Allow rate", points: ratePts }]}
           cadence="annual"
@@ -145,7 +157,7 @@ export function AppealsCasework({ appeals }: { appeals: AppealsSummary | null })
 
       <section className={gen.panel}>
         <h3 className={xc.stageTitle}>
-          Local authorities · decided appeals · {appeals.latestFullYear}
+          Local authorities – decided appeals – {appeals.latestFullYear}
         </h3>
         <RankBars
           label={`Top authorities by decided appeals, ${appeals.latestFullYear}`}
@@ -155,7 +167,7 @@ export function AppealsCasework({ appeals }: { appeals: AppealsSummary | null })
       </section>
 
       <section className={gen.panel}>
-        <h3 className={xc.stageTitle}>Casework type · all decided years in extract</h3>
+        <h3 className={xc.stageTitle}>Casework type – all decided years in extract</h3>
         <RankBars label="Decided appeals by casework type" rows={typeRows} format={fmt.count} />
       </section>
     </div>

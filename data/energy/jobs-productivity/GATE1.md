@@ -1,6 +1,6 @@
-# Gate 1 — Jobs & Productivity (Domain 09) · Wave B3
+# Gate 1 — Jobs & Productivity (Domain 09) – Wave B3
 
-**Completed:** 2026-11-07 · Energy Industry lane
+**Completed:** 2026-11-07 – Energy Industry lane
 
 ## Deliverables
 

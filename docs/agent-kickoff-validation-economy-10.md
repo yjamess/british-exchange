@@ -14,8 +14,8 @@ Independent check of the Economy policy register dates and evidence against the 
 
 | Item | Path / id |
 |------|-----------|
-| Events register | `data/economy/economic-policy/events.json` · pack `economy.policy-events` |
-| Pledges | `data/economy/economic-policy/pledges.json` · pack `economy.policy-pledges` |
+| Events register | `data/economy/economic-policy/events.json` – pack `economy.policy-events` |
+| Pledges | `data/economy/economic-policy/pledges.json` – pack `economy.policy-pledges` |
 | Deepen script | `src/economy/connectors/deepen_economy_policy_2026_11_17.py` |
 | Loader tests | `tests/test_economy_policy_events.py` |
 | Retrieval date | `2026-11-17` |

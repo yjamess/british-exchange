@@ -1,6 +1,6 @@
 # inactivity-reason-family-home (LF65)
 
-**Owner:** Economy · Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
+**Owner:** Economy – Outside the Workforce reason pack (EC-G2-03b / EC-03-CSV)  
 **Registry:** https://app.notion.com/p/4186547176858117929ad54d550d7709
 
 ## Raw evidence

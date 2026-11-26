@@ -98,7 +98,7 @@
   font-size: var(--bo-t-label);
 }
 
-/* Key: mark · name · value (SeriesLegend grammar). CSS swatches so patterns always show. */
+/* Key: mark – name – value (SeriesLegend grammar). CSS swatches so patterns always show. */
 .key {
   list-style: none;
   margin: 0;

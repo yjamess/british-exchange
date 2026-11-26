@@ -1,7 +1,7 @@
 # Source matrix — Domain 08 Borrowing Machine reconciliation (evidence)
 
 **Date:** 2026-11-14  
-**Owner:** Economy (discovery) · Validation (independent QA after pin)  
+**Owner:** Economy (discovery) – Validation (independent QA after pin)  
 **Decision context:** Option 1 — Borrowing Machine UI stays conceptual. This matrix is evidence only.  
 **Rejected path (preserved):** [qa_report_economy_08_borrowing_machine_2026-11-14.md](../data/qa/qa_report_economy_08_borrowing_machine_2026-11-14.md) — PSNB (DZLS) ↛ PSND (HF6W).
 
@@ -48,18 +48,18 @@ Canonical owner: **Economy**. Do not duplicate HF6W / DZLS. Package proposed: `c
 | Role | Provisional series key | CDID | ONS title (live `/data` 2026-11-14) | Unit | Freq | Valued months |
 |------|------------------------|------|--------------------------------------|------|------|---------------|
 | Cash requirement (LHS) | `cgncr-ex-ukar-nr` | M98R | CG: Net cash requirement (exc NRAM and B&B, Network Rail) | £m NSA | monthly | 510 |
-| Adj · gilt premia/discounts | `adj-gilt-premia` | LSIW | Net premia/discounts of gilt issuances | £m | monthly | 390 |
-| Adj · index-linked uplift | `adj-il-gilt-uplift` | MW7L | CG: Gross Index-linked gilt capital uplift | £m | monthly | 549 |
-| Adj · other gilt | `adj-other-gilt` | E3VL | CG: Reconciliation adjustments: Other gilt related | £m | monthly | 354 |
-| Adj · reclass / imputed | `adj-reclass-imputed` | E3VM | CG: Reconciliation adjustments: Reclassification & imputed liabilities | £m | monthly | 354 |
-| Adj · official reserves | `adj-official-reserves` | N42A | CG: Reconciliation adjustments: Official reserves | £m | monthly | 354 |
-| Adj · SDR reserves | `adj-reserves-sdr` | E3VX | CG: Reconciliation adjustments: Official reserves SDRs | £m | monthly | 354 |
-| Adj · national savings | `adj-national-savings` | N42C | CG: Reconciliation adjustments: National savings | £m | monthly | 354 |
-| Adj · DMA | `adj-debt-management-account` | N42E | CG: Reconciliation adjustments: Debt management account | £m | monthly | 354 |
-| Adj · FX reval | `adj-foreign-currency` | N42F | CG: Reconciliation adjustments: Foreign currency | £m | monthly | 354 |
-| Adj · other sterling debt | `adj-other-sterling-debt` | E3VY | CG: Reconciliation adjustments: Other sterling debt | £m | monthly | 354 |
-| Adj · other liquid assets | `adj-other-liquid-assets` | E3VZ | CG: Reconciliation adjustments: Other liquid assets | £m | monthly | 354 |
-| Adj · other | `adj-other` | N42H | CG: Reconciliation adjustments: Other | £m | monthly | 354 |
+| Adj – gilt premia/discounts | `adj-gilt-premia` | LSIW | Net premia/discounts of gilt issuances | £m | monthly | 390 |
+| Adj – index-linked uplift | `adj-il-gilt-uplift` | MW7L | CG: Gross Index-linked gilt capital uplift | £m | monthly | 549 |
+| Adj – other gilt | `adj-other-gilt` | E3VL | CG: Reconciliation adjustments: Other gilt related | £m | monthly | 354 |
+| Adj – reclass / imputed | `adj-reclass-imputed` | E3VM | CG: Reconciliation adjustments: Reclassification & imputed liabilities | £m | monthly | 354 |
+| Adj – official reserves | `adj-official-reserves` | N42A | CG: Reconciliation adjustments: Official reserves | £m | monthly | 354 |
+| Adj – SDR reserves | `adj-reserves-sdr` | E3VX | CG: Reconciliation adjustments: Official reserves SDRs | £m | monthly | 354 |
+| Adj – national savings | `adj-national-savings` | N42C | CG: Reconciliation adjustments: National savings | £m | monthly | 354 |
+| Adj – DMA | `adj-debt-management-account` | N42E | CG: Reconciliation adjustments: Debt management account | £m | monthly | 354 |
+| Adj – FX reval | `adj-foreign-currency` | N42F | CG: Reconciliation adjustments: Foreign currency | £m | monthly | 354 |
+| Adj – other sterling debt | `adj-other-sterling-debt` | E3VY | CG: Reconciliation adjustments: Other sterling debt | £m | monthly | 354 |
+| Adj – other liquid assets | `adj-other-liquid-assets` | E3VZ | CG: Reconciliation adjustments: Other liquid assets | £m | monthly | 354 |
+| Adj – other | `adj-other` | N42H | CG: Reconciliation adjustments: Other | £m | monthly | 354 |
 | Δ CG net debt (RHS) | `cg-change-in-net-debt-ex-ukar-nr` | MW4W | CG: Changes in net debt (exc NRAM and B&B, Network Rail) | £m NSA | monthly | 354 |
 
 ### Related (context only — not REC3 identity)

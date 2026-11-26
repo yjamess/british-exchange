@@ -1,7 +1,7 @@
-# Handover — Economy Domain 06 · Anatomy CG drill under MF6P (EC-G2-06B-DRILL)
+# Handover — Economy Domain 06 – Anatomy CG drill under MF6P (EC-G2-06B-DRILL)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §C  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §C  
 **Kickoff:** [agent-kickoff-economy-06-anatomy-cg-drill.md](agent-kickoff-economy-06-anatomy-cg-drill.md)  
 **Discovery:** [economy-06-anatomy-source-matrix.md](economy-06-anatomy-source-matrix.md)  
 **Parent Ready:** [tax-receipts-composition](handover-economy-06-anatomy-pin.md) (AHHY four heads) — **read-only**  

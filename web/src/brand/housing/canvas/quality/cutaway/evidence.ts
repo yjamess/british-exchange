@@ -139,7 +139,7 @@ export function prettyCat(bk: Breakdown, cat: string): string {
     .replace(/-/g, " ");
   s = s.charAt(0).toUpperCase() + s.slice(1);
   const kind = bk === "dwelling-age" ? "Built" : bk === "dwelling-type" ? "Type" : bk === "floor-area" ? "Floor area" : "";
-  return kind ? `${kind} · ${s}` : s;
+  return kind ? `${kind} – ${s}` : s;
 }
 
 /** Plain-language caveats for a cell's flags. */

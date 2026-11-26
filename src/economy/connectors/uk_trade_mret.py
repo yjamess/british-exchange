@@ -9,7 +9,7 @@ Approach (beginner-friendly):
 Identity check (valued months): exports − imports ≈ balance for each
 component × price basis (tolerance £1m for rounding).
 
-Refs: pathlib · typing · PEP 8 naming.
+Refs: pathlib – typing – PEP 8 naming.
 """
 
 from __future__ import annotations

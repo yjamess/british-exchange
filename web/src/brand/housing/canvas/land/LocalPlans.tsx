@@ -75,7 +75,7 @@ export function localPlansFigures(plans: LocalPlanStatus | null): { label: strin
     {
       label: "Councils with an adopted plan",
       value: `${fmt.count(plans.withAdoptedPlan)} of ${fmt.count(plans.lpaCount)}`,
-      note: `England · ${when}`,
+      note: `England – ${when}`,
     },
     {
       label: "Plan adopted 5 or more years ago",
@@ -115,8 +115,8 @@ export function localPlansFoot(plans: LocalPlanStatus | null): {
       "This is the status of plans, not the sites they set aside for building. Those sites are not published for England as a whole.",
     ].filter(Boolean),
     source: plans
-      ? `MHCLG · Planning Data local plans and organisations · England · ${asAtLabel(plans.asAt)}`
-      : "MHCLG · Planning Data local plans · England",
+      ? `MHCLG – Planning Data local plans and organisations – England – ${asAtLabel(plans.asAt)}`
+      : "MHCLG – Planning Data local plans – England",
     dataHref: "/data#local-plan-status",
   };
 }
@@ -156,13 +156,13 @@ export function LocalPlans({ plans }: { plans: LocalPlanStatus | null }) {
   return (
     <div className={gen.stack}>
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>How old each council’s local plan is · England · {when}</h3>
+        <h3 className={t.stageTitle}>How old each council’s local plan is – England – {when}</h3>
         <RankBars label="Local planning authorities by age of their adopted local plan" rows={ageRows} format={fmt.count} />
       </section>
 
       {vintagePts.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>When today’s local plans were adopted · councils by year</h3>
+          <h3 className={t.stageTitle}>When today’s local plans were adopted – councils by year</h3>
           <TimeChart
             kind="bars"
             series={[{ id: "adopted", label: "Plans adopted that year, still in force", points: vintagePts }]}
@@ -177,14 +177,14 @@ export function LocalPlans({ plans }: { plans: LocalPlanStatus | null }) {
 
       {stageRows.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Councils writing a new plan · furthest stage reached</h3>
+          <h3 className={t.stageTitle}>Councils writing a new plan – furthest stage reached</h3>
           <RankBars label="Councils preparing a new local plan by stage" rows={stageRows} format={fmt.count} />
         </section>
       )}
 
       <section className={t.tableGroup}>
         <p className={t.stageTitle} id={titleId}>
-          Every council · oldest plan first, councils with no plan in the data last
+          Every council – oldest plan first, councils with no plan in the data last
         </p>
         <div className={t.tableWrap}>
           <table className={t.table} aria-labelledby={titleId}>

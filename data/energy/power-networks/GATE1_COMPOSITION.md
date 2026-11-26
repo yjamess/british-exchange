@@ -1,4 +1,4 @@
-# Gate 1 — Power Networks · composition studies
+# Gate 1 — Power Networks – composition studies
 
 **Domain:** 07  
 **Notion:** https://app.notion.com/p/410654717685813e95fde77447f38ad5  
@@ -30,7 +30,7 @@ Decorative GB outline with invented substations, lines and “constraint heat”
 
 Until Invisible Grid has Ready topology/constraint layers:
 
-1. **Corridor ledger** — selected year · UK ET 5.6 Net/Imports/Exports · UK-total figure + ranked corridors (measured GWh only).
+1. **Corridor ledger** — selected year – UK ET 5.6 Net/Imports/Exports – UK-total figure + ranked corridors (measured GWh only).
 2. **Historical dial** — UK-total quarterly flow for the selected flow cut.
 3. **Exact-data table** — corridor × GWh × quarters.
 4. **Britain After Dark lite** — GB NESO monthly **Imports** fuel (TWh) from Ready half-hourly mix — operational share context; **labelled GB ≠ UK**; not ET 5.6.

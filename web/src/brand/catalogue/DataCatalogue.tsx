@@ -42,7 +42,7 @@ import c from "./catalogue.module.css";
  *   × one breakdown observed over time — and each series holds observations. Counts are live.
  *
  *   head       what the page is, in a sentence, and the live totals
- *   controls   search (everyday words, see search.ts) · sector · source · how often · order —
+ *   controls   search (everyday words, see search.ts) – sector – source – how often – order —
  *              in the URL, sticky
  *   ledger     one electric slab per sector (condensed capitals, as the index). A slab opens
  *              to paper: its research domains, each a table of datasets. A row opens to its
@@ -212,7 +212,7 @@ export function DataCatalogue({
         </p>
         {items.length > 0 && (
           <p className={`bo-label ${c.totals}`}>
-            {fmtCount(totals.datasets)} datasets · {fmtCount(totals.series)} series · {fmtCount(totals.observations)}{" "}
+            {fmtCount(totals.datasets)} datasets – {fmtCount(totals.series)} series – {fmtCount(totals.observations)}{" "}
             observations
           </p>
         )}
@@ -375,8 +375,8 @@ export function DataCatalogue({
                                           <span className={c.title}>{plainTitle(it.title)}</span>
                                           <span className={c.source}>
                                             {publisherName(it.publisher)}
-                                            {publisherCollection(it.publisher) ? ` · ${publisherCollection(it.publisher)}` : ""}
-                                            {it.series_count ? ` · ${fmtCount(it.series_count)} series` : ""}
+                                            {publisherCollection(it.publisher) ? ` – ${publisherCollection(it.publisher)}` : ""}
+                                            {it.series_count ? ` – ${fmtCount(it.series_count)} series` : ""}
                                           </span>
                                         </button>
                                         <Well open={rowOpen} id={rowPanel} rule label="Dataset record">
@@ -393,7 +393,7 @@ export function DataCatalogue({
                                           className={c.csv}
                                           aria-label={`Download ${plainTitle(it.title)} as a spreadsheet`}
                                         >
-                                          Download{it.csv_bytes ? ` · ${fmtBytes(it.csv_bytes)}` : ""}
+                                          Download{it.csv_bytes ? ` – ${fmtBytes(it.csv_bytes)}` : ""}
                                         </a>
                                       </td>
                                     </tr>
@@ -424,7 +424,7 @@ export function DataCatalogue({
 /**
  * The record card: the story on the left (what it measures, worth knowing, where to explore it,
  * questions it helps answer, datasets shown alongside, to cite, the ways out), the register on
- * the right (label · value rows behind hairlines). Explore appears only where a live
+ * the right (label – value rows behind hairlines). Explore appears only where a live
  * visualisation declares this dataset; otherwise the record keeps its metadata and download.
  */
 function RecordBody({
@@ -438,7 +438,7 @@ function RecordBody({
 }) {
   const series = it.series_count ?? 0;
   const register: { label: string; value: string }[] = [
-    { label: "Source", value: publisherName(it.publisher) + (publisherCollection(it.publisher) ? ` · ${publisherCollection(it.publisher)}` : "") },
+    { label: "Source", value: publisherName(it.publisher) + (publisherCollection(it.publisher) ? ` – ${publisherCollection(it.publisher)}` : "") },
     { label: "Where", value: placeDetail(it.geography) },
     { label: "How often", value: FREQ_WORDS[freqOf(it.frequency)] },
     { label: "Covers", value: fmtSpan(it) || "—" },
@@ -450,7 +450,7 @@ function RecordBody({
     { label: "Observations", value: fmtCount(it.observation_count) },
     { label: "Measured in", value: it.unit || "—" },
     { label: "Licence", value: licenceWords(it.licence) },
-    { label: "Reference", value: [it.series_id, it.indicator_id].filter(Boolean).join(" · ") },
+    { label: "Reference", value: [it.series_id, it.indicator_id].filter(Boolean).join(" – ") },
   ];
   const download = series > 1
     ? `Download all ${fmtCount(series)} series (${fmtCount(it.observation_count)} observations)`

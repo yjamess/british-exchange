@@ -1,11 +1,11 @@
-# Handover — Economy Domain 07 · Real terms pin (EC-G2-07C-PIN)
+# Handover — Economy Domain 07 – Real terms pin (EC-G2-07C-PIN)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [07 · Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [07 – Public Spending & Services](https://app.notion.com/p/41465471768581df9c9ad184839231b7)  
 **Kickoff:** [agent-kickoff-economy-07-real-pin.md](agent-kickoff-economy-07-real-pin.md)  
 **Discovery:** [economy-07-spending-source-matrix.md](economy-07-spending-source-matrix.md) §E  
 **Nominal siblings:** [handover-economy-07-function-pin.md](handover-economy-07-function-pin.md)  
-**Registry:** [real DEL / AME](https://app.notion.com/p/419654717685815ba4c7d9d669dd661b) · [real TES / COFOG](https://app.notion.com/p/4196547176858116bd53d358fb541942) — both **Validation**, not Ready
+**Registry:** [real DEL / AME](https://app.notion.com/p/419654717685815ba4c7d9d669dd661b) – [real TES / COFOG](https://app.notion.com/p/4196547176858116bd53d358fb541942) — both **Validation**, not Ready
 
 > **Status:** Economy self-QA **pass**. Two reproducible real-terms packages. **Not Ready.** No frontend. Monthly EBFT was not deflated. EmptyStages stay until independent Validation `EC-VAL-07C` passes.
 
@@ -13,7 +13,7 @@
 
 | Field | Value |
 |-------|--------|
-| **Indicators** | `tme-del-ame-real` (20 rows) · `tes-by-function-real` (322 rows) |
+| **Indicators** | `tme-del-ame-real` (20 rows) – `tes-by-function-real` (322 rows) |
 | **Source** | PSS July 2026, file updated **2026-07-29**. Outturn only |
 | **Price base** | **2025-26 prices**. ONS GDP deflators released **30 June 2026** |
 | **Self-QA** | **pass**. Spots below match the kickoff |
@@ -52,7 +52,7 @@ Retrieved 2026-11-15. Checksums match the discovery read.
 Chapter 1 is the same file as the nominal `tme-del-ame` pin (a second copy under this package).  
 Chapter 4 download: [July_PSS_2026_Chapter_4.xlsx](https://assets.publishing.service.gov.uk/media/6a574aac822fbe6b8245c955/July_PSS_2026_Chapter_4.xlsx)  
 Chapter 1 download: [July_PSS_2026_Chapter_1.xlsx](https://assets.publishing.service.gov.uk/media/6a5749ec2f6185941a9a6519/July_PSS_2026_Chapter_1.xlsx)  
-Release page: [PSS July 2026](https://www.gov.uk/government/statistics/public-spending-statistics-release-july-2026) · OGL v3.0
+Release page: [PSS July 2026](https://www.gov.uk/government/statistics/public-spending-statistics-release-july-2026) – OGL v3.0
 
 Each package also has `manifest.yaml`, `README.md`, `source_register.csv`, `validation_report.md`, and `curated/observations.csv` plus `curated/identity_check.json`.
 

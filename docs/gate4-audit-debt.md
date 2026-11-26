@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Economy Domain 08 Public Debt
+# Gate 4 — Structural consistency audit – Economy Domain 08 Public Debt
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-14  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Growth Gate peers · Jobs Gate 4  
-**Under audit:** `DebtCanvas.tsx` · `debt-instruments-model.ts` · `debt-bridge-model.ts` · `load.ts` · `connections/economy.ts` · `/economy?domain=debt`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Growth Gate peers – Jobs Gate 4  
+**Under audit:** `DebtCanvas.tsx` – `debt-instruments-model.ts` – `debt-bridge-model.ts` – `load.ts` – `connections/economy.ts` – `/economy?domain=debt`
 
 ## Verdict
 
@@ -13,17 +13,17 @@
 
 | Item | Covered |
 |------|---------|
-| Views | What Britain owes · Who owns the debt · Debt anatomy · Repayment calendar · Borrowing · Cash to debt · Cost of debt · Data |
-| Controls | Measure · Quarter · Basis · Show · Period · Reset (where menus exist) |
-| States | EmptyStage paths (code) · live API packs |
-| Cross-check | Growth Ledger Follow · PSF dial honesty |
-| Not inspected | Full keyboard tour · a11y cert · Arc active-tab style (known headless Chromium quirk) |
+| Views | What Britain owes – Who owns the debt – Debt anatomy – Repayment calendar – Borrowing – Cash to debt – Cost of debt – Data |
+| Controls | Measure – Quarter – Basis – Show – Period – Reset (where menus exist) |
+| States | EmptyStage paths (code) – live API packs |
+| Cross-check | Growth Ledger Follow – PSF dial honesty |
+| Not inspected | Full keyboard tour – a11y cert – Arc active-tab style (known headless Chromium quirk) |
 
 ## Mechanical sweeps
 
 | ID | Result | Evidence |
 |----|--------|----------|
-| S1 Source | **Pass** | `economySource` / `ECONOMY_SOURCE.*` via `FigureRecord`; live feet show publisher · series · UK · period |
+| S1 Source | **Pass** | `economySource` / `ECONOMY_SOURCE.*` via `FigureRecord`; live feet show publisher – series – UK – period |
 | S2 Notes | **Pass** | One `FigureRecord` foot per view; no Coverage strip; no body lede essays |
 | S3 Controls | **Pass** | Menus only in outer `ControlRow` |
 | S4 Empty | **Pass** | `EmptyStage` when packs missing; no catalogue dumps |
@@ -33,7 +33,7 @@
 | S8 Signal / ink | **Pass** | No Signal on prose; no sector `tokens.css` palette |
 | S9 URL / Reset | **Pass** | Filters in URL via `sync`; Reset on dial / anatomy / ownership / machine (owner visual pass: hide where no menus) |
 | S10 Docs lock | **Pass** | Shell matches Growth / Inflation peers |
-| S11 Energy frame | **Pass** | ControlRow · figures ≤3 · one Notes · EmptyStage |
+| S11 Energy frame | **Pass** | ControlRow – figures ≤3 – one Notes – EmptyStage |
 | S12 Follow | **Pass** | Primary Follow on all Ready views → Growth Ledger/Data (**fixed** this audit) |
 | S13 Labelled gaps | **Pass** | Numeric PS Machine deferred in Notes / work-plan; D8B FY start caveat on repayment |
 | S14 Stocks ≠ flows | **Pass** | Dial separates stock/flow/ratio; Notes forbid summing unlike quantities |
@@ -78,7 +78,7 @@
 
 ## Cleanups shipped this audit
 
-1. Follow edges: ownership · anatomy · repayment → Growth › Ledger (with honesty lines).
+1. Follow edges: ownership – anatomy – repayment → Growth › Ledger (with honesty lines).
 2. Machine tab → **Cash to debt**; comments/types aligned.
 3. `dmo_common.pinned_evidence` → shared checksum verify via `dmo_pins`.
 

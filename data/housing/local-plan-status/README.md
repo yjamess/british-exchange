@@ -6,7 +6,7 @@
 
 - Planning Data `local-plan` bulk CSV — https://files.planning.data.gov.uk/dataset/local-plan.csv
 - Planning Data `organisation` register — https://files.planning.data.gov.uk/organisation-collection/dataset/organisation.csv
-- Licence: OGL v3.0 · pinned 2026-11-10 (raw in `bx-data-archive`)
+- Licence: OGL v3.0 – pinned 2026-11-10 (raw in `bx-data-archive`)
 
 ## Reproduce
 

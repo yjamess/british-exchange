@@ -783,7 +783,7 @@ terms:
     note: "ONS ranks households by equivalised disposable income — income after direct taxes and benefits, adjusted for household size — before cutting the five groups."
     sector: economy-public-finance
     group: method
-    seen_on: "Tax · Who bears the tax burden"
+    seen_on: "Tax – Who bears the tax burden"
     related_indicator_ids: [effects-of-taxes-and-benefits]
     source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/theeffectsoftaxesandbenefitsonhouseholdincome/latest"
 
@@ -793,7 +793,7 @@ terms:
     definition: "The ONS survey of how private households in the UK spend, published as Family spending; its figures are group averages, not a typical household budget."
     sector: economy-public-finance
     group: publisher
-    seen_on: "Households · Cost of Living, Household Ledger"
+    seen_on: "Households – Cost of Living, Household Ledger"
     related_indicator_ids: [family-spending-by-category, family-spending-by-income]
     source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/expenditure/bulletins/familyspendingintheuk/latest"
 
@@ -803,7 +803,7 @@ terms:
     definition: "The ONS survey of household wealth in Great Britain; later rounds have suspended accreditation, so treat the latest figures with extra caution."
     sector: economy-public-finance
     group: publisher
-    seen_on: "Households · Britain's Financial Buffer"
+    seen_on: "Households – Britain's Financial Buffer"
     related_indicator_ids: [household-financial-wealth]
     source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/totalwealthingreatbritain/latest"
 
@@ -1151,3 +1151,299 @@ terms:
     sector: economy-public-finance
     group: policy
     source_url: https://www.bankofengland.co.uk/monetary-policy
+
+  # Energy glossary — 2026-11-26. Sources are official publisher guidance.
+  - slug: kw
+    short: kW
+    full_name: Kilowatt
+    definition: A unit of power equal to 1,000 watts; power measures how fast energy is being produced or used.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: mw
+    short: MW
+    full_name: Megawatt
+    definition: A unit of power equal to 1,000 kilowatts; it measures a rate of production or use, not energy over a period.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: gw
+    short: GW
+    full_name: Gigawatt
+    definition: A unit of power equal to 1,000 megawatts; it is commonly used for the capacity of fleets of power stations.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: kwh
+    short: kWh
+    full_name: Kilowatt-hour
+    definition: The energy produced or used by one kilowatt of power sustained for one hour; household electricity is billed in these units.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: gwh
+    short: GWh
+    full_name: Gigawatt-hour
+    definition: A unit of energy equal to one million kilowatt-hours; unlike GW, it measures energy over a period.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: twh
+    short: TWh
+    full_name: Terawatt-hour
+    definition: A unit of energy equal to one billion kilowatt-hours; it measures electricity produced or used over a period.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: mtoe
+    short: Mtoe
+    full_name: Million tonnes of oil equivalent
+    definition: A unit comparing different fuels by their energy content, equal to the energy in one million tonnes of oil equivalent.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: ktoe
+    short: ktoe
+    full_name: Thousand tonnes of oil equivalent
+    definition: A unit comparing different fuels by their energy content, equal to one thousand tonnes of oil equivalent.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: bcm
+    short: bcm
+    full_name: Billion cubic metres
+    definition: A measure of gas volume, not energy; the energy it contains depends on the gas’s calorific value.
+    sector: energy-industry
+    group: units
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: installed-capacity
+    short: Installed capacity
+    full_name: Installed generating capacity
+    definition: The rated power a generating plant can deliver under specified conditions; it is not the electricity it actually produces.
+    sector: energy-industry
+    group: generation
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: load-factor
+    short: Load factor
+    full_name: Load factor
+    definition: Electricity generated as a percentage of what a plant could generate by running at its stated capacity throughout the period.
+    sector: energy-industry
+    group: generation
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: ccgt
+    short: CCGT
+    full_name: Combined-cycle gas turbine
+    definition: A gas-fired power station that uses both a gas turbine and a steam turbine to generate electricity from the same fuel.
+    sector: energy-industry
+    group: generation
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: chp
+    short: CHP
+    full_name: Combined heat and power
+    definition: The production of useful heat and electricity together from the same energy source.
+    sector: energy-industry
+    group: generation
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: pumped-storage
+    short: Pumped storage
+    full_name: Pumped-storage hydroelectricity
+    definition: Electricity storage that pumps water uphill and releases it through turbines later; it uses more electricity than it returns.
+    sector: energy-industry
+    group: generation
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: primary-energy
+    short: Primary energy
+    full_name: Primary energy
+    definition: Energy from natural sources before conversion into other forms, including fuels before they are used to generate electricity.
+    sector: energy-industry
+    group: consumption
+    source_url: https://www.gov.uk/government/statistics/energy-consumption-in-the-uk-2025/energy-consumption-in-the-uk-ecuk-2025
+  - slug: final-consumption
+    short: Final consumption
+    full_name: Final energy consumption
+    definition: Energy delivered to final users after conversion and distribution; it excludes energy used by the energy industry and conversion losses.
+    sector: energy-industry
+    group: consumption
+    source_url: https://www.gov.uk/government/statistics/energy-consumption-in-the-uk-2025/energy-consumption-in-the-uk-ecuk-2025
+  - slug: useful-energy
+    short: Useful energy
+    full_name: Useful energy
+    definition: Energy remaining after end-use conversion losses to provide services such as heat, light or movement; these figures are modelled estimates.
+    sector: energy-industry
+    group: consumption
+    source_url: https://www.gov.uk/government/statistics/energy-consumption-in-the-uk-2025/energy-consumption-in-the-uk-ecuk-2025
+  - slug: energy-intensity
+    short: Energy intensity
+    full_name: Energy intensity
+    definition: Energy used per unit of another measure, such as population or output; the denominator determines what comparisons mean.
+    sector: energy-industry
+    group: consumption
+    source_url: https://www.gov.uk/government/statistics/energy-consumption-in-the-uk-2025/energy-consumption-in-the-uk-ecuk-2025
+  - slug: lng
+    short: LNG
+    full_name: Liquefied natural gas
+    definition: Natural gas cooled into liquid form for transport by ship, then converted back to gas at an import terminal.
+    sector: energy-industry
+    group: trade
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: interconnector
+    short: Interconnector
+    full_name: Electricity interconnector
+    definition: A high-voltage link that allows electricity to flow between separate electricity systems.
+    sector: energy-industry
+    group: trade
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: import-dependency
+    short: Import dependency
+    full_name: Energy import dependency
+    definition: Net energy imports as a percentage of the energy supply measure used in the balance; it can be negative when net exports exceed imports.
+    sector: energy-industry
+    group: trade
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: net-imports
+    short: Net imports
+    full_name: Net energy imports
+    definition: Imports minus exports over a period; a negative value means the country exported more than it imported.
+    sector: energy-industry
+    group: trade
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: ngl
+    short: NGLs
+    full_name: Natural gas liquids
+    definition: Hydrocarbons such as ethane, propane and butane separated from natural gas; they are distinct from liquefied natural gas.
+    sector: energy-industry
+    group: trade
+    source_url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+  - slug: proven-reserves
+    short: Proven reserves
+    full_name: Proven oil and gas reserves
+    definition: Estimated quantities recoverable with reasonable certainty from known fields under defined commercial and operating conditions.
+    sector: energy-industry
+    group: fossil
+    source_url: https://www.nstauthority.co.uk/data-and-insights/
+  - slug: probable-reserves
+    short: Probable reserves
+    full_name: Probable oil and gas reserves
+    definition: Additional estimated recoverable quantities less certain than proven reserves; they are not a guarantee of future production.
+    sector: energy-industry
+    group: fossil
+    source_url: https://www.nstauthority.co.uk/data-and-insights/
+  - slug: ukcs
+    short: UKCS
+    full_name: United Kingdom Continental Shelf
+    definition: The offshore area where the UK has rights to explore for and extract seabed resources, including oil and gas.
+    sector: energy-industry
+    group: fossil
+    source_url: https://www.nstauthority.co.uk/data-and-insights/
+  - slug: unit-rate
+    short: Unit rate
+    full_name: Energy unit rate
+    definition: The price charged for each kilowatt-hour of gas or electricity used; it is separate from the daily standing charge.
+    sector: energy-industry
+    group: prices
+    source_url: https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges
+  - slug: standing-charge
+    short: Standing charge
+    full_name: Standing charge
+    definition: A daily energy charge paid even when no energy is used, separate from the charge for each unit consumed.
+    sector: energy-industry
+    group: prices
+    source_url: https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges
+  - slug: energy-price-cap
+    short: Price cap
+    full_name: Ofgem energy price cap
+    definition: A limit on default-tariff unit rates and standing charges in Great Britain; it does not cap a household’s total bill.
+    sector: energy-industry
+    group: prices
+    source_url: https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges
+  - slug: economy-7
+    short: Economy 7
+    full_name: Economy 7 electricity tariff
+    definition: An electricity tariff with separate day and night rates, normally offering seven hours at the night rate.
+    sector: energy-industry
+    group: prices
+    source_url: https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges
+  - slug: repd
+    short: REPD
+    full_name: Renewable Energy Planning Database
+    definition: The government register tracking renewable electricity projects through planning and development; listed capacity is not all operating capacity.
+    sector: energy-industry
+    group: renewables
+    source_url: https://www.gov.uk/government/publications/renewable-energy-planning-database-quarterly-extract
+  - slug: planning-pipeline
+    short: Planning pipeline
+    full_name: Renewable electricity planning pipeline
+    definition: Projects recorded at different planning and construction stages; their combined capacity is not a forecast of what will be built.
+    sector: energy-industry
+    group: renewables
+    source_url: https://www.gov.uk/government/publications/renewable-energy-planning-database-quarterly-extract
+  - slug: tec
+    short: TEC
+    full_name: Transmission Entry Capacity
+    definition: The maximum power a generator is allowed to export onto the transmission system under its connection agreement.
+    sector: energy-industry
+    group: networks
+    source_url: https://www.neso.energy/industry-information/connections
+  - slug: connection-queue
+    short: Connection queue
+    full_name: Electricity connection queue
+    definition: Projects seeking or holding future network connections; queued capacity is not the same as capacity built or generating.
+    sector: energy-industry
+    group: networks
+    source_url: https://www.neso.energy/industry-information/connections
+  - slug: dno
+    short: DNO
+    full_name: Distribution network operator
+    definition: A company operating the local electricity network that carries power from the transmission system to homes and businesses.
+    sector: energy-industry
+    group: networks
+    source_url: https://www.neso.energy/industry-information/connections
+  - slug: sic
+    short: SIC
+    full_name: Standard Industrial Classification
+    definition: The classification used to group businesses by their main economic activity, such as food manufacturing or electricity supply.
+    sector: energy-industry
+    group: industry
+    source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
+  - slug: iop
+    short: IoP
+    full_name: Index of Production
+    definition: An ONS measure of changes in the volume of output in production industries, with price changes removed.
+    sector: energy-industry
+    group: industry
+    source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
+  - slug: gva
+    short: GVA
+    full_name: Gross value added
+    definition: The value of output minus the goods and services used to produce it; it measures an industry’s contribution before taxes less subsidies on products.
+    sector: energy-industry
+    group: industry
+    source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
+  - slug: workforce-jobs
+    short: Workforce jobs
+    full_name: Workforce jobs
+    definition: A count of jobs, including employee jobs, self-employment and other components; one person holding two jobs is counted twice.
+    sector: energy-industry
+    group: industry
+    source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
+  - slug: bres
+    short: BRES
+    full_name: Business Register and Employment Survey
+    definition: The ONS survey estimating employee jobs by industry and place; it counts jobs rather than individual people.
+    sector: energy-industry
+    group: industry
+    source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
+  - slug: cfd
+    short: CfD
+    full_name: Contracts for Difference
+    definition: A scheme supporting low-carbon generation through contracts that pay or recover the difference between an agreed strike price and a reference electricity price.
+    sector: energy-industry
+    group: policy
+    source_url: https://www.gov.uk/government/collections/contracts-for-difference
+  - slug: net-zero
+    short: Net zero
+    full_name: Net zero greenhouse gas emissions
+    definition: A balance between greenhouse gases emitted and those removed from the atmosphere; it does not mean every activity has zero emissions.
+    sector: energy-industry
+    group: policy
+    source_url: https://www.gov.uk/government/collections/contracts-for-difference

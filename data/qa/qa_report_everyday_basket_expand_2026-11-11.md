@@ -1,6 +1,6 @@
 # QA report — 2026-11-11
 
-**Owner:** Validation · **Domain:** Economy 01 Inflation & Prices  
+**Owner:** Validation – **Domain:** Economy 01 Inflation & Prices  
 **Indicator:** `everyday-basket-average-prices` (Category1 expand)  
 **Kickoff:** `docs/agent-kickoff-validation-economy-01-basket-expand.md`
 
@@ -15,7 +15,7 @@
 |----|-------|--------|-------|
 | B-sha | xlsx sha256 vs Manifest | **pass** | `7bd852b570ab3946…` matches disk |
 | B-caveat | Manifest: in development + ends 2025-01 | **pass** | caveats + revision_notes |
-| B-cat | Exactly six Category1 values; 0 Clothing / Recreation | **pass** | Food and drink 156 · establishments 33 · Household items 75 · Services 30 · Health 16 · Transport 16 |
+| B-cat | Exactly six Category1 values; 0 Clothing / Recreation | **pass** | Food and drink 156 – establishments 33 – Household items 75 – Services 30 – Health 16 – Transport 16 |
 | B-dim | Distinct `category=` / `item_id` = 326 | **pass** | matches `items.json` |
 | B-override | Original 10 slugs still present | **pass** | white-sliced-bread … restaurant-coffee |
 | B-status | All observation_status = final | **pass** | frozen adhoc archive |
@@ -27,7 +27,7 @@
 | B-spot-transport | Adult bike × 3 months vs xlsx | **pass** | Transport |
 | B-spot-legacy | Bananas + white sliced bread × 3 months | **pass** | prior Ready sample |
 
-**Total:** 13 checks · **FAIL:** 0 · **WARN:** 0
+**Total:** 13 checks – **FAIL:** 0 – **WARN:** 0
 
 ## Summary
 

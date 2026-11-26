@@ -3,7 +3,7 @@
 **Locked question:** What does Britain manufacture today, how has the composition of output changed, and where does production take place?
 
 **Notion:** [Manufacturing](https://app.notion.com/p/41065471768581afa032dec7299a7cfb)  
-**Wave:** B3 · Energy (Industry lane) · 2026-11-07  
+**Wave:** B3 – Energy (Industry lane) – 2026-11-07  
 **Rule:** Link Ready packages — do **not** re-ingest or rewrite curated CSVs.
 
 ## Ready series to REUSE

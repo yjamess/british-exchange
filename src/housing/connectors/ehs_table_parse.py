@@ -1,7 +1,7 @@
 """Shared helpers for English Housing Survey DA live tables (dwellings).
 
 EHS DA sheets are year-named (``2024``, ``2023``, …). Tenure blocks are
-owner occupied · private rented · social rented · all tenures, each with
+owner occupied – private rented – social rented – all tenures, each with
 several measure columns. We read the ``all dwellings`` summary row.
 """
 

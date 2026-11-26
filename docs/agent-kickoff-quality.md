@@ -9,7 +9,7 @@
 
 - Look **inward** (architectural / forensic), not like a stock dashboard.
 - Flagship is **Inside Britain's Homes** — engraved cutaway wired to real indicators; illustration does **not** assess any individual property.
-- Distinguish observation types: survey estimate · resident report · administrative EPC · derived. Never invent a single “quality score”.
+- Distinguish observation types: survey estimate – resident report – administrative EPC – derived. Never invent a single “quality score”.
 - England EHS figures stay labelled England — never UK / Britain totals.
 - Surveyor damp ≠ resident-reported damp/mould — separate series.
 - EPC register ≠ representative stock census — coverage caveats always on.
@@ -18,13 +18,13 @@
 
 ## Target views (Notion)
 
-**Inside the Home · Energy · Condition · Geography · Data**  
+**Inside the Home – Energy – Condition – Geography – Data**  
 Default opens **The condition of Britain's homes** (cutaway).
 
 | View | Experience |
 |------|------------|
 | Inside the Home | Cutaway layers → evidence panel (condition, hazards, damp, space, energy) |
-| Energy | Energy Anatomy — bands · heating · insulation · improvement; EHS ≠ EPC register |
+| Energy | Energy Anatomy — bands – heating – insulation – improvement; EHS ≠ EPC register |
 | Condition | State of Repair — Decent Homes, Cat 1, damp; tenure / period |
 | Geography | Only measures supported at selected scale (EPC grain ≠ EHS sample) |
 | Data | Tables, definitions, downloads |
@@ -35,9 +35,9 @@ Source chapter: [Chapter 1: Housing quality](https://www.gov.uk/government/stati
 
 | Measure | Headline | Notes |
 |---------|----------|-------|
-| Non-decent (Decent Homes) | **15.3%** (chapter rounds to 15%) · ~4.0m | DA3201 2024 all dwellings · all tenures; PRS 22.1% · OO 14.7% · social 10.1% |
-| HHSRS Category 1 hazard | **8.8%** (chapter rounds to 9%) · ~2.3m | DA4101 2024; PRS 10.3% · OO 9.4% · social 4.8% |
-| Surveyor-recorded damp | **5.5%** (chapter rounds to 5%) · ~1.4m | DA5101 2024; PRS 9.9% · OO 3.8% · social 6.9% |
+| Non-decent (Decent Homes) | **15.3%** (chapter rounds to 15%) – ~4.0m | DA3201 2024 all dwellings – all tenures; PRS 22.1% – OO 14.7% – social 10.1% |
+| HHSRS Category 1 hazard | **8.8%** (chapter rounds to 9%) – ~2.3m | DA4101 2024; PRS 10.3% – OO 9.4% – social 4.8% |
+| Surveyor-recorded damp | **5.5%** (chapter rounds to 5%) – ~1.4m | DA5101 2024; PRS 9.9% – OO 3.8% – social 6.9% |
 | Energy bands A–C | **56.2%** (chapter rounds to 56%) | DA7101 2024 col A/B/C; EHS modelled ≠ EPC register |
 
 Pinned ODS (2026-11-04): `data/housing/_ehs_pin/2026-11-04/{DA3201,DA4101,DA5101,DA7101,DT3101}.ods`

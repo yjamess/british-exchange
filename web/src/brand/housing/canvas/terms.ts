@@ -25,12 +25,11 @@ const HOUSING_TERMS: Record<DomainId, Record<string, string[]>> = {
     experiment: ["uk-hpi", "quoted-rate", "ltv"],
     rent: ["rent-to-earnings", "pipr"],
     ages: ["ehs"],
-    households: ["ehs"],
   },
   stock: {
     "*": ["dwelling", "household", "tenure", "mhclg"],
     composition: ["owner-occupied", "private-rented", "social-rented"],
-    tenure: ["owner-occupied", "private-rented", "social-rented", "adjustment-to-census"],
+    tenure: ["owner-occupied", "private-rented", "social-rented"],
     types: ["census-ts044"],
     vacancy: ["vacant"],
   },

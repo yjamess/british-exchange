@@ -6,8 +6,8 @@
 |--------|---------------|---------|
 | `cpi-inflation` | inflation › rate | Bank of England Act 1998; inflation target pledge |
 | `mortgage-rate-2yr-fixed` | inflation › rate | Bank of England Act 1998 |
-| `nominal-earnings` · `real-earnings` | wages › vs-prices | National Minimum Wage Act 1998 |
-| `employment-rate` · `unemployment-rate` | employment › rates | Welfare Reform Act 2012; furlough scheme |
+| `nominal-earnings` – `real-earnings` | wages › vs-prices | National Minimum Wage Act 1998 |
+| `employment-rate` – `unemployment-rate` | employment › rates | Welfare Reform Act 2012; furlough scheme |
 | `public-sector-net-borrowing` | debt › borrowing | Fiscal Responsibility Act 2010; 2011 Act; OBR; Charter; furlough |
 | `public-sector-net-debt-percent-gdp` | debt › dial | 2011 Act; Charter |
 | `real-gdp` | growth › produce | OBR; EU (Future Relationship) Act 2020 |

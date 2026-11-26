@@ -1,6 +1,6 @@
 # Renewables & Nuclear — Gate 1 gap inventory (Wave B1)
 
-**Domain:** 06 · `low-carbon` · [Renewables & Nuclear](https://app.notion.com/p/4106547176858123a229f9dbcb1a93e7)  
+**Domain:** 06 – `low-carbon` – [Renewables & Nuclear](https://app.notion.com/p/4106547176858123a229f9dbcb1a93e7)  
 **Owner:** Energy (Low-carbon lane)  
 **Opened:** 2026-11-07  
 **Central question:** How much low-carbon electricity is installed, generated and planned, and where is the new energy landscape taking shape?

@@ -5,7 +5,7 @@
  * in large conditionals. The shared Explorer shell stays; each domain owns a
  * module that declares what every Ready view must expose so we can audit it.
  *
- * Placement contract (docs/visual-identity.md · explorer-stage):
+ * Placement contract (docs/visual-identity.md – explorer-stage):
  * - source / definition / method → one Stage foot (FigureRecord)
  * - geography / period → stage meta (and echoed in Notes when material)
  * - dataHref → catalogue link on the foot
@@ -21,7 +21,7 @@ export type DomainUiStatus = "ready" | "preparation";
  * Visual consistency alone does not guarantee these fields; the audit test does.
  */
 export type EvidenceContract = {
-  /** Publisher · series (FigureRecord `source`). */
+  /** Publisher – series (FigureRecord `source`). */
   source: string;
   /** What the number is (FigureRecord `definition`). */
   definition: string | readonly string[];

@@ -1,6 +1,6 @@
 # electricity-generation-long-run
 
-**Owner:** Energy · **Status:** Ingesting → Validation (not Ready) · **indicator_id:** `electricity-generation-long-run`
+**Owner:** Energy – **Status:** Ingesting → Validation (not Ready) – **indicator_id:** `electricity-generation-long-run`
 
 Long-run companion to `electricity-generation-by-source` (ET 5.1, quarterly from 1998). Draws the
 1920–2025 stream in Energy Domain 01 (*Changing Current*). Not a replacement: different publication,
@@ -16,8 +16,8 @@ coarser fuel groups; the two are never summed or spliced.
 | Frequency | Annual, calendar year |
 | Licence | OGL v3.0 |
 
-Fuels (as published, `fuel=` in notes): Coal · Oil · Natural gas · Nuclear · Wind, wave, solar and hydro ·
-Coke and breeze · Other fuels · Pumped storage · **Total** (aggregate — never sum with fuels).
+Fuels (as published, `fuel=` in notes): Coal – Oil – Natural gas – Nuclear – Wind, wave, solar and hydro ·
+Coke and breeze – Other fuels – Pumped storage – **Total** (aggregate — never sum with fuels).
 
 ## Caveats
 

@@ -1,11 +1,11 @@
-# Gate 1 — Economic policy · composition studies
+# Gate 1 — Economic policy – composition studies
 
-**Domain:** Economy 10 · **Date:** 2026-11-15 · **Rule:** three materially different studies; lock one before Gate 2 UI.  
-**Brief flagship:** the economic decision ledger, with five content sections: Ledger · Institutions · Eras and turning points · Changes and reversals · Policy and evidence.
+**Domain:** Economy 10 – **Date:** 2026-11-15 – **Rule:** three materially different studies; lock one before Gate 2 UI.  
+**Brief flagship:** the economic decision ledger, with five content sections: Ledger – Institutions – Eras and turning points – Changes and reversals – Policy and evidence.
 
 ## Study A — Housing Time Machine clone
 
-Tabs: Time Machine · Eras · Observatory · Promise · Archive, with tracks plotted under a timeline.
+Tabs: Time Machine – Eras – Observatory – Promise – Archive, with tracks plotted under a timeline.
 
 - Truthful: the shared `policy_event` shape fits.
 - Fails the brief: the Economy brief asks for traceability (decision → measures → affected domains → indicators → evaluations), not a timeline with tracks. Economy series already live in their own domains; re-plotting them under policy marks invites before/after reading.

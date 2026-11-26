@@ -1,7 +1,7 @@
-# Handover — Economy Domain 06 · Who Bears the Tax Burden? (Gate 2 pin)
+# Handover — Economy Domain 06 – Who Bears the Tax Burden? (Gate 2 pin)
 
-**Author:** Economy domain subagent · **Date:** 2026-11-15  
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §D  
+**Author:** Economy domain subagent – **Date:** 2026-11-15  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §D  
 **Kickoff:** [agent-kickoff-economy-06-burden.md](agent-kickoff-economy-06-burden.md)  
 **Parent handover:** [handover-economy-06-tax.md](handover-economy-06-tax.md) §2.3  
 **Work plan:** `EC-G2-06D`  
@@ -22,7 +22,7 @@
 | Package folder | `data/economy/effects-of-taxes-and-benefits/` |
 | Connector | `economy.connectors.effects_of_taxes_and_benefits` |
 | Publisher | ONS |
-| Series | ETB reference tables · **Table 8** + **Table 2a** totals · FYE 2024 |
+| Series | ETB reference tables – **Table 8** + **Table 2a** totals – FYE 2024 |
 | Licence | Open Government Licence v3.0 |
 | Retrieved | 2026-11-15 |
 | Official release | **2025-09-25** |
@@ -105,7 +105,7 @@ Full inventory CSV: `data/economy/effects-of-taxes-and-benefits/source_register.
 
 ### Curated notes dimensions
 
-`table=` · `measure=` (`tax_share` \| `average_gbp`) · `tax=` (`direct` \| `indirect` \| `all`) · `denominator=` (Table 8 only) · `band=` · `ranking=` · `population=all_individuals` · equivalisation flags.
+`table=` – `measure=` (`tax_share` \| `average_gbp`) – `tax=` (`direct` \| `indirect` \| `all`) – `denominator=` (Table 8 only) – `band=` – `ranking=` – `population=all_individuals` – equivalisation flags.
 
 ---
 

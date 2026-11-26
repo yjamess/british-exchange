@@ -308,15 +308,14 @@
   font-size: var(--bo-t-note);
 }
 
-/* Ages — one chart, chosen inside the figure. The numbers sit under it. */
-.ages {
+/* Ages — breakdown in the control row; Chart | Table on the instrument. */
+.agesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bo-s3) var(--bo-s5);
   min-width: 0;
-}
-
-.agesTable {
-  display: grid;
-  gap: var(--bo-s3);
-  margin-top: var(--bo-s4);
 }
 
 .agesData {

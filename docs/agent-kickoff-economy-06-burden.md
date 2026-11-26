@@ -1,9 +1,9 @@
-# Kickoff — Economy Domain 06 · Who Bears the Tax Burden? (evidence pin)
+# Kickoff — Economy Domain 06 – Who Bears the Tax Burden? (evidence pin)
 
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §D  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc) §D  
 **UI (later):** `/economy?domain=tax&view=burden` — EmptyStage today  
 **Work plan:** `EC-G2-06D`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
 **Opened:** 2026-11-15  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 

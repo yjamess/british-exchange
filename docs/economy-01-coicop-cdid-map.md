@@ -1,8 +1,8 @@
 # Economy Domain 01 — COICOP CDID map (Orchestrator lock)
 
-**Locked:** 2026-11-11 · **Owner:** Orchestrator  
-**Domain:** [01 · Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)  
-**Dataset:** ONS MM23 · Consumer price inflation time series  
+**Locked:** 2026-11-11 – **Owner:** Orchestrator  
+**Domain:** [01 – Inflation & Prices](https://app.notion.com/p/41465471768581d09883c708f8f5f27c)  
+**Dataset:** ONS MM23 – Consumer price inflation time series  
 **Verified against live ONS `/data`:** 2026-11-11 (release 2026-10-20; next 18 Nov 2026)
 
 ## Scope decision (locked)
@@ -34,7 +34,7 @@ CPI twins are listed below for reference only — **do not ingest** in this pass
 | 11 | Hotels, cafés & restaurants | **L55Z** | `cpih-inflation-restaurants` | 3.8% |
 | 12 | Miscellaneous goods & services | **L562** | `cpih-inflation-miscellaneous` | 3.1% |
 
-All: UK `K02000001` · monthly · 453 months (1989-01 → 2026-09) · OGL v3.0 · companion headline `cpih-inflation` (L55O).
+All: UK `K02000001` – monthly – 453 months (1989-01 → 2026-09) – OGL v3.0 – companion headline `cpih-inflation` (L55O).
 
 Landing URL pattern:  
 `https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/<cdid-lower>/mm23`
@@ -78,9 +78,9 @@ Connector: `economy.connectors.cpih_coicop_contributions`.
 
 **Scoped basket (2026-11-11)** — Category1 allowlist in `economy.connectors.everyday_basket.CATEGORY1_ALLOWLIST` (~326 items):
 
-Food and drink · Food and drink establishments · Household items · Services · Health · Transport.
+Food and drink – Food and drink establishments – Household items – Services – Health – Transport.
 
-Original ten UI specimens keep stable slug overrides in `BASKET_ITEMS` (white sliced bread · wholemeal sliced bread · whole milk · semi-skimmed milk · eggs · butter · bananas · white potatoes · instant coffee · restaurant cup of coffee). Catalogue: `curated/items.json`. Excluded: Clothing and footwear · Recreation and culture.
+Original ten UI specimens keep stable slug overrides in `BASKET_ITEMS` (white sliced bread – wholemeal sliced bread – whole milk – semi-skimmed milk – eggs – butter – bananas – white potatoes – instant coffee – restaurant cup of coffee). Catalogue: `curated/items.json`. Excluded: Clothing and footwear – Recreation and culture.
 
 Petrol/diesel not in this ONS file — out of scope.
 

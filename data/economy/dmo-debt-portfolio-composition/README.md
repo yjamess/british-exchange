@@ -2,7 +2,7 @@
 
 **Status:** Ingested + **Validation pass with warnings** (2026-11-14) — `data/qa/qa_report_economy_08_debt_ownership_2026-11-14.md`
 (P1–P10 pass; P11 warn: only quarters printed in one QR, no back-fill). Orchestrator owns Ready / cloud load; no UI before Review.
-**Owner:** Economy · **Licence:** Crown copyright / OGL v3.0 via [DMO terms](https://www.dmo.gov.uk/terms-of-use/)
+**Owner:** Economy – **Licence:** Crown copyright / OGL v3.0 via [DMO terms](https://www.dmo.gov.uk/terms-of-use/)
 **Matrix:** `docs/economy-08-debt-instruments-source-matrix.md` §1.2
 
 ## What is curated

@@ -68,7 +68,7 @@ const RAMP_LABEL: Record<Ramp, string> = {
 };
 
 const SECTOR_PHRASE =
-  "ENERGY · ECONOMY · HOUSING & LAND · PEOPLE & SOCIETY · GOVERNMENT · INFRASTRUCTURE · REGIONS & PLACES · HISTORY & CHANGE · ";
+  "ENERGY – ECONOMY – HOUSING & LAND – PEOPLE & SOCIETY – GOVERNMENT – INFRASTRUCTURE – REGIONS & PLACES – HISTORY & CHANGE – ";
 
 const v = (stat: TickerStat | null, fallback = "—") => stat?.value ?? fallback;
 
@@ -85,7 +85,7 @@ function Clock() {
       timeZone: "Europe/London",
       timeZoneName: "short",
     });
-    const tick = () => setNow(fmt.format(new Date()).replace(/\//g, ".").replace(",", " ·"));
+    const tick = () => setNow(fmt.format(new Date()).replace(/\//g, ".").replace(",", " –"));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
@@ -154,7 +154,7 @@ export function ImprintLab({ data }: { data: LabData }) {
   } as CSSProperties;
 
   const cataloguePhrase = useMemo(
-    () => (data.titles.length ? data.titles.map((t) => t.toUpperCase()).join(" · ") + " · " : SECTOR_PHRASE),
+    () => (data.titles.length ? data.titles.map((t) => t.toUpperCase()).join(" – ") + " – " : SECTOR_PHRASE),
     [data.titles],
   );
 
@@ -253,8 +253,8 @@ export function ImprintLab({ data }: { data: LabData }) {
             label="The United Kingdom drawn in characters, brighter where people live"
             {...ascii}
           />
-          <span className={`${s.coord} ${s.coordTop}`}>60.86°N · 0.88°W</span>
-          <span className={`${s.coord} ${s.coordBottom}`}>49.96°N · 5.71°W</span>
+          <span className={`${s.coord} ${s.coordTop}`}>60.86°N – 0.88°W</span>
+          <span className={`${s.coord} ${s.coordBottom}`}>49.96°N – 5.71°W</span>
           <figcaption className={s.figcap}>
             <span>Fig. 01</span> United Kingdom, 1:50m — density by settlement. Move the cursor to read closer.
           </figcaption>
@@ -264,7 +264,7 @@ export function ImprintLab({ data }: { data: LabData }) {
       {/* ——— Readings: ASCII subjects on cards ——— */}
       <section className={s.section}>
         <header className={s.sectionHead}>
-          <p className={s.kicker}>Readings · No. 01</p>
+          <p className={s.kicker}>Readings – No. 01</p>
           <h2 className={s.h2}>Three figures, set in type.</h2>
         </header>
         <div className={s.cards}>
@@ -273,7 +273,7 @@ export function ImprintLab({ data }: { data: LabData }) {
               {
                 fig: "02",
                 title: "Government",
-                note: "Acts · turnout · spending",
+                note: "Acts – turnout – spending",
                 source: "crown" as const,
                 opts: {},
                 stat: null as string | null,
@@ -354,16 +354,16 @@ export function ImprintLab({ data }: { data: LabData }) {
       {/* ——— Issue: sector stamps ——— */}
       <section className={s.issue} id="issue">
         <header className={s.sectionHead}>
-          <p className={s.kicker}>Sector issue · No. 01 · Autumn 2026</p>
+          <p className={s.kicker}>Sector issue – No. 01 – Autumn 2026</p>
           <h2 className={s.h2}>Each sector, a stamp.</h2>
           <p className={s.ledeSm}>Halftone print — not ASCII. The denomination is the sector’s headline figure.</p>
         </header>
         <div className={s.sheet}>
-          <Stamp label="Energy" source="towers" field="#2d6a61" denomination={v(stats.gas)} caption="Gas · generation" tilt={-7} href="/energy" />
-          <Stamp label="Economy" source="coin" field="#a8353a" denomination={v(stats.cpi)} caption="CPI · prices" tilt={3} href="/economy" />
-          <Stamp label="Housing" source="terraces" field="#b9813a" caption="Prices · stock" tilt={-3} href="/housing" />
-          <Stamp label="Networks" source="viaduct" field="#3b5b83" caption="Rail · water" tilt={6} href="/economy" />
-          <Stamp label="Government" source="crown" field="#242d5c" caption="Acts · turnout" tilt={-4} href="/economy" />
+          <Stamp label="Energy" source="towers" field="#2d6a61" denomination={v(stats.gas)} caption="Gas – generation" tilt={-7} href="/energy" />
+          <Stamp label="Economy" source="coin" field="#a8353a" denomination={v(stats.cpi)} caption="CPI – prices" tilt={3} href="/economy" />
+          <Stamp label="Housing" source="terraces" field="#b9813a" caption="Prices – stock" tilt={-3} href="/housing" />
+          <Stamp label="Networks" source="viaduct" field="#3b5b83" caption="Rail – water" tilt={6} href="/economy" />
+          <Stamp label="Government" source="crown" field="#242d5c" caption="Acts – turnout" tilt={-4} href="/economy" />
           <Postmark className={s.sheetMark} color="#15171d" />
         </div>
       </section>
@@ -378,9 +378,9 @@ export function ImprintLab({ data }: { data: LabData }) {
           <article className={s.evidence}>
             <div className={s.evidenceStamp}>
               <Stamp label="CPI" source="coin" field="#a8353a" size="sm" tilt={5} />
-              <Postmark className={s.evidenceMark} waves={false} bottom="ONS · MM23" />
+              <Postmark className={s.evidenceMark} waves={false} bottom="ONS – MM23" />
             </div>
-            <p className={s.evKicker}>Evidence · Ready</p>
+            <p className={s.evKicker}>Evidence – Ready</p>
             <h3 className={s.evTitle}>Consumer Prices Index</h3>
             <dl className={s.evRows}>
               <div>
@@ -389,12 +389,12 @@ export function ImprintLab({ data }: { data: LabData }) {
               </div>
               <div>
                 <dt>Series</dt>
-                <dd>D7G7 · MM23</dd>
+                <dd>D7G7 – MM23</dd>
               </div>
               <div>
                 <dt>Latest</dt>
                 <dd>
-                  {v(stats.cpi)} · {stats.cpi?.period ?? "—"}
+                  {v(stats.cpi)} – {stats.cpi?.period ?? "—"}
                 </dd>
               </div>
             </dl>
@@ -404,7 +404,7 @@ export function ImprintLab({ data }: { data: LabData }) {
           <article className={s.masthead}>
             <Stamp label="Energy" source="towers" field="#2d6a61" size="md" tilt={-4} />
             <div>
-              <p className={s.kicker}>Sector · EN</p>
+              <p className={s.kicker}>Sector – EN</p>
               <h3 className={s.mastTitle}>Energy &amp; Industry</h3>
               <p className={s.ledeSm}>Sector masthead: the stamp is the sector’s emblem on its own page.</p>
             </div>
@@ -413,7 +413,7 @@ export function ImprintLab({ data }: { data: LabData }) {
       </section>
 
       <footer className={s.footer}>
-        <span>Imprint lab · 02 — test page, not live.</span>
+        <span>Imprint lab – 02 — test page, not live.</span>
         <span>Outline: Natural Earth 1:50m (public domain).</span>
       </footer>
 

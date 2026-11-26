@@ -221,3 +221,51 @@ export async function fetchGlossary(sector?: string): Promise<GlossaryTerm[]> {
   if (!res.ok) throw new Error(`Failed to load glossary: ${res.status}`);
   return res.json() as Promise<GlossaryTerm[]>;
 }
+
+/* ——— Indicator relationships (Wider Context + future search / AI) ——— */
+export type IndicatorRelationship = {
+  relationship_id: string;
+  source_indicator_id: string;
+  target_indicator_id: string;
+  relationship_type: string;
+  direction: string;
+  explanation: string;
+  geo_compatibility: string;
+  temporal_compatibility: string;
+  dimension_compatibility: string;
+  limitations: string;
+  preferred_visualisation: string;
+  editorial_priority: number;
+  status: string;
+  destination_pathname: string;
+  destination_domain: string;
+  destination_view: string;
+  retain: string[];
+  observation_params: Record<string, string>;
+  sector_label: string;
+  question: string;
+  unit_label: string;
+  /** comparison | derived | context */
+  presentation_band?: string;
+  measure_title?: string;
+  /** May include `{value}` for the formatted figure. */
+  value_reading?: string;
+  coverage_place?: string;
+  owner_agent: string;
+};
+
+export async function fetchRelationships(params: {
+  source_indicator_id?: string;
+  target_indicator_id?: string;
+  status?: string;
+  limit?: number;
+} = {}): Promise<IndicatorRelationship[]> {
+  const qs = new URLSearchParams();
+  if (params.source_indicator_id) qs.set("source_indicator_id", params.source_indicator_id);
+  if (params.target_indicator_id) qs.set("target_indicator_id", params.target_indicator_id);
+  if (params.status != null) qs.set("status", params.status);
+  if (params.limit != null) qs.set("limit", String(params.limit));
+  const res = await fetch(`${apiBase()}/relationships?${qs}`, apiInit());
+  if (!res.ok) throw new Error(`Failed to load relationships: ${res.status}`);
+  return res.json() as Promise<IndicatorRelationship[]>;
+}

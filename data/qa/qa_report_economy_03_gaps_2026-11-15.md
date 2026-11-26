@@ -1,6 +1,6 @@
 # QA — Economy Domain 03 labelled gaps (2026-11-15)
 
-**Verdict:** PASS · 24 pass / 0 fail / 0 warn
+**Verdict:** PASS – 24 pass / 0 fail / 0 warn
 
 Independent sample against `docs/handover-economy-03-gaps.md`.
 Does not rewrite Economy packages.

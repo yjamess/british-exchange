@@ -63,7 +63,7 @@ export function wealthFoot(ownership: Own, ageId: string): {
       "The aggregate is a stock of self-valued equity in £ billion. It is not the FCA loan book, and it is not a record of gifts, inheritance or a property changing hands.",
     ].filter(Boolean),
     source:
-      "ONS · Wealth and Assets Survey · Tables 3.19 and 3.9 · Great Britain · HMRC · Inheritance Tax Table 12.3 · UK",
+      "ONS – Wealth and Assets Survey – Tables 3.19 and 3.9 – Great Britain – HMRC – Inheritance Tax Table 12.3 – UK",
     dataHref: "/data#household-net-property-wealth",
   };
 }
@@ -96,10 +96,11 @@ export function PropertyWealth({ ownership, ageId }: { ownership: Own; ageId: st
     <div className={gen.stack}>
       <section className={gen.panel}>
         <h3 className={t.stageTitle}>
-          Share of {age.label.toLowerCase()} by household net property wealth · April 2020 to March 2022
+          Share of {age.label.toLowerCase()} by household net property wealth – Great Britain
+          {ownership.wealthWindow ? ` – ${ownership.wealthWindow}` : ""}
         </h3>
         <RankBars
-          label={`Share of ${age.label.toLowerCase()} by household net property wealth, April 2020 to March 2022`}
+          label={`Share of ${age.label.toLowerCase()} by household net property wealth, ${ownership.wealthWindow || "latest survey"}`}
           format={(v) => fmt.pct(v, 0)}
           rows={BANDS.map((item) => ({
             id: item.id,
@@ -111,7 +112,7 @@ export function PropertyWealth({ ownership, ageId }: { ownership: Own; ageId: st
 
       {roundSeries[1]!.points.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>All households · April to March survey rounds, from 2014</h3>
+          <h3 className={t.stageTitle}>All households – April to March survey rounds, from 2014</h3>
           <TimeChart
             cadence="annual"
             gaps="dashed"
@@ -125,7 +126,7 @@ export function PropertyWealth({ ownership, ageId }: { ownership: Own; ageId: st
 
       {waveSeries[1]!.points.length > 0 && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>All households · July to June survey waves, 2006 to 2016</h3>
+          <h3 className={t.stageTitle}>All households – July to June survey waves, 2006 to 2016</h3>
           <TimeChart
             cadence="annual"
             gaps="dashed"
@@ -155,7 +156,7 @@ export function PropertyWealth({ ownership, ageId }: { ownership: Own; ageId: st
 
       {(ownership.estates.residentialBefore.length > 0 || ownership.estates.residentialFull.length > 0) && (
         <section className={gen.panel}>
-          <h3 className={t.stageTitle}>Residential property passing on death · UK · by tax year of death</h3>
+          <h3 className={t.stageTitle}>Residential property passing on death – UK – by tax year of death</h3>
           <TimeChart
             cadence="annual"
             gaps="dashed"

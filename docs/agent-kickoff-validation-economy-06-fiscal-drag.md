@@ -1,6 +1,6 @@
-# Kickoff — Validation · EC-VAL-06E-DRAG (fiscal drag)
+# Kickoff — Validation – EC-VAL-06E-DRAG (fiscal drag)
 
-**Status:** done (PASS 16/1/0) · 2026-11-15  
+**Status:** done (PASS 16/1/0) – 2026-11-15  
 **Owner:** Validation  
 **Package:** `data/economy/tax-machine-income-tax-history/`  
 **Handover:** [handover-economy-06-fiscal-drag.md](handover-economy-06-fiscal-drag.md)  

@@ -1,8 +1,8 @@
-# Kickoff — Regions · Geography of Employment (Economy Domain 03 link)
+# Kickoff — Regions – Geography of Employment (Economy Domain 03 link)
 
-**Economy plan:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Economy plan:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
 **Work plan:** RG-EMP-GEO  
-**Owner:** Regions · **Paths:** `src/regions/`, `data/regions/`  
+**Owner:** Regions – **Paths:** `src/regions/`, `data/regions/`  
 **Opened:** 2026-11-15  
 **No React on Economy canvas** — hand Orchestrator a Ready package; Economy G3 Geography tab stays EmptyStage until Orchestrator wires Follow / embed.
 

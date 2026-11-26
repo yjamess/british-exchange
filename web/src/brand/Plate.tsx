@@ -59,7 +59,7 @@ export const PLATES = {
     wide: "/brand/plates/l-09-street-houses.png",
     alt: "Halftone row of terraced houses along a street",
     source:
-      "Wikimedia Commons · 1–10 Stanley Terrace, Mossley Hill, Liverpool (CC BY-SA 3.0). Screened for British Exchange.",
+      "Wikimedia Commons – 1–10 Stanley Terrace, Mossley Hill, Liverpool (CC BY-SA 3.0). Screened for British Exchange.",
   },
   housesFull: {
     wide: "/brand/plates/l-09-street.png",
@@ -246,6 +246,36 @@ export const ENERGY_TECH_PLATES = {
     alt: "Halftone specimen drawing of a coastal nuclear station: reactor dome, turbine hall and vent stack by the sea — illustrative form, not a named site",
   },
 } as const satisfies Record<string, { src: string; alt: string }>;
+
+/**
+ * Callout anchors for the energy specimens (plate-anchors.py): each named part's position on the
+ * plate as fractions of the image, projected through the plate's own camera. Used by AnnotatedPlate.
+ */
+export const ENERGY_TECH_ANCHORS: Record<keyof typeof ENERGY_TECH_PLATES, string> = {
+  "offshore-wind": "/brand/plates/e-offshore.anchors.json",
+  "onshore-wind": "/brand/plates/e-onshore.anchors.json",
+  solar: "/brand/plates/e-solar.anchors.json",
+  hydro: "/brand/plates/e-hydro.anchors.json",
+  bioenergy: "/brand/plates/e-bioenergy.anchors.json",
+  nuclear: "/brand/plates/e-nuclear.anchors.json",
+};
+
+/**
+ * Energy counting glyphs (energy-glyphs.py): one small machine per fuel, one camera, light and screen,
+ * isolated on paper. Isotype units for GlyphRows — repeated, never stretched; size is never a quantity.
+ */
+const glyph = (file: string, alt: string) => ({ src: `/brand/plates/g-${file}.png`, alt });
+export const ENERGY_GLYPH_PLATES = {
+  coal: glyph("coal", "Coal: a cooling tower beside a boiler-house chimney"),
+  oil: glyph("oil", "Oil: a storage tank with a coned roof"),
+  gas: glyph("gas", "Gas: a turbine hall with twin exhaust stacks"),
+  nuclear: glyph("nuclear", "Nuclear: a domed reactor building"),
+  wind: glyph("wind", "Wind: a three-blade turbine"),
+  solar: glyph("solar", "Solar: a tilted row of panels"),
+  hydro: glyph("hydro", "Hydro: a turbine house with pipes running down a hillside"),
+  bioenergy: glyph("bioenergy", "Bioenergy: fuel storage domes, a conveyor and a stack"),
+} as const satisfies Record<string, { src: string; alt: string }>;
+export type EnergyGlyphId = keyof typeof ENERGY_GLYPH_PLATES;
 
 /**
  * Manufacturing branch specimens — one per SIC 2007 broad branch (subsections CA–CM),
@@ -494,6 +524,47 @@ export const REF_ICON_PLATES = {
   economyPolicy: {
     src: "/brand/plates/i-ref-economy-policy.png",
     alt: "HM Treasury, Horse Guards Road — economic policy",
+  },
+  // People & Society (data/icon-refs/people/fetch_refs.py)
+  peoplePopulation: {
+    src: "/brand/plates/i-ref-people-population.png",
+    alt: "Pavement crowds on Oxford Street — population and demography",
+  },
+  peopleMigration: {
+    src: "/brand/plates/i-ref-people-migration.png",
+    alt: "ePassport gates at Heathrow Terminal 5 — migration and mobility",
+  },
+  peopleHouseholds: {
+    src: "/brand/plates/i-ref-people-households.png",
+    alt: "Washing on estate balconies — households and family life",
+  },
+  peopleHealth: {
+    src: "/brand/plates/i-ref-people-health.png",
+    alt: "Defibrillator in a former phone box — health and health outcomes",
+  },
+  peopleNhs: {
+    src: "/brand/plates/i-ref-people-nhs.png",
+    alt: "A&E entrance, Royal Bournemouth Hospital — healthcare and the NHS",
+  },
+  peopleEducation: {
+    src: "/brand/plates/i-ref-people-education.png",
+    alt: "Rows of desks in a gallery classroom, Hitchin — education and skills",
+  },
+  peopleInequality: {
+    src: "/brand/plates/i-ref-people-inequality.png",
+    alt: "Food bank on Argyle Road, Bognor Regis — inequality and social mobility",
+  },
+  peopleCommunities: {
+    src: "/brand/plates/i-ref-people-communities.png",
+    alt: "Carrbridge village hall — identity, culture and communities",
+  },
+  peopleWellbeing: {
+    src: "/brand/plates/i-ref-people-wellbeing.png",
+    alt: "Cast-iron benches in Clissold Park — wellbeing and quality of life",
+  },
+  peopleLifeStages: {
+    src: "/brand/plates/i-ref-people-life-stages.png",
+    alt: "Wedding car at the register office, Dunfermline — social change and life stages",
   },
 } as const;
 

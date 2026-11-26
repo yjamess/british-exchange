@@ -1,7 +1,7 @@
 # Economy Wave A — Orchestrator review (2026-11-11)
 
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
-**Agents:** [01](f35727d0-931e-4705-becd-d4c0ddc513ae) · [02](87dd07d1-9b87-4500-bed8-cca746d33af1) · [05](6d77b94a-a6d1-4cb0-a7b7-0c3a9b079d61) · [08](70d3ae0e-bda8-4aa8-9fb5-9be0fb58f6b7)
+**Agents:** [01](f35727d0-931e-4705-becd-d4c0ddc513ae) – [02](87dd07d1-9b87-4500-bed8-cca746d33af1) – [05](6d77b94a-a6d1-4cb0-a7b7-0c3a9b079d61) – [08](70d3ae0e-bda8-4aa8-9fb5-9be0fb58f6b7)
 
 ## Verdict
 
@@ -36,7 +36,7 @@
 | 05 | `real-gdp`, `real-gdp-per-head`, `labour-productivity` (+ `business-investment` Ready, primary 09) |
 | 08 | `public-sector-net-debt`, `public-sector-net-borrowing`, `public-sector-debt-interest`, `public-sector-net-debt-percent-gdp` (HF6X) |
 
-QA: `data/qa/qa_report_cpi_index_2026-11-11.md` · `…_public_sector_debt_trio_…` · `…_cpih_inflation_…` · `…_public_sector_net_debt_percent_gdp_…` · `…_economy_growth_qna_…` · `…_economy_earnings_…`
+QA: `data/qa/qa_report_cpi_index_2026-11-11.md` – `…_public_sector_debt_trio_…` – `…_cpih_inflation_…` – `…_public_sector_net_debt_percent_gdp_…` – `…_economy_growth_qna_…` – `…_economy_earnings_…`
 
 ---
 
@@ -53,8 +53,8 @@ QA: `data/qa/qa_report_cpi_index_2026-11-11.md` · `…_public_sector_debt_trio_
 ## Next orchestration steps
 
 1. ~~**Review Gate**~~ — locked: [economy-visual-contract.md](economy-visual-contract.md).  
-2. ~~**G3**~~ — Inflation · Wages · Growth · Debt live; Wave A Ready series cloud-loaded.  
+2. ~~**G3**~~ — Inflation – Wages – Growth – Debt live; Wave A Ready series cloud-loaded.  
 3. **Optional G4** structural audit on `/economy`.  
-4. **Wave B** evidence kickoffs (03 · 06 · 07) — UI still after Wave B G2+G3.
+4. **Wave B** evidence kickoffs (03 – 06 – 07) — UI still after Wave B G2+G3.
 
 **Wave A G3 = closed (2026-11-11).**

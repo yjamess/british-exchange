@@ -30,7 +30,7 @@ export type SourceOptions = {
   displayFont?: string;
   /** Padding fraction around the subject (0–0.4). */
   pad?: number;
-  /** Anchor the subject horizontally: 0 left · 0.5 centre · 1 right. */
+  /** Anchor the subject horizontally: 0 left – 0.5 centre – 1 right. */
   alignX?: number;
   /** Evenly spaced values (e.g. one per year) for the series source. */
   series?: number[];

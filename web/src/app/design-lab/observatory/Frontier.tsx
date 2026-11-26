@@ -57,7 +57,7 @@ export function Frontier({ series, from, now, ink, paper, className }: Props) {
           const active = hover === i;
           return (
             <g key={s.id} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} style={{ cursor: "crosshair" }}>
-              <title>{`${s.title} · ${s.pts[0]!.year}–${s.pts[s.pts.length - 1]!.year} · ${s.publisher}`}</title>
+              <title>{`${s.title} – ${s.pts[0]!.year}–${s.pts[s.pts.length - 1]!.year} – ${s.publisher}`}</title>
               <path d={`${line}L${lastX},${base + 2}L${firstX},${base + 2}Z`} fill={paper} />
               <path d={line} fill="none" stroke={ink} strokeWidth={active ? 2 : 1.15} vectorEffect="non-scaling-stroke" opacity={hover === null || active ? 1 : 0.3} />
               <circle cx={lastX} cy={Y(s.pts[s.pts.length - 1]!.v)} r={active ? 2.6 : 1.3} fill={ink} />
@@ -68,7 +68,7 @@ export function Frontier({ series, from, now, ink, paper, className }: Props) {
         <line x1={xNow} x2={xNow} y1="8" y2={H - 18} stroke={ink} strokeWidth="1" vectorEffect="non-scaling-stroke" />
         <rect x={xNow + 1} y="0" width={W - xNow} height={H} fill="url(#frontier-fog)" opacity="0.5" />
         <g fontFamily="var(--font-mono), monospace" fontSize="10" letterSpacing="1.4" fill={ink}>
-          <text x={xNow} y={H - 4} textAnchor="middle">{`NOW · ${now}`}</text>
+          <text x={xNow} y={H - 4} textAnchor="middle">{`NOW – ${now}`}</text>
           <text x={LEFT} y={H - 4}>{from}</text>
           <text x={xNow + 14} y={AMP + 6} opacity="0.7">NOT YET</text>
           <text x={xNow + 14} y={AMP + 20} opacity="0.7">OBSERVED</text>
@@ -86,8 +86,8 @@ export function Frontier({ series, from, now, ink, paper, className }: Props) {
         }}
       >
         {hover !== null
-          ? `${rows[hover]!.title} — ${rows[hover]!.pts[0]!.year}–${rows[hover]!.pts[rows[hover]!.pts.length - 1]!.year} · ${rows[hover]!.publisher}`
-          : `${rows.length} threads · hover to read one`}
+          ? `${rows[hover]!.title} — ${rows[hover]!.pts[0]!.year}–${rows[hover]!.pts[rows[hover]!.pts.length - 1]!.year} – ${rows[hover]!.publisher}`
+          : `${rows.length} threads – hover to read one`}
       </p>
     </div>
   );

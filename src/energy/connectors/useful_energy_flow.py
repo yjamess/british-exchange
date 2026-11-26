@@ -134,7 +134,7 @@ def identity(rows: list[dict]) -> dict:
         err = max(abs(uu - u), abs(jj - j))
         worst = max(worst, err)
         if err > 0.01:
-            failures.append(f"{r['sector']} · {r['end_use']} · {r['fuel_or_tech']}: {err:.4f}")
+            failures.append(f"{r['sector']} – {r['end_use']} – {r['fuel_or_tech']}: {err:.4f}")
     return {
         "rule": "useful = consumption × efficiency; rejected = max(0, consumption − useful); ambient heat = max(0, useful − consumption)",
         "max_abs_error_ktoe": round(worst, 6),
@@ -188,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
             notes[r[0].strip()] = str(r[1]).strip()
 
     pack = {
-        "source": f"{xlsx.name} · Assumed Efficiencies, Tables W2–W4, Notes",
+        "source": f"{xlsx.name} – Assumed Efficiencies, Tables W2–W4, Notes",
         "status": "Official Statistics in Development — modelled coefficients",
         "year": year,
         "sector_scope": "domestic, services, industry, transport",
@@ -203,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(pack, indent=2) + "\n")
-    print(f"wrote {OUT} · {len(rows)} coefficient rows · identity reproducible={pack['identity']['reproducible']} (max err {pack['identity']['max_abs_error_ktoe']} ktoe)")
+    print(f"wrote {OUT} – {len(rows)} coefficient rows – identity reproducible={pack['identity']['reproducible']} (max err {pack['identity']['max_abs_error_ktoe']} ktoe)")
     return 0
 
 

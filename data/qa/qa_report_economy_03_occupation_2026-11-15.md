@@ -1,6 +1,6 @@
 # QA — Economy Domain 03 employment by occupation (2026-11-15)
 
-**Verdict:** PASS · 15 pass / 0 fail / 0 warn
+**Verdict:** PASS – 15 pass / 0 fail / 0 warn
 
 Independent sample of `employment-by-occupation` against the Nomis pin and the published share identity. Does not rewrite the Economy package.
 

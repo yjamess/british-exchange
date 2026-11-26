@@ -18,7 +18,7 @@
 | Frequency | Quarterly |
 | Unit | £ million chained volume (market prices), SA |
 | Licence | OGL v3.0 |
-| Latest pin | 2026 Q3 = 749 999 · release 2026-11-12 · ref year 2024 |
+| Latest pin | 2026 Q3 = 749 999 – release 2026-11-12 – ref year 2024 |
 
 ## Layout
 

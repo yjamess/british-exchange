@@ -11,8 +11,8 @@ Kept for history. Do not treat this draft as the production contract.
 
 ## Locked (do not change for Economy)
 
-- Explorer shell: `SectorPage` + `Explorer` (crumb · question · tabs · figures · controls · stage · one Notes foot)
-- Charts: `TimeChart` · `RankBars` · `ChangeRows` · `SeriesLegend`
+- Explorer shell: `SectorPage` + `Explorer` (crumb – question – tabs – figures – controls – stage – one Notes foot)
+- Charts: `TimeChart` – `RankBars` – `ChangeRows` – `SeriesLegend`
 - Selection: solid ink + paper type; Signal for focus/live only
 - One ink; tints are dots; no parallel palette / sector pigments
 

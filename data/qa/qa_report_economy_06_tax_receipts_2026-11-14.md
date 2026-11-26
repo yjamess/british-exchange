@@ -1,4 +1,4 @@
-# QA report — Economy 06 tax-receipts (AHHY) · 2026-11-14
+# QA report — Economy 06 tax-receipts (AHHY) – 2026-11-14
 
 ## Scope
 
@@ -6,7 +6,7 @@
 - Handover: `docs/handover-economy-06-tax.md`
 - Kickoff: `docs/agent-kickoff-validation-economy-06-tax.md`
 - Script: `validation.qa_economy_06_tax_receipts_2026_11_14`
-- Vintage: raw `2026-11-14` · ONS release **2026-10-20** (next PSF 20 Nov 2026)
+- Vintage: raw `2026-11-14` – ONS release **2026-10-20** (next PSF 20 Nov 2026)
 
 ## Independence
 

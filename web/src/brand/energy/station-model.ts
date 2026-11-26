@@ -161,10 +161,10 @@ export function filterStations(
   });
 }
 
-/** Place label for the map caption / panel (region · country). */
+/** Place label for the map caption / panel (region – country). */
 export function stationPlace(p: AtlasPoint): string {
   const parts = [p.region, p.country && p.country !== p.region ? p.country : null].filter(Boolean);
-  return parts.join(' · ');
+  return parts.join(' – ');
 }
 
 /** Operational / commissioned year from the register that owns the point. */

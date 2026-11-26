@@ -1,9 +1,9 @@
 # Kickoff — Economy Domain 05 Productivity & Economic Growth
 
 **Template:** [agent-kickoff-economy-domain.md](agent-kickoff-economy-domain.md)  
-**Notion plan:** [05 · Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
+**Notion plan:** [05 – Productivity & Economic Growth](https://app.notion.com/p/414654717685811a9435e45ebfe64a3b)  
 **Control:** [Economy Sector Control](https://app.notion.com/p/414654717685811caf11f9bfb7b3ef83)  
-**Wave:** A · **Owner:** Economy · **Paths:** `src/economy/`, `data/economy/`
+**Wave:** A – **Owner:** Economy – **Paths:** `src/economy/`, `data/economy/`
 
 **Question (provisional):** How much does Britain produce, is output growing, and is productivity rising?
 

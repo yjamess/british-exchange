@@ -19,13 +19,13 @@ export type BurdenMeasure =
   | "indirect_gbp";
 
 export const BURDEN_MEASURE_OPTIONS: { value: BurdenMeasure; label: string }[] = [
-  { value: "direct_gross", label: "Direct tax · % of gross income" },
-  { value: "indirect_gross", label: "Indirect tax · % of gross income" },
-  { value: "all_gross", label: "All taxes · % of gross income" },
-  { value: "indirect_disposable", label: "Indirect tax · % of disposable income" },
-  { value: "indirect_expenditure", label: "Indirect tax · % of spending" },
-  { value: "direct_gbp", label: "Direct tax · £ a year" },
-  { value: "indirect_gbp", label: "Indirect tax · £ a year" },
+  { value: "direct_gross", label: "Direct tax – % of gross income" },
+  { value: "indirect_gross", label: "Indirect tax – % of gross income" },
+  { value: "all_gross", label: "All taxes – % of gross income" },
+  { value: "indirect_disposable", label: "Indirect tax – % of disposable income" },
+  { value: "indirect_expenditure", label: "Indirect tax – % of spending" },
+  { value: "direct_gbp", label: "Direct tax – £ a year" },
+  { value: "indirect_gbp", label: "Indirect tax – £ a year" },
 ];
 
 const BAND_ORDER = ["bottom", "2nd", "3rd", "4th", "top"] as const;
@@ -129,8 +129,8 @@ export type BurdenView = "gross" | "indirect_disposable" | "indirect_expenditure
 
 export const BURDEN_VIEW_OPTIONS: { value: BurdenView; label: string }[] = [
   { value: "gross", label: "Share of gross income" },
-  { value: "indirect_disposable", label: "Indirect tax · share of disposable income" },
-  { value: "indirect_expenditure", label: "Indirect tax · share of spending" },
+  { value: "indirect_disposable", label: "Indirect tax – share of disposable income" },
+  { value: "indirect_expenditure", label: "Indirect tax – share of spending" },
   { value: "gbp", label: "Pounds a year" },
 ];
 

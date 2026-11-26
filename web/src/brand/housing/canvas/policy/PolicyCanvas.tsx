@@ -2,29 +2,27 @@
 
 /**
  * Domain 10 — How Britain came to live this way.
- * Timeline · Promise vs delivery · Archive · Data.
+ * Timeline – Promise & delivery – Archive – Data.
  *
  * Shell: the explorer draws the figures (policyFigures), the control row (PolicyControls) and the
  * one Notes foot (policyFootRows); this module draws the stage body only. Every control lives in
  * the URL (parsePolicyState), so a shared link opens the same picture.
  *
- * Timeline: the era scopes the rail and the ledger, so the reader reads one era at a time. Context
- * series are off by default — the reader opts in via Context series; charts keep full history and
- * mark only the era bounds and the selected record. Records come from pack housing.policy-events
- * (Supabase Storage via /api/housing/policy); every plotted value comes from the Exchange API.
- * A mark sits on Royal Assent (or the made / start date for other record types). An overlapping
- * series is context, never an effect.
+ * Timeline: the era scopes the ledger, so the reader reads one era at a time. Context series are
+ * off by default — the reader opts in via Context series; charts keep full history and mark only
+ * the era bounds and the selected record. Records come from pack housing.policy-events (Supabase
+ * Storage via /api/housing/policy); every plotted value comes from the Exchange API. A mark sits
+ * on Royal Assent (or the made / start date for other record types). An overlapping series is
+ * context, never an effect.
  */
 
 import { useMemo, type ReactNode } from "react";
 import {
   ControlRow,
   DecisionLedger,
-  EventRail,
   MenuControl,
   MultiMenuControl,
   Plate,
-  PromiseVerdict,
   ResetButton,
   SearchControl,
   TimeChart,
@@ -33,11 +31,11 @@ import {
   type ChartRule,
   type ExplorerFigure,
   type LedgerEvent,
-  type RailMark,
   type SourceRow,
 } from "../../..";
 import { toT } from "../../../data";
 import ledger from "../../../policy/policy.module.css";
+import { PromiseVerdict } from "../../../policy/PromiseVerdict";
 import q from "../plate.module.css";
 import {
   MARK_DATE_LABEL,
@@ -76,7 +74,7 @@ function reg(data: PolicyPayload | null) {
 export type PolicyView = "time" | "promise" | "archive" | "table";
 export const POLICY_VIEWS: { id: PolicyView; label: string }[] = [
   { id: "time", label: "Timeline" },
-  { id: "promise", label: "Promise vs delivery" },
+  { id: "promise", label: "Promise & delivery" },
   { id: "archive", label: "Archive" },
   { id: "table", label: "Data" },
 ];
@@ -200,23 +198,25 @@ const nationsLabel = (ns: (Nation | string)[]) =>
     .filter(Boolean)
     .map((n) => NATION_LABEL[n as Nation] ?? n)
     .join(", ");
-const eraSpan = (era: Era | null) =>
-  era ? (era.from == null ? `before ${(era.to ?? 1900) + 1}` : era.to == null ? `${era.from}–present` : `${era.from}–${era.to}`) : "all eras";
 
 /* ——— Figures (explorer FigureStrip) ——— */
 
 export function policyFigures(view: PolicyView, st: PolicyState, data: PolicyPayload | null): ExplorerFigure[] {
   if (view === "promise") {
     const all = pledgesOf(data);
-    const scoredN = all.filter((p) => pledgeIsScored(p, data)).length;
+    const withDelivery = all.filter((p) => pledgeIsScored(p, data)).length;
     const p = activePledge(st, data);
     return [
-      { label: "Listed", value: String(all.length), note: "Pledges in the register" },
-      { label: "Scored", value: String(scoredN), note: scoredN ? "Same place, period and unit" : "None yet meet the match rule" },
+      { label: "Pledges", value: String(all.length), note: "In the register" },
       {
-        label: "Open verdict",
+        label: "With a delivery chart",
+        value: String(withDelivery),
+        note: withDelivery ? "Same place, period and unit" : "None yet",
+      },
+      {
+        label: "Open",
         value: p ? p.made_date.slice(0, 4) : "—",
-        note: p ? (pledgeIsScored(p, data) ? "Scored" : "Listed · not scored") : "Select a pledge",
+        note: p ? p.made_by : "Select a pledge",
       },
     ];
   }
@@ -247,8 +247,8 @@ export function policyFigures(view: PolicyView, st: PolicyState, data: PolicyPay
     const c = coverage(events);
     return [
       { label: "Records", value: String(c.total), note: `${c.from ?? "—"}–${c.to ?? "—"}` },
-      { label: "Pledges", value: String(pledgesOf(data).length), note: `${pledgesOf(data).filter((p) => p.scorable).length} scored` },
-      { label: "Archive items", value: String(data?.archive?.items.length ?? 0), note: "Catalogue records" },
+      { label: "Pledges", value: String(pledgesOf(data).length), note: "Promise & delivery" },
+      { label: "Archive pieces", value: String(data?.archive?.items.length ?? 0), note: "Documents and photographs" },
     ];
   }
   const shown = filtered(st, events);
@@ -261,8 +261,8 @@ export function policyFigures(view: PolicyView, st: PolicyState, data: PolicyPay
       label: "Records",
       value: String(inEra.length),
       note: era
-        ? `${era.label} · of ${events.length} checked`
-        : `All eras · of ${events.length} checked${retrieved ? ` · ${formatIso(retrieved)}` : ""}`,
+        ? `${era.label} – of ${events.length} checked`
+        : `All eras – of ${events.length} checked${retrieved ? ` – ${formatIso(retrieved)}` : ""}`,
     },
     { label: "Earliest", value: first ? String(markYear(first)) : "—", note: first?.title ?? "" },
     { label: "Latest", value: last ? String(markYear(last)) : "—", note: last?.title ?? "" },
@@ -281,23 +281,26 @@ export function policyFootRows(view: PolicyView, st: PolicyState, data: PolicyPa
     for (const t of activeTracks(st, data)) {
       rows.push({
         label: "Context series",
-        text: t.source ? `${t.source.publisher} · ${t.source.title}${t.source.release ? ` · ${t.source.release}` : ""}` : t.title,
+        text: `${t.source ? `${t.source.publisher} – ${t.source.title}${t.source.release ? ` – ${t.source.release}` : ""}` : t.title}${t.note ? `. ${t.note}` : ""}`,
         href: `/housing?domain=${t.domain}&view=${t.view}`,
-        linkLabel: t.note,
       });
     }
   }
   if (view === "promise") {
     const p = activePledge(st, data);
     const series = p ? data?.delivery[p.id] : undefined;
+    if (p) {
+      rows.push({ label: "Pledge", text: `${p.title} – ${p.made_by} – ${madeDate(p)}` });
+      for (const src of p.sources) {
+        rows.push({ label: "Pledge source", text: src.label, href: src.url });
+      }
+    }
     if (p && series) {
       rows.push({
         label: "Delivery series",
-        text: `${series.source.publisher} · ${series.source.title}${series.source.release ? ` · ${series.source.release}` : ""}`,
-        linkLabel: p.target.period_note,
+        text: `${series.source.publisher} – ${series.source.title}${series.source.release ? ` – ${series.source.release}` : ""}${p.target.period_note ? `. ${p.target.period_note}` : ""}`,
       });
     }
-    if (p) rows.push({ label: "Pledge", text: p.title, linkLabel: p.status_note });
   }
   if (view === "archive") {
     const piece = archiveOf(data, st).find((i) => i.id === st.event);
@@ -306,7 +309,7 @@ export function policyFootRows(view: PolicyView, st: PolicyState, data: PolicyPa
         label: "Reference",
         text: piece.reference,
         href: piece.url,
-        linkLabel: `Open at ${piece.holder}`,
+        linkLabel: openLabel(piece),
       });
       rows.push({
         label: "Licence",
@@ -402,8 +405,8 @@ export function PolicyControls({ view, state: st, onChange }: { view: PolicyView
         label="Era"
         value={era?.id ?? "all"}
         options={[
-          ...eras.map((x) => ({ value: x.id, label: `${x.label} · ${eventsInEra(x, shown).length}` })),
-          { value: "all", label: `All eras · ${shown.length}` },
+          ...eras.map((x) => ({ value: x.id, label: x.label })),
+          { value: "all", label: "All eras" },
         ]}
         onChange={(v) => onChange({ era: v, event: null })}
       />
@@ -464,7 +467,7 @@ export function PolicyCanvas({ view, state, onChange }: Props) {
 function commencementOf(e: PolicyEvent): string {
   if (e.type === "act" || e.type === "statutory_instrument") {
     if (e.commencements.length > 0) {
-      return e.commencements.map((c) => `${c.date ? formatIso(c.date) : "Date not recorded"} · ${c.citation}`).join("; ");
+      return e.commencements.map((c) => `${c.date ? formatIso(c.date) : "Date not recorded"} – ${c.citation}`).join("; ");
     }
     return "Not recorded in this register.";
   }
@@ -512,13 +515,6 @@ function Timeline({ state: st, onChange }: { state: PolicyState; onChange: (patc
   const selected = inEra.find((e) => e.id === st.event) ?? null;
   const tracks = activeTracks(st, data);
 
-  const years = inEra.map((e) => markT(e)!);
-  const now = new Date().getUTCFullYear() + 1;
-  const lo = era?.from ?? (years.length ? Math.floor(Math.min(...years)) - 2 : 1900);
-  const hi = era?.to != null ? era.to + 1 : now;
-  const time: [number, number] = [lo, hi];
-
-  const marks: RailMark[] = inEra.map((e) => ({ id: e.id, t: markT(e)!, label: String(markYear(e)), title: e.title, kind: e.type }));
   /** Context charts keep their full history; they mark the era bounds and the selected record only. */
   const rules: ChartRule[] = [
     ...(era?.from != null ? [{ id: "era-from", t: era.from, label: String(era.from) }] : []),
@@ -529,15 +525,6 @@ function Timeline({ state: st, onChange }: { state: PolicyState; onChange: (patc
 
   return (
     <div className={s.machine}>
-      {inEra.length > 0 && (
-        <section className={q.section} aria-label="Policy records by date">
-          <h3 className={tc.stageTitle}>
-            Policy records · {era ? (era.label === eraSpan(era) ? era.label : `${era.label} · ${eraSpan(era)}`) : "all eras"}
-          </h3>
-          <EventRail marks={marks} time={time} selected={selected?.id ?? null} onSelect={select} label="Policy records by date" />
-        </section>
-      )}
-
       <DecisionLedger
         events={inEra.map(toLedgerEvent)}
         openId={selected?.id ?? null}
@@ -558,7 +545,7 @@ function Timeline({ state: st, onChange }: { state: PolicyState; onChange: (patc
       {tracks.map((t) => (
         <section key={t.id} className={q.section} aria-label={t.title}>
           <h3 className={tc.stageTitle}>
-            {t.title} · {t.unit}
+            {t.title} – {t.unit}
           </h3>
           <TimeChart
             series={t.lines.map((l) => ({ id: l.id, label: l.label, points: l.points.map((p) => ({ t: p.t, v: p.v })) }))}
@@ -590,11 +577,8 @@ function Connections({ id, onOpen }: { id: string; onOpen: (id: string) => void 
               {other!.title}
             </button>
             <span className={ledger.destNote}>
-              {rel.date ? rel.date.slice(0, 4) : "—"} ·{" "}
-              {outgoing ? statusLabel(rel.kind) : `${statusLabel(rel.kind)} by`} ·{" "}
-              <a href={rel.source.url} target="_blank" rel="noreferrer">
-                {rel.source.label}
-              </a>
+              {rel.date ? rel.date.slice(0, 4) : "—"} –{" "}
+              {outgoing ? statusLabel(rel.kind) : `${statusLabel(rel.kind)} by`}
             </span>
           </li>
         ))}
@@ -603,28 +587,31 @@ function Connections({ id, onOpen }: { id: string; onOpen: (id: string) => void 
   );
 }
 
-/* ——— Promise vs delivery — Promise Ledger (verdict panel, shared slabs) ——— */
+/* ——— Promise & delivery — pledge slabs; delivery chart when a matching series exists ——— */
 
 function pledgeToLedger(p: Pledge, data: PolicyPayload | null): LedgerEvent {
-  const scored = pledgeIsScored(p, data);
+  const withDelivery = pledgeIsScored(p, data);
   const { events, eras } = reg(data);
   return {
     id: p.id,
     year: p.made_date.slice(0, 4),
     title: p.title,
-    typeLabel: scored ? "Scored" : "Listed",
+    typeLabel: "Pledge",
     summary: p.statement,
-    extent: p.not_scored_reason ?? p.status_note,
+    extent: withDelivery
+      ? `${fmt.count(p.target.value)} ${unitLabel(p.target.unit)}`
+      : (p.not_scored_reason ?? p.status_note ?? `${fmt.count(p.target.value)} ${unitLabel(p.target.unit)}`),
     citation: p.made_by,
     markLabel: "Made",
     markValue: madeDate(p),
-    status: scored ? "Scored" : "Listed · not scored",
-    applies: nationsLabel(p.nations) || "Not stated in the source",
+    status: madeDate(p),
+    applies: nationsLabel(p.nations) || "Not stated",
     commencement:
       p.target.period_start || p.target.period_end
         ? `${formatIso(p.target.period_start)} – ${formatIso(p.target.period_end)}`
-        : p.target.period_note || "Not defined in the source",
-    sources: p.sources.map((src) => ({ label: src.label, href: src.url })),
+        : p.target.period_note || "Period not stated",
+    // Sources stay in the Notes / Reference band — not inside the open card.
+    sources: [],
     context: p.linked_event_ids.flatMap((id) => {
       const e = eventById(events, id);
       return e
@@ -633,40 +620,12 @@ function pledgeToLedger(p: Pledge, data: PolicyPayload | null): LedgerEvent {
               id: e.id,
               title: e.title,
               href: `/housing?domain=policy&view=time&era=${eraOf(e, eras)?.id ?? "all"}&event=${e.id}`,
-              note: "Linked policy record · context only",
+              note: "Related record",
             },
           ]
         : [];
     }),
   };
-}
-
-function verdictCopy(p: Pledge, data: PolicyPayload | null) {
-  const series = data?.delivery[p.id];
-  const d = series ? deliveredOf(p, series.points) : null;
-  const scored = pledgeIsScored(p, data);
-  const promised = `${fmt.count(p.target.value)} ${unitLabel(p.target.unit)}`;
-  const canCount = scored && series
-    ? `${series.source.title}${p.match?.aggregation === "sum" ? " · sum of periods" : p.match?.aggregation === "latest" ? " · latest period" : " · each period"}`
-    : p.match
-      ? "A matching series is named, but the period or geography does not line up yet"
-      : "No published series counts the same thing";
-  const delivered =
-    scored && d
-      ? d.value != null
-        ? fmt.count(d.value)
-        : `${d.met} of ${d.inside.length} periods at or above target`
-      : null;
-  const verdict = scored
-    ? delivered
-      ? `Scored · ${delivered}`
-      : "Scored"
-    : "Listed · not scored";
-  const finding =
-    scored && series
-      ? `${series.source.publisher} · ${series.source.title}. ${p.status_note}`
-      : (p.not_scored_reason ?? "No published series counts the same thing for the same place and period.");
-  return { promised, canCount, verdict, finding, scored, series, d };
 }
 
 function PromiseView({ state: st, onChange }: { state: PolicyState; onChange: (patch: Patch) => void }) {
@@ -697,18 +656,61 @@ function PromiseView({ state: st, onChange }: { state: PolicyState; onChange: (p
         renderPanel={(ev) => {
           const pledge = pledges.find((p) => p.id === ev.id);
           if (!pledge) return null;
-          const { promised, canCount, verdict, finding, scored, series, d } = verdictCopy(pledge, data);
+          const series = data.delivery[pledge.id];
+          const d = series ? deliveredOf(pledge, series.points) : null;
+          const withDelivery = pledgeIsScored(pledge, data);
+          const format = pledgeFormat(pledge);
+          const unit = unitLabel(pledge.target.unit);
+          // Headline delivered figure: sum/latest when published that way; otherwise the latest period.
+          const deliveredFigure =
+            withDelivery && d
+              ? d.value != null
+                ? format(d.value)
+                : d.inside.at(-1) != null
+                  ? format(d.inside.at(-1)!.v)
+                  : null
+              : null;
+          const applies = nationsLabel(pledge.nations);
+          // Name the period behind "Delivered" — a single year must never read as the whole pledge.
+          const first = d?.inside[0];
+          const lastIn = d?.inside.at(-1);
+          const deliveredWhen =
+            !withDelivery || !d || !lastIn
+              ? ""
+              : pledge.match?.aggregation === "sum"
+                ? first && first.period !== lastIn.period
+                  ? `Total ${first.period} to ${lastIn.period}`
+                  : lastIn.period
+                : pledge.match?.aggregation === "latest"
+                  ? lastIn.period
+                  : `${lastIn.period} – target met in ${d.met ?? 0} of ${d.inside.length} years`;
+          // Why it is (or is not) scored, and any assumption the Exchange made about the period.
+          const finding = [
+            !withDelivery ? pledge.not_scored_reason : null,
+            pledge.status_note,
+            pledge.target.period_note,
+          ]
+            .filter((x): x is string => Boolean(x && x.trim()))
+            .join(" ");
           return (
             <PromiseVerdict
+              label={pledge.title}
               quote={pledge.statement}
-              made={`${pledge.made_by} · ${madeDate(pledge)}`}
-              promised={promised}
-              canCount={canCount}
-              verdict={verdict}
-              finding={finding}
+              made={`${pledge.made_by} – ${madeDate(pledge)}${applies ? ` – ${applies}` : ""}`}
+              promised={format(pledge.target.value)}
+              unit={unit}
+              delivered={deliveredFigure}
+              deliveredDetail={
+                deliveredFigure != null
+                  ? deliveredWhen
+                    ? `${unit} – ${deliveredWhen}`
+                    : unit
+                  : undefined
+              }
+              finding={finding || null}
             >
-              {scored && series && d ? (
-                <>
+              {withDelivery && series && d ? (
+                <div className={ledger.dossierInstrument}>
                   <p className={ledger.dossierInstrumentLabel}>Published delivery</p>
                   <TimeChart
                     series={[
@@ -717,7 +719,7 @@ function PromiseView({ state: st, onChange }: { state: PolicyState; onChange: (p
                         label: series.source.title,
                         points: d.inside.map((x) => ({ t: x.t, v: x.v })),
                       },
-                      ...(pledge.match!.aggregation === "per-period"
+                      ...(pledge.match?.aggregation === "per-period"
                         ? [
                             {
                               id: "target",
@@ -729,16 +731,16 @@ function PromiseView({ state: st, onChange }: { state: PolicyState; onChange: (p
                         : []),
                     ]}
                     cadence="annual"
-                    format={pledgeFormat(pledge)}
+                    format={format}
                     zero
                     marks
                     height={240}
                     label={`${pledge.title}: published delivery`}
+                    showTable={false}
                   />
-                </>
+                </div>
               ) : null}
               <LinkedEvents ids={pledge.linked_event_ids} />
-              <Sources sources={pledge.sources} />
             </PromiseVerdict>
           );
         }}
@@ -748,6 +750,15 @@ function PromiseView({ state: st, onChange }: { state: PolicyState; onChange: (p
 }
 
 /* ——— Archive — reading-room ledger (plain words; link out, do not host) ——— */
+
+/** Link wording that says where the link actually goes: a TNA Discovery entry for a piece
+ * held elsewhere is a catalogue entry, not the holder's own page. */
+function openLabel(item: Pick<ArchiveItem, "holder" | "url">): string {
+  const tna = /discovery\.nationalarchives\.gov\.uk/.test(item.url ?? "");
+  return tna && !/national archives/i.test(item.holder)
+    ? `Catalogue entry at The National Archives (held by ${item.holder})`
+    : `Open at ${item.holder}`;
+}
 
 const RIGHTS: Record<ArchiveItem["rights"]["status"], string> = {
   "public-domain": "Public domain — free to reuse",
@@ -770,12 +781,37 @@ function archiveKindLabel(kind: string): string {
   return ARCHIVE_KIND_LABEL[kind] ?? statusLabel(kind);
 }
 
+/** Catalogue dumps often arrive in ALL CAPS — show title case on screen only. */
+function archiveDisplayTitle(raw: string): string {
+  const text = raw.trim();
+  if (!text) return text;
+  const letters = text.replace(/[^A-Za-z]/g, "");
+  if (!letters) return text;
+  const upperShare = letters.replace(/[^A-Z]/g, "").length / letters.length;
+  if (upperShare < 0.8) return text;
+
+  const small = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "nor", "of", "on", "or", "the", "to", "vs"]);
+  const parts = text.toLowerCase().split(/(\s+|[:/–—-])/);
+  let wordIndex = 0;
+  const wordCount = parts.filter((p) => /[a-z0-9]/.test(p)).length;
+  return parts
+    .map((part) => {
+      if (!/[a-z0-9]/.test(part)) return part;
+      wordIndex += 1;
+      const first = wordIndex === 1;
+      const last = wordIndex === wordCount;
+      if (!first && !last && small.has(part)) return part;
+      return part.replace(/^[a-z]/, (c) => c.toUpperCase());
+    })
+    .join("");
+}
+
 function archiveToLedger(item: ArchiveItem, data: PolicyPayload | null): LedgerEvent {
   const { events, eras } = reg(data);
   return {
     id: item.id,
     year: item.date_start ? item.date_start.slice(0, 4) : "—",
-    title: item.title,
+    title: archiveDisplayTitle(item.title),
     typeLabel: archiveKindLabel(item.kind),
     summary: item.description,
     extent: item.date_label,
@@ -785,7 +821,7 @@ function archiveToLedger(item: ArchiveItem, data: PolicyPayload | null): LedgerE
     status: RIGHTS[item.rights.status],
     applies: item.holder,
     commencement: "—",
-    sources: [{ label: `Open at ${item.holder}`, href: item.url }],
+    sources: [{ label: openLabel(item), href: item.url }],
     context: item.linked_event_ids.flatMap((id) => {
       const e = eventById(events, id);
       return e
@@ -794,7 +830,7 @@ function archiveToLedger(item: ArchiveItem, data: PolicyPayload | null): LedgerE
               id: e.id,
               title: e.title,
               href: `/housing?domain=policy&view=time&era=${eraOf(e, eras)?.id ?? "all"}&event=${e.id}`,
-              note: "Related law or programme · context only",
+              note: "Related law or programme – context only",
             },
           ]
         : [];
@@ -834,7 +870,7 @@ function Archive({ state: st, onChange }: { state: PolicyState; onChange: (patch
             .filter((p) => p.linked_event_ids.some((id) => item.linked_event_ids.includes(id)))
             .slice(0, 1);
           return (
-            <div className={ledger.verdict} role="region" aria-label={`${item.title} reading`}>
+            <div className={ledger.verdict} role="region" aria-label={`${archiveDisplayTitle(item.title)} reading`}>
               <p className={ledger.lead}>{item.description}</p>
               {plates.map((p) => (
                 <PlateFigure key={p.id} plate={p} />
@@ -847,7 +883,7 @@ function Archive({ state: st, onChange }: { state: PolicyState; onChange: (patch
               <LinkedEvents ids={item.linked_event_ids} />
               <p className={ledger.destNote}>
                 <a href={item.url} target="_blank" rel="noreferrer">
-                  Open at {item.holder}
+                  {openLabel(item)}
                 </a>
               </p>
             </div>
@@ -866,7 +902,7 @@ function PolicyData({ state: st }: { state: PolicyState }) {
     const pledges = pledgesOf(data);
     return (
       <div className={tc.tableGroup}>
-        <p className={tc.stageTitle}>Pledges · {pledges.length}</p>
+        <p className={tc.stageTitle}>Pledges – {pledges.length}</p>
         <div className={tc.tableWrap}>
           <table className={tc.table}>
             <thead>
@@ -875,7 +911,7 @@ function PolicyData({ state: st }: { state: PolicyState }) {
                 <th scope="col">Pledge</th>
                 <th scope="col">By</th>
                 <th scope="col">Target</th>
-                <th scope="col">Scored</th>
+                <th scope="col">Delivery chart</th>
               </tr>
             </thead>
             <tbody>
@@ -887,7 +923,7 @@ function PolicyData({ state: st }: { state: PolicyState }) {
                   <td>
                     {fmt.count(p.target.value)} {unitLabel(p.target.unit)}
                   </td>
-                  <td>{p.scorable ? "Yes" : "No"}</td>
+                  <td>{pledgeIsScored(p, data) ? "Yes" : "No"}</td>
                 </tr>
               ))}
             </tbody>
@@ -900,7 +936,7 @@ function PolicyData({ state: st }: { state: PolicyState }) {
     const items = archiveOf(data, { ...st, holder: "all", akind: "all" });
     return (
       <div className={tc.tableGroup}>
-        <p className={tc.stageTitle}>Archive reading list · {items.length}</p>
+        <p className={tc.stageTitle}>Archive reading list – {items.length}</p>
         <div className={tc.tableWrap}>
           <table className={tc.table}>
             <thead>
@@ -918,7 +954,7 @@ function PolicyData({ state: st }: { state: PolicyState }) {
                   <th scope="row">{i.date_label}</th>
                   <td>
                     <a href={i.url} target="_blank" rel="noreferrer">
-                      {i.title}
+                      {archiveDisplayTitle(i.title)}
                     </a>
                   </td>
                   <td>{i.holder}</td>
@@ -935,7 +971,7 @@ function PolicyData({ state: st }: { state: PolicyState }) {
   const records = reg(data).events;
   return (
     <div className={tc.tableGroup}>
-      <p className={tc.stageTitle}>Policy records · {records.length}</p>
+      <p className={tc.stageTitle}>Policy records – {records.length}</p>
       <div className={tc.tableWrap}>
         <table className={tc.table}>
           <thead>
@@ -990,22 +1026,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Sources({ sources }: { sources: { label: string; url: string; role: string }[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <p className={ledger.destNote}>
-      {sources.map((x, i) => (
-        <span key={x.url}>
-          {i > 0 ? " · " : ""}
-          <a href={x.url} target="_blank" rel="noreferrer">
-            {x.label}
-          </a>
-        </span>
-      ))}
-    </p>
-  );
-}
-
 function LinkedEvents({ ids }: { ids: string[] }) {
   const { data } = usePolicyData();
   const { events, eras } = reg(data);
@@ -1031,7 +1051,7 @@ function PlateFigure({ plate }: { plate: PlateRecord }) {
     <figure className={s.plateFigure}>
       <Plate src={plate.file} label={plate.depicts} className={s.plateImage} />
       <figcaption className={q.source}>
-        {plate.title} · {plate.made_label} · {plate.author} ·{" "}
+        {plate.title} – {plate.made_label} – {plate.author} –{" "}
         {plate.licence_url ? (
           <a href={plate.licence_url} target="_blank" rel="noreferrer">
             {plate.licence}
@@ -1039,7 +1059,7 @@ function PlateFigure({ plate }: { plate: PlateRecord }) {
         ) : (
           plate.licence
         )}{" "}
-        ·{" "}
+        –{" "}
         <a href={plate.source.url} target="_blank" rel="noreferrer">
           {plate.source.label}
         </a>

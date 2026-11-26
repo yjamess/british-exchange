@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReferenceBandProps } from "../reference/ReferenceBand";
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDomainData } from "../template/useDomainData";
@@ -12,7 +13,7 @@ import type { PricesMapPayload } from "./canvas/PricesMapStage";
 
 /**
  * Housing & Land — Gate 2 page (Notion product scope), built on the brand template:
- * SectorPage (mast · houses plate, name on an ink strip) → [threshold] → HousingExplorer (template Explorer).
+ * SectorPage (mast – houses plate, name on an ink strip) → [threshold] → HousingExplorer (template Explorer).
  * Shareable URL: /housing?domain=&view=&place=&measure=&from=&to=&date=&area=
  */
 
@@ -29,22 +30,22 @@ function pageStatsFor(data: HousingV1): SectorStat[] {
   const gb = last(data.greenBelt);
   return [
     {
-      label: "Average house price · UK",
+      label: "Average house price – UK",
       value: p ? fmt.gbp(p.v) : "—",
-      note: p && pPrev ? `${fmt.pctSigned((p.v / pPrev.v - 1) * 100)} on a year earlier · ${fmtT(p.t)}` : p ? fmtT(p.t) : "Awaiting series",
+      note: p && pPrev ? `${fmt.pctSigned((p.v / pPrev.v - 1) * 100)} on a year earlier – ${fmtT(p.t)}` : p ? fmtT(p.t) : "Awaiting series",
     },
     {
-      label: "Years of pay · England",
+      label: "Years of pay – England",
       value: af ? fmt.ratio(af.v) : "—",
-      note: af ? `median price / workplace earnings · ${fmtT(af.t, "annual")}` : "Awaiting series",
+      note: af ? `median price / workplace earnings – ${fmtT(af.t, "annual")}` : "Awaiting series",
     },
     {
-      label: "Private rents · UK",
+      label: "Private rents – UK",
       value: rc ? fmt.pctSigned(rc.v) : "—",
-      note: rc ? `annual change · ${fmtT(rc.t)}` : "Awaiting series",
+      note: rc ? `annual change – ${fmtT(rc.t)}` : "Awaiting series",
     },
     {
-      label: "Green Belt · England",
+      label: "Green Belt – England",
       value: gb ? `${fmt.countCompact(gb.v)} ha` : "—",
       note: gb ? `as at 31 March ${fmtT(gb.t, "annual")}` : "Awaiting series",
     },
@@ -69,8 +70,8 @@ function RidgesBand({ data }: { data: HousingV1 }) {
       source={
         src ? (
           <>
-            {src.publisher} · {src.title}
-            {src.release ? ` · ${src.release}` : ""} · <a href={`/data#${src.id}`}>{src.id}</a>
+            {src.publisher} – {src.title}
+            {src.release ? ` – ${src.release}` : ""} – <a href={`/data#${src.id}`}>{src.id}</a>
           </>
         ) : null
       }
@@ -88,6 +89,7 @@ export function HousingPage({
   pricesMap = null,
   rentMap = null,
   affordMap = null,
+  references,
 }: {
   data: HousingV1;
   initialDomain?: DomainId;
@@ -105,6 +107,8 @@ export function HousingPage({
   rentMap?: PricesMapPayload | null;
   /** Atlas + boundaries for Domain 03 Affordability Map (null if unavailable). */
   affordMap?: PricesMapPayload | null;
+  /** ReferenceBand content per domain id (`buildReferences`). */
+  references?: Record<string, ReferenceBandProps>;
 }) {
   // Full plate on any fresh load; the band only after a domain hop in this visit.
   const hero = useHeroSize(initialDomain);
@@ -123,6 +127,7 @@ export function HousingPage({
       label="Housing & Land"
       hero={hero}
       plate={{ name: "housesFull", treatment: "print", position: "46% 62%" }}
+      reference={references?.[urlDomain]}
       stats={pageStats ? pageStatsFor(data) : undefined}
       threshold={threshold === "plate" ? <PlateBand plate="landPlots" /> : threshold === "ridges" ? <RidgesBand data={data} /> : undefined}
     >

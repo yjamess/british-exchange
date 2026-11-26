@@ -1,4 +1,4 @@
-# QA — affordable-housing-supply (Domain 05) · 2026-11-04
+# QA — affordable-housing-supply (Domain 05) – 2026-11-04
 
 **Indicator:** `affordable-housing-supply`  
 **Source:** MHCLG Live Table 1000 (`Live_Table_1000.ods`)  
@@ -22,4 +22,4 @@ Also curated: starts sheet (`category=starts`) with the same tenure series.
 
 ## Verdict
 
-**PASS** for Who builds · Affordable products (England). Not net additions; not Table 213 all completions.
+**PASS** for Who builds – Affordable products (England). Not net additions; not Table 213 all completions.

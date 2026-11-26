@@ -1,7 +1,7 @@
 # QA report — Economy Domain 08: debt ownership / official holdings / portfolio composition — 2026-11-14
 
 **Agent:** Validation
-**Overall verdict:** **PASS with warnings** (34 pass · 3 warn · 0 fail)
+**Overall verdict:** **PASS with warnings** (34 pass – 3 warn – 0 fail)
 **Script:** `src/validation/qa_economy_08_debt_ownership_2026_11_14.py`
 **Independence:** Raw QR PDF re-parsed with `pypdf` layout mode and raw D4L `.xls` re-summed with `xlrd` + `math.fsum`, using Validation's own parsers. `economy.connectors` is only imported for the `*-REPRO` re-run, which runs inside a temp folder. Nothing under `data/economy/` was edited.
 **Related:** D8B + D1A already Validation-passed in `qa_report_economy_08_dmo_d8b_d1a_2026-11-14.md`.
@@ -16,9 +16,9 @@
 
 | Label | Valuation | ≠ |
 |-------|-----------|---|
-| Who owns gilts (ONS via QR) | Market value | ≠ D4L · ≠ D1A · ≠ uplifted-nominal portfolio · ≠ PSND (HF6W) |
-| Official holdings (D4L) | Nominal | ≠ Who Owns the Debt (excludes BoE, local authorities, public corporations) · ≠ PSND |
-| Portfolio composition (QR) | Uplifted nominal / market value, gross and net | T-bills = debt-management only · ≠ PSND · never sum across valuations |
+| Who owns gilts (ONS via QR) | Market value | ≠ D4L – ≠ D1A – ≠ uplifted-nominal portfolio – ≠ PSND (HF6W) |
+| Official holdings (D4L) | Nominal | ≠ Who Owns the Debt (excludes BoE, local authorities, public corporations) – ≠ PSND |
+| Portfolio composition (QR) | Uplifted nominal / market value, gross and net | T-bills = debt-management only – ≠ PSND – never sum across valuations |
 
 Live re-fetch from DMO/ONS was **not** attempted (matrix: Perfdrive/captcha on DMO). "Official release" comparison is against the hash-verified pinned QR PDF and D4L workbook.
 
@@ -35,7 +35,7 @@ Live re-fetch from DMO/ONS was **not** attempted (matrix: Perfdrive/captcha on D
 | G6 | Attribution: publisher=ONS, valuation=market-value on every row; manifest caveats ≠ D1A / PSND / D4L | **pass** | manifest publisher `ONS`; notes ok True; unit ok True; source_version ok True; caveats ok True; PDF source line `Source: ONS. Figures may not sum due to rounding` |
 | G7 | Quarter bounds correct; latest quarter provisional, earlier quarters final | **pass** | period bounds ok True; Q3 2025 provisional True; others final True |
 | G8 | BoE shown as Asset Purchase Facility; MFI row present (MFI excludes BoE per matrix) | **pass** | PDF page 3 labels present: True |
-| G9 | Cross-source sanity: ONS total sits near, but is not equal to, DMO net gilt market value (≠ confirmed) | **pass** | ONS total Q3 2025 £2,124.63bn · DMO net gilt market value (Sep 2025) £2,139.48bn (-0.69%) · DMO gross gilt market value £2,293.79bn (-7.37%) |
+| G9 | Cross-source sanity: ONS total sits near, but is not equal to, DMO net gilt market value (≠ confirmed) | **pass** | ONS total Q3 2025 £2,124.63bn – DMO net gilt market value (Sep 2025) £2,139.48bn (-0.69%) – DMO gross gilt market value £2,293.79bn (-7.37%) |
 | G10 | Gilt holdings connector re-run (temp dir) reproduces curated CSV | **pass** | connector `economy.connectors.gilt_holdings_by_sector.GiltHoldingsBySectorConnector`: curated 32 rows vs re-run 32; key mismatch False; value/status/unit diffs 0 |
 | G11 | Series depth / source route | **warn** | Interim PDF text parse of one QR vintage: only 4 quarters (Q4 2024–Q3 2025); ONS CDIDs not located (matrix §2.1 G2 action still open); ONS revises retrospectively, and Q4 2024–Q2 2025 are labelled `final` although the QR says figures can be revised. `official_release_date` empty in manifest raw_evidence. |
 
@@ -52,7 +52,7 @@ Live re-fetch from DMO/ONS was **not** attempted (matrix: Perfdrive/captcha on D
 | local-authorities-public-corporations | 995 | 995 | ✓ |
 | total | 2,124,632 | 2,124,632 | ✓ |
 
-Cross-source context: ONS total Q3 2025 £2,124.63bn · DMO net gilt market value (Sep 2025) £2,139.48bn (-0.69%) · DMO gross gilt market value £2,293.79bn (-7.37%). ONS and DMO universes/dates differ, so the figures are near but not equal — treat as **different measures**, never reconcile in the UI.
+Cross-source context: ONS total Q3 2025 £2,124.63bn – DMO net gilt market value (Sep 2025) £2,139.48bn (-0.69%) – DMO gross gilt market value £2,293.79bn (-7.37%). ONS and DMO universes/dates differ, so the figures are near but not equal — treat as **different measures**, never reconcile in the UI.
 
 ## Package 2 — `dmo-government-holdings` (D4L)
 
@@ -107,7 +107,7 @@ QR "net" excludes gilts held by the **DMO**. Conventional D4L ties to the QR gap
 | P2 | 48 rows = 4 uplifted dates × 2 bases × 4 + 2 market dates × 2 × 4; no duplicate keys | **pass** | 48 curated rows; 48 unique keys; 48 cells parsed independently from the PDF |
 | P3 | Every curated cell equals the PDF figure (own layout-mode parse, 0.005 £bn) | **pass** | 48 cells compared; mismatches none |
 | P4 | total = conv + IL + T-bills (±£0.02bn); net ≤ gross; net T-bills = gross T-bills | **pass** | max /Σ parts − total/ £0.01bn; net>gross violations none; max T-bill net−gross 0.00e+00 |
-| P5 | Spot check Sep & Dec 2025 gross/net uplifted nominal (conv / IL / T-bills / total) vs PDF | **pass** | 16 cells in table below (Dec 2025 gross: conv 2,125.59 · IL 693.56 · T-bills 89.50 · total 2,908.65) |
+| P5 | Spot check Sep & Dec 2025 gross/net uplifted nominal (conv / IL / T-bills / total) vs PDF | **pass** | 16 cells in table below (Dec 2025 gross: conv 2,125.59 – IL 693.56 – T-bills 89.50 – total 2,908.65) |
 | P6 | Labelling: unit matches valuation; T-bills labelled debt-management only; caveats ≠ PSND/D1A/market value; Sukuk excluded | **pass** | unit/valuation ok True; T-bill label ok True; caveat wording ok True |
 | P7 | Point-in-time dates (start = end = quarter-end): uplifted ×4, market value ×2 (Sep/Dec 2025) | **pass** | uplifted dates ['2025-03-31', '2025-06-30', '2025-09-30', '2025-12-31']; market-value dates ['2025-09-30', '2025-12-31'] |
 | P8 | PDF footnotes the manifest relies on are present | **pass** | Sukuk excluded: True; net excludes DMO-held gilts: True; T-bills for debt management; cash-mgmt excluded since June 2016: True; green gilts £49.6bn Dec 2025: True |

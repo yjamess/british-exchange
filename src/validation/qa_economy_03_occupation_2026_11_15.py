@@ -101,7 +101,7 @@ def main() -> None:
     lines = [
         "# QA — Economy Domain 03 employment by occupation (2026-11-15)",
         "",
-        f"**Verdict:** {verdict} · {len(checks) - len(failed)} pass / {len(failed)} fail / 0 warn",
+        f"**Verdict:** {verdict} – {len(checks) - len(failed)} pass / {len(failed)} fail / 0 warn",
         "",
         "Independent sample of `employment-by-occupation` against the Nomis pin and the published share identity. Does not rewrite the Economy package.",
         "",

@@ -12,7 +12,7 @@ definition: Point-in-time counts of SSEN Distribution substations and overhead-l
   segments, plus a lean display atlas (Primary/Grid/Switching points and EHV/EHV+
   overhead routes in WGS84). Pilot for Invisible Grid — not national topology and
   not spare capacity.
-licence: Creative Commons Attribution 4.0 (CC BY 4.0) · IB1-O — © SSEN Distribution;
+licence: Creative Commons Attribution 4.0 (CC BY 4.0) – IB1-O — © SSEN Distribution;
   see portal Rights on each data asset
 agent_owner: energy
 connector_module: energy.connectors.ssen_dno_pilot

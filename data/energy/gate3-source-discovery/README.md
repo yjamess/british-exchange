@@ -51,8 +51,8 @@ Energy should **link** Economy’s Ready deflator ID once CPIH ships; until then
 
 ### 3. NSTA field / licence spatial
 
-Open data hub: [NSTA how to access](https://www.nstauthority.co.uk/data-and-insights/about-nsta-data/how-to-access-our-data/) · search [open-data-ukcs-transition.hub.arcgis.com](https://open-data-ukcs-transition.hub.arcgis.com/search).  
-Catalogue examples: [UKCS offshore hydrocarbon fields (ED50)](https://www.data.gov.uk/dataset/ba533146-91dd-45ef-a81e-95906f981890/ukcs-offshore-hydrocarbon-fields-ed50) (GeoJSON/shapefile/GPKG; also WGS84 siblings) · [UKCS offshore petroleum licences (ED50)](https://www.data.gov.uk/dataset/a4fabc09-b176-4a46-bff5-cd08873ef354/ukcs-offshore-petroleum-licences-ed50) · [Licensed and Unlicensed Blocks (WGS84)](https://www.data.gov.uk/dataset/a9f5bc3d-c072-4f2e-84c1-ecd0335c3d2a/nsta-licensed-and-unlicensed-blocks-wgs842).  
+Open data hub: [NSTA how to access](https://www.nstauthority.co.uk/data-and-insights/about-nsta-data/how-to-access-our-data/) – search [open-data-ukcs-transition.hub.arcgis.com](https://open-data-ukcs-transition.hub.arcgis.com/search).  
+Catalogue examples: [UKCS offshore hydrocarbon fields (ED50)](https://www.data.gov.uk/dataset/ba533146-91dd-45ef-a81e-95906f981890/ukcs-offshore-hydrocarbon-fields-ed50) (GeoJSON/shapefile/GPKG; also WGS84 siblings) – [UKCS offshore petroleum licences (ED50)](https://www.data.gov.uk/dataset/a4fabc09-b176-4a46-bff5-cd08873ef354/ukcs-offshore-petroleum-licences-ed50) – [Licensed and Unlicensed Blocks (WGS84)](https://www.data.gov.uk/dataset/a9f5bc3d-c072-4f2e-84c1-ecd0335c3d2a/nsta-licensed-and-unlicensed-blocks-wgs842).  
 REST folders (industry CRS): `Public_WGS84`, `Public_ED50`, `Public_ETRS89` under `data.nstauthority.co.uk/arcgis/rest/services/`.  
 Downloads: CSV, KML, shapefile, GeoJSON, GPKG. **Licence field often blank on data.gov.uk** → confirm NSTA open-data terms before ingest (`needs-licence-check`). Do not fabricate national totals from incomplete field coverage.
 
@@ -60,16 +60,16 @@ Downloads: CSV, KML, shapefile, GeoJSON, GPKG. **Licence field often blank on da
 
 | Asset | Role | URL |
 |-------|------|-----|
-| DUKES 3.7 | Crude & products imports **by country of origin** | [landing](https://www.gov.uk/government/statistics/petroleum-chapter-3-digest-of-united-kingdom-energy-statistics-dukes) · [XLSX](https://assets.publishing.service.gov.uk/media/6a69f0a74dda8076771a433f/DUKES_3.7.xlsx) |
-| DUKES 4.5 | Gas imports/exports & facilities | [landing](https://www.gov.uk/government/statistics/natural-gas-chapter-4-digest-of-united-kingdom-energy-statistics-dukes) · [XLSX](https://assets.publishing.service.gov.uk/media/6aba96a9734e2435f202f1d6/DUKES_4.5.xlsx) |
+| DUKES 3.7 | Crude & products imports **by country of origin** | [landing](https://www.gov.uk/government/statistics/petroleum-chapter-3-digest-of-united-kingdom-energy-statistics-dukes) – [XLSX](https://assets.publishing.service.gov.uk/media/6a69f0a74dda8076771a433f/DUKES_3.7.xlsx) |
+| DUKES 4.5 | Gas imports/exports & facilities | [landing](https://www.gov.uk/government/statistics/natural-gas-chapter-4-digest-of-united-kingdom-energy-statistics-dukes) – [XLSX](https://assets.publishing.service.gov.uk/media/6aba96a9734e2435f202f1d6/DUKES_4.5.xlsx) |
 | DUKES 4.6 | **LNG imports by terminal** (entry-point honesty) | [XLSX](https://assets.publishing.service.gov.uk/media/6a69f46eb5fc953081705fea/DUKES_4.6.xlsx) |
-| DUKES G.1 | Aggregate fuel trade volumes | [landing](https://www.gov.uk/government/statistics/dukes-foreign-trade-statistics) · [XLSX](https://assets.publishing.service.gov.uk/media/6a69e9780825cc51a6c37cee/DUKES_G.1.xlsx) |
+| DUKES G.1 | Aggregate fuel trade volumes | [landing](https://www.gov.uk/government/statistics/dukes-foreign-trade-statistics) – [XLSX](https://assets.publishing.service.gov.uk/media/6a69e9780825cc51a6c37cee/DUKES_G.1.xlsx) |
 
 Lifelines Map should plot **official partner countries** and **LNG terminals**, not invented pipeline landfalls. Electricity corridors already Ready via `electricity-interconnector-flows` (ET 5.6).
 
 ### 5. Renewables — Energy Field Guide
 
-- **REPD** full extract (all planning stages): [publication](https://www.gov.uk/government/publications/renewable-energy-planning-database-quarterly-extract) · [CSV Q2 2026](https://assets.publishing.service.gov.uk/media/6a6cbdc00c36759b5ccaa305/REPD_Publication_Q2_2026.csv) · [XLSX](https://assets.publishing.service.gov.uk/media/6a6cbdd2862aaf18d9c62b02/REPD_Publication_Q2_2026.xlsx). Extend `renewable-energy-planning-operational`; do not fork a second REPD pipeline.  
+- **REPD** full extract (all planning stages): [publication](https://www.gov.uk/government/publications/renewable-energy-planning-database-quarterly-extract) – [CSV Q2 2026](https://assets.publishing.service.gov.uk/media/6a6cbdc00c36759b5ccaa305/REPD_Publication_Q2_2026.csv) – [XLSX](https://assets.publishing.service.gov.uk/media/6a6cbdd2862aaf18d9c62b02/REPD_Publication_Q2_2026.xlsx). Extend `renewable-energy-planning-operational`; do not fork a second REPD pipeline.  
 - **Nuclear / plant load factors:** [DUKES 5.10](https://assets.publishing.service.gov.uk/media/6a6a364b0ddb7e4831c629f2/DUKES_5.10.xlsx) (Plant loads, demand and efficiency). Distinct from Ready renewable LF (`DUKES 6.3`).  
 - Specimen plates: brand imagery (observatory-imprint / Plate), not a registry time series.
 

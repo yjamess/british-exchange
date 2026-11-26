@@ -146,7 +146,7 @@ export function iopBranchSeries(
   );
   return {
     id: `iop-${branch.id}`,
-    label: `${branch.label} · volume index`,
+    label: `${branch.label} – volume index`,
     points: finalPts(
       sorted.map((r) => ({
         t: toT(r.period_start),
@@ -192,7 +192,7 @@ export function iopChangeRanks(
     if (change == null || from == null || to == null) continue;
     out.push({
       id: b.id,
-      label: `${b.sic} · ${b.label}`,
+      label: `${b.sic} – ${b.label}`,
       v: change,
       from,
       to,
@@ -540,7 +540,7 @@ export function branchShareSeries(
     const v = branchShare(rows, branch.id, y);
     if (v != null) points.push({ t: y, v });
   }
-  return { id: `share-${branch.id}`, label: `${branch.label} · share of manufacturing`, points };
+  return { id: `share-${branch.id}`, label: `${branch.label} – share of manufacturing`, points };
 }
 
 export function fmtShareOfMfg(v: number): string {

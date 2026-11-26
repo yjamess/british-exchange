@@ -44,7 +44,7 @@ export function AreaMap({
   onSelect,
   compact = false,
   flow = false,
-  coverage = "Local authorities · UK",
+  coverage = "Local authorities – UK",
   mapLabel = "Interactive map of UK local-authority housing data",
 }: {
   shapes: MapShape[];
@@ -166,7 +166,7 @@ export function AreaMap({
         <span className="bo-label">{coverage}</span>
         <span>
           {highlightedName
-            ? `${highlightedName} · ${formatValue(valueAt(byCode.get(hover), month, mode), measure, mode)}`
+            ? `${highlightedName} – ${formatValue(valueAt(byCode.get(hover), month, mode), measure, mode)}`
             : "Select a place to update the record"}
         </span>
       </div>
@@ -188,7 +188,7 @@ export function AreaMap({
 
       <InkMap ref={handle} label={mapLabel} className={s.mapSvg} bounds={home} onLoad={onLoad} />
       <p id={`${uid}-instructions`} className={s.mapFoot}>
-        Drag to pan · + / − or two fingers to zoom · click a place to update focus. Home resets the view.
+        Drag to pan – + / − or two fingers to zoom – click a place to update focus. Home resets the view.
       </p>
     </div>
   );

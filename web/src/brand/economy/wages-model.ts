@@ -395,7 +395,7 @@ export function compareWork(
   };
 }
 
-/* ——— Industry lens (ASHE Table 4 UK sections · Table 5 region × section) ——— */
+/* ——— Industry lens (ASHE Table 4 UK sections – Table 5 region × section) ——— */
 
 /** Plain names for SIC 2007 sections, for the public UI. */
 export const SIC_SECTION_LABEL: Record<string, string> = {

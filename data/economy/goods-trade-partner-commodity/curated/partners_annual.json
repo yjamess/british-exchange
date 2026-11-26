@@ -1,6 +1,6 @@
 {
  "id": "economy.goods-trade-partners-annual",
- "title": "Goods trade partners · calendar-year totals",
+ "title": "Goods trade partners – calendar-year totals",
  "basis": "Sum of monthly values in each calendar year; partial years are year to date.",
  "honesty": "ONS balance of payments goods trade by country, seasonally adjusted, current prices. Country rows only; EU, non-EU and world totals excluded. The latest year is year to date until December is published.",
  "source_version": "ONS all-countries SA 2026-11-12",

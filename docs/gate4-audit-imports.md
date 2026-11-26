@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Domain 05 Energy Imports & Security
+# Gate 4 — Structural consistency audit – Domain 05 Energy Imports & Security
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-09  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Housing pipeline · Renewables Gate 4  
-**Under audit:** `ImportsCanvas.tsx` · `ImportsData.tsx` · `/energy?domain=imports`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Housing pipeline – Renewables Gate 4  
+**Under audit:** `ImportsCanvas.tsx` – `ImportsData.tsx` – `/energy?domain=imports`
 
 ## Verdict
 
@@ -13,11 +13,11 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Lifelines · Resilience · Shock · Connectors · Trade · Data |
-| Controls | Fuel · Flow · Mode · Partner · List · Event · Reset |
+| Views | Lifelines – Resilience – Shock – Connectors – Trade – Data |
+| Controls | Fuel – Flow – Mode – Partner – List – Event – Reset |
 | Viewports | Code audit; narrow **Not inspected** live |
-| Cross-check | Fossils Gap follow · DecisionLedger · Consumption |
-| Not inspected | Choropleth stage size live · keyboard-only · full a11y |
+| Cross-check | Fossils Gap follow – DecisionLedger – Consumption |
+| Not inspected | Choropleth stage size live – keyboard-only – full a11y |
 
 ## What is consistent
 
@@ -34,7 +34,7 @@
 | IM-1 | Data body method note (`bo-prose` + inline style) | P1 | **Fixed** — removed; Notes foot carries coverage |
 | IM-2 | Data titles printed catalogue IDs / internal terms | P1 | **Fixed** — plain titles + unit-only |
 | IM-3 | Quarterly trade periods as `2024.25` | P1 | **Fixed** — `Q1 2024` labels |
-| IM-4–10 | Series MenuControl · showTable · empty ControlRow · chart rule label · Reset gate · EmptyStage · map size | P2 | Deferred |
+| IM-4–10 | Series MenuControl – showTable – empty ControlRow – chart rule label – Reset gate – EmptyStage – map size | P2 | Deferred |
 
 ## Intentional variations to preserve
 
@@ -55,4 +55,4 @@
 
 ## Close
 
-Domain 05 Gate 4 **passed with fixes applied 2026-11-09**. Residual: LNG map pins · 4.4b sites — not Gate 4 blockers.
+Domain 05 Gate 4 **passed with fixes applied 2026-11-09**. Residual: LNG map pins – 4.4b sites — not Gate 4 blockers.

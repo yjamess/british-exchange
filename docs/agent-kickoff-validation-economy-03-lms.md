@@ -1,7 +1,7 @@
-# Validation kickoff — Economy 03 · LMS flagship set (VAL-EC-03-LMS)
+# Validation kickoff — Economy 03 – LMS flagship set (VAL-EC-03-LMS)
 
-**Owner:** Validation · **Date:** 2026-11-14  
-**Domain:** [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
+**Owner:** Validation – **Date:** 2026-11-14  
+**Domain:** [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)  
 **Handover:** [handover-economy-03-employment.md](handover-economy-03-employment.md)  
 **Skill:** `.cursor/skills/validation-agent/SKILL.md`
 
@@ -9,7 +9,7 @@
 
 Independent numerical and methodological QA only — do **not** rewrite curated files or re-ingest as the primary path. File findings under `data/qa/`. Do not flip Notion Ready yourself unless Orchestrator explicitly assigns that step after a pass.
 
-### Series under test (UK · 16–64 · SA · LMS · release 2026-10-19)
+### Series under test (UK – 16–64 – SA – LMS – release 2026-10-19)
 
 | Indicator | CDID | Path | Spot (2026-07 = Jun–Aug) |
 |-----------|------|------|--------------------------|

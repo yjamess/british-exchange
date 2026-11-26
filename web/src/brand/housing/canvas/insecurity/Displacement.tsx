@@ -7,15 +7,19 @@
  */
 
 import { ReadoutCard } from "../../../instrument/ReadoutCard";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { EmptyStage, MapLegend, explorerClasses as t } from "../../..";
 import { fmt } from "../../../data";
 import { RankBars } from "../../../instrument/TimeChart";
+import { useLocalAuthorityGeometry } from "../../../map/useLocalAuthorityGeometry";
 import { AreaMap } from "../../atlas/AreaMap";
-import { breaks, formatValue, type Area, type Geometry } from "../../atlas/model";
+import { breaks, formatValue, type Area } from "../../atlas/model";
 import type { HousingV1 } from "../../load";
+import { qKey, stockLabel } from "./periods";
 import s from "./insecurity.module.css";
 import gen from "../../../energy/generation.module.css";
+
+export { useLocalAuthorityGeometry as useGeometry } from "../../../map/useLocalAuthorityGeometry";
 
 type Ins = HousingV1["insecurity"];
 export type DisplacementMode = "rate" | "share";
@@ -50,35 +54,20 @@ export const DISPLACEMENT_MEASURE_OPTIONS: { value: DisplacementMode; label: str
   { value: "share", label: MEASURE.share.label },
 ];
 
-let geometryCache: Geometry | null = null;
-
-/** Local-authority boundaries for the Housing map stages (shared with Ownership › Who owns). */
-export function useGeometry() {
-  const [geometry, setGeometry] = useState<Geometry | null>(geometryCache);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (geometryCache) return;
-    let live = true;
-    fetch("/api/housing/map-pack?variant=geometry")
-      .then((r) => {
-        if (!r.ok) throw new Error("Could not load boundaries.");
-        return r.json() as Promise<{ geometry: Geometry }>;
-      })
-      .then((pack) => {
-        geometryCache = pack.geometry;
-        if (live) setGeometry(pack.geometry);
-      })
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : "Could not load boundaries."));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return { geometry, error };
-}
-
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dateLabel = (iso: string) =>
   iso ? `${Number(iso.slice(8, 10))} ${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : "the latest date";
+
+/** Raw out-of-area share; above 100% the two published counts don't line up. */
+function rawShare(p: HousingV1["insecurity"]["taPlaces"][number]): number | null {
+  return p.outOfArea != null && p.households != null && p.households > 0 ? (p.outOfArea / p.households) * 100 : null;
+}
+
+/** Share shown on the map: withheld (null) when placements exceed the households counted. */
+function outOfAreaShare(p: HousingV1["insecurity"]["taPlaces"][number]): number | null {
+  const v = rawShare(p);
+  return v != null && v > 100 ? null : v;
+}
 
 export function displacementFoot(insecurity: Ins, mode: DisplacementMode): {
   definition: string;
@@ -94,27 +83,22 @@ export function displacementFoot(insecurity: Ins, mode: DisplacementMode): {
     method: [
       "The map shows where the homelessness duty sits, not where any family lives.",
       mode === "share"
-        ? "Out-of-area share = households placed outside the authority ÷ households in temporary accommodation, same authority and date (Exchange derivation)."
+        ? "Out-of-area share = households placed outside the authority ÷ households in temporary accommodation, same authority and date (Exchange derivation). Where an authority reports more placements than households, the two counts don't line up and no share is shown."
         : "Rate is the published households-per-thousand figure for temporary accommodation.",
       "Placement counts have no published destinations — no connection lines are drawn.",
       "Unshaded places: not published, suppressed, or outside England.",
     ],
-    source: `MHCLG · local temporary accommodation tables · England · stock on ${date}`,
+    source: `MHCLG – local temporary accommodation tables – England – stock on ${date}`,
   };
 }
 
 export function Displacement({ insecurity, area, mode, onArea }: Props) {
-  const { geometry, error } = useGeometry();
+  const { geometry, error } = useLocalAuthorityGeometry();
   const places = insecurity.taPlaces;
   const date = dateLabel(insecurity.taDurationDate);
   const measure = MEASURE[mode];
 
-  const valueFor = (p: Ins["taPlaces"][number]) =>
-    mode === "rate"
-      ? p.rate
-      : p.outOfArea != null && p.households != null && p.households > 0
-        ? (p.outOfArea / p.households) * 100
-        : null;
+  const valueFor = (p: Ins["taPlaces"][number]) => (mode === "rate" ? p.rate : outOfAreaShare(p));
 
   const areas: Area[] = useMemo(
     () => places.map((p) => ({ code: p.code, name: p.name, level: "local" as const, values: [valueFor(p)] })),
@@ -136,6 +120,7 @@ export function Displacement({ insecurity, area, mode, onArea }: Props) {
   const rank = selected ? ranked.findIndex((r) => r.id === selected.code) + 1 : 0;
   const thresholds = breaks(measure.id, "price");
   const engOut = insecurity.headlines.outOfAreaEngland;
+  const engOutT = insecurity.headlines.outOfAreaEnglandT;
 
   if (places.length === 0) {
     return (
@@ -149,7 +134,7 @@ export function Displacement({ insecurity, area, mode, onArea }: Props) {
     <div className={gen.stack}>
       <section className={gen.panel}>
         <h3 className={t.stageTitle}>
-          {measure.label} · England · {date}
+          {measure.label} – England – {date}
         </h3>
         <div className={s.mapGrid}>
           <div className={s.mapCol}>
@@ -165,7 +150,7 @@ export function Displacement({ insecurity, area, mode, onArea }: Props) {
                 onSelect={(code) => onArea(code === area ? null : code)}
                 flow
                 compact
-                coverage="Local authorities · England"
+                coverage="Local authorities – England"
                 mapLabel="Map of English local authorities. The count is where the homelessness duty sits, not where a household lives."
               />
             ) : (
@@ -179,8 +164,16 @@ export function Displacement({ insecurity, area, mode, onArea }: Props) {
             <p className="bo-label">In focus</p>
             {selected ? (
               <>
-                <ReadoutCard placement="inline" head={`${selected.name} · ${date}`} rows={[
-                  { label: measure.figure, value: selectedV == null ? "Not available" : mode === "rate" ? selectedV.toFixed(1) : `${selectedV.toFixed(0)}%` },
+                <ReadoutCard placement="inline" head={`${selected.name} – ${date}`} rows={[
+                  {
+                    label: measure.figure,
+                    value:
+                      selectedV != null
+                        ? mode === "rate" ? selectedV.toFixed(1) : `${selectedV.toFixed(0)}%`
+                        : mode === "share" && (rawShare(selected) ?? 0) > 100
+                          ? "Not comparable – more placements than households"
+                          : "Not available",
+                  },
                   ...(rank > 0 ? [{ label: "Rank", value: `${ordinal(rank)} of ${ranked.length}` }] : []),
                   { label: "In temporary accommodation", value: selected.households == null ? "Not published" : `${fmt.count(selected.households)} households` },
                   { label: "Children", value: selected.children == null ? "Not published" : fmt.count(selected.children) },
@@ -214,16 +207,11 @@ export function Displacement({ insecurity, area, mode, onArea }: Props) {
                 )}
               </>
             ) : (
-              <>
-                <p className={s.readoutMeta}>
-                  Select a local authority on the map or in the ranking. No place is chosen until you do.
-                </p>
-                {engOut != null && (
-                  <ReadoutCard placement="inline" head={`England · ${date}`} rows={[
-                    { label: "Households placed outside their authority", value: fmt.count(engOut) },
-                  ]} />
-                )}
-              </>
+              engOut != null && (
+                <ReadoutCard placement="inline" head={`England – ${engOutT != null ? stockLabel(qKey(engOutT)) : date}`} rows={[
+                  { label: "Households placed outside their authority", value: fmt.count(engOut) },
+                ]} />
+              )
             )}
 
             <MapLegend
@@ -236,9 +224,9 @@ export function Displacement({ insecurity, area, mode, onArea }: Props) {
       </section>
 
       <section className={gen.panel}>
-        <h3 className={t.stageTitle}>Highest 20 authorities · {date}</h3>
+        <h3 className={t.stageTitle}>Highest 20 authorities – {date}</h3>
         <RankBars
-          label={`${measure.label} · highest 20 · ${date}`}
+          label={`${measure.label} – highest 20 – ${date}`}
           rows={ranked.slice(0, 20).map((r) => ({ ...r, active: r.id === area }))}
           format={(v) => (mode === "rate" ? v.toFixed(1) : `${v.toFixed(0)}%`)}
           onSelect={(id) => onArea(id === area ? null : id)}

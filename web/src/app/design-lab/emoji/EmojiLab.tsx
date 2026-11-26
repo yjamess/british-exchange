@@ -26,11 +26,11 @@ export function EmojiLab() {
     <div className={s.page}>
       <nav className={s.nav}>
         <Link href="/design-lab">Design lab</Link>
-        <span className="bo-label">Lab · not in the shipped kit</span>
+        <span className="bo-label">Lab – not in the shipped kit</span>
       </nav>
 
       <header className={s.header}>
-        <p className={s.eyebrow}>Design lab · sector emoji</p>
+        <p className={s.eyebrow}>Design lab – sector emoji</p>
         <h1>Emoji, printed like the plates</h1>
         <p>
           Each one is drawn as a shaded form, lit from the upper left, then screened to one ink at 45°, the
@@ -65,7 +65,7 @@ export function EmojiLab() {
           {GROUNDS.map((g) => (
             <div key={g.id} className={`${s.ground} ${g.className}`}>
               <p className={s.groundLabel}>
-                {g.label} · {g.mode === "print" ? "print" : "negative"}
+                {g.label} – {g.mode === "print" ? "print" : "negative"}
               </p>
               <div className={s.row}>
                 {EMOJI.map((e) => (

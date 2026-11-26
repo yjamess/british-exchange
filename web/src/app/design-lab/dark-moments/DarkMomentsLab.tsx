@@ -56,10 +56,10 @@ export function DarkMomentsLab() {
           <Link href="/design-lab">Design lab</Link>
           <Link href="/design-lab/motion">Motion</Link>
           <Link href="/design-lab/economy-elevation">Economy elevation</Link>
-          <span className="bo-label">Lab · not production</span>
+          <span className="bo-label">Lab – not production</span>
         </nav>
         <header className={s.header}>
-          <p className="bo-label">Design lab · Dark moments</p>
+          <p className="bo-label">Design lab – Dark moments</p>
           <h1 className="bo-d2">White to read. Union, night and film between.</h1>
           <p className="bo-prose">
             Three places the site could go dark without touching a chart: the homepage centrepiece,
@@ -71,7 +71,7 @@ export function DarkMomentsLab() {
       {/* ——— A. Homepage centrepiece: film ——— */}
       <div className="bo-wrap">
         <div className={s.studyHead}>
-          <p className="bo-label">A · Homepage centrepiece</p>
+          <p className="bo-label">A – Homepage centrepiece</p>
           <h2 className="bo-d3">Film, full width, once</h2>
           <p className="bo-prose">
             The turbine loop already exists. It would replace the homepage dot field, not sit on
@@ -105,7 +105,7 @@ export function DarkMomentsLab() {
       {/* ——— B. Sector headers: print vs night ——— */}
       <div className="bo-wrap">
         <div className={s.studyHead}>
-          <p className="bo-label">B · Sector headers</p>
+          <p className="bo-label">B – Sector headers</p>
           <h2 className="bo-d3">Print or night</h2>
           <p className="bo-prose">
             Same picture, same name strip. Night draws the picture in navy on electric blue. Each print
@@ -137,7 +137,7 @@ export function DarkMomentsLab() {
       {/* ——— C. End of a sector page: night threshold + Union index ——— */}
       <div className="bo-wrap">
         <div className={s.studyHead}>
-          <p className="bo-label">C · End of every sector page</p>
+          <p className="bo-label">C – End of every sector page</p>
           <h2 className="bo-d3">Night strip, then a Union index</h2>
           <p className="bo-prose">
             Below the white Notes, a thin night picture, then the other sectors as a dense index on

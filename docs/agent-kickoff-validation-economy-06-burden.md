@@ -1,6 +1,6 @@
-# Validation kickoff — Economy 06 · effects-of-taxes-and-benefits (EC-VAL-06D)
+# Validation kickoff — Economy 06 – effects-of-taxes-and-benefits (EC-VAL-06D)
 
-**Owner:** Validation · **Date:** 2026-11-15  
+**Owner:** Validation – **Date:** 2026-11-15  
 **Handover:** [handover-economy-06-burden.md](handover-economy-06-burden.md)  
 **Economy kickoff:** [agent-kickoff-economy-06-burden.md](agent-kickoff-economy-06-burden.md)  
 **Registry:** https://app.notion.com/p/41965471768581f5a6d8f652ce533d8c (Validation)

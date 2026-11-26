@@ -1,4 +1,4 @@
-# Kickoff — Energy Domain 02 · Energy Consumption
+# Kickoff — Energy Domain 02 – Energy Consumption
 
 **Notion brief:** [Energy Consumption](https://app.notion.com/p/410654717685812499c8ca3a99f1b9c2)  
 **Sector:** [Energy & Industry](https://app.notion.com/p/40d6547176858194bc18cec7be0a812d)  
@@ -22,7 +22,7 @@ Flows, networks, section cuts, accumulation and decomposition — **not** Genera
 | View | Job |
 |------|-----|
 | Inside Britain's Energy Use | Cutaway → end-use charts (only where data exists) |
-| The Changing Appetite | Long-run demand 1970– · absolute / share / index |
+| The Changing Appetite | Long-run demand 1970– – absolute / share / index |
 | The Energy Geography | Subnational final consumption 2005–2024 |
 | The Useful Energy Experiment | Useful/rejected with explicit assumptions |
 
@@ -30,7 +30,7 @@ Flows, networks, section cuts, accumulation and decomposition — **not** Genera
 
 Owner: **Energy** (+ Orchestrator for taxonomy / kickoff)
 
-- [x] Pin ECUK 2026 Consumption · End use · Primary · Intensity · Whole energy flow + methodology PDF → `data/energy/energy-consumption-ecuk/raw/2026-11-06/`
+- [x] Pin ECUK 2026 Consumption – End use – Primary – Intensity – Whole energy flow + methodology PDF → `data/energy/energy-consumption-ecuk/raw/2026-11-06/`
 - [x] Taxonomy + coverage breaks → `GATE1_TAXONOMY.md` (C1 sectors; U* short vs long; W1 from 1998; W2 modelled from 2017)
 - [x] Three Metabolism expressions; **chosen for Gate 2:** linked stacked composition + restrained W1 strip (`GATE1_METABOLISM.md`)
 - [x] Reuse `industrial-energy-consumption` (C1 Industry; same Consumption XLSX checksum)
@@ -41,7 +41,7 @@ Owner: **Energy** (ingest) → **Validation** → Orchestrator (explorer)
 
 - [x] `final-energy-consumption-by-sector` (C1 all sectors) — Notion Ready
 - [x] `primary-energy-flow-allocation` (W1; stats in development) — Notion Ready
-- [x] Flagship UI: stacked sectors · fuels · W1 strip ≥1998 · URL state (`/energy?domain=consumption`)
+- [x] Flagship UI: stacked sectors – fuels – W1 strip ≥1998 – URL state (`/energy?domain=consumption`)
 - [x] Validation QA: `data/qa/qa_report_energy_consumption_c1_w1_2026-11-06.md` (15 pass / 1 warn)
 
 ## Gate 3 — Distinctive exploration — **in progress** (must finish before Domain 03)

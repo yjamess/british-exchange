@@ -21,7 +21,7 @@ export default function MotionLab() {
   return (
     <BrandRoot>
       <main className="bo-wrap" style={{ display: "grid", gap: 24, paddingBlock: 48 }}>
-        <p className="bo-label">Lab · motion kit</p>
+        <p className="bo-label">Lab – motion kit</p>
         <h1 className="bo-d2">Halftone motion and dither fields</h1>
 
         <section style={{ height: 520, border: "var(--bo-rule)" }}>

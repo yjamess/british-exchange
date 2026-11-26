@@ -4,9 +4,9 @@
 
 | Check | Result |
 |-------|--------|
-| Pin | `raw/2026-11-14/lf2q_lms.json` · sha256 `371e47deb6d82a5239531f310cf86caad1cd0f15c110d5a4f16460be7d521014` |
+| Pin | `raw/2026-11-14/lf2q_lms.json` – sha256 `371e47deb6d82a5239531f310cf86caad1cd0f15c110d5a4f16460be7d521014` |
 | Spot | 2026-07 = **4.9%** of economically active aged 16–64 |
-| Rows | 666 · provisional = latest month only |
+| Rows | 666 – provisional = latest month only |
 
 ## Caveats
 

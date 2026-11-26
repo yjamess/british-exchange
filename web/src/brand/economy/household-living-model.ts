@@ -505,7 +505,7 @@ export function spendNoteLabel(row: Observation): string {
     n.measure === "share_pct" || n.measure === "share_of_total_expenditure"
       ? "share of spending"
       : "£ a week";
-  return [group, band, measure].filter(Boolean).join(" · ");
+  return [group, band, measure].filter(Boolean).join(" – ");
 }
 
 export function wealthNoteLabel(row: Observation): string {
@@ -514,14 +514,14 @@ export function wealthNoteLabel(row: Observation): string {
   if (n.table === "5.11") return WEALTH_BAND_LABEL[n.band] ?? n.band ?? "Band";
   if (n.table === "5.13") {
     const series = n.series === "p25" ? "Lower quarter" : n.series === "p75" ? "Upper quarter" : "Median";
-    if (n.band === "all") return `${series} · all households`;
-    return `${series} · ${n.band?.replace("income-decile-", "income tenth ")}`;
+    if (n.band === "all") return `${series} – all households`;
+    return `${series} – ${n.band?.replace("income-decile-", "income tenth ")}`;
   }
   if (n.table === "5.10") {
     const who = n.population === "with-assets-or-liabilities" ? "with assets or debts" : "all households";
     const series =
       n.series === "p25" ? "Lower quarter" : n.series === "p75" ? "Upper quarter" : n.series === "median" ? "Median" : n.series;
-    return `${series} · ${who}`;
+    return `${series} – ${who}`;
   }
   if (n.table === "5.12") {
     if (n.series === "aggregate-net") return "Total net financial wealth";

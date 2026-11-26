@@ -104,7 +104,7 @@ export function BasketWall({
       )}
       {matched > tags.length ? (
         <p className={`bo-label ${w.more}`}>
-          Showing {tags.length} of {matched} · search to narrow
+          Showing {tags.length} of {matched} – search to narrow
         </p>
       ) : null}
       <div className={`bo-on-ink ${w.till}`} role="status" aria-live={playing ? "off" : "polite"}>

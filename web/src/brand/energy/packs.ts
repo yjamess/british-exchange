@@ -124,11 +124,11 @@ export function atlasTechRows(
 /** RankBars rows for one year of installed capacity (GW). */
 /** DUKES technology names in plain words (the source name stays in the row id and in Data). */
 const CAPACITY_LABEL: Record<string, string> = {
-  "CCGT gas": "Gas · combined cycle",
-  "OCGT and conventional thermal gas": "Gas · other power stations",
-  "Nuclear - AGR": "Nuclear · gas-cooled reactors",
-  "Nuclear - Magnox": "Nuclear · Magnox reactors",
-  "Nuclear - PWR": "Nuclear · pressurised water reactor",
+  "CCGT gas": "Gas – combined cycle",
+  "OCGT and conventional thermal gas": "Gas – other power stations",
+  "Nuclear - AGR": "Nuclear – gas-cooled reactors",
+  "Nuclear - Magnox": "Nuclear – Magnox reactors",
+  "Nuclear - PWR": "Nuclear – pressurised water reactor",
   "Hydro (natural flow)": "Hydro",
   "Wind (offshore)": "Offshore wind",
   "Wind (onshore)": "Onshore wind",

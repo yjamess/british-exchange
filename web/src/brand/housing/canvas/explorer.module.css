@@ -47,11 +47,6 @@
   min-width: 0;
   max-width: 100%;
 }
-.lettingsYears {
-  display: grid;
-  gap: var(--bo-s3);
-  margin-top: var(--bo-s4);
-}
 .lettingsTable {
   width: 100%;
   /* Each column stays wide enough for “Intermediate”. A narrower stage scrolls. */
@@ -62,63 +57,6 @@
   white-space: normal;
   vertical-align: bottom;
   line-height: 1.15;
-}
-/* Two parts of one total. Dots are the brand tint: ink marks on paper, not a second colour. */
-.needsSplit {
-  display: grid;
-  gap: var(--bo-s4);
-  margin: 0;
-}
-.needsTrack {
-  display: flex;
-  height: 1.75rem;
-  border: var(--bo-rule);
-}
-.needsTrack > span {
-  min-width: 0;
-}
-.needsSolid {
-  background: var(--bo-ink);
-}
-.needsDots {
-  background-color: var(--bo-paper);
-  background-image: radial-gradient(var(--bo-ink) 0.9px, var(--bo-paper) 1px);
-  background-size: 4px 4px;
-}
-.needsKey {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--bo-s4);
-  margin: 0;
-}
-.needsKey div {
-  display: grid;
-  gap: var(--bo-s2);
-}
-.needsKey dt {
-  display: flex;
-  align-items: center;
-  gap: var(--bo-s2);
-  margin: 0;
-  font-size: var(--bo-t-ui);
-  color: var(--bo-text);
-}
-.needsKey dd {
-  margin: 0;
-  font-size: var(--bo-t-stat);
-  line-height: 1;
-  color: var(--bo-ink);
-}
-.needsKey span {
-  flex: none;
-  width: 1.25rem;
-  height: 0.75rem;
-  border: 1px solid var(--bo-ink);
-}
-@media (max-width: 560px) {
-  .needsKey {
-    grid-template-columns: 1fr;
-  }
 }
 .rentActions button:focus-visible {
   outline: 2px solid var(--bo-signal);

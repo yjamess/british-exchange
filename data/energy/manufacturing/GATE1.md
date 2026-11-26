@@ -1,6 +1,6 @@
-# Gate 1 — Manufacturing (Domain 08) · Wave B3
+# Gate 1 — Manufacturing (Domain 08) – Wave B3
 
-**Completed:** 2026-11-07 · Energy Industry lane
+**Completed:** 2026-11-07 – Energy Industry lane
 
 ## Deliverables
 

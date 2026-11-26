@@ -298,7 +298,7 @@ def main() -> int:
     lines = [
         "# QA — Economy Domain 03 labelled gaps (2026-11-15)",
         "",
-        f"**Verdict:** {verdict} · {passed} pass / {failed} fail / {warned} warn",
+        f"**Verdict:** {verdict} – {passed} pass / {failed} fail / {warned} warn",
         "",
         "Independent sample against `docs/handover-economy-03-gaps.md`.",
         "Does not rewrite Economy packages.",

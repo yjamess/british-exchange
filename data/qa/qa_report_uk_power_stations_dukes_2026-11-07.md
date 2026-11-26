@@ -29,7 +29,7 @@
 |----|-------|--------|-------|
 | C1 | Freeze — pinned raw SHA-256 vs manifest | **pass** | Exact match |
 | C2 | Technology filter Fossil Fuel ∪ Nuclear only | **pass** | 74 stations; no renewable Technology rows |
-| C3 | Fuel MW observations = three Primary Fuel totals | **pass** | Diesel/Gas Oil · Natural Gas · Nuclear |
+| C3 | Fuel MW observations = three Primary Fuel totals | **pass** | Diesel/Gas Oil – Natural Gas – Nuclear |
 | C4 | OSGB→WGS84 for GB/Wales/Scotland | **pass** | 68 stations with lon/lat |
 | C5 | Northern Ireland not plotted (Irish Grid) | **pass** | 6 skipped; listed in JSON |
 | C6 | Spot coordinates | **pass** | Pembroke ≈ 51.66°N, −4.99°; matches stations.json |

@@ -113,7 +113,7 @@ def parse_subnational_workbook(workbook_path: Path) -> list[Observation]:
                 if la == "All local authorities":
                     geo_label = region
                 elif la == "Unallocated":
-                    geo_label = f"{region} · Unallocated"
+                    geo_label = f"{region} – Unallocated"
                 else:
                     geo_label = f"{la} ({region})" if region else la
                 for sector_id, col in sector_cols.items():

@@ -10,6 +10,7 @@
  */
 
 import { type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { SeriesLegend } from "../instrument/SeriesLegend";
 import { useWidth } from "../useWidth";
 import { LONG_FUELS, LONG_RUN_SOURCE, fmtPct, fmtTWh, value, type LongFuel, type LongFuelId, type LongYear, type Measure } from "./long-run";
 import s from "./changing.module.css";
@@ -101,7 +102,7 @@ export function MixLines({ mix, measure, year, onYear }: Props) {
   const fuels = FUELS.filter((f) => mix.some((r) => r.v[f.id] > 0));
   const W = width;
   const H = Math.round(narrow ? Math.max(320, W * 0.9) : Math.min(560, Math.max(380, W * 0.5)));
-  // Hairline right edge — fuel names and year values live in the legend above, not a 150px gutter.
+  // Hairline right edge — fuel names and year values live in SeriesLegend under the plot.
   const m = { l: narrow ? 36 : 48, r: narrow ? 10 : 16, t: 24, b: 40 };
   const pw = W - m.l - m.r;
   const ph = H - m.t - m.b;
@@ -115,25 +116,20 @@ export function MixLines({ mix, measure, year, onYear }: Props) {
   const eraX = x(LONG_RUN_SOURCE.firstReported - 0.5);
 
   const decades = mix.map((r) => r.year).filter((yr) => yr % (narrow ? 20 : 10) === 0);
+  const legendItems = [
+    ...fuels.map((f) => ({
+      id: f.id,
+      label: f.short,
+      tone: stroke(f),
+      value: fmtV(measure)(value(row, f.id, measure)),
+    })),
+    ...(measure === "absolute"
+      ? [{ id: "all", label: "All generation", tone: "transparent", value: fmtTWh(row.total) }]
+      : []),
+  ];
 
   return (
-    <div ref={wrap}>
-      <ul className={s.legend} aria-label={`Generation by fuel, ${year}`}>
-        {fuels.map((f) => (
-          <li key={f.id}>
-            <span className={s.lineSwatch} style={{ borderTopColor: stroke(f), borderTopStyle: f.fill.kind === "outline" ? "dashed" : "solid" }} />
-            <span className={s.legendName}>{f.short}</span>
-            <span className={s.legendValue}>{fmtV(measure)(value(row, f.id, measure))}</span>
-          </li>
-        ))}
-        {measure === "absolute" && (
-          <li>
-            <span aria-hidden="true" />
-            <span className={s.legendName}>All generation</span>
-            <span className={s.legendValue}>{fmtTWh(row.total)}</span>
-          </li>
-        )}
-      </ul>
+    <div ref={wrap} className={s.mixFigure}>
       <Instrument label={`UK electricity generation by fuel, ${scrub.y0} to ${scrub.y1}, one line per fuel`} mix={mix} year={year} scrub={scrub} className={s.mixFocus}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className={s.linesPlot} onPointerMove={scrub.pointer(m.l, m.r)} onPointerDown={scrub.down} aria-hidden="true">
           {Array.from({ length: Math.round(max / unit) + 1 }, (_, i) => i * unit).map((v) => (
@@ -184,6 +180,7 @@ export function MixLines({ mix, measure, year, onYear }: Props) {
 
         </svg>
       </Instrument>
+      <SeriesLegend dense label={`Generation by fuel, ${year}`} items={legendItems} />
     </div>
   );
 }

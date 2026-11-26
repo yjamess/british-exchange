@@ -1,0 +1,17 @@
+/* Stage columns — solid ink squares on one baseline; labels under it in the RankBars type. */
+.figure { margin: 0; display: grid; gap: var(--bo-s3); min-width: 0; }
+.columns { display: grid; align-items: end; border-bottom: 1px solid var(--bo-ink); padding-bottom: var(--bo-s2); min-width: 0; }
+.column { display: flex; justify-content: flex-start; align-items: flex-end; min-width: 0; }
+.squares { display: flex; flex-wrap: wrap-reverse; align-content: flex-start; }
+.squares i { display: block; flex: none; background: var(--bo-ink); }
+.labels { display: grid; align-items: start; }
+.label { display: grid; gap: 2px; justify-items: start; text-align: left; padding: var(--bo-s1) var(--bo-s2) var(--bo-s1) 0; margin: 0; border: 0; background: transparent; color: var(--bo-text); font: inherit; min-width: 0; }
+button.label { cursor: pointer; }
+button.label:hover, .label[data-active] { background: var(--bo-ink); color: var(--bo-paper); padding-left: var(--bo-s2); }
+button.label:hover b, .label[data-active] b, button.label:hover .step, .label[data-active] .step { color: var(--bo-paper); }
+button.label:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 2px; }
+.step { font-family: var(--bo-f-data); font-size: var(--bo-t-micro); letter-spacing: 0.06em; color: var(--bo-ink); }
+.name { font-size: var(--bo-t-ui); line-height: 1.3; overflow-wrap: anywhere; }
+.label b { font-size: var(--bo-t-fig); color: var(--bo-ink); }
+.key { display: inline-flex; align-items: center; gap: var(--bo-s2); font-family: var(--bo-f-data); font-size: var(--bo-t-micro); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bo-text); }
+.key i { width: 8px; height: 8px; background: var(--bo-ink); display: inline-block; }

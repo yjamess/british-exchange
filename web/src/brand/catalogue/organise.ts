@@ -74,9 +74,9 @@ const PUBLISHER_NAMES: Record<string, string> = {
   "The National Archives (legislation.gov.uk)": "The National Archives",
 };
 
-/** The body that publishes it: the part before any " · " collection name. */
+/** The body that publishes it: the part before any " – " collection name. */
 export function publisherKey(p: string): string {
-  return p.split(" · ")[0]!.trim();
+  return p.split(" – ")[0]!.trim();
 }
 
 /** "ONS via Nomis" → "Office for National Statistics via Nomis"; "MHCLG / Planning Data" → "… and Planning Data". */
@@ -91,7 +91,7 @@ export function publisherName(p: string): string {
 
 /** The collection after the body, e.g. "English Housing Survey". */
 export function publisherCollection(p: string): string {
-  return p.split(" · ").slice(1).join(" · ").trim();
+  return p.split(" – ").slice(1).join(" – ").trim();
 }
 
 /* ——— How often, when, where ——— */
@@ -143,10 +143,10 @@ export function fmtLatest(it: IndicatorListItem): string {
   return String(y);
 }
 
-/** "Monthly · Jan 1989 to Sep 2026". */
+/** "Monthly – Jan 1989 to Sep 2026". */
 export function fmtPeriod(it: IndicatorListItem): string {
   const span = fmtSpan(it);
-  return span ? `${FREQ_WORDS[freqOf(it.frequency)]} · ${span}` : FREQ_WORDS[freqOf(it.frequency)];
+  return span ? `${FREQ_WORDS[freqOf(it.frequency)]} – ${span}` : FREQ_WORDS[freqOf(it.frequency)];
 }
 
 /**

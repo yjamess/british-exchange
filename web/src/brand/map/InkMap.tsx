@@ -10,7 +10,8 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type * as MapLibre from "maplibre-gl";
 import { forwardRef, useEffect, useImperativeHandle, useRef, type CSSProperties, type ReactNode } from "react";
-import { UK_BOUNDS, addInkImages, inkStyle, loadMapRuntime, readInk, type Ink, type Roads } from "./ink";
+import { UK_BOUNDS, addInkImages, inkStyle, readInk, type Ink, type Roads } from "./ink";
+import { getMapRuntime } from "./mapRuntime";
 import s from "./map.module.css";
 
 type Bounds = [[number, number], [number, number]];
@@ -26,7 +27,7 @@ export type InkMapHandle = {
 export function MapCredit() {
   return (
     <a className={s.inkCredit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-      © OpenStreetMap contributors
+      © OpenStreetMap
     </a>
   );
 }
@@ -69,44 +70,66 @@ export const InkMap = forwardRef<
     const el = host.current;
     if (!el) return;
     let map: MapLibre.Map | null = null;
-    let cancelled = false;
-    loadMapRuntime().then((lib) => {
-      if (cancelled || !el.isConnected) return;
-      const ink = readInk(el);
-      map = new lib.Map({
-        container: el,
-        style: inkStyle(ink, roads),
-        bounds: homeRef.current,
-        fitBoundsOptions: { padding: 16 },
-        maxBounds: [
-          [-18, 46],
-          [12, 64],
-        ],
-        minZoom: 3.5,
-        maxZoom: 14,
-        dragRotate: false,
-        pitchWithRotate: false,
-        touchPitch: false,
-        attributionControl: false,
-        // Page scroll and one-finger swipes stay with the page; Ctrl/⌘ + scroll or two fingers move the map.
-        cooperativeGestures: true,
-        locale: {
-          "CooperativeGesturesHandler.WindowsHelpText": "Ctrl + scroll to zoom the map",
-          "CooperativeGesturesHandler.MacHelpText": "⌘ + scroll to zoom the map",
-          "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
-        },
-      });
-      map.touchZoomRotate.disableRotation();
-      map.keyboard.disableRotation();
-      map.once("load", () => {
-        if (!map) return;
-        addInkImages(map, ink);
-        onLoadRef.current(map, ink, lib);
-      });
-      mapRef.current = map;
+    let ro: ResizeObserver | null = null;
+    // Static MapLibre load — dynamic import() breaks under Next/webpack (.split on undefined).
+    const lib = getMapRuntime();
+    const ink = readInk(el);
+    map = new lib.Map({
+      container: el,
+      style: inkStyle(ink, roads),
+      bounds: homeRef.current,
+      fitBoundsOptions: { padding: 16 },
+      maxBounds: [
+        [-18, 46],
+        [12, 64],
+      ],
+      minZoom: 3.5,
+      maxZoom: 14,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      attributionControl: false,
+      // Page scroll and one-finger swipes stay with the page; Ctrl/⌘ + scroll or two fingers move the map.
+      cooperativeGestures: true,
+      locale: {
+        "CooperativeGesturesHandler.WindowsHelpText": "Ctrl + scroll to zoom the map",
+        "CooperativeGesturesHandler.MacHelpText": "⌘ + scroll to zoom the map",
+        "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
+      },
     });
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.disableRotation();
+    // Style references `sea` / `missing` / `tab` before they exist. Add them as soon as
+    // the style object is ready (and again if MapLibre asks via styleimagemissing) —
+    // waiting until `load` can deadlock: load waits on images, images waited on load.
+    const ensureInkImages = () => {
+      if (map) addInkImages(map, ink);
+    };
+    map.on("styleimagemissing", (e) => {
+      if (e.id === "sea" || e.id === "missing" || e.id === "tab") ensureInkImages();
+    });
+    map.once("style.load", ensureInkImages);
+    let instrumented = false;
+    const startInstrument = () => {
+      if (!map || instrumented) return;
+      instrumented = true;
+      ensureInkImages();
+      onLoadRef.current(map, ink, lib);
+      // Late layout (geometry fetch → mount) often leaves a 0×0 canvas until resize.
+      map.resize();
+    };
+    map.once("load", startInstrument);
+    // Fallback when tiles are slow: first idle still lets instruments attach layers.
+    map.once("idle", startInstrument);
+    // Explorer stages can mount the map before CSS aspect-ratio / grid min-heights settle.
+    // Without this, MapLibre never requests tiles and the surface stays blank paper.
+    ro = new ResizeObserver(() => {
+      map?.resize();
+    });
+    ro.observe(el);
+    mapRef.current = map;
     return () => {
-      cancelled = true;
+      ro?.disconnect();
       map?.remove();
       mapRef.current = null;
     };

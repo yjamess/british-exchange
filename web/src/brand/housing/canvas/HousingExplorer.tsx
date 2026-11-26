@@ -19,6 +19,7 @@ import {
   DataTable,
   REF_ICON_PLATES,
   explorerClasses,
+  formatSource,
   type ExplorerDomain,
   type PrintOption,
   type SourceRow,
@@ -26,10 +27,12 @@ import {
 import {
   ArrivalFrom,
   FollowStep,
+  WiderContext,
   buildArrivalContext,
   primaryHousingConnection,
   readArrival,
   resolveHousingConnectionHref,
+  type WiderPlaceKind,
 } from "../../connections";
 import type { HousingV1, Source } from "../load";
 import { apiBase } from "@/lib/api";
@@ -44,12 +47,13 @@ import {
 } from "./affordability/AffordabilityExperiment";
 import { WhoCanAfford, householdsFoot } from "./affordability/WhoCanAfford";
 import { AgesView, AGES_BREAKDOWN_OPTIONS, agesFoot } from "./affordability/AgesView";
-import { AffordabilityData, affordabilityDataFoot } from "./affordability/AffordabilityData";
+import { AffordabilityData, affordabilityDataFoot, yearsOfPayFoot } from "./affordability/AffordabilityData";
 import { normaliseScenario, scenarioDefaults } from "./affordability/scenario";
 import {
   ChangingHousingFabric,
   fabricFoot,
   fabricYearOptions,
+  parseFabricTenure,
 } from "./stock/ChangingHousingFabric";
 import { TypesView, typesFoot, typesPlaceOptions } from "./stock/TypesView";
 import {
@@ -64,13 +68,9 @@ import { TenureView, tenureFoot } from "./stock/TenureView";
 import { StockData, stockDataFoot } from "./stock/StockData";
 import {
   SupplyMachine,
-  isTermId,
-  MACHINE_PANEL_OPTIONS,
   supplyMachineFoot,
   supplyPlaceOptions,
-  supplyVsOptions,
   supplyYearOptions,
-  type MachinePanel,
   type SupplyMachineState,
 } from "./supply/SupplyMachine";
 import {
@@ -109,7 +109,7 @@ import {
   historyFoot,
   type GbHistoryYear,
 } from "./land/HistoricalChange";
-import { AppealsCasework, appealsFoot } from "./land/AppealsCasework";
+import { AppealsCasework, appealsFigures, appealsFoot } from "./land/AppealsCasework";
 import { LocalPlans, localPlansFigures, localPlansFoot } from "./land/LocalPlans";
 import { InsideHomes, InsideHomesControls, insideHomesFoot } from "./quality/InsideHomes";
 import { EnergyView, EnergyViewControls, energyViewFoot } from "./quality/EnergyView";
@@ -142,13 +142,24 @@ import {
   whoOwnsFoot,
   type Owner,
 } from "./ownership/WhoOwns";
-import { MortgageMachine, mortgageFoot } from "./ownership/MortgageMachine";
+import {
+  MortgageMachine,
+  mortgageFoot,
+  mortgageHistoryOptions,
+  type MortgageHistory,
+} from "./ownership/MortgageMachine";
 import { UnavailableControl } from "./quality/parts";
 import { PropertyWealth, wealthAgeOptions, wealthFoot } from "./ownership/PropertyWealth";
 import { OwnershipData, ownershipDataFoot } from "./ownership/OwnershipData";
 import { PolicyCanvas, PolicyControls, parsePolicyState, policyFigures, policyFootRows, type PolicyView } from "./policy/PolicyCanvas";
 import { usePolicyData } from "./policy/usePolicyData";
-import { TemporaryLife, temporaryFoot, temporaryTypeOptions } from "./insecurity/TemporaryLife";
+import {
+  TemporaryLife,
+  temporaryFoot,
+  temporaryTypeOptions,
+  TEMPORARY_HISTORY_OPTIONS,
+  type TemporaryHistory,
+} from "./insecurity/TemporaryLife";
 import {
   Displacement,
   DISPLACEMENT_MEASURE_OPTIONS,
@@ -156,7 +167,7 @@ import {
   type DisplacementMode,
 } from "./insecurity/Displacement";
 import { keyParam, parseKeyParam, flowLabel, qKey } from "./insecurity/periods";
-import { toT } from "../../data";
+import { fmtT, toT } from "../../data";
 import { HousingNeed, needFoot, needYearOptions } from "./insecurity/HousingNeed";
 import { CostOfInsecurity, costFoot, costYearOptions } from "./insecurity/CostOfInsecurity";
 import {
@@ -170,8 +181,23 @@ import {
   lettingsFoot,
   rentDataFoot,
 } from "./renting/RentCanvas";
-import { MAX_RENT_PLACES, RENT_UK, applyWindow, categoryLabel, rentAreasParam } from "./renting/selection";
+import {
+  MAX_RENT_PLACES,
+  RENT_UK,
+  applyWindow,
+  categoryLabel,
+  normalizeRentCategories,
+  rentAreasParam,
+  rentCategoriesParam,
+} from "./renting/selection";
 import { useRenting } from "./renting/useRenting";
+import {
+  RentAreasState,
+  RentChangeGrid,
+  rentAreasFoot,
+  rentRegionsFigures,
+  useRentAreas,
+} from "./renting/RentAreas";
 import {
   DOMAINS,
   MAX_HISTORY_PLACES,
@@ -195,7 +221,7 @@ import s from "./explorer.module.css";
  * Shareable URL: ?domain=&view=&place=&measure=&from=&to=&date=&area=&lad=
  * History `place` is comma-separated codes (uk,E12000007,…); Map keeps its own date/area/compare/type.
  * Affordability experiment: ?earn=&dep=&rate=&term=&lti=
- * Housing insecurity: Pathways ?place=&node=&q=2026Q1&read=table · Temporary ?ta= · Displacement ?area=&mode=share · Need ?yr= · Cost ?cy=
+ * Housing insecurity: Pathways ?place=&node=&q=2026Q1&read=table – Temporary ?ta= – Displacement ?area=&mode=share – Need ?yr= – Cost ?cy=
  */
 
 const MEASURE_OPTIONS: PrintOption<Controls["measure"]>[] = [
@@ -300,11 +326,13 @@ export function HousingExplorer({
   const rawView = searchParams.get("view");
   const view = views.some((v) => v.id === rawView) ? rawView! : (views[0]?.id ?? "");
   const lettingsParam = searchParams.get("lettings");
-  const lettingsView =
-    lettingsParam === "needs" || lettingsParam === "data" || lettingsParam === "rent" ? lettingsParam : "history";
+  // Rent type is the default; legacy ?lettings=history|rent|data links open it too.
+  const lettingsView: "rent" | "needs" = lettingsParam === "needs" ? "needs" : "rent";
   const agesParam = searchParams.get("ages");
+  // Legacy ?ages=data opened the under-chart table; Chart | Table is the outer View control.
   const agesView =
-    agesParam === "place" || agesParam === "mortgage" || agesParam === "data" ? agesParam : "share";
+    agesParam === "place" || agesParam === "mortgage" ? agesParam : "share";
+  const agesSurface = searchParams.get("read") === "table" ? "table" : "chart";
   // England is a place too: it sits beside the regions in every place menu.
   const regionCodes = useMemo(
     () => new Set([...(data.englandPrice.length ? [ENGLAND_CODE] : []), ...data.regions.map((r) => r.code)]),
@@ -397,13 +425,16 @@ export function HousingExplorer({
       ...("period" in next ? { qp: next.period } : {}),
       ...("picked" in next ? { qpick: next.picked } : {}),
     });
-  const qualityDataState = useMemo<QualityDataState>(
-    () => ({
-      indicator: searchParams.get("qi") ?? "",
+  // Resolve the default indicator once, here, so the table, title, figures and foot agree
+  // (with no `qi` the table shows the first indicator; the rest must name it too).
+  const qualityDataState = useMemo<QualityDataState>(() => {
+    const raw = searchParams.get("qi") ?? "";
+    const ids = Object.keys(qualityEvidence?.sources ?? {});
+    return {
+      indicator: raw && ids.includes(raw) ? raw : (ids[0] ?? raw),
       series: searchParams.get("qs"),
-    }),
-    [searchParams],
-  );
+    };
+  }, [searchParams, qualityEvidence]);
   const setQualityDataState = (next: Partial<QualityDataState>) =>
     setQuery({
       ...("indicator" in next ? { qi: next.indicator || null } : {}),
@@ -422,6 +453,16 @@ export function HousingExplorer({
   const lad = /^E0[6-9]\d{6}$/.test(ladRaw) ? ladRaw : "";
   const mapCompare = searchParams.get("compare") ?? "";
   const rawType = searchParams.get("type") ?? "";
+  // Map title words per House Price Index measure (the map's Property / measure menu).
+  const HPI_MAP_WORD: Record<string, string> = {
+    average: "average house",
+    detached: "average detached house",
+    "semi-detached": "average semi-detached house",
+    terraced: "average terraced house",
+    flat: "average flat or maisonette",
+    "new-build": "average new-build",
+    existing: "average existing-home",
+  };
   const mapHpi =
     rawType &&
     ["average", "detached", "semi-detached", "terraced", "flat", "new-build", "existing", "sales-volume"].includes(rawType)
@@ -516,7 +557,10 @@ export function HousingExplorer({
       ages: null,
       own: null,
       wa: null,
+      mh: null,
+      tah: null,
       gy: null,
+      ry: null,
       // Arrival chip is for Follow hops — clear on a manual domain rail change.
       via: null,
       via_return: null,
@@ -565,7 +609,9 @@ export function HousingExplorer({
         rent: null,
         bed: null,
         lettings: null,
-        ...(active === "affordability" && id !== "ages" ? { ages: null } : {}),
+        mh: null,
+        tah: null,
+        ...(active === "affordability" && id !== "ages" ? { ages: null, read: null } : {}),
         // Quality views share qf/qarch/qar/qt/qy but read them differently: a year or feature
         // picked on one view must not carry into the next (it also showed a false Reset).
         ...(active === "quality"
@@ -584,7 +630,11 @@ export function HousingExplorer({
     setQuery({
       view: id,
       rent,
+      ry: null,
       ...(id === "tenancies" ? {} : { lettings: null }),
+      // Data does not use a property pick. Map / change / index read only the first `bed`
+      // value in useRenting (single series) without rewriting the URL, so Monthly rent
+      // can restore a multi property selection when you come back.
       ...(id === "table" ? { bed: null } : {}),
     });
   };
@@ -597,12 +647,23 @@ export function HousingExplorer({
     const rent = searchParams.get("rent");
     if (!rent) return;
     const drop =
-      view === "table" || view === "tenancies" || view === "monthly" || (view === "map" && rent !== "annual-change");
+      view === "table" || view === "tenancies" || view === "monthly" || view === "regions" || (view === "map" && rent !== "annual-change");
     const key = `${view}:${rent}`;
     if (!drop || droppedRent.current === key) return;
     droppedRent.current = key;
     setQuery({ rent: null });
   }, [active, view, searchParams]);
+
+  // Old Social rent / Ages links used ?=data for the under-chart table — strip it.
+  useEffect(() => {
+    if (active === "renting" && searchParams.get("lettings") === "data") {
+      setQuery({ lettings: null });
+      return;
+    }
+    if (active === "affordability" && searchParams.get("ages") === "data") {
+      setQuery({ ages: null });
+    }
+  }, [active, searchParams]);
 
   const setPlaces = (next: string[]) => {
     const unique: string[] = [];
@@ -615,8 +676,7 @@ export function HousingExplorer({
     setQuery({ place: placesParam(unique.length > 0 ? unique : ["uk"]) });
   };
 
-  // Domain 05 Supply — Machine / Who builds / Geography controls in the URL.
-  const supplyPanel: MachinePanel = searchParams.get("panel") === "ledger" ? "ledger" : "section";
+  // Domain 05 Supply — How stock changes / Who builds / Map controls in the URL.
   const whoBuildsMode: WhoBuildsMode =
     searchParams.get("wb") === "starts"
       ? "starts"
@@ -634,23 +694,19 @@ export function HousingExplorer({
   const supplyState = useMemo<SupplyMachineState>(() => {
     const known = data.supplyMachine.byPlace;
     const code = (placeRaw ?? "").split(",").map((p) => p.trim()).find((p) => p in known) ?? "E92000001";
-    const vsRaw = num(searchParams.get("vs"));
-    const partRaw = searchParams.get("part");
     return {
       place: code,
       year: toParam,
-      vs: vsRaw,
-      part: isTermId(partRaw) ? partRaw : null,
-      panel: supplyPanel,
     };
-  }, [data.supplyMachine.byPlace, placeRaw, toParam, searchParams, supplyPanel]);
+  }, [data.supplyMachine.byPlace, placeRaw, toParam]);
   const setSupply = (next: Partial<SupplyMachineState>) =>
     setQuery({
       ...("place" in next ? { place: next.place === "E92000001" ? null : (next.place ?? null) } : {}),
       ...("year" in next ? { to: next.year != null ? String(next.year) : null, from: null } : {}),
-      ...("vs" in next ? { vs: next.vs != null ? String(next.vs) : null } : {}),
-      ...("part" in next ? { part: next.part ?? null } : {}),
-      ...("panel" in next ? { panel: next.panel === "ledger" ? "ledger" : null } : {}),
+      // Drop diagram-era params if a share link still carries them.
+      panel: null,
+      vs: null,
+      part: null,
     });
   const supplyPlaceOpts = useMemo(
     () => (active === "supply" ? supplyPlaceOptions(data.supplyMachine) : []),
@@ -659,10 +715,6 @@ export function HousingExplorer({
   const supplyYearOpts = useMemo(
     () => (active === "supply" ? supplyYearOptions(data.supplyMachine, supplyState.place) : []),
     [active, data.supplyMachine, supplyState.place],
-  );
-  const supplyVsOpts = useMemo(
-    () => (active === "supply" ? supplyVsOptions(data.supplyMachine, supplyState.place, supplyState.year) : []),
-    [active, data.supplyMachine, supplyState.place, supplyState.year],
   );
   const supplyFoot = useMemo(() => {
     if (active !== "supply") return null;
@@ -698,6 +750,13 @@ export function HousingExplorer({
     stockPlaceRaw && data.dwellingTypes.places.some((p) => p.id === stockPlaceRaw)
       ? stockPlaceRaw
       : (data.dwellingTypes.places[0]?.id ?? null);
+  const stockTypeRaw = searchParams.get("stype");
+  const stockType =
+    stockTypeRaw &&
+    data.dwellingTypes.places.some((p) => p.parts.some((part) => part.id === stockTypeRaw))
+      ? stockTypeRaw
+      : null;
+  const stockTenure = parseFabricTenure(searchParams.get("stenure"));
   const stockGeoMeasure: StockGeoMeasure =
     searchParams.get("sgm") === "private"
       ? "private"
@@ -720,14 +779,16 @@ export function HousingExplorer({
   );
   const stockFoot = useMemo(() => {
     if (active !== "stock") return null;
-    if (view === "composition" || view === "") return fabricFoot(data.tenure, stockYear);
-    if (view === "types") return typesFoot(data.dwellingTypes, stockPlace);
+    if (view === "composition" || view === "") {
+      return fabricFoot(data.tenure, data.stockGeography, stockYear, stockTenure);
+    }
+    if (view === "types") return typesFoot(data.dwellingTypes, stockPlace, stockType);
     if (view === "geography") return stockGeographyFoot(data.stockGeography, stockGeoMeasure, stockYear);
     if (view === "vacancy") return vacancyFoot(data.vacancy, data.secondHomes);
     if (view === "tenure") return tenureFoot(data.tenure);
     if (view === "table") return stockDataFoot();
     return null;
-  }, [active, view, data.tenure, data.dwellingTypes, data.stockGeography, data.vacancy, data.secondHomes, stockYear, stockPlace, stockGeoMeasure]);
+  }, [active, view, data.tenure, data.dwellingTypes, data.stockGeography, data.vacancy, data.secondHomes, stockYear, stockPlace, stockType, stockTenure, stockGeoMeasure]);
 
   const affordFoot = useMemo(() => {
     if (active !== "affordability") return null;
@@ -739,6 +800,7 @@ export function HousingExplorer({
         benchmarkName: bench?.name,
       });
     }
+    if (view === "ratio") return yearsOfPayFoot(data.affordSpread?.areas ?? null);
     if (view === "ages") return agesFoot(agesView);
     if (view === "households") return householdsFoot(data.purchaseAffordRegions, data.purchaseAffordGrid);
     if (view === "table") return affordabilityDataFoot();
@@ -751,8 +813,10 @@ export function HousingExplorer({
     rateSourceNote,
     scenarioInput.depositPercent,
     agesView,
+    data.ehsHousingCostsByAge,
     data.purchaseAffordRegions,
     data.purchaseAffordGrid,
+    data.affordSpread?.areas,
   ]);
 
   // Domain 09 Who owns — owner (?own=overseas) and the shared map ?area= in the URL.
@@ -784,6 +848,9 @@ export function HousingExplorer({
       ...("place" in next ? { place: next.place ?? null } : {}),
     });
   const taType = searchParams.get("ta");
+  const taHistoryRaw = searchParams.get("tah");
+  const taHistory: TemporaryHistory =
+    TEMPORARY_HISTORY_OPTIONS.find((o) => o.value === taHistoryRaw)?.value ?? "households";
   const displacementMode: DisplacementMode = searchParams.get("mode") === "share" ? "share" : "rate";
   const needYear = num(searchParams.get("yr"));
   const costYear = num(searchParams.get("cy"));
@@ -846,9 +913,19 @@ export function HousingExplorer({
       ? wealthAgeRaw
       : (wealthAgeOpts.find((o) => o.value === "age-all-persons")?.value ?? wealthAgeOpts[0]?.value ?? "age-all-persons");
 
+  const mortgageHistoryRaw = searchParams.get("mh");
+  const mortgageHistoryOpts = useMemo(
+    () => (active === "ownership" ? mortgageHistoryOptions(data.ownership, data.mortgageRate) : []),
+    [active, data.ownership, data.mortgageRate],
+  );
+  const mortgageHistory: MortgageHistory =
+    mortgageHistoryOpts.find((o) => o.value === mortgageHistoryRaw)?.value ?? mortgageHistoryOpts[0]?.value ?? "book";
   const ownershipMortgageFoot = useMemo(
-    () => (active === "ownership" && view === "mortgages" ? mortgageFoot(data.ownership) : null),
-    [active, view, data.ownership],
+    () =>
+      active === "ownership" && view === "mortgages"
+        ? mortgageFoot(data.ownership, mortgageHistory, data.mortgageRate)
+        : null,
+    [active, view, data.ownership, mortgageHistory, data.mortgageRate],
   );
   const ownershipWhoOwnsFoot = useMemo(
     () =>
@@ -862,8 +939,8 @@ export function HousingExplorer({
     [active, view, data.ownership, wealthAgeId],
   );
   const ownershipDataNotes = useMemo(
-    () => (active === "ownership" && view === "table" ? ownershipDataFoot() : null),
-    [active, view],
+    () => (active === "ownership" && view === "table" ? ownershipDataFoot(data.ownership.titles.period) : null),
+    [active, view, data.ownership.titles.period],
   );
   const pricesFoot = useMemo(() => {
     if (active !== "prices") return null;
@@ -944,6 +1021,9 @@ export function HousingExplorer({
     planningInstrument,
   ]);
 
+  // Renting › Regional change: one month per year from the PIPR rent atlas (cloud pack).
+  const isRentRegions = active === "renting" && view === "regions";
+  const rentAreas = useRentAreas(isRentRegions);
   const rent = useRenting(
     active === "renting",
     data,
@@ -960,24 +1040,44 @@ export function HousingExplorer({
     if (active !== "renting") return null;
     if (view === "tenancies") return lettingsFoot(lettingsView);
     if (view === "table") return rentDataFoot(rent.placeName);
+    if (view === "regions") return rentAreasFoot(rentAreas.data);
     return null;
-  }, [active, view, lettingsView, rent.placeName]);
+  }, [active, view, lettingsView, rent.placeName, rentAreas.data]);
   const stage = useMemo(() => stageFor(active, view, controls, data), [active, view, controls, data]);
   const policyState = useMemo(() => parsePolicyState(new URLSearchParams(searchParams.toString())), [searchParams]);
   const { data: policyData } = usePolicyData(active === "policy");
-  const figures = useMemo(
-    () =>
-      active === "renting"
-        ? rent.figures
-        : active === "policy"
-          ? policyFigures(view === "promise" || view === "archive" || view === "table" ? view : "time", policyState, policyData)
-          : active === "supply" && view === "who-builds"
-            ? whoBuildsFigures(data.whoBuilds, whoBuildsMode)
-            : active === "land" && (view === "decisions" || view === "planning") && planningInstrument === "plans"
-              ? localPlansFigures(data.localPlans)
-              : figuresFor(active, data, view, controls),
-    [active, rent.figures, data, view, controls, policyState, policyData, whoBuildsMode, planningInstrument],
-  );
+  const figures = useMemo(() => {
+    if (active === "renting" && view === "regions" && rentAreas.data) {
+      return rentRegionsFigures(rentAreas.data);
+    }
+    if (active === "renting") return rent.figures;
+    if (active === "policy") {
+      return policyFigures(
+        view === "promise" || view === "archive" || view === "table" ? view : "time",
+        policyState,
+        policyData,
+      );
+    }
+    if (active === "supply" && view === "who-builds") return whoBuildsFigures(data.whoBuilds, whoBuildsMode);
+    if (active === "land" && (view === "decisions" || view === "planning") && planningInstrument === "plans") {
+      return localPlansFigures(data.localPlans);
+    }
+    if (active === "land" && (view === "decisions" || view === "planning") && planningInstrument === "appeals") {
+      return appealsFigures(data.planningAppeals);
+    }
+    return figuresFor(active, data, view, controls);
+  }, [
+    active,
+    rent.figures,
+    rentAreas.data,
+    data,
+    view,
+    controls,
+    policyState,
+    policyData,
+    whoBuildsMode,
+    planningInstrument,
+  ]);
 
   // Period bounds come from the view's own series. A from/to inherited from
   // another domain is ignored when it misses this series, so the chart is not
@@ -1007,9 +1107,7 @@ export function HousingExplorer({
       : active === "affordability" && view === "ages"
         ? agesView === "mortgage"
           ? ["ehs-mortgage-by-age"]
-          : agesView === "data"
-            ? ["ehs-housing-costs-by-age", "ehs-mortgage-by-age"]
-            : ["ehs-housing-costs-by-age"]
+          : ["ehs-housing-costs-by-age"]
         : (stage?.sourceIds ?? [])
   )
     .map((id) => data.sources[id])
@@ -1084,9 +1182,13 @@ export function HousingExplorer({
       ? measure === "change"
         ? "Annual change in private rents by local authority"
         : "Average monthly private rent by local authority"
-      : measure === "change"
-        ? "Annual change in nominal average house price by local authority"
-        : "Nominal average house price by local authority";
+      : mapHpi === "sales-volume"
+        ? measure === "change"
+          ? "Annual change in sales recorded by local authority"
+          : "Sales recorded each month by local authority"
+        : measure === "change"
+          ? `Annual change in nominal ${HPI_MAP_WORD[mapHpi] ?? "average house"} price by local authority`
+          : `Nominal ${HPI_MAP_WORD[mapHpi] ?? "average house"} price by local authority`;
   // Map and the land explorer need the canvas width. Condense while they are open,
   // then put the index back to whatever the reader had chosen before.
   const condensedNow = useRef(condensed);
@@ -1105,10 +1207,8 @@ export function HousingExplorer({
     setCondensed(restore);
   }, [isMap, isLandExplorer]);
 
-  const isRentBody = isRenting && view !== "map";
-  const latestLetting = data.insecurity.lettingsBreakdown.at(-1);
-  const lettingPeriod = latestLetting ? `${Math.floor(latestLetting.t)}–${String(Math.floor(latestLetting.t) + 1).slice(-2)}` : "";
-  const showRentControls = isRenting && view !== "tenancies";
+  const isRentBody = isRenting && view !== "map" && !isRentRegions;
+  const showRentControls = isRenting && view !== "tenancies" && !isRentRegions;
   const rentYears =
     rent.seriesMin != null && rent.seriesMax != null
       ? Array.from({ length: rent.seriesMax - rent.seriesMin + 1 }, (_, i) => rent.seriesMin! + i)
@@ -1188,7 +1288,15 @@ export function HousingExplorer({
     ? [
         {
           label: "Source",
-          text: [activeMap.atlas.source.publisher, activeMap.atlas.source.version, activeMap.atlas.source.release].filter(Boolean).join(" · "),
+          text: isPricesMap
+            ? formatSource(
+                activeMap.atlas.source.publisher,
+                "UK House Price Index",
+                "Boundaries: ONS December 2025",
+                "local authorities",
+                activeMap.atlas.months.length ? fmtT(toT(activeMap.atlas.months[activeMap.atlas.months.length - 1]!)) : null,
+              )
+            : [activeMap.atlas.source.publisher, activeMap.atlas.source.version, activeMap.atlas.source.release].filter(Boolean).join(" – "),
         },
         ...(isPricesMap
           ? []
@@ -1218,7 +1326,7 @@ export function HousingExplorer({
         {},
         searchParams,
         buildArrivalContext({
-          label: `Housing · ${domain.short}`,
+          label: `Housing – ${domain.short}`,
           pathname,
           searchParams,
         }),
@@ -1226,6 +1334,7 @@ export function HousingExplorer({
     : null;
 
   return (
+    <>
     <Explorer
       sector="Housing & Land"
       indexLabel="Housing index"
@@ -1238,10 +1347,10 @@ export function HousingExplorer({
       ground={ground}
     >
       <ArrivalFrom from={arrival.from} returnHref={arrival.returnHref} />
-      {/* 1 · Head: where you are, the question, the views */}
+      {/* 1 – Head: where you are, the question, the views */}
       <ExplorerHead views={views} view={view} onView={selectView} />
 
-      {/* 2 · Figures: the domain at a glance */}
+      {/* 2 – Figures: the domain at a glance */}
       <FigureStrip figures={figures} />
       {isPolicy && <PolicyControls view={policyView} state={policyState} onChange={setQuery} />}
 
@@ -1250,11 +1359,11 @@ export function HousingExplorer({
         <ControlRow label="Social rent controls">
           <MenuControl
             label="Breakdown"
-            value={lettingsView === "data" ? "history" : lettingsView}
+            value={lettingsView}
             options={LETTINGS_BREAKDOWN_OPTIONS}
-            onChange={(v) => setQuery({ lettings: v === "history" ? null : v })}
+            onChange={(v) => setQuery({ lettings: v === "rent" ? null : v })}
           />
-          {lettingsView !== "history" && lettingsView !== "data" && (
+          {lettingsView !== "rent" && (
             <ResetButton onClick={() => setQuery({ lettings: null })} />
           )}
         </ControlRow>
@@ -1275,13 +1384,22 @@ export function HousingExplorer({
       {isAges && (
         <ControlRow label="Ages controls">
           <MenuControl
+            label="View"
+            value={agesSurface}
+            options={[
+              { value: "chart", label: "Chart" },
+              { value: "table", label: "Table" },
+            ]}
+            onChange={(v) => setQuery({ read: v === "table" ? "table" : null })}
+          />
+          <MenuControl
             label="Breakdown"
-            value={agesView === "data" ? "share" : agesView}
+            value={agesView}
             options={AGES_BREAKDOWN_OPTIONS}
             onChange={(v) => setQuery({ ages: v === "share" ? null : v })}
           />
-          {agesView !== "share" && agesView !== "data" && (
-            <ResetButton onClick={() => setQuery({ ages: null })} />
+          {(agesView !== "share" || agesSurface !== "chart") && (
+            <ResetButton onClick={() => setQuery({ ages: null, read: null })} />
           )}
         </ControlRow>
       )}
@@ -1302,13 +1420,15 @@ export function HousingExplorer({
               setQuery({ sy: v === latest ? null : v });
             }}
           />
-          {stockYear != null && <ResetButton onClick={() => setQuery({ sy: null })} />}
+          {(stockYear != null || stockTenure != null) && (
+            <ResetButton onClick={() => setQuery({ sy: null, stenure: null })} />
+          )}
         </ControlRow>
       )}
       {isStockTypes && typesPlaceOpts.length > 0 && (
         <ControlRow label="Types controls">
           <MenuControl
-            label="Geography"
+            label="Place"
             value={stockPlace ?? typesPlaceOpts[0]!.value}
             options={typesPlaceOpts}
             onChange={(v) => {
@@ -1316,7 +1436,9 @@ export function HousingExplorer({
               setQuery({ sp: v === first ? null : v });
             }}
           />
-          {stockPlaceRaw != null && <ResetButton onClick={() => setQuery({ sp: null })} />}
+          {(stockPlaceRaw != null || stockType != null) && (
+            <ResetButton onClick={() => setQuery({ sp: null, stype: null })} />
+          )}
         </ControlRow>
       )}
       {isStockGeography && (
@@ -1327,21 +1449,6 @@ export function HousingExplorer({
             options={STOCK_GEO_MEASURE_OPTIONS}
             onChange={(v) => setQuery({ sgm: v === "owner" ? null : v })}
           />
-          {stockGeoYearOpts.length > 0 && (
-            <MenuControl
-              label="As at 31 March"
-              value={
-                stockYear != null && stockGeoYearOpts.some((o) => o.value === String(stockYear))
-                  ? String(stockYear)
-                  : (stockGeoYearOpts[0]?.value ?? "")
-              }
-              options={stockGeoYearOpts}
-              onChange={(v) => {
-                const latest = stockGeoYearOpts[0]?.value;
-                setQuery({ sy: v === latest ? null : v });
-              }}
-            />
-          )}
           {(stockGeoMeasure !== "owner" || stockYear != null) && (
             <ResetButton onClick={() => setQuery({ sgm: null, sy: null })} />
           )}
@@ -1392,13 +1499,7 @@ export function HousingExplorer({
 
       {/* Supply (Domain 05) — controls outside the Stage. */}
       {isSupplyMachine && (
-        <ControlRow label="Supply machine controls">
-          <MenuControl
-            label="View"
-            value={supplyState.panel}
-            options={MACHINE_PANEL_OPTIONS}
-            onChange={(v) => setSupply({ panel: v })}
-          />
+        <ControlRow label="How stock changes controls">
           <MenuControl
             label="Place"
             value={supplyState.place}
@@ -1414,20 +1515,13 @@ export function HousingExplorer({
                   : (supplyYearOpts[0]?.value ?? "")
               }
               options={supplyYearOpts}
-              onChange={(v) => setSupply({ year: Number(v) })}
+              onChange={(v) => {
+                const latest = supplyYearOpts[0]?.value;
+                setSupply({ year: v === latest ? null : Number(v) });
+              }}
             />
           )}
-          <MenuControl
-            label="Compare with"
-            value={supplyState.vs != null ? String(supplyState.vs) : ""}
-            options={supplyVsOpts}
-            onChange={(v) => setSupply({ vs: v ? Number(v) : null })}
-          />
-          {(supplyState.panel !== "section" ||
-            supplyState.place !== "E92000001" ||
-            supplyState.year != null ||
-            supplyState.vs != null ||
-            supplyState.part != null) && (
+          {(supplyState.place !== "E92000001" || supplyState.year != null) && (
             <ResetButton
               onClick={() =>
                 setQuery({
@@ -1508,8 +1602,8 @@ export function HousingExplorer({
             label="View"
             value={pathwaysState.read}
             options={[
-              { value: "diagram", label: "This stage" },
-              { value: "table", label: "All stages" },
+              { value: "diagram", label: "Chart" },
+              { value: "table", label: "Table" },
             ]}
             onChange={(v) => setPathways({ read: v === "table" ? "table" : "diagram" })}
           />
@@ -1529,7 +1623,7 @@ export function HousingExplorer({
                 label: p.kind === "region" ? `${p.name} (region)` : p.name,
               })),
             ]}
-            onChange={(v) => setPathways({ place: v === "england" ? null : v })}
+            onChange={(v) => setPathways({ place: v === "england" ? null : v, q: null })}
           />
           {pathwaysState.place ? (
             // Places publish the latest quarter only, so this is a fact, not a menu.
@@ -1540,7 +1634,7 @@ export function HousingExplorer({
                   const p = data.insecurity.pathwayPlaces.find((x) => x.code === pathwaysState.place);
                   return p ? qKey(toT(p.period)) : pathwayLatest;
                 })(),
-              )} only · latest for places`}
+              )} only – latest for places`}
             />
           ) : (
             <MenuControl
@@ -1566,7 +1660,13 @@ export function HousingExplorer({
             options={temporaryOpts}
             onChange={(id) => setQuery({ ta: id === "all-types" ? null : id })}
           />
-          {taType && <ResetButton onClick={() => setQuery({ ta: null })} />}
+          <MenuControl
+            label="Over time"
+            value={taHistory}
+            options={TEMPORARY_HISTORY_OPTIONS}
+            onChange={(v) => setQuery({ tah: v === "households" ? null : v })}
+          />
+          {(taType || taHistoryRaw) && <ResetButton onClick={() => setQuery({ ta: null, tah: null })} />}
         </ControlRow>
       )}
       {isInsecurityDisplacement && (
@@ -1668,6 +1768,17 @@ export function HousingExplorer({
               }}
             />
           )}
+        </ControlRow>
+      )}
+      {isOwnershipMortgages && mortgageHistoryOpts.length > 1 && (
+        <ControlRow label="Mortgage controls">
+          <MenuControl
+            label="Over time"
+            value={mortgageHistory}
+            options={mortgageHistoryOpts}
+            onChange={(v) => setQuery({ mh: v === mortgageHistoryOpts[0]?.value ? null : v })}
+          />
+          {mortgageHistoryRaw != null && <ResetButton onClick={() => setQuery({ mh: null })} />}
         </ControlRow>
       )}
       {isOwnershipWealth && wealthAgeOpts.length > 0 && (
@@ -1784,33 +1895,16 @@ export function HousingExplorer({
         <p className="bo-label">{rent.periodNote}</p>
       ) : periodInvalid ? (
         <p className="bo-label">The period in the link does not cover this series, so the full series is shown.</p>
-      ) : showControls && stage && view !== "pipeline" && (fromParam !== null || toParam !== null) ? (
-        <p className="bo-label">Headline figures: latest available. Chart and exact values: selected period.</p>
       ) : null}
 
       {showRentControls && (
         <ControlRow>
-          {view === "map" || view === "bedrooms" ? (
-            <MenuControl
-              label="Place"
-              value={rent.areas[0] ?? RENT_UK}
-              options={rentPlaceOptions.map(({ value, label }) => ({ value, label }))}
-              onChange={(code) => setQuery({ area: rentAreasParam([code]) })}
-            />
-          ) : (
-            <MultiMenuControl
-              label="Places"
-              values={rent.areas}
-              options={rentPlaceOptions}
-              onChange={(next) => setQuery({ area: rentAreasParam(next.length > 0 ? next : [RENT_UK]) })}
-            />
-          )}
           <SearchControl
             label="Find an authority"
             value={rentSearch}
             placeholder="Type a local authority (334 districts)"
-            note="Nations and regions are in Places. Search picks a local authority."
             suggestions={rentLaSuggestions}
+            wide
             onChange={(v) => {
               setRentSearch(v);
               const hit = rent.places.find(
@@ -1825,14 +1919,64 @@ export function HousingExplorer({
               setRentSearch("");
             }}
           />
-          {rent.homeOptions.length > 1 && (
+          {view === "map" || view === "bedrooms" || rent.categories.filter((id) => id !== "all").length >= 2 ? (
             <MenuControl
-              label="Property"
-              value={rent.category}
-              options={rent.homeOptions.map((id) => ({ value: id, label: categoryLabel(id) }))}
-              onChange={(id) => setQuery({ bed: id === "all" ? null : id })}
+              label="Place"
+              value={rent.areas[0] ?? RENT_UK}
+              options={rentPlaceOptions.map(({ value, label }) => ({ value, label }))}
+              onChange={(code) => setQuery({ area: rentAreasParam([code]) })}
+            />
+          ) : (
+            <MultiMenuControl
+              label="Places"
+              values={rent.areas}
+              options={rentPlaceOptions}
+              onChange={(next) => setQuery({ area: rentAreasParam(next.length > 0 ? next : [RENT_UK]) })}
             />
           )}
+          {rent.homeOptions.length > 1 &&
+            (view === "map" || view === "change" || view === "index" ? (
+              <MenuControl
+                label="Property"
+                value={rent.category}
+                options={rent.homeOptions.map((id) => ({ value: id, label: categoryLabel(id) }))}
+                onChange={(id) => setQuery({ bed: id === "all" ? null : id })}
+              />
+            ) : (
+              <MultiMenuControl
+                label="Property"
+                values={rent.categories}
+                options={rent.homeOptions.map((id) => {
+                  const selected = rent.categories.filter((c) => c !== "all");
+                  const full = selected.length >= rent.maxCategories && !selected.includes(id) && id !== "all";
+                  const manyPlaces = rent.areas.length > 1 && id !== "all" && !rent.categories.includes(id);
+                  return {
+                    value: id,
+                    label: categoryLabel(id),
+                    disabled: full || manyPlaces,
+                    title: full
+                      ? `At most ${rent.maxCategories} property types`
+                      : manyPlaces
+                        ? "Compare one place to pick several property types"
+                        : undefined,
+                  };
+                })}
+                summary={(labels) =>
+                  labels.length === 0 ? "All homes" : labels.length === 1 ? labels[0]! : `${labels.length} property types`
+                }
+                onChange={(next) => {
+                  const normalized = normalizeRentCategories(next);
+                  const multiProperty = normalized.filter((id) => id !== "all").length >= 2;
+                  setQuery({
+                    bed: rentCategoriesParam(normalized),
+                    // Several property lines keep one place (same chart budget as By size).
+                    ...(multiProperty && rent.areas.length > 1
+                      ? { area: rentAreasParam([rent.areas[0] ?? RENT_UK]) }
+                      : {}),
+                  });
+                }}
+              />
+            ))}
           {rentYears.length > 0 && (
             <PeriodControl
               label="Period"
@@ -1842,13 +1986,17 @@ export function HousingExplorer({
               onChange={(nextFrom, nextTo) => setQuery({ from: String(nextFrom), to: String(nextTo) })}
             />
           )}
-          {(rent.area || rent.category !== "all" || fromParam != null || toParam != null || searchParams.get("rent")) && (
+          {(rent.area ||
+            rent.categories.some((id) => id !== "all") ||
+            fromParam != null ||
+            toParam != null ||
+            searchParams.get("rent")) && (
             <ResetButton onClick={() => setQuery({ area: null, bed: null, from: null, to: null, rent: null, date: null })} />
           )}
         </ControlRow>
       )}
 
-      {/* 3 · Controls for chart views; Map carries its own instrument toolbar */}
+      {/* 3 – Controls for chart views; Map carries its own instrument toolbar */}
       {showControls && stage && (
         <ControlRow>
           {showPlaceControls && (
@@ -1902,16 +2050,16 @@ export function HousingExplorer({
         </ControlRow>
       )}
 
-      {/* 4 · Stage: figure bar → plot → source. Fixed frame; every state fills it. */}
+      {/* 4 – Stage: figure bar → plot → source. Fixed frame; every state fills it. */}
       <Stage
         title={
           isRenting
             ? view === "tenancies"
                 ? lettingsView === "needs"
-                  ? `New lettings by housing needs type · England · ${lettingPeriod}`
-                  : lettingsView === "rent"
-                    ? "New social lettings by rent type · England"
-                    : "New social housing lettings · England"
+                  ? "New social lettings by who they are for – England"
+                  : "New social lettings by rent type – England"
+                : view === "regions"
+                  ? `Annual change in private rents by region and nation${rentAreas.data ? ` – ${rentAreas.data.month} of each year` : ""} – %`
                 : view === "map"
                   ? rent.mapTitle
                   : view === "table"
@@ -1919,14 +2067,14 @@ export function HousingExplorer({
                     : rent.title
             : isAges
               ? agesView === "place"
-                ? "Private rent · ages 16–34 · English regions"
+                ? "Private rent – ages 16–34 – English regions"
                 : agesView === "mortgage"
-                  ? "Mortgage payment by age · England"
-                  : "Housing costs by age · England"
+                  ? "Mortgage payment by age – England"
+                  : "Housing costs by age – England"
               : isOwnershipNetwork
                 ? titleOwner === "overseas"
-                  ? "Titles held by overseas companies · England and Wales"
-                  : "Titles held by UK companies · England and Wales"
+                  ? "Titles held by overseas companies – England and Wales"
+                  : "Titles held by UK companies – England and Wales"
               : isMap
                 ? mapTitle
                 : isLandDecisionMachine && planningInstrument === "plans"
@@ -1935,7 +2083,14 @@ export function HousingExplorer({
         }
         bar={stageBar}
         framed={!(active === "supply" && view === "pipeline")}
-        size={isMap ? "wide" : isRenting && view === "tenancies" && lettingsView === "needs" ? "compact" : "normal"}
+        size={
+          isMap || isStockGeography
+            ? "wide"
+            : // Short ToneGrid / split figures: hug the content (normal stage is min 26rem).
+              isRentRegions
+              ? "compact"
+              : "normal"
+        }
         expandable={false}
         follow={
           followConn ? (
@@ -2108,15 +2263,39 @@ export function HousingExplorer({
         ) : isAges ? (
           <AgesView
             display={agesView}
+            surface={agesSurface}
             costs={data.ehsHousingCostsByAge}
             mortgage={data.ehsMortgageByAge}
           />
         ) : isComposition ? (
-          <ChangingHousingFabric tenure={data.tenure} year={stockYear} />
+          <ChangingHousingFabric
+            tenure={data.tenure}
+            geography={data.stockGeography}
+            year={stockYear}
+            tenureId={stockTenure}
+            onTenure={(id) => setQuery({ stenure: id })}
+          />
         ) : isStockTypes ? (
-          <TypesView types={data.dwellingTypes} placeId={stockPlace} />
+          <TypesView
+            types={data.dwellingTypes}
+            placeId={stockPlace}
+            typeId={stockType}
+            onType={(id) => setQuery({ stype: id })}
+            onPlace={(id) => {
+              const first = typesPlaceOpts[0]?.value;
+              setQuery({ sp: id === first ? null : id });
+            }}
+          />
         ) : isStockGeography ? (
-          <GeographyView geography={data.stockGeography} measure={stockGeoMeasure} year={stockYear} />
+          <GeographyView
+            geography={data.stockGeography}
+            measure={stockGeoMeasure}
+            year={stockYear}
+            onYear={(next) => {
+              const latest = stockGeoYearOpts[0]?.value;
+              setQuery({ sy: next == null || String(next) === latest ? null : String(next) });
+            }}
+          />
         ) : isStockVacancy ? (
           <VacancyView vacancy={data.vacancy} secondHomes={data.secondHomes} />
         ) : isStockTenure ? (
@@ -2201,9 +2380,9 @@ export function HousingExplorer({
             failed={qualityFailed}
           />
         ) : isInsecurityPathways ? (
-          <Pathways insecurity={data.insecurity} state={pathwaysState} />
+          <Pathways insecurity={data.insecurity} state={pathwaysState} onStage={(id) => setPathways({ node: id === "assess" ? null : id })} />
         ) : isInsecurityTemporary ? (
-          <TemporaryLife insecurity={data.insecurity} type={taType} />
+          <TemporaryLife insecurity={data.insecurity} type={taType} history={taHistory} />
         ) : isInsecurityDisplacement ? (
           <Displacement
             insecurity={data.insecurity}
@@ -2225,13 +2404,15 @@ export function HousingExplorer({
             onArea={(code) => setQuery({ area: code })}
           />
         ) : isOwnershipMortgages ? (
-          <MortgageMachine ownership={data.ownership} mortgageRate={data.mortgageRate} />
+          <MortgageMachine ownership={data.ownership} mortgageRate={data.mortgageRate} history={mortgageHistory} />
         ) : isOwnershipWealth ? (
           <PropertyWealth ownership={data.ownership} ageId={wealthAgeId} />
         ) : isOwnershipData ? (
           <OwnershipData ownership={data.ownership} />
         ) : isPolicy ? (
           <PolicyCanvas view={policyView} state={policyState} onChange={setQuery} />
+        ) : isRentRegions ? (
+          rentAreas.data ? <RentChangeGrid data={rentAreas.data} /> : <RentAreasState loading={rentAreas.loading} error={rentAreas.error} />
         ) : isRentBody ? (
           <RentCanvas
             view={view}
@@ -2257,7 +2438,7 @@ export function HousingExplorer({
             <PricePaidSearch apiBase={apiBase()} meta={data.pricePaid} />
             <section className={gen.panel} aria-labelledby="hpi-volume-title">
               <h3 id="hpi-volume-title" className={explorerClasses.stageTitle}>
-                Monthly transaction count
+                Sales by month
               </h3>
               {stage.plot(clipped, stage.cadence)}
             </section>
@@ -2267,5 +2448,41 @@ export function HousingExplorer({
         )}
       </Stage>
     </Explorer>
+      {active === "prices" ? (
+        <WiderContext
+          sourceIndicatorIds={["uk-average-house-price"]}
+          primarySeries={{
+            label: "House prices",
+            points:
+              places.length === 1 && places[0] === ENGLAND_CODE && data.englandPrice.length
+                ? data.englandPrice
+                : places.length === 1 && places[0] !== "uk"
+                  ? (data.regions.find((r) => r.code === places[0])?.points ?? data.price)
+                  : data.price,
+          }}
+          placeLabel={
+            places.length === 0 || (places.length === 1 && places[0] === "uk")
+              ? "United Kingdom"
+              : places.length === 1 && places[0] === ENGLAND_CODE
+                ? "England"
+                : places.length === 1
+                  ? (data.regions.find((r) => r.code === places[0])?.name ?? places[0]!)
+                  : `${places.length} places`
+          }
+          placeKind={
+            (places.length === 0 || (places.length === 1 && places[0] === "uk")
+              ? "uk"
+              : places.length === 1 && places[0] === ENGLAND_CODE
+                ? "england"
+                : "region") satisfies WiderPlaceKind
+          }
+          periodFrom={fromParam}
+          periodTo={toParam}
+          searchParams={searchParams}
+          title="How do house prices sit beside pay, rents and living costs?"
+          lead="Comparisons put house prices next to another series on a shared scale. Derived figures combine prices with earnings. Wider context is background — not evidence that house prices caused the change."
+        />
+      ) : null}
+    </>
   );
 }

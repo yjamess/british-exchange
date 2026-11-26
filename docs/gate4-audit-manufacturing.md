@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Domain 08 Manufacturing & Output
+# Gate 4 — Structural consistency audit – Domain 08 Manufacturing & Output
 
 **Mode:** B — Finishing domain  
 **Date:** 2026-11-10  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Consumption · Generation Gate 4  
-**Under audit:** `ManufacturingCanvas.tsx` · `manufacturing-model.ts` · `views/manufacturing.ts` · `/energy?domain=manufacturing`
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Consumption – Generation Gate 4  
+**Under audit:** `ManufacturingCanvas.tsx` – `manufacturing-model.ts` – `views/manufacturing.ts` – `/energy?domain=manufacturing`
 
 ## Verdict
 
@@ -13,12 +13,12 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Anatomy · Output vs Jobs · Places · Data |
-| Controls | Year · From · Level · Industry · National dial · Reset |
+| Views | Anatomy – Output vs Jobs – Places – Data |
+| Controls | Year – From – Level – Industry – National dial – Reset |
 | Viewports | Live check Anatomy + Places (desktop) |
 | States | EmptyStage paths (code) |
-| Cross-check | Consumption stack · Generation RankBars / ChangeRows |
-| Not inspected | Keyboard-only tour · full a11y scan · narrow mobile |
+| Cross-check | Consumption stack – Generation RankBars / ChangeRows |
+| Not inspected | Keyboard-only tour – full a11y scan – narrow mobile |
 
 ## What is consistent
 

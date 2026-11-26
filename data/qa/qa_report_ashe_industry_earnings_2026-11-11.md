@@ -16,9 +16,9 @@
 - Editions:
   - **2026 provisional** — `ashetable42026provisional.zip` sha256 `afa6848f20c5554ef16fbc7fc099aee05d12714a36b239b1892cb90c2a7c687c`
   - **2025 revised** — `ashetable42025revised.zip` sha256 `df87c313d1cb40bf499f1ec001076bcb9c9884c6443d76b186f09e84ff614bc3`
-- Retrieval date: 2026-11-11 · ONS release: 22 Oct 2026
+- Retrieval date: 2026-11-11 – ONS release: 22 Oct 2026
 - Curated: **954** observations (SIC sections A–U × All/Full-Time × median/mean/percentiles × 2 editions)
-- Cloud: release_id=**219** · Storage archive pushed
+- Cloud: release_id=**219** – Storage archive pushed
 
 ## Manufacturing boundary
 

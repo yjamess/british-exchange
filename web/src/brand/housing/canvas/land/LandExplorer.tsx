@@ -155,7 +155,7 @@ export function explorerFoot(): {
       "Landmark Green Belt years sit on Historical change. Land use is 2022. Brownfield marks are the England register, clipped — registration is not a deliverable home.",
     ],
     source:
-      "ONS · MHCLG · Environment Agency · Historic England · Natural England · Planning Data · England councils",
+      "ONS – MHCLG – Environment Agency – Historic England – Natural England – Planning Data – England councils",
   };
 }
 
@@ -378,13 +378,13 @@ export function LandExplorer({
             <figcaption className={s.caption}>
               <span className="bo-label">{place.name}</span>
               <span>
-                {nf.format(place.areaHa)} ha · layers clipped to the district · current records only
+                {nf.format(place.areaHa)} ha – layers clipped to the district – current records only
                 {place.coverage?.mode === "pinned"
-                  ? " · stored geometry for this council"
+                  ? " – stored geometry for this council"
                   : place.coverage?.mode === "publishers"
-                    ? " · ONS, MHCLG, EA flood, Natural England and Historic England · brownfield, Article 4 and TPO from Planning Data dumps"
-                    : " · live Planning Data query"}
-                {" · select any mark for its record"}
+                    ? " – ONS, MHCLG, EA flood, Natural England and Historic England – brownfield, Article 4 and TPO from Planning Data dumps"
+                    : " – live Planning Data query"}
+                {" – select any mark for its record"}
               </span>
             </figcaption>
           </figure>
@@ -414,11 +414,11 @@ export function LandExplorer({
                           <span className={s.layerLabel}>{l.label}</span>
                           <span className={s.layerCount}>
                             {countOnly
-                              ? `${n === 0 ? "count unavailable" : nf.format(n)} · not drawn`
+                              ? `${n === 0 ? "count unavailable" : nf.format(n)} – not drawn`
                               : n === 0
                                 ? "none here"
                                 : layer?.kind === "area" && layer.coverPct != null
-                                  ? `${n} · ${layer.coverPct}%`
+                                  ? `${n} – ${layer.coverPct}%`
                                   : nf.format(n)}
                           </span>
                           {cov?.status === "truncated" && (
@@ -458,7 +458,7 @@ export function LandExplorer({
           </aside>
 
           <section className={s.landUse} aria-label={`Land use in ${place.name}`}>
-            <p className="bo-label">Land use · {place.name} against England · 2022</p>
+            <p className="bo-label">Land use – {place.name} against England – 2022</p>
             <LandUse rows={place.landUse} england={place.landUseEngland} />
           </section>
         </div>
@@ -523,7 +523,6 @@ function Lessons({ place, england }: { place: Place; england: EnglandRegister })
             <>
               {" "}
               England&apos;s registers list {nf.format(england.siteCount)} current sites
-              {england.hectares != null ? ` (${nf.format(Math.round(england.hectares))} ha)` : ""}
               {england.asAt != null ? ` as at ${fmtT(england.asAt, "annual")}` : ""}. These diamonds are that inventory, clipped to the district — registration is not a deliverable home.
             </>
           )}

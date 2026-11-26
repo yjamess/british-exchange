@@ -1,6 +1,6 @@
 # QA report — mortgage-approvals
 
-Date: 2026-11-10 · Validation agent · release: BoE Money and Credit September 2026 (LPMVTVX, LPMB4B3, LPMVTVJ, LPMVTVC)
+Date: 2026-11-10 – Validation agent – release: BoE Money and Credit September 2026 (LPMVTVX, LPMB4B3, LPMVTVJ, LPMVTVC)
 
 Independent recount of the pinned raw file `raw/2026-11-05/boe_mortgage_flows.csv` (csv.reader, no Housing connector code), compared with every observation in the current Postgres release. Headlines from Bank of England *Money and Credit — September 2026* (published 29 October 2026), fetched 2026-11-10.
 

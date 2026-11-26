@@ -1,11 +1,11 @@
-# Kickoff — Economy Domain 06 · Anatomy of Revenue (reconcile discovery)
+# Kickoff — Economy Domain 06 – Anatomy of Revenue (reconcile discovery)
 
-**Notion plan:** [06 · Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
+**Notion plan:** [06 – Taxation & Revenue](https://app.notion.com/p/414654717685816bb414e87ccbd501fc)  
 **Parent handover:** [handover-economy-06-tax.md](handover-economy-06-tax.md)  
 **Prior kickoff:** [agent-kickoff-economy-06-tax.md](agent-kickoff-economy-06-tax.md)  
 **Work plan:** `EC-G2-06B`  
-**Owner:** Economy · **Paths:** `src/economy/`, `data/economy/` only  
-**Opened:** 2026-11-15 · Wave B deepen  
+**Owner:** Economy – **Paths:** `src/economy/`, `data/economy/` only  
+**Opened:** 2026-11-15 – Wave B deepen  
 **Skill:** `.cursor/skills/economy-agent/SKILL.md`
 
 **Question:** Can we show tax-type composition that honestly relates to a stated aggregate — without mixing HMRC cash into ONS AHHY accruals?

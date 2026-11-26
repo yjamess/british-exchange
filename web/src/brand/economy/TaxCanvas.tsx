@@ -410,8 +410,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           label: "Composition total",
           value: fmtAnatomyBn(anatomyLatest.totalM / 1000),
           note: cg
-            ? `${labelMonth(anatomyLatest.period)} · three heads under central government`
-            : `${labelMonth(anatomyLatest.period)} · all four heads`,
+            ? `${labelMonth(anatomyLatest.period)} – three heads under central government`
+            : `${labelMonth(anatomyLatest.period)} – all four heads`,
         },
         {
           label: top?.label ?? "Largest head",
@@ -425,8 +425,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           label: "Heads in the stack",
           value: String(anatomyLatest.ranks.length),
           note: cg
-            ? "Production · income and wealth · other CG"
-            : "Central government · NICs · council tax · other local",
+            ? "Production – income and wealth – other CG"
+            : "Central government – NICs – council tax – other local",
         },
       ];
     }
@@ -440,9 +440,9 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       };
       const what = burdenView === "gross" ? "All taxes" : burdenView === "gbp" ? "Direct and indirect" : "Indirect taxes";
       return [
-        { label: `Lowest-income fifth · ${what}`, value: val("bottom"), note: burdenSlice.periodLabel },
-        { label: `Highest-income fifth · ${what}`, value: val("top"), note: "Households ranked by income, in five equal groups" },
-        { label: `All households · ${what}`, value: val("all"), note: "Survey group average — not one household" },
+        { label: `Lowest-income fifth – ${what}`, value: val("bottom"), note: burdenSlice.periodLabel },
+        { label: `Highest-income fifth – ${what}`, value: val("top"), note: "Households ranked by income, in five equal groups" },
+        { label: `All households – ${what}`, value: val("all"), note: "Survey group average — not one household" },
       ];
     }
     if (view === "machine" && focus === "rules" && result) {
@@ -450,7 +450,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         {
           label: "Income tax",
           value: formatGbp(result.incomeTax),
-          note: `${taxYearLabel(result.taxYear)} · modelled statutory liability`,
+          note: `${taxYearLabel(result.taxYear)} – modelled statutory liability`,
         },
         {
           label: "Employee National Insurance",
@@ -473,7 +473,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           label: "Tax gap",
           value: fmtGapBn(gapHead.gapBn),
           note: gapHead.provisional
-            ? `${gapHead.taxYearLabel} · provisional`
+            ? `${gapHead.taxYearLabel} – provisional`
             : gapHead.taxYearLabel,
         },
         {
@@ -497,7 +497,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               ? fmtPercent(dragFigures.effectiveRateEnd)
               : "—",
           note: dragFigures.spanLabel
-            ? `End year · ${dragFigures.spanLabel}`
+            ? `End year – ${dragFigures.spanLabel}`
             : "Hypothetical profile",
         },
         {
@@ -506,7 +506,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
             dragFigures.effectiveRateChangePp != null
               ? fmtPp(dragFigures.effectiveRateChangePp)
               : "—",
-          note: "Income tax only · National Insurance excluded",
+          note: "Income tax only – National Insurance excluded",
         },
         {
           label: fiscalDragHasCounterfactual(activeDragProfile)
@@ -518,8 +518,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               : "—"
             : dragFigures.spanLabel,
           note: fiscalDragHasCounterfactual(activeDragProfile)
-            ? "England, Wales & NI · end year"
-            : "Scotland · actual Scottish bands",
+            ? "England, Wales & NI – end year"
+            : "Scotland – actual Scottish bands",
         },
       ];
     }
@@ -532,7 +532,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               ? fmtGbpWhole(tmFigures.personalAllowance)
               : "—",
           note: tmFigures.yearLabel
-            ? `Latest pinned · ${tmFigures.yearLabel}`
+            ? `Latest pinned – ${tmFigures.yearLabel}`
             : "Latest pinned year",
         },
         {
@@ -602,8 +602,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Taxes and National Insurance · month and 12-month sum ·{" "}
-            {fmtT(monthPts[0]!.t)}–{fmtT(monthPts[monthPts.length - 1]!.t)} · £bn
+            Taxes and National Insurance – month and 12-month sum –{" "}
+            {fmtT(monthPts[0]!.t)}–{fmtT(monthPts[monthPts.length - 1]!.t)} – £bn
           </h3>
           <TimeChart
             key="tax-raises"
@@ -678,8 +678,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {cg ? "Central government taxes" : "Taxes and National Insurance"} · by head ·{" "}
-            {revenueRows[0]!.label} to {revenueRows[revenueRows.length - 1]!.label} · every five years ·{" "}
+            {cg ? "Central government taxes" : "Taxes and National Insurance"} – by head –{" "}
+            {revenueRows[0]!.label} to {revenueRows[revenueRows.length - 1]!.label} – every five years –{" "}
             {share ? "share of the month" : "£bn"}
           </h3>
           <RevenueRows
@@ -691,8 +691,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {share ? "Share of the 12-month total · " : "Each head · 12-month sum · "}
-            {fmtT(anatomyStack[0]!.points[0]!.t, "monthly")}–{anatomyPeriodLabel} · {share ? "%" : "£bn"}
+            {share ? "Share of the 12-month total – " : "Each head – 12-month sum – "}
+            {fmtT(anatomyStack[0]!.points[0]!.t, "monthly")}–{anatomyPeriodLabel} – {share ? "%" : "£bn"}
           </h3>
           <TimeChart
             key={`tax-anatomy-${anatomyLevel}-${revenueMeasure}`}
@@ -719,7 +719,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
           source={economySource(
             ECONOMY_SOURCE.taxFiscalDrag,
-            "Great Britain (earnings path) · England, Wales & NI or Scotland (tax rules)",
+            "Great Britain (earnings path) – England, Wales & NI or Scotland (tax rules)",
             economyPeriod("annual", dragFigures.spanLabel !== "—" ? dragFigures.spanLabel : null),
           )}
           definition={[
@@ -790,7 +790,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           <div className={s.stack}>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Where average earnings sit in the bands · {profileMenuLabel} · {dragFigures.spanLabel}
+                Where average earnings sit in the bands – {profileMenuLabel} – {dragFigures.spanLabel}
               </h3>
               <TaxDragRows
                 profile={activeDragProfile}
@@ -800,7 +800,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
             </section>
             <section className={s.panel}>
               <h3 className={t.stageTitle}>
-                Income tax · {profileMenuLabel} · {dragFigures.spanLabel} · £
+                Income tax – {profileMenuLabel} – {dragFigures.spanLabel} – £
               </h3>
               {taxSeries.actual.length ? (
                 <TimeChart
@@ -863,7 +863,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Income-tax bands by tax year · {jurisLabel} · {historyArchive.spanLabel} · gross £
+              Income-tax bands by tax year – {jurisLabel} – {historyArchive.spanLabel} – gross £
             </h3>
             <TaxYearRows rows={machineRows} gross={Number(gross)} label="Income-tax bands by tax year" />
           </section>
@@ -887,15 +887,15 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              {taxYearLabel(result.taxYear)} · {jurisLabel} · gross {fmtGbpWhole(result.gross)} · £
+              {taxYearLabel(result.taxYear)} – {jurisLabel} – gross {fmtGbpWhole(result.gross)} – £
             </h3>
             <TaxRuleStrips
               result={result}
               label="The Tax Machine"
-              nicsNote="Rates changed during this tax year · no single rule to draw"
+              nicsNote="Rates changed during this tax year – no single rule to draw"
             />
             <details className={tm.exact}>
-              <summary className="bo-disclosure">Exact steps · income tax and National Insurance</summary>
+              <summary className="bo-disclosure">Exact steps – income tax and National Insurance</summary>
               <div className={t.tableWrap}>
                 <table className={t.table}>
                   <thead>
@@ -919,7 +919,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
                   <table className={t.table}>
                     <thead>
                       <tr>
-                        <th scope="col">Employee National Insurance · Class 1 category A</th>
+                        <th scope="col">Employee National Insurance – Class 1 category A</th>
                         <th scope="col">Amount</th>
                       </tr>
                     </thead>
@@ -969,8 +969,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {viewLabel} · households by income, in{" "}
-            <Term slug="income-fifths">fifths</Term> · {burdenSlice.periodLabel} ·{" "}
+            {viewLabel} – households by income, in{" "}
+            <Term slug="income-fifths">fifths</Term> – {burdenSlice.periodLabel} –{" "}
             {share ? "%" : "£ a year"}
           </h3>
           <BurdenRows
@@ -1016,8 +1016,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Tax gap by tax type · {gapTaxSlice.taxYearLabel}
-              {gapTaxSlice.provisional ? " · provisional" : ""} · £bn
+              Tax gap by tax type – {gapTaxSlice.taxYearLabel}
+              {gapTaxSlice.provisional ? " – provisional" : ""} – £bn
             </h3>
             <RankBars
               key={`tax-gap-by-tax-${gapTaxSlice.taxYearLabel}`}
@@ -1033,8 +1033,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Share of the tax gap by behaviour · {gapBehSlice.taxYearLabel}
-              {gapBehSlice.provisional ? " · provisional" : ""} · %
+              Share of the tax gap by behaviour – {gapBehSlice.taxYearLabel}
+              {gapBehSlice.provisional ? " – provisional" : ""} – %
             </h3>
             <RankBars
               key={`tax-gap-by-behaviour-${gapBehSlice.taxYearLabel}`}
@@ -1052,8 +1052,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Total tax gap · {gapPeriodLabel(gapHistPts[0]!.t)}–
-              {gapPeriodLabel(gapHistPts[gapHistPts.length - 1]!.t)} · {histUnit}
+              Total tax gap – {gapPeriodLabel(gapHistPts[0]!.t)}–
+              {gapPeriodLabel(gapHistPts[gapHistPts.length - 1]!.t)} – {histUnit}
             </h3>
             <TimeChart
               key={`tax-gap-history-${gapHistory}`}
@@ -1218,7 +1218,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       </ControlRow>
       <Stage
         title={viewLabel(view)}
-        follow={<EconomyStageFollow domain="tax" view={view} label={`Tax · ${viewLabel(view)}`} />}
+        follow={<EconomyStageFollow domain="tax" view={view} label={`Tax – ${viewLabel(view)}`} />}
         foot={foot}
       >
         {body}
@@ -1239,7 +1239,7 @@ function TaxData({ pack }: { pack: TaxPack }) {
   return (
     <div className={s.stack}>
       <div className={t.tableGroup}>
-        <p className={t.stageTitle}>Taxes and National Insurance · £ billion</p>
+        <p className={t.stageTitle}>Taxes and National Insurance – £ billion</p>
         <div className={t.tableWrap}>
           <table className={t.table}>
             <thead>

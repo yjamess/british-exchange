@@ -1,4 +1,4 @@
-# Gate 1 — Energy Imports & Security · composition studies
+# Gate 1 — Energy Imports & Security – composition studies
 
 **Domain:** 05  
 **Notion:** https://app.notion.com/p/410654717685813f8062c65191f6c0bb  
@@ -37,8 +37,8 @@ Gate 3B Validated packages unlock the flagship without inventing geography. **20
 | Fuel cut | Ready series | Geographic honesty |
 |----------|--------------|--------------------|
 | Oil | `oil-imports-by-country` (DUKES 3.7, thousand tonnes) | Partner **countries of origin** on choropleth + ranks — not landfalls |
-| Gas | `gas-trade-by-partner` (DUKES 4.5a, GWh) | Partner countries on choropleth · Pipeline / LNG / Combined · Import / Export / Net (Net = UK aggregate only) |
-| LNG entry | `lng-imports-by-terminal` (DUKES 4.6, GWh) | Named UK **terminals** · **RankBars only** until an official terminal coordinate pin exists |
+| Gas | `gas-trade-by-partner` (DUKES 4.5a, GWh) | Partner countries on choropleth – Pipeline / LNG / Combined – Import / Export / Net (Net = UK aggregate only) |
+| LNG entry | `lng-imports-by-terminal` (DUKES 4.6, GWh) | Named UK **terminals** – **RankBars only** until an official terminal coordinate pin exists |
 
 **Encoding (Explorer shell, Housing grammar):**
 
@@ -48,12 +48,12 @@ Gate 3B Validated packages unlock the flagship without inventing geography. **20
 4. Oil/Gas year → `WorldChoropleth` of partner countries (DUKES label → Natural Earth ADM0_A3; unmatched stay RankBars-only).
 5. Top 10 RankBars by default (`list=top`); full ranked list via `list=all` as RankBars (published total as reference when present).
 6. Select a partner/terminal (map or ranks) → TimeChart history with Exact values disclosure on the instrument — no parallel HTML echo table.
-7. Notes foot · Data catalogue.
+7. Notes foot – Data catalogue.
 
 - **Does not invent:** shipping itineraries, partner coordinates, pipeline landfalls, LNG map pins without a sourced geometry, security scores, ktoe = GWh.
 - **Study B** (fake routes / landfalls) stays **rejected**.
 - **Units stay labelled:** oil thousand tonnes; gas and LNG GWh — never one unmarked axis.
-- **Supporting views remain:** Resilience (ratios + ratio-beside-gross strip + gas storage) · Shock · Britain's Connectors · Gross trade · Data.
+- **Supporting views remain:** Resilience (ratios + ratio-beside-gross strip + gas storage) – Shock – Britain's Connectors – Gross trade – Data.
 
 ## Locked for Gate 2 flagship rebuild
 
@@ -61,6 +61,6 @@ Gate 3B Validated packages unlock the flagship without inventing geography. **20
 
 ## Journeys (with Lifelines)
 
-1. Oil/gas partner year → Fossils production (contextual) · Prices (contextual)
+1. Oil/gas partner year → Fossils production (contextual) – Prices (contextual)
 2. LNG terminal → Connectors is electricity — do **not** pretend LNG = interconnector
 3. Lifelines fuel → Resilience same year (contextual; ratio ≠ partner map; gross ktoe strip on Resilience)

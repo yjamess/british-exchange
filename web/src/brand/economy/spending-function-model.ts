@@ -201,7 +201,7 @@ export function tesFunctionStack(
   }).filter((s) => s.points.length > 0);
 }
 
-/** Services narrative bridge: TES · adjustments · table TME for one FY (nominal £m). */
+/** Services narrative bridge: TES – adjustments – table TME for one FY (nominal £m). */
 export function tesServicesBridge(
   rows: Observation[],
   fy: string,

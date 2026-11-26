@@ -14,7 +14,7 @@
 - Manifests / curated: `data/economy/{public-sector-net-debt,public-sector-net-borrowing,public-sector-debt-interest}/`
 - Connectors (not re-run): `economy.connectors.public_sector_{net_debt,net_borrowing,debt_interest}`
 - Handover: `docs/handover-economy-08-debt.md`
-- Official: ONS [HF6W](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/hf6w/pusf) · [DZLS](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/dzls/pusf) · [NMFX](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/nmfx/pusf) · [Public sector finances, UK: September 2026](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/september2026)
+- Official: ONS [HF6W](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/hf6w/pusf) – [DZLS](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/dzls/pusf) – [NMFX](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/nmfx/pusf) – [Public sector finances, UK: September 2026](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/september2026)
 - First independent Validation for all three (registry rows were demoted Ready → Validation on 2026-11-11 after self-QA only).
 
 > **Never one axis.** Debt is a **£bn stock**; borrowing and interest are **£m monthly flows**. 3,005.0 (£bn) next to 24,520 and 10,933 (£m) are different units and different kinds of quantity. NMFX is **central government** interest, not whole public sector.

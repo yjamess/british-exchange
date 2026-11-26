@@ -13,7 +13,7 @@ the reports. A person saves the file in a browser and pins it under
 Best practices: ``pathlib`` for paths, type hints everywhere, explicit errors
 instead of silent fallbacks.
 Refs: https://docs.python.org/3/library/pathlib.html ·
-https://xlrd.readthedocs.io/ · https://peps.python.org/pep-0008/
+https://xlrd.readthedocs.io/ – https://peps.python.org/pep-0008/
 """
 
 from __future__ import annotations

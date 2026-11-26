@@ -5,7 +5,7 @@ import { decode, type Cell, type EvidencePayload, type EvidenceSource } from "./
 
 /**
  * The Housing quality evidence table, fetched once per page and shared by every mode
- * (Inside the Home · Energy · Condition · Geography · Data). Switching modes never refetches.
+ * (Inside the Home – Energy – Condition – Geography – Data). Switching modes never refetches.
  */
 
 export type Evidence = { cells: Cell[]; sources: Record<string, EvidenceSource> };

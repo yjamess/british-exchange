@@ -17,14 +17,14 @@ curated_path: curated/observations.csv
 update_cadence: annual (mid-year estimates)
 raw_evidence:
 - path: raw/2026-11-07/mye24tablesuk.xlsx
-  retrieved_at: '2026-11-07T00:20:13.519151+00:00'
+  retrieved_at: '2026-11-18T20:11:49.085828+00:00'
   checksum_sha256: f78d50e8d77fe5ed9d04667d6875aefcf62b56380af7aceb2e90dce067981526
   content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
   official_release_date: '2025-09-26'
   http_status: 200
   source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/mid2024/mye24tablesuk.xlsx
 - path: raw/2026-11-07/myebtablesuk20112025.xlsx
-  retrieved_at: '2026-11-07T00:20:13.526270+00:00'
+  retrieved_at: '2026-11-18T20:11:49.101403+00:00'
   checksum_sha256: d9ff4766d114ace7a40c351ba697f4a875e9e80270d9f58185319a26791f2c53
   content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
   official_release_date: '2026-10-01'
@@ -34,9 +34,13 @@ transformations: MYE2 Persons All ages → mid-2024 snapshot for all listed geos
   sum age×sex → LA totals 2011–2025; MYE2 wins for 2024.
 revision_notes: Pinned MYE2 release 2025-09-26; MYEB release 2026-10-01.
 caveats: MYEB1 uses ladcode23 (April 2023). MYE2 mid-2024 uses April 2024 boundaries.
-  Energy subnational LAs use April 2025 structure — codes that do not match drop out
-  of intensity. Regions lack a MYEB time series in this pack; only mid-2024 region
-  population is published here.
+  Energy subnational LAs use April 2025 / LAD25 structure — unmatched codes get intensity
+  unavailable (not zero). Barnsley E08000038 and Sheffield E08000039 replace E08000016
+  / E08000019; pinned MYE still uses predecessor codes until ONS publishes LAD25-keyed
+  estimates — then re-pin with boundary_version=LAD25. Do not allocate predecessor
+  population onto new codes. Regions lack a MYEB time series in this pack; only mid-2024
+  region population is published here.
+status_note: ''
 related_indicator_ids: []
 open_questions: []
 notion_registry_url: https://app.notion.com/41165471768581129467ceb34c7a15b0

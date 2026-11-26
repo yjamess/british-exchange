@@ -1,9 +1,9 @@
-# Gate 4 — Structural consistency audit · Domain 03 Energy Prices & Costs
+# Gate 4 — Structural consistency audit – Domain 03 Energy Prices & Costs
 
 **Mode:** B — Finishing domain  
-**Dates:** 2026-11-09 (first close) · **2026-11-10 re-audit + UI empty-state fixes**  
-**References:** `docs/visual-identity.md` · `.cursor/rules/explorer-stage.mdc` · `exchange-domain-view` · Consumption  
-**Under audit:** `PricesCanvas.tsx` · `BillReceipt.tsx` · `/energy?domain=prices`
+**Dates:** 2026-11-09 (first close) – **2026-11-10 re-audit + UI empty-state fixes**  
+**References:** `docs/visual-identity.md` – `.cursor/rules/explorer-stage.mdc` – `exchange-domain-view` – Consumption  
+**Under audit:** `PricesCanvas.tsx` – `BillReceipt.tsx` – `/energy?domain=prices`
 
 ## Verdict
 
@@ -13,12 +13,12 @@
 
 | Item | Covered |
 |------|---------|
-| Views | Dissected Bill · Afford · Shock · Geography · Wholesale |
-| Controls | Fuel · Year · Region · Payment · Tariff · Cap · Period · Use · Compare · Reset |
+| Views | Dissected Bill – Afford – Shock – Geography – Wholesale |
+| Controls | Fuel – Year – Region – Payment – Tariff – Cap – Period – Use – Compare – Reset |
 | Viewports | Desktop live 2026-11-10; narrow residual P2 |
 | States | Empty Afford (no earnings); empty Wholesale (no MPP pack) |
-| Cross-check | Consumption · identity · explorer-stage |
-| Not inspected | Keyboard-only · full a11y · Ofgem Geography live this pass |
+| Cross-check | Consumption – identity – explorer-stage |
+| Not inspected | Keyboard-only – full a11y – Ofgem Geography live this pass |
 
 ## What is consistent
 

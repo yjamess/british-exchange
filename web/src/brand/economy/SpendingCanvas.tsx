@@ -274,7 +274,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Services total",
           value: functionLong ? fmtSpendingBn(tesLatest.tesM) : fmtFlowBn(tesLatest.tesM),
-          note: `${tesFy} · ${functionLong ? "Table 4.2 · £ billion" : "total expenditure on services"}`,
+          note: `${tesFy} – ${functionLong ? "Table 4.2 – £ billion" : "total expenditure on services"}`,
         },
         {
           label: top ? top.label : "Largest function",
@@ -301,7 +301,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "This table’s total",
           value: fmtFlowBn(delLatest.tableTmeM),
-          note: `${delFy} · not the monthly managed-expenditure line`,
+          note: `${delFy} – not the monthly managed-expenditure line`,
         },
         {
           label: "Total DEL",
@@ -316,7 +316,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Control totals",
           value: String(delLatest.ranks.length),
-          note: "Total DEL · departmental AME · other AME",
+          note: "Total DEL – departmental AME – other AME",
         },
       ];
     }
@@ -326,7 +326,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Real table total",
           value: fmtFlowBn(delRealLatest.tableTmeM),
-          note: `${delRealFy} · 2025-26 prices`,
+          note: `${delRealFy} – 2025-26 prices`,
         },
         {
           label: "Total DEL",
@@ -341,7 +341,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Price base",
           value: "2025-26",
-          note: "ONS GDP deflators · not monthly managed expenditure",
+          note: "ONS GDP deflators – not monthly managed expenditure",
         },
       ];
     }
@@ -351,7 +351,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Real services total",
           value: fmtSpendingBn(tesRealLatest.tesM),
-          note: `${tesRealFy} · 2025-26 prices · £ billion table`,
+          note: `${tesRealFy} – 2025-26 prices – £ billion table`,
         },
         {
           label: top ? top.label : "Largest function",
@@ -366,7 +366,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Price base",
           value: "2025-26",
-          note: "ONS GDP deflators · not monthly managed expenditure",
+          note: "ONS GDP deflators – not monthly managed expenditure",
         },
       ];
     }
@@ -375,7 +375,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Services",
           value: fmtFlowBn(servicesBridge.tesM),
-          note: `${servicesFy} · expenditure on services`,
+          note: `${servicesFy} – expenditure on services`,
         },
         {
           label: "Adjustments",
@@ -395,7 +395,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "General government",
           value: fmtFlowBn(esaLatest.totalM),
-          note: `${esaYear} calendar year · ESA total expenditure`,
+          note: `${esaYear} calendar year – ESA total expenditure`,
         },
         {
           label: top ? top.label : "Largest function",
@@ -405,12 +405,12 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
               : top
                 ? fmtFlowBn(top.v * 1000)
                 : "—",
-          note: "Not TES · not public-sector managed expenditure",
+          note: "Not TES – not public-sector managed expenditure",
         },
         {
           label: "Years",
           value: String(esaYears.length),
-          note: "Calendar years · United Kingdom general government",
+          note: "Calendar years – United Kingdom general government",
         },
       ];
     }
@@ -471,8 +471,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Total managed expenditure · month and 12-month sum ·{" "}
-            {fmtT(monthPts[0]!.t)}–{fmtT(monthPts[monthPts.length - 1]!.t)} · £bn
+            Total managed expenditure – month and 12-month sum –{" "}
+            {fmtT(monthPts[0]!.t)}–{fmtT(monthPts[monthPts.length - 1]!.t)} – £bn
           </h3>
           <TimeChart
             key="tme-spends"
@@ -534,9 +534,9 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Expenditure on services by function · {tesFy} ·{" "}
+            Expenditure on services by function – {tesFy} –{" "}
             {share ? "share of services total" : "£bn"}
-            {functionLong ? " · long run" : ""}
+            {functionLong ? " – long run" : ""}
           </h3>
           <RankBars
             key={`tes-ranks-${span}-${tesFy}-${measure}`}
@@ -551,8 +551,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {share ? "Share of services total · " : "Each function · "}
-            {functionYears[0]}–{functionYears[functionYears.length - 1]} · {share ? "%" : "£bn"}
+            {share ? "Share of services total – " : "Each function – "}
+            {functionYears[0]}–{functionYears[functionYears.length - 1]} – {share ? "%" : "£bn"}
           </h3>
           <TimeChart
             key={`tes-stack-${span}-${measure}`}
@@ -595,7 +595,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            DEL and AME · {delFy} · {share ? "share of this table’s total" : "£bn"}
+            DEL and AME – {delFy} – {share ? "share of this table’s total" : "£bn"}
           </h3>
           <RankBars
             key={`del-ranks-${delFy}-${measure}`}
@@ -610,8 +610,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {share ? "Share of this table’s total · " : "Control totals · "}
-            {delYears[0]}–{delYears[delYears.length - 1]} · {share ? "%" : "£bn"}
+            {share ? "Share of this table’s total – " : "Control totals – "}
+            {delYears[0]}–{delYears[delYears.length - 1]} – {share ? "%" : "£bn"}
           </h3>
           <TimeChart
             key={`del-stack-${measure}`}
@@ -668,8 +668,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {realDel ? "DEL and AME · real terms" : "Services by function · real terms"} ·{" "}
-            {realFy} · 2025-26 prices · {share ? "share" : "£bn"}
+            {realDel ? "DEL and AME – real terms" : "Services by function – real terms"} –{" "}
+            {realFy} – 2025-26 prices – {share ? "share" : "£bn"}
           </h3>
           <RankBars
             key={`real-ranks-${realInst}-${realFy}-${measure}`}
@@ -684,8 +684,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {share ? "Share · " : "History · "}
-            {realYears[0]}–{realYears[realYears.length - 1]} · 2025-26 prices ·{" "}
+            {share ? "Share – " : "History – "}
+            {realYears[0]}–{realYears[realYears.length - 1]} – 2025-26 prices –{" "}
             {share ? "%" : "£bn"}
           </h3>
           <TimeChart
@@ -728,7 +728,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Services, adjustments, and this table’s total · {servicesFy} · £bn
+            Services, adjustments, and this table’s total – {servicesFy} – £bn
           </h3>
           <RankBars
             key={`services-bridge-${servicesFy}`}
@@ -769,7 +769,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            General government by function · {esaYear} ·{" "}
+            General government by function – {esaYear} –{" "}
             {share ? "share of ESA total" : "£bn"}
           </h3>
           <RankBars
@@ -785,8 +785,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {share ? "Share of ESA total · " : "Each function · "}
-            {esaYears[0]}–{esaYears[esaYears.length - 1]} · {share ? "%" : "£bn"}
+            {share ? "Share of ESA total – " : "Each function – "}
+            {esaYears[0]}–{esaYears[esaYears.length - 1]} – {share ? "%" : "£bn"}
           </h3>
           <TimeChart
             key={`esa-stack-${measure}`}
@@ -915,7 +915,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
           <EconomyStageFollow
             domain="spending"
             view={view}
-            label={`Spending · ${viewLabel(view)}`}
+            label={`Spending – ${viewLabel(view)}`}
           />
         }
         foot={foot}
@@ -964,7 +964,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
     <div className={s.stack}>
       {rows.length ? (
         <div className={t.tableGroup}>
-          <p className={t.stageTitle}>Total managed expenditure · £ billion</p>
+          <p className={t.stageTitle}>Total managed expenditure – £ billion</p>
           <div className={t.tableWrap}>
             <table className={t.table}>
               <thead>
@@ -988,7 +988,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       {tes && tesFy ? (
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Expenditure on services by function · {tesFy} · £ billion
+            Expenditure on services by function – {tesFy} – £ billion
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -1013,7 +1013,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       {tesLong && tesLongFy ? (
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Long-run services by function · {tesLongFy} · £ billion
+            Long-run services by function – {tesLongFy} – £ billion
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -1037,7 +1037,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       ) : null}
       {del && delFy ? (
         <div className={t.tableGroup}>
-          <p className={t.stageTitle}>DEL and AME · {delFy} · £ billion</p>
+          <p className={t.stageTitle}>DEL and AME – {delFy} – £ billion</p>
           <div className={t.tableWrap}>
             <table className={t.table}>
               <thead>
@@ -1065,7 +1065,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       {esa && esaY ? (
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            ESA general government by function · {esaY} · £ billion
+            ESA general government by function – {esaY} – £ billion
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>

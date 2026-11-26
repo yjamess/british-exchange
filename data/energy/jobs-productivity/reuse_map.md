@@ -3,7 +3,7 @@
 **Locked question:** Where did industrial employment change, how did output per worker or hour change, and who experienced those changes?
 
 **Notion:** [Jobs & Productivity](https://app.notion.com/p/4106547176858136acd8c6d6369fa87e)  
-**Wave:** B3 · Energy (Industry lane) · 2026-11-07  
+**Wave:** B3 – Energy (Industry lane) – 2026-11-07  
 **Rule:** Reuse Manufacturing employment Ready series; do **not** fork History long-run employment pipelines. Do not invent productivity by dividing output by jobs.
 
 ## Ready / new series

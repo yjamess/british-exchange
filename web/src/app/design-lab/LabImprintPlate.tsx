@@ -35,27 +35,27 @@ const LANE_META: Record<
   xerox: {
     field: "#7eb8c4",
     ink: "#0a1218",
-    note: "xerox · scanline",
+    note: "xerox – scanline",
   },
   stipple: {
     field: "#e8dfc8",
     ink: "#1a2744",
-    note: "stipple · quiet",
+    note: "stipple – quiet",
   },
   manual: {
     field: "#c4a882",
     ink: "#1e3d32",
-    note: "letterpress · manual",
+    note: "letterpress – manual",
   },
   duotone: {
     field: "#1e3a6e",
     ink: "#e8d44a",
-    note: "duotone · industrial",
+    note: "duotone – industrial",
   },
   registration: {
     field: "#143a66",
     ink: "#e8743a",
-    note: "registration · seal",
+    note: "registration – seal",
   },
 };
 

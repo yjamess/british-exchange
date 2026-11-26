@@ -6,7 +6,7 @@
  */
 
 import { useId } from "react";
-import { EmptyStage, explorerClasses as t } from "../../..";
+import { EmptyStage, explorerClasses as t, formatSource } from "../../..";
 import { fmt, fmtT, type Pt } from "../../../data";
 import type { HousingV1 } from "../../load";
 import gen from "../../../energy/generation.module.css";
@@ -36,8 +36,11 @@ export function stockDataFoot(): {
       "Second homes are the Council Taxbase series, not the vacant count.",
       "Geography steps through each 31 March; the district list on that tab stays on the latest Table 100 year.",
     ],
-    source:
-      "MHCLG · Live Tables 104, 109, 100, 615 · Council Taxbase Table 4 · ONS · Census 2021 TS044 · England",
+    source: formatSource(
+      "MHCLG and ONS",
+      "Live Tables 104, 109, 100 and 615; Council Taxbase Table 4; Census 2021 TS044",
+      "England",
+    ),
     dataHref: "/data#dwelling-stock-by-tenure",
   };
 }
@@ -50,7 +53,15 @@ export function StockData({ data }: { data: HousingV1 }) {
   const vacancyYears = [...new Set([...vacants.keys(), ...longTerm.keys()])].sort((a, b) => b - a);
   const titleId = useId();
 
-  if (tenure.years.length === 0 && data.dwellingTypes.places.length === 0 && vacancyYears.length === 0) {
+  const geo = data.stockGeography;
+  const geoLatest = geo.byYear.at(-1) ?? null;
+
+  if (
+    tenure.years.length === 0 &&
+    data.dwellingTypes.places.length === 0 &&
+    vacancyYears.length === 0 &&
+    geo.years.length === 0
+  ) {
     return (
       <EmptyStage label="In preparation">
         Stock series are not loaded yet. No estimated figures.
@@ -60,10 +71,80 @@ export function StockData({ data }: { data: HousingV1 }) {
 
   return (
     <div className={gen.stack}>
+      {geoLatest && (
+        <section className={gen.panel}>
+          <h3 className={t.stageTitle} id={`${titleId}-geo`}>
+            English regions – dwelling stock – 31 March {geoLatest.year}
+          </h3>
+          <div className={t.tableWrap}>
+            <table className={t.table} aria-labelledby={`${titleId}-geo`}>
+              <thead>
+                <tr>
+                  <th scope="col">Region</th>
+                  <th scope="col">Owner-occupied</th>
+                  <th scope="col">Private rented</th>
+                  <th scope="col">Social rented</th>
+                  <th scope="col">All dwellings</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...geoLatest.regions]
+                  .sort((a, b) => b.total - a.total)
+                  .map((row) => (
+                    <tr key={row.id}>
+                      <th scope="row">{row.label}</th>
+                      <td>{count(row.owner)}</td>
+                      <td>{count(row.privateRented)}</td>
+                      <td>{count(row.social)}</td>
+                      <td>{count(row.total)}</td>
+                    </tr>
+                  ))}
+                {geoLatest.england && (
+                  <tr>
+                    <th scope="row">England</th>
+                    <td>{count(geoLatest.england.owner)}</td>
+                    <td>{count(geoLatest.england.privateRented)}</td>
+                    <td>{count(geoLatest.england.social)}</td>
+                    <td>{count(geoLatest.england.total)}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {geo.districtTotals.length > 0 && (
+        <section className={gen.panel}>
+          <h3 className={t.stageTitle} id={`${titleId}-districts`}>
+            Largest local authorities by total dwellings
+            {geo.districtYear != null ? ` – 31 March ${geo.districtYear}` : ""}
+          </h3>
+          <div className={t.tableWrap}>
+            <table className={t.table} aria-labelledby={`${titleId}-districts`}>
+              <thead>
+                <tr>
+                  <th scope="col">Local authority</th>
+                  <th scope="col">All dwellings</th>
+                </tr>
+              </thead>
+              <tbody>
+                {geo.districtTotals.map((row) => (
+                  <tr key={row.id}>
+                    <th scope="row">{row.label}</th>
+                    <td>{count(row.v)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {tenure.years.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-tenure`}>
-            Changing Housing Fabric · England dwelling tenure
+            Dwelling tenure – England
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-tenure`}>
@@ -80,10 +161,11 @@ export function StockData({ data }: { data: HousingV1 }) {
               <tbody>
                 {[...tenure.years].reverse().map((year, rev) => {
                   const i = tenure.years.length - 1 - rev;
-                  const owner = tenure.owner[i] ?? 0;
-                  const rented = tenure.privateRented[i] ?? 0;
-                  const social = tenure.social[i] ?? 0;
-                  const parts = owner + rented + social;
+                  const owner = tenure.owner[i];
+                  const rented = tenure.privateRented[i];
+                  const social = tenure.social[i];
+                  const parts =
+                    owner != null && rented != null && social != null ? owner + rented + social : undefined;
                   return (
                     <tr key={year}>
                       <th scope="row">{year}</th>
@@ -104,7 +186,7 @@ export function StockData({ data }: { data: HousingV1 }) {
       {data.dwellingTypes.places.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-types`}>
-            Accommodation type · Census 2021 households
+            Accommodation type – Census 2021 households
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-types`}>
@@ -137,16 +219,16 @@ export function StockData({ data }: { data: HousingV1 }) {
       {vacancyYears.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-vacant`}>
-            Vacant dwellings · England
+            Vacant dwellings – England
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-vacant`}>
               <thead>
                 <tr>
                   <th scope="col">Year</th>
-                  <th scope="col">All vacants · October</th>
-                  <th scope="col">Long-term · October</th>
-                  <th scope="col">All dwellings · 31 March</th>
+                  <th scope="col">All vacants – October</th>
+                  <th scope="col">Long-term – October</th>
+                  <th scope="col">All dwellings – 31 March</th>
                   <th scope="col">Vacancy rate</th>
                 </tr>
               </thead>
@@ -174,7 +256,7 @@ export function StockData({ data }: { data: HousingV1 }) {
       {data.secondHomes.total.length > 0 && (
         <section className={gen.panel}>
           <h3 className={t.stageTitle} id={`${titleId}-second`}>
-            Second homes · England
+            Second homes – England
           </h3>
           <div className={t.tableWrap}>
             <table className={t.table} aria-labelledby={`${titleId}-second`}>

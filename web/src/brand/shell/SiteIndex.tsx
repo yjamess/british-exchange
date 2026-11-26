@@ -12,7 +12,7 @@ import s from "./shell.module.css";
  * Composition): condensed two-tone capitals on Union with dotted dividers.
  *
  *   Sectors   01…08, Ready / In preparation; the current sector printed in reverse
- *   Pages     Data · About · Contribution
+ *   Pages     Data – About – Contribution
  *
  * Escape, the backdrop and the close control all close it. Reduced motion: no slide.
  */

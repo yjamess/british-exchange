@@ -16,7 +16,7 @@ Orchestrator 2026-11-14: live GDP pins switched **QNA → PN2**. Evidence: QNA `
 |----|-------|--------|-------|
 | C1 | Raw pin present | pass | `raw/2026-11-14/abmi_pn2.json` SHA-256 `e6644cfbad11…`; IHXW `fda097e8d1fc…`; NPEL `c45653e4a153…` |
 | C2 | Official release date | pass | All three manifests `official_release_date: 2026-11-12` |
-| C3 | New quarter present | pass | Latest period `2026-07-01` (2026 Q3); ABMI 287 q · IHXW 323 · NPEL 119 |
+| C3 | New quarter present | pass | Latest period `2026-07-01` (2026 Q3); ABMI 287 q – IHXW 323 – NPEL 119 |
 | C4 | Bulletin QoQ Real GDP | pass | Pin 744453 → 749999 = **+0.74%** vs bulletin **+0.7%** (level rounding) |
 | C5 | Bulletin YoY Real GDP | pass | vs 2025 Q3 735710 = **+1.94%** vs bulletin **+1.9%** |
 | C6 | Bulletin GDP per head QoQ/YoY | pass | QoQ **+0.66%** / YoY **+1.7%** vs bulletin **+0.7%** / **+1.7%** |

@@ -1,4 +1,4 @@
-# Economy glossary · 17 November 2026
+# Economy glossary – 17 November 2026
 
 Owner: Orchestrator. Shared registry pin: `data/glossary/terms.yaml`.
 

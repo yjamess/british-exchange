@@ -4,7 +4,7 @@
  * Economy Domain 10 — Economic policy.
  * Flagship: the economic decision ledger (Energy Domain 10 pattern: brand DecisionLedger +
  * CatalogueDossier + ExactRegister), with views:
- * Ledger · Changes and reversals · Promises.
+ * Ledger – Changes and reversals – Promises.
  * Events are not Observations. Linked series are context, never effects.
  */
 
@@ -250,7 +250,7 @@ export function PolicyCanvas({ pack }: { pack: PolicyPack }) {
         value: filtered.length
           ? `${markYear(filtered[0]!) ?? "—"}–${markYear(filtered.at(-1)!) ?? "—"}`
           : "—",
-        note: `First and latest decision · checked ${formatIsoShort(events.retrieved_at)}`,
+        note: `First and latest decision – checked ${formatIsoShort(events.retrieved_at)}`,
       },
     ];
   }, [view, pledges, pledgesPack, events, filtered, open, area]);
@@ -331,7 +331,7 @@ export function PolicyCanvas({ pack }: { pack: PolicyPack }) {
         <div className={s.stack}>
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Repeals, amendments and creations · {events.relationships.length}
+              Repeals, amendments and creations – {events.relationships.length}
             </h3>
             <div className={t.tableWrap}>
               <table className={t.table}>
@@ -508,7 +508,7 @@ export function PolicyCanvas({ pack }: { pack: PolicyPack }) {
           <EconomyStageFollow
             domain="policy"
             view={view}
-            label={`Policy · ${viewLabel(view)}`}
+            label={`Policy – ${viewLabel(view)}`}
           />
         }
         foot={foot}
@@ -526,26 +526,26 @@ function pledgeToLedger(
   pack: PolicyPledgesPack,
   events: PolicyEvent[],
 ): LedgerEvent {
-  const scored = pledgeIsScored(p, pack);
   const t0 = p.target.period_start ? formatIso(p.target.period_start) : null;
   const t1 = p.target.period_end ? formatIso(p.target.period_end) : null;
   return {
     id: p.id,
     year: p.made_date.slice(0, 4),
     title: p.title,
-    typeLabel: scored ? "Scored" : "Listed",
+    typeLabel: "Pledge",
     summary: p.statement,
     extent: p.not_scored_reason ?? p.status_note,
     citation: p.made_by,
     markLabel: "Made",
     markValue: formatIso(p.made_date),
-    status: scored ? "Scored" : "Listed · not scored",
-    applies: p.nations.join(" · ") || "Not stated in the source",
+    status: formatIso(p.made_date),
+    applies: p.nations.join(" – ") || "Not stated",
     commencement:
       t0 || t1
         ? `${t0 ?? "—"} – ${t1 ?? "onward"}`
-        : (p.target.period_note ?? "Not defined in the source"),
-    sources: p.sources.map((src) => ({ label: src.label, href: src.url })),
+        : (p.target.period_note ?? "Period not stated"),
+    // Sources stay in Notes / References — not inside the open card.
+    sources: [],
     context: p.linked_event_ids.flatMap((id) => {
       const e = eventById(events, id);
       return e
@@ -554,7 +554,7 @@ function pledgeToLedger(
               id: e.id,
               title: e.title,
               href: `/economy?domain=policy&view=ledger&event=${e.id}`,
-              note: "Linked policy record · context only",
+              note: "Linked policy record – context only",
             },
           ]
         : [];
@@ -572,35 +572,51 @@ function PledgePanel({
   const scored = pledgeIsScored(p, pack);
   const series = pack.delivery[p.id];
   const d = scored && series ? deliveredOf(p, series.points) : null;
-  const promised =
+  const unit = p.target.unit.replace(/-/g, " ");
+  const promisedFigure =
+    p.target.value == null
+      ? "—"
+      : p.target.unit.includes("current-budget")
+        ? "Zero or surplus"
+        : p.target.unit.includes("CPI")
+          ? `${p.target.value}%`
+          : String(p.target.value);
+  const promisedUnit =
     p.target.value == null
       ? "No single figure stated"
       : p.target.unit.includes("current-budget")
-        ? "Current budget at zero or in surplus"
+        ? "current budget"
         : p.target.unit.includes("CPI")
-          ? `${p.target.value}% a year (CPI)`
-          : `${p.target.value} ${p.target.unit.replace(/-/g, " ")}`;
-  const canCount =
-    scored && series
-      ? `${series.source.title}`
-      : "No published series counts the same thing";
-  const verdict = scored ? "Scored" : "Listed · not scored";
-  const finding =
-    scored && series
-      ? `${series.source.publisher} · ${series.source.title}. ${p.status_note}`
-      : (p.not_scored_reason ??
-        "No published series counts the same thing for the same place and period.");
+          ? "a year (CPI)"
+          : unit;
+  const deliveredFigure =
+    scored && d
+      ? d.value != null
+        ? d.value.toLocaleString("en-GB", { maximumFractionDigits: 1 })
+        : d.inside.at(-1) != null
+          ? d.inside.at(-1)!.v.toLocaleString("en-GB", { maximumFractionDigits: 1 })
+          : null
+      : null;
+  const finding = [
+    !scored ? p.not_scored_reason : null,
+    p.status_note,
+    p.target.period_note,
+  ]
+    .filter((x): x is string => Boolean(x && x.trim()))
+    .join(" ");
   return (
     <PromiseVerdict
+      label={p.title}
       quote={p.statement}
-      made={`${p.made_by} · ${formatIso(p.made_date)}`}
-      promised={promised}
-      canCount={canCount}
-      verdict={verdict}
-      finding={finding}
+      made={`${p.made_by} – ${formatIso(p.made_date)}`}
+      promised={promisedFigure}
+      unit={promisedUnit}
+      delivered={deliveredFigure}
+      deliveredDetail={deliveredFigure != null ? unit : undefined}
+      finding={finding || null}
     >
       {scored && series && d && d.inside.length > 0 ? (
-        <>
+        <div className={ledger.dossierInstrument}>
           <p className={ledger.dossierInstrumentLabel}>Published delivery</p>
           <TimeChart
             series={[
@@ -632,19 +648,7 @@ function PledgePanel({
             height={240}
             label={`${p.title}: published delivery`}
           />
-        </>
-      ) : null}
-      {p.sources.length > 0 ? (
-        <p className={ledger.destNote}>
-          {p.sources.map((x, i) => (
-            <span key={x.url}>
-              {i > 0 ? " · " : ""}
-              <a href={x.url} target="_blank" rel="noreferrer">
-                {x.label}
-              </a>
-            </span>
-          ))}
-        </p>
+        </div>
       ) : null}
     </PromiseVerdict>
   );

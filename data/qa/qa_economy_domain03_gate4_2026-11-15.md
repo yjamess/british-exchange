@@ -1,8 +1,8 @@
-# QA report — Economy Domain 03 Gate 4 roll-up · 2026-11-15
+# QA report — Economy Domain 03 Gate 4 roll-up – 2026-11-15
 
 ## Scope
 
-- Domain: [03 · Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)
+- Domain: [03 – Employment & Labour Market](https://app.notion.com/p/414654717685813fb55ad2fc81cd4e4f)
 - Structural audit: `docs/gate4-audit-employment.md`
 - This file rolls up independent Validation already filed; it does not re-ingest or rewrite curated packs.
 
@@ -10,9 +10,9 @@
 
 | Report | Pass / warn / fail |
 |--------|--------------------|
-| `qa_report_economy_03_lms_2026-11-14.md` (LF24 · LF2S · LF2G · LF2I · LF2M · LF2Q) | 50 / 0 / 0 |
-| `qa_report_economy_03_employment_complete_2026-11-14.md` (reasons · hours · FT/PT · vacancies · DYDC) | 82 / 0 / 0 |
-| `qa_report_economy_03_gaps_2026-11-15.md` (JOBS02 · EMP16 · YCCX · LFL8 · LF77) | 24 / 0 / 0 |
+| `qa_report_economy_03_lms_2026-11-14.md` (LF24 – LF2S – LF2G – LF2I – LF2M – LF2Q) | 50 / 0 / 0 |
+| `qa_report_economy_03_employment_complete_2026-11-14.md` (reasons – hours – FT/PT – vacancies – DYDC) | 82 / 0 / 0 |
+| `qa_report_economy_03_gaps_2026-11-15.md` (JOBS02 – EMP16 – YCCX – LFL8 – LF77) | 24 / 0 / 0 |
 | `qa_report_regions_employment_geography_2026-11-15.md` (HI00 × 3) | 59 / 0 / 0 |
 
 ## Method checks carried forward

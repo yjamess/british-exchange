@@ -42,8 +42,22 @@ def test_packs_index_lists_energy_and_housing() -> None:
     ids = {p["pack_id"] for p in response.json()["packs"]}
     assert "energy.atlas" in ids
     assert "energy.stations" in ids
+    assert "energy.gb-half-hourly" in ids
     assert "housing.atlas-average" in ids
     assert "housing.planning-authorities" in ids
+
+
+def test_pack_gb_half_hourly_serves_json_when_on_disk() -> None:
+    rel = packs.PACK_REGISTRY["energy.gb-half-hourly"]
+    if not (packs.DATA_ROOT / rel).is_file():
+        pytest.skip("energy.gb-half-hourly curated file not on disk")
+    response = client.get("/packs/energy.gb-half-hourly")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload.get("pack_id") == "energy.gb-half-hourly"
+    assert "generation" in payload and "demand" in payload
+    assert payload["generation"]["n"] > 0
+    assert payload["demand"]["n"] > 0
 
 
 def test_pack_atlas_serves_json_when_on_disk() -> None:

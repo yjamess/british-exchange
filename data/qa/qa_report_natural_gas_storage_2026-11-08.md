@@ -14,7 +14,7 @@
 | C2 | Full parse ↔ curated (54 rows) | **pass** | parsed=54 curated=54 |
 | C3 | Sample cells vs workbook | **pass** | 2008/2016/2025 stock; 2015/2017/2025 capacity; 2022 stock_change |
 | C4 | Three measures × 18 years | **pass** | {'stock': 18, 'stock_change': 18, 'storage_capacity': 18} |
-| C5 | Geography UK · unit GWh | **pass** | K02000001 |
+| C5 | Geography UK – unit GWh | **pass** | K02000001 |
 | C6 | 2016 series-break tag | **pass** | Note 1 National Grid / LNG stock inclusion |
 | C7 | Not a security score / not 4.4b sites | **pass** | Annual GWh stock measures only; site mcm register deferred |
 

@@ -23,7 +23,7 @@
 
 ## Target views (Notion)
 
-**Supply · Pipeline · Geography · Who builds · Data** — default opens the **Housing Supply Machine**.
+**Supply – Pipeline – Geography – Who builds – Data** — default opens the **Housing Supply Machine**.
 
 | View | Needs |
 |------|--------|

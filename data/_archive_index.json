@@ -1,6 +1,6 @@
 {
   "bucket": "bx-data-archive",
-  "updated_at": "2026-11-17T21:29:18.802137+00:00",
+  "updated_at": "2026-11-26T01:51:42.697917+00:00",
   "entries": [
     {
       "path": "data/_archive_smoke/hello.txt",
@@ -960,6 +960,39 @@
       "stored_checksum_sha256": "be4c2e1931870b61c26a51c58e6d2b1d43881787e937f88f816feb36e688def4"
     },
     {
+      "path": "data/energy/gb-half-hourly/curated/half_hourly.json",
+      "size": 2365204,
+      "checksum_sha256": "da254890c47fd722ef5c30316053da875befa4718dfef43aec80210df4cda265",
+      "storage_key": "energy/gb-half-hourly/curated/half_hourly.json",
+      "uploaded_at": "2026-11-26T01:39:25.517021+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 2365204,
+      "stored_checksum_sha256": "da254890c47fd722ef5c30316053da875befa4718dfef43aec80210df4cda265"
+    },
+    {
+      "path": "data/energy/gb-half-hourly/raw/2026-11-26/demanddata_2024.csv",
+      "size": 1809707,
+      "checksum_sha256": "fa7895b6e9ab5eb1b450949d969cb18ffeb6005359fc71c79c87e1c47e59cac6",
+      "storage_key": "energy/gb-half-hourly/raw/2026-11-26/demanddata_2024.csv",
+      "uploaded_at": "2026-11-26T01:39:47.548911+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 1809707,
+      "stored_checksum_sha256": "fa7895b6e9ab5eb1b450949d969cb18ffeb6005359fc71c79c87e1c47e59cac6"
+    },
+    {
+      "path": "data/energy/gb-half-hourly/raw/2026-11-26/retrieval_demand.json",
+      "size": 900,
+      "checksum_sha256": "c27db1c1fa29f8520a36f3c4c71a599199f24da0396ef4a884b90f5afa311400",
+      "storage_key": "energy/gb-half-hourly/raw/2026-11-26/retrieval_demand.json",
+      "uploaded_at": "2026-11-26T01:39:48.561647+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 900,
+      "stored_checksum_sha256": "c27db1c1fa29f8520a36f3c4c71a599199f24da0396ef4a884b90f5afa311400"
+    },
+    {
       "path": "data/energy/industrial-policy/events.json",
       "size": 20304,
       "checksum_sha256": "5e0ab4318a796d6628029a8e9951447a2e16b768ef46ec3a3cb609346028a2ae",
@@ -972,14 +1005,14 @@
     },
     {
       "path": "data/energy/industrial-policy/pledges.json",
-      "size": 20796,
-      "checksum_sha256": "503a1aa61bc4dd7505fa3a2be6123a50cb4c7dc1641f64868c3fb8d532bb917e",
+      "size": 20676,
+      "checksum_sha256": "115c506465b2f64c47995ecf3d17c64b02ba29a031c5f834ca9cdb768d9e10ea",
       "storage_key": "energy/industrial-policy/pledges.json",
-      "uploaded_at": "2026-11-11T14:38:08.254941+00:00",
+      "uploaded_at": "2026-11-26T01:51:42.697795+00:00",
       "local_deleted": false,
       "compression": null,
-      "stored_size": 20796,
-      "stored_checksum_sha256": "503a1aa61bc4dd7505fa3a2be6123a50cb4c7dc1641f64868c3fb8d532bb917e"
+      "stored_size": 20676,
+      "stored_checksum_sha256": "115c506465b2f64c47995ecf3d17c64b02ba29a031c5f834ca9cdb768d9e10ea"
     },
     {
       "path": "data/energy/manufacturing-iop-by-division/.DS_Store",
@@ -2083,14 +2116,14 @@
     },
     {
       "path": "data/housing/policy-events/events.json",
-      "size": 132218,
-      "checksum_sha256": "471a2597acb537489bd7034a9e100aeaa3a417290a568d4f477890b2a09930ef",
+      "size": 132216,
+      "checksum_sha256": "dc86843d31ed745a880ab31fbec57f62fb350d46f129ffeb64403ad76b4f90d8",
       "storage_key": "housing/policy-events/events.json",
-      "uploaded_at": "2026-11-10T15:22:46.291798+00:00",
-      "local_deleted": false,
+      "uploaded_at": "2026-11-26T00:25:54.640711+00:00",
+      "local_deleted": true,
       "compression": null,
-      "stored_size": 132218,
-      "stored_checksum_sha256": "471a2597acb537489bd7034a9e100aeaa3a417290a568d4f477890b2a09930ef"
+      "stored_size": 132216,
+      "stored_checksum_sha256": "dc86843d31ed745a880ab31fbec57f62fb350d46f129ffeb64403ad76b4f90d8"
     },
     {
       "path": "data/housing/policy-events/plates.json",
@@ -2302,6 +2335,28 @@
       "stored_checksum_sha256": "4840b31b75257e75a3b2deaa47302a610b5b39cb058a5bd50b31423c971d3444"
     },
     {
+      "path": "data/housing/social-letting-rents/curated/observations.csv",
+      "size": 930847,
+      "checksum_sha256": "854cf88e14e2610c4916c6b35504dcd98f49e55953ef2000af6dcb76a4d9b3fc",
+      "storage_key": "housing/social-letting-rents/curated/observations.csv",
+      "uploaded_at": "2026-11-25T19:34:26.935438+00:00",
+      "local_deleted": true,
+      "compression": null,
+      "stored_size": 930847,
+      "stored_checksum_sha256": "854cf88e14e2610c4916c6b35504dcd98f49e55953ef2000af6dcb76a4d9b3fc"
+    },
+    {
+      "path": "data/housing/social-letting-rents/raw/2026-11-04/CORE_social_housing_lettings_tenancies_2024-25.ods",
+      "size": 1314013,
+      "checksum_sha256": "73718478033f96bceec3e0ce6bdd97325a128aae068b4b84f6c55dfb56527c9e",
+      "storage_key": "housing/social-letting-rents/raw/2026-11-04/CORE_social_housing_lettings_tenancies_2024-25.ods",
+      "uploaded_at": "2026-11-25T19:34:28.147443+00:00",
+      "local_deleted": true,
+      "compression": null,
+      "stored_size": 1314013,
+      "stored_checksum_sha256": "73718478033f96bceec3e0ce6bdd97325a128aae068b4b84f6c55dfb56527c9e"
+    },
+    {
       "path": "data/housing/temporary-accommodation-by-type/curated/observations.csv",
       "size": 140632,
       "checksum_sha256": "31b93af22ec5fface4b8f9058e9c57e6f37644791642384062f4f030a086d9d5",
@@ -2449,7 +2504,7 @@
       "size": 198742,
       "checksum_sha256": "0cd1945acec0b96c49e992438983d0957b3700780bbfd3b83c90b7c78641589f",
       "storage_key": "people/subnational-population-estimate/curated/population.json",
-      "uploaded_at": "2026-11-09T20:05:26.217294+00:00",
+      "uploaded_at": "2026-11-18T21:43:44.189704+00:00",
       "local_deleted": false,
       "compression": null,
       "stored_size": 198742,
