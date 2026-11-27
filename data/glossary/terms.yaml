@@ -1053,6 +1053,48 @@ terms:
     sector: economy-public-finance
     group: spending
     source_url: https://www.gov.uk/government/collections/public-expenditure-statistical-analyses-pesa
+  - slug: tes
+    short: Spending on services
+    full_name: Total expenditure on services (TES)
+    definition: The Treasury's count of public spending on services such as health, education and benefits; it leaves out some accounting items, so it is smaller than total managed expenditure.
+    sector: economy-public-finance
+    group: spending
+    source_url: https://www.gov.uk/government/collections/public-expenditure-statistical-analyses-pesa
+  - slug: function-of-government
+    short: Function of government
+    full_name: Classification of the functions of government (COFOG)
+    definition: The United Nations way of grouping public spending by what it is for, such as health, education, defence or social protection, so countries and years can be compared.
+    sector: economy-public-finance
+    group: spending
+    source_url: https://www.gov.uk/government/collections/public-expenditure-statistical-analyses-pesa
+  - slug: general-government
+    short: General government
+    full_name: General government (central and local)
+    definition: Central government and local councils together; it is narrower than the public sector because it leaves out public corporations such as Network Rail.
+    sector: economy-public-finance
+    group: spending
+    source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicspending
+  - slug: gdp-deflator
+    short: 2025–26 prices
+    full_name: Adjusted with the GDP deflator
+    definition: Pounds restated in 2025–26 money using the GDP deflator, a measure of prices across the whole economy that the Treasury uses for public spending; it is not consumer price inflation.
+    sector: economy-public-finance
+    group: measure
+    source_url: https://www.gov.uk/government/collections/gdp-deflators-at-market-prices-and-money-gdp
+  - slug: financial-year
+    short: Financial year
+    full_name: Government financial year
+    definition: The year the government budgets and reports in, from 1 April to 31 March, written like 2024–25; it is not the same as a calendar year.
+    sector: economy-public-finance
+    group: measure
+    source_url: https://www.gov.uk/government/collections/public-expenditure-statistical-analyses-pesa
+  - slug: outturn
+    short: Outturn
+    full_name: Outturn
+    definition: What was actually spent or received in a year, as opposed to a plan or forecast; the first outturn for the latest year is an estimate that can still be revised.
+    sector: economy-public-finance
+    group: spending
+    source_url: https://www.gov.uk/government/collections/public-expenditure-statistical-analyses-pesa
   - slug: psnb
     short: PSNB
     full_name: Public sector net borrowing

@@ -55,6 +55,30 @@ It must sit inside `BrandRoot`, because it reads `--bo-ink`, `--bo-paper` and `-
 `--size 1536x864` (768×432 frames), pack 4 columns wide, keep the atlas ≤ 4096px on each side,
 put it in `web/public/brand/plates/`, and add it to `ATLASES`.
 
+### `SpecimenDetailRise`: isolate-wall detail choreography
+
+After a specimen wall isolates one tile (Economy jobs, Energy Field Guide, later Manufacturing), the detail stack slides up. **Layout motion only** — plate loops stay on `HalftoneMotion`.
+
+```tsx
+import { SpecimenDetailRise, HalftoneMotion } from "@/brand";
+
+{/* Selected tile may compose HalftoneMotion inside the wall button. */}
+{selected ? (
+  <SpecimenDetailRise replayKey={selected.id}>
+    <section className={panelClass}>…change rows…</section>
+    <section className={panelClass}>…chart…</section>
+  </SpecimenDetailRise>
+) : null}
+```
+
+| Prop | Notes |
+|------|-------|
+| `replayKey` | Specimen id — bumping it replays the rise |
+| `children` | Direct `section` children stagger; root always rises |
+| `className` | Optional extra class on the root |
+
+Uses `gsap.matchMedia` with reduced-motion snap ([matchMedia docs](https://gsap.com/docs/v3/GSAP/gsap.matchMedia/)). Do not copy this tween into canvases — import the component. Manufacturing waits until branch plates exist.
+
 ### `DensityStrip`: small ASCII accents
 
 ```tsx

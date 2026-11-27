@@ -9,6 +9,7 @@
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Term } from "../term";
 import { EconomyStageFollow } from "../connections";
 import { Plate, TRADE_PLATES } from "../Plate";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
@@ -69,11 +70,11 @@ function isIso2Partner(code: string): boolean {
 }
 
 const VIEWS: ExplorerView[] = [
-  { id: "trade", label: "Trade ledger" },
-  { id: "world", label: "Trading world" },
+  { id: "trade", label: "Trade balance" },
+  { id: "world", label: "Map" },
   { id: "products", label: "Products" },
-  { id: "capital", label: "Investment ledger" },
-  { id: "fdi", label: "Capital across borders" },
+  { id: "capital", label: "Business investment" },
+  { id: "fdi", label: "Foreign investment" },
   { id: "data", label: "Data" },
 ];
 
@@ -81,7 +82,7 @@ type InvestmentView = (typeof VIEWS)[number]["id"];
 
 const BASIS_OPTIONS: PrintOption<"cp" | "cvm">[] = [
   { value: "cp", label: "Current prices" },
-  { value: "cvm", label: "Chained volume" },
+  { value: "cvm", label: "Adjusted for inflation" },
 ];
 const WORLD_LENS: PrintOption<WorldLens>[] = [
   { value: "country", label: "Goods countries" },
@@ -741,8 +742,9 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Britain&apos;s trade ledger – balance –{" "}
-            {basis === "cp" ? "current prices" : "chained volume"} – £m SA
+            Britain&apos;s trade balance –{" "}
+            {basis === "cp" ? "current prices" : <Term slug="cvm">adjusted for inflation</Term>} – £m,{" "}
+            <Term slug="seasonally-adjusted">seasonally adjusted</Term>
           </h3>
           {pointsFrom(tradeTotal).length < 2 ? (
             <EmptyStage label="Trade series loading">
@@ -764,7 +766,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Exports and imports – total – {basis === "cp" ? "CP" : "CVM"} – £m SA
+            Exports and imports – total – {basis === "cp" ? "current prices" : "adjusted for inflation"} – £m, seasonally adjusted
           </h3>
           <TimeChart
             label="Exports and imports"
@@ -779,7 +781,7 @@ export function InvestmentCanvas({ pack }: { pack: InvestmentPack }) {
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Goods balance excluding precious metals – CP – £m SA
+            Goods balance excluding precious metals – current prices – £m, seasonally adjusted
           </h3>
           {pointsFrom(exPmBalance).length < 2 ? (
             <EmptyStage label="Ex-precious-metals companion">

@@ -14,6 +14,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { EconomyStageFollow } from "../connections";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
 import { SquareStacks } from "../instrument/SquareStacks";
+import { Term } from "../term";
 import { fmtT } from "../data";
 import {
   ControlRow,
@@ -58,7 +59,7 @@ import type { SpendingPack } from "./types";
 const VIEWS: ExplorerView[] = [
   { id: "spends", label: "What the state spends" },
   { id: "function", label: "Where spending goes" },
-  { id: "delame", label: "Set budgets and demand" },
+  { id: "delame", label: "Budgets and demand-led" },
   { id: "data", label: "Data" },
 ];
 
@@ -336,9 +337,9 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
               note: `${tesFy} – capital share`,
             }
           : {
-              label: "To managed expenditure",
+              label: "Adjustments to the full total",
               value: total(tesLatest.adjustmentsM),
-              note: "Accounting adjustments (not a function)",
+              note: `${tesFy} – ${priceWord}`,
             },
       ];
     }
@@ -383,7 +384,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
 
   if (view === "spends") {
     foot = (
-      <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
+      <FigureRecord terms={["tme"]}
         source={economySource(
           ECONOMY_SOURCE.totalManagedExpenditure,
           "United Kingdom",
@@ -409,7 +410,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Total managed expenditure – month and 12-month sum –{" "}
+            <Term slug="tme">Public spending</Term> – month and 12-month sum –{" "}
             {fmtT(monthPts[0]!.t)}–{fmtT(monthPts[monthPts.length - 1]!.t)} – £bn
           </h3>
           <TimeChart
@@ -459,7 +460,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
               "2025-26 is a first outturn estimate. Do not treat receipts minus spending as borrowing on this page.",
             ];
     foot = (
-      <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
+      <FigureRecord terms={["function-of-government", "tes", "current-spending", "capital-spending", "general-government", "gdp-deflator", "financial-year", "outturn"]}
         source={economySource(
           ons
             ? ECONOMY_SOURCE.esaGgByFunction
@@ -492,12 +493,20 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {ons
-              ? "Of every £100 government spent"
-              : capital
-                ? "Of every £100 of capital spending on services"
-                : "Of every £100 spent on services"}{" "}
-            – {tesFy}
+            {ons ? (
+              <>
+                Of every £100 <Term slug="general-government">government</Term> spent
+              </>
+            ) : capital ? (
+              <>
+                Of every £100 of <Term slug="capital-spending">capital spending</Term> on services
+              </>
+            ) : (
+              <>
+                Of every £100 spent on <Term slug="tes">services</Term>
+              </>
+            )}{" "}
+            – <Term slug="function-of-government">by function</Term> – {tesFy}
           </h3>
           <SquareStacks
             key={`tes-stacks-${span}-${prices}-${functionPart}`}
@@ -563,7 +572,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
     );
   } else if (view === "delame") {
     foot = (
-      <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
+      <FigureRecord terms={["del", "ame", "tme", "gdp-deflator", "financial-year", "outturn"]}
         source={economySource(
           delReal ? ECONOMY_SOURCE.tmeDelAmeReal : ECONOMY_SOURCE.tmeDelAme,
           "United Kingdom",
@@ -591,7 +600,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Set budgets and demand-led spending – {delFy} – {unitWord}
+            <Term slug="del">Department budgets</Term> and <Term slug="ame">demand-led spending</Term> – {delFy} –{" "}
+            {delReal ? <Term slug="gdp-deflator">{unitWord}</Term> : unitWord}
           </h3>
           <RankBars
             key={`del-ranks-${delFy}-${measure}-${prices}`}
@@ -621,7 +631,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
     );
   } else {
     foot = (
-      <FigureRecord terms={["tme", "del", "ame", "current-spending", "capital-spending"]}
+      <FigureRecord terms={["tme", "function-of-government", "del", "ame", "general-government", "financial-year"]}
         source={economySource(
           ECONOMY_SOURCE.totalManagedExpenditure,
           "United Kingdom",
@@ -841,7 +851,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       ) : null}
       {del && delFy ? (
         <div className={t.tableGroup}>
-          <p className={t.stageTitle}>DEL and AME – {delFy} – £ billion</p>
+          <p className={t.stageTitle}>Department budgets and demand-led spending – {delFy} – £ billion</p>
           <div className={t.tableWrap}>
             <table className={t.table}>
               <thead>

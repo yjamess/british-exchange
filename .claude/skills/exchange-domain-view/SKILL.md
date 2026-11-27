@@ -85,6 +85,12 @@ categories → `RankBars`; **places / geography → map** (`AreaMap` / `RegionMa
 `StationPointMap` / `FieldPointMap`, all on `InkMap`, or `WorldChoropleth` — stepped tones,
 names on paper tabs; never raw SVG for a new map; never RankBars alone for a Geography view);
 two periods → `ChangeRows`; tables → `s.table` or `DataTable`.
+**Map layout (locked):** map-first, full width — `RegionMap` / `WorldChoropleth` `size="wide"`
+inside `atlasLayout` / `atlasMap` (Energy Prices › Map, Manufacturing › Map, Economy Wages ›
+Geography of pay, Employment › Geography). Ranked list and change rows sit in panels **below**
+the map. Do not use
+`geoSplit` (map + RankBars side by side) — that defaults the map to `size="panel"` (~26rem)
+and squashes the choropleth. Optional `geoPanel` aside only when a place is selected.
 Line charts use `SeriesLegend` under the plot for names and latest values so the plot fills
 the stage. End-of-line leaders default **off** — pass `leaders={true}` only when deliberate.
 Empty states use `EmptyStage`.
@@ -125,9 +131,10 @@ sources in Notes / References, not the open card). Do not re-skin or fork.
   `generation.module.css` (`stack`, `panel`, `links`, `table`) and `explorerClasses`.
 - Do not invent a second end-label system, numbered markers on axes, in-plot annotations,
   custom legends with values, or turning-point lists — unless the identity doc shows that
-  pattern. Keep `TimeChart` leaders off (default) so plots fill the stage. Exact values on
-  a TimeChart are Chart | Table tabs on the instrument; policy exact registers stay closed
-  disclosures (`ExactRegister`).
+  pattern. Keep `TimeChart` leaders off (default) so plots fill the stage. Exact values for
+  a plotted series live on the explorer **Data** view or an outer Chart | Table control
+  (`ChartTableControl` in the ControlRow) — never Chart | Table tabs on `TimeChart`. Policy
+  exact registers stay closed disclosures (`ExactRegister`).
 - Do not fork Decision Ledger CSS or invent a parallel policy dossier.
 - Do not use chart colours for a custom instrument. Custom instruments are **one ink**
   (Electric) with Housing's patterns (stipple / sparse dots / hatch / cross / engrave) to

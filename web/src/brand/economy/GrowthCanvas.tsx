@@ -10,6 +10,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Term } from "../term";
 import { EconomyStageFollow } from "../connections";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
 import { fmtT } from "../data";
@@ -87,10 +88,10 @@ const VINTAGE_MEASURE_OPTIONS: PrintOption<VintageMeasure>[] = [
 
 const VIEWS: ExplorerView[] = [
   { id: "produce", label: "What Britain produces" },
-  { id: "ledger", label: "Growth ledger" },
-  { id: "anatomy", label: "Anatomy" },
+  { id: "ledger", label: "Growth per person" },
+  { id: "anatomy", label: "Output by industry" },
   { id: "productivity", label: "Productivity" },
-  { id: "revisions", label: "Revisions" },
+  { id: "revisions", label: "Revised estimates" },
   { id: "data", label: "Data" },
 ];
 
@@ -769,7 +770,7 @@ export function GrowthCanvas({ pack }: { pack: GrowthPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Share of total gross value added by industry – {periodLabel} – %
+            Share of total <Term slug="gva">gross value added</Term> by industry – {periodLabel} – %
           </h3>
           <RankBars
             key={`growth-anatomy-${anatomyPeriod}`}

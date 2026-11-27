@@ -14,6 +14,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Term } from "../term";
 import { EconomyStageFollow } from "../connections";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
 import { CalendarSquares } from "../instrument/CalendarSquares";
@@ -79,12 +80,12 @@ import type { DebtPack } from "./types";
 
 const VIEWS: ExplorerView[] = [
   { id: "dial", label: "What Britain owes" },
-  { id: "ownership", label: "Who owns the debt" },
-  { id: "anatomy", label: "Debt anatomy" },
-  { id: "repayment", label: "Repayment calendar" },
   { id: "borrowing", label: "Borrowing" },
-  { id: "machine", label: "Cash to debt" },
+  { id: "machine", label: "From borrowing to debt" },
   { id: "interest", label: "Cost of debt" },
+  { id: "anatomy", label: "What the debt is made of" },
+  { id: "ownership", label: "Who owns the debt" },
+  { id: "repayment", label: "Repayment calendar" },
   { id: "data", label: "Data" },
 ];
 
@@ -637,7 +638,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         {gilts.bands.length && gilts.asOf ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Gilts in issue by maturity – {labelDateIso(gilts.asOf)} – £bn nominal
+              <Term slug="gilt">Gilts</Term> in issue by maturity – {labelDateIso(gilts.asOf)} – £bn nominal
             </h3>
             <RankBars
               key="debt-anatomy-gilts-in-issue"
@@ -724,7 +725,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         ]}
         method={[
           "Gilts the government holds itself are left out, so this is the amount due to the market. It starts with 2027–28 and leaves out the rest of 2026–27.",
-          "Index-linked amounts include only part of the inflation top-up. The rest is paid in the year of repayment and counted in borrowing then. The total will not match the portfolio on Debt anatomy.",
+          "Index-linked amounts include only part of the inflation top-up. The rest is paid in the year of repayment and counted in borrowing then. The total will not match the portfolio on the What the debt is made of tab.",
           "The calendar changes with every new gilt sale, so every year is provisional. It is not a forecast of future gilt sales and is not public sector net debt.",
         ]}
       />

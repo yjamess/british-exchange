@@ -76,7 +76,7 @@ function labelMonth(iso: string): string {
 }
 
 const VIEWS: ExplorerView[] = [
-  { id: "rate", label: "Changing price" },
+  { id: "rate", label: "Price rises" },
   { id: "index", label: "What £1 buys" },
   { id: "categories", label: "What's driving it" },
   { id: "basket", label: "Everyday basket" },
@@ -519,9 +519,15 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {isContrib
-              ? `CPIH contribution by category – ${coicopLabel} – pp`
-              : `CPIH annual rate by category – ${coicopLabel} – %`}
+            <Term slug="cpih">CPIH</Term>{" "}
+            {isContrib ? (
+              <>
+                contribution by category – {coicopLabel} –{" "}
+                <Term slug="percentage-point">percentage points</Term>
+              </>
+            ) : (
+              <>annual rate by category – {coicopLabel} – %</>
+            )}
           </h3>
           <RankSurface
             read={read}

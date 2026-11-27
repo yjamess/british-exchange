@@ -12,6 +12,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { Term } from "../term";
 import { EconomyStageFollow } from "../connections";
 import { ReadoutCard } from "../instrument/ReadoutCard";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
@@ -107,14 +108,14 @@ import {
 } from "./investment-model";
 
 const VIEWS: ExplorerView[] = [
-  { id: "workforce", label: "The British Workforce" },
-  { id: "rates", label: "Rates" },
-  { id: "inactive", label: "Outside the Workforce" },
-  { id: "industry", label: "What Britain Does for Work" },
-  { id: "hours", label: "The Working Week" },
-  { id: "vacancies", label: "The Demand for Labour" },
-  { id: "geography", label: "Geography" },
+  { id: "workforce", label: "The British workforce" },
+  { id: "rates", label: "Employment rates" },
+  { id: "inactive", label: "Outside the workforce" },
+  { id: "industry", label: "What Britain does for work" },
+  { id: "hours", label: "The working week" },
+  { id: "vacancies", label: "Job vacancies" },
   { id: "firms", label: "British firms" },
+  { id: "geography", label: "Map" },
   { id: "data", label: "Data" },
 ];
 
@@ -757,7 +758,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Employment, unemployment and inactivity rates – United Kingdom – %
+            <Term slug="employment-rate">Employment</Term>, <Term slug="unemployment-rate">unemployment</Term> and{" "}
+            <Term slug="economic-inactivity">inactivity</Term> rates – United Kingdom – %
           </h3>
           <TimeChart
             key={`workforce-rates-${fromYear}`}

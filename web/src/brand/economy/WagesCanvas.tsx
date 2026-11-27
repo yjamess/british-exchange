@@ -94,10 +94,10 @@ function asGeoLens(raw: string | null): GeoLens {
 }
 
 const VIEWS: ExplorerView[] = [
-  { id: "vs-prices", label: "Pay cheque vs prices" },
+  { id: "vs-prices", label: "Pay and prices" },
   { id: "value", label: "Value of work" },
   { id: "ladder", label: "Pay spread" },
-  { id: "geography", label: "Geography of pay" },
+  { id: "geography", label: "Map" },
   { id: "data", label: "Data" },
 ];
 
@@ -1282,7 +1282,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         method={[
           "The Series menu shows one Ready table in full. Real and cash average weekly earnings use final months only.",
           "Annual Survey of Hours and Earnings, weekly gross pay: ladder percentiles (UK), nations and regions by place of work, industries (UK) and industry by place. The latest April is provisional; the earlier April is revised.",
-          "Local-authority rows are on the Geography of pay tab under Local areas.",
+          "Local-authority rows are on the Map tab under Local areas.",
         ]}
       />
     );

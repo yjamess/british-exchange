@@ -100,9 +100,9 @@ import { Term } from "../term";
 /** Notion Domain 06 six experiences + Data (brief order). */
 const VIEWS: ExplorerView[] = [
   { id: "raises", label: "What Britain raises" },
-  { id: "machine", label: "The Tax Machine" },
-  { id: "burden", label: "Who Bears the Tax Burden?" },
-  { id: "gap", label: "The Tax Gap" },
+  { id: "machine", label: "Rates and thresholds" },
+  { id: "burden", label: "Who pays" },
+  { id: "gap", label: "The tax gap" },
   { id: "data", label: "Data" },
 ];
 
@@ -891,7 +891,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
             </h3>
             <TaxRuleStrips
               result={result}
-              label="The Tax Machine"
+              label="Rates and thresholds"
               nicsNote="Rates changed during this tax year – no single rule to draw"
             />
             <details className={tm.exact}>

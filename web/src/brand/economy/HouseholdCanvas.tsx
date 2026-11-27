@@ -97,11 +97,11 @@ import type { HouseholdPack, SeriesPack } from "./types";
 
 const VIEWS: ExplorerView[] = [
   { id: "better-off", label: "Are we better off?" },
+  { id: "cost", label: "The cost of living" },
+  { id: "ledger", label: "Weekly spending" },
   { id: "saving", label: "Saving" },
-  { id: "ledger", label: "The Household Ledger" },
-  { id: "cost", label: "The Cost of Living" },
-  { id: "buffer", label: "Britain's Financial Buffer" },
-  { id: "debt", label: "The Weight of Debt" },
+  { id: "buffer", label: "Britain's financial buffer" },
+  { id: "debt", label: "The weight of debt" },
   { id: "data", label: "Data" },
 ];
 
@@ -607,7 +607,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         )}
         definition="The share of household-sector resources left after spending, in the national accounts — a leftover, not what a typical household has in the bank."
         method={[
-          "Seasonally adjusted. This is not Britain's Financial Buffer and not a survey of rainy-day savings.",
+          "Seasonally adjusted. This is not Britain's financial buffer and not a survey of rainy-day savings.",
           "The 2020 spike is the lockdown leftover in these accounts. It does not mean every household saved more.",
           "The latest quarter is provisional (dotted).",
         ]}

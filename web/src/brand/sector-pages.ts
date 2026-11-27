@@ -148,7 +148,7 @@ export const SECTOR_PAGES: Record<string, SectorConfig> = {
         id: "spending",
         title: "Public spending",
         short: "Spending",
-        question: "What does the state spend, and where does managed expenditure go?",
+        question: "What does the state spend, and where does it go?",
         series: ["total-managed-expenditure"],
         plate: "economySpending",
       },
