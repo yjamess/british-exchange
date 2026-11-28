@@ -15,11 +15,11 @@ connector_module: economy.connectors.uk_vacancies
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS vacancies / labour market)
 raw_evidence:
-- path: raw/2026-11-14/ap2y_lms.json
-  retrieved_at: '2026-11-14T22:57:38.667773+00:00'
-  checksum_sha256: 325f20bd13f1c65d0232f79cf6bf3fd1eeb7e79782092002380a2a2da2c5a71e
+- path: raw/2026-11-28/ap2y_lms.json
+  retrieved_at: '2026-11-28T22:25:34.149736+00:00'
+  checksum_sha256: 0c5c67d8aa73d0afd772f92a35fed9ed8080491401c510e65554819f3a514e53
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ap2y/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.
@@ -52,6 +52,9 @@ related_indicator_ids:
 - inactivity-reason-retired
 - inactivity-reason-other
 - average-actual-weekly-hours
+- employment-full-time
+- employment-part-time
+- workforce-jobs
 - real-earnings
 - real-gdp
 open_questions: []

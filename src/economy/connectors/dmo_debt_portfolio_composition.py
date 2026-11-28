@@ -40,9 +40,9 @@ from economy.connectors.dmo_quarterly_review import (
 )
 
 INDICATOR_ID = "dmo-debt-portfolio-composition"
-QR_LABEL = "DMO Quarterly Review Oct-Dec 2025"
-QR_URL = "https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf"
-PDF_NAME = "dmo_quarterly_review_2025_q4.pdf"
+QR_LABEL = "DMO Quarterly Review Apr-Jun 2026"
+QR_URL = "https://www.dmo.gov.uk/media/r2ejghpr/apr-jun-2026a.pdf"
+PDF_NAME = "dmo_quarterly_review_2026_q2.pdf"
 
 UNITS = {
     "uplifted-nominal": "£ billion, uplifted nominal",
@@ -50,6 +50,35 @@ UNITS = {
 }
 # Components are printed to 2 dp in £bn, so allow 2 × 0.01 rounding.
 PARTS_TOLERANCE_GBN = 0.02
+
+
+def drop_broken_market_net(points: Sequence[PortfolioPoint]) -> list[PortfolioPoint]:
+    """Drop market-value net rows when net total > gross (known Apr–Jun 2026 QR PDF defect).
+
+    In that QR the Net Values market-value column reprints uplifted-nominal net figures.
+    Position-aware PDF text confirms the printed numbers; we refuse to curate them.
+    """
+    gross_total = {
+        p.as_of: p.value_gbn
+        for p in points
+        if p.valuation == "market-value" and p.basis == "gross" and p.instrument == "total"
+    }
+    bad_dates = {
+        p.as_of
+        for p in points
+        if p.valuation == "market-value"
+        and p.basis == "net"
+        and p.instrument == "total"
+        and p.as_of in gross_total
+        and p.value_gbn > gross_total[p.as_of]
+    }
+    if not bad_dates:
+        return list(points)
+    return [
+        p
+        for p in points
+        if not (p.valuation == "market-value" and p.basis == "net" and p.as_of in bad_dates)
+    ]
 
 
 def check_points(points: Sequence[PortfolioPoint]) -> dict[str, Any]:
@@ -74,7 +103,7 @@ def check_points(points: Sequence[PortfolioPoint]) -> dict[str, Any]:
     net_le_gross = all(
         groups[(v, "net", d)]["total"] <= groups[(v, "gross", d)]["total"]
         for (v, b, d) in groups
-        if b == "gross"
+        if b == "gross" and (v, "net", d) in groups
     )
     report = {
         "rule": "total == sum(instruments) within £0.02bn; net total <= gross total",
@@ -116,7 +145,7 @@ class DmoDebtPortfolioCompositionConnector(Connector):
         return parse_uplifted_nominal_portfolio(p_nominal) + parse_market_value_portfolio(p_market)
 
     def transform(self, evidence: Sequence[RawEvidence]) -> list[Observation]:
-        points = self._points(evidence)
+        points = drop_broken_market_net(self._points(evidence))
         check_points(points)
         out = [
             Observation(
@@ -173,26 +202,24 @@ class DmoDebtPortfolioCompositionConnector(Connector):
                 "sum of instruments (±£0.02bn); net ≤ gross."
             ),
             revision_notes=(
-                "Pinned QR: Oct-Dec 2025. Only the quarter-ends printed in that QR are "
-                "curated (uplifted nominal Mar/Jun/Sep/Dec 2025; market value Sep/Dec 2025). "
-                "The DMO website holds the full quarterly history (data section). Method "
-                "note: all rows are 'final' in this QR vintage, but DMO can revise earlier "
-                "quarters (QR footnote 3 on T-bill history) and a newer QR may restate "
-                "them; 'final' means 'as printed in this QR', not 'never revised'."
+                "Pinned QR: Apr-Jun 2026. Uplifted nominal at four quarter-ends "
+                "(Sep 2025–Jun 2026); market-value gross at Mar/Jun 2026. Market-value "
+                "net is NOT curated: the Apr–Jun 2026 QR Net Values column reprints "
+                "uplifted-nominal net figures (net > gross; confirmed in PDF text "
+                "positions). The DMO website holds the full quarterly history. "
+                "'final' means 'as printed in this QR', not 'never revised'."
             ),
             caveats=(
                 "Uplifted nominal ≠ market value ≠ nominal in issue (D1A) ≠ PSND (HF6W); "
                 "never sum across valuations. Excludes the £500m UK Sovereign Sukuk. T-bills "
                 "are debt-management only (cash-management T-bills excluded from QR "
                 "statistics since June 2016). Conventional gilts include green gilts "
-                "(£49.6bn at Dec 2025 per QR footnote 4). Average maturity, yields and "
-                "duration printed in the QR are NOT curated here. Earlier quarters in the "
-                "QR may still be revised by DMO (see revision_notes)."
+                "(QR footnote). Average maturity, yields and duration are NOT curated. "
+                "Market-value net dropped for this pin (DMO PDF defect — see revision_notes)."
             ),
             status_note=(
-                "Validation pass with warnings (qa_report_economy_08_debt_ownership_"
-                "2026-11-14.md): 48/48 cells equal the QR PDF. Warnings: only the quarters "
-                "printed in one QR, official_release_date unknown."
+                "Re-pinned 2026-11-28 to Apr-Jun 2026 QR. Market-value net omitted "
+                "(publication defect). Validation still owed on the new pin."
             ),
             related_indicator_ids=[
                 "gilt-holdings-by-sector",
@@ -203,10 +230,9 @@ class DmoDebtPortfolioCompositionConnector(Connector):
             ],
             open_questions=[
                 "Back-fill earlier quarters from older QRs or the DMO quarterly debt portfolio history.",
-                "Validation: spot-check against the QR PDF.",
-                "Confirm the QR Oct-Dec 2025 publication date and fill raw_evidence."
-                "official_release_date (not stated in the PDF text; PDF file metadata "
-                "says created 2026-03-13, which is not proof of the release date).",
+                "Validation: spot-check against the Apr-Jun 2026 QR PDF.",
+                "Confirm DMO publication date for Apr-Jun 2026 QR and fill official_release_date.",
+                "Re-include market-value net when a corrected QR reprints sensible net ≤ gross figures.",
             ],
             notion_registry_url="",
             schema_version="1.0",
@@ -221,7 +247,7 @@ class DmoDebtPortfolioCompositionConnector(Connector):
         manifest_path, curated_path = super().write_hand_off(evidence, observations, **kwargs)
         check_path = self.data_root / "curated" / "portfolio_self_check.json"
         check_path.write_text(
-            json.dumps(check_points(self._points(evidence)), indent=2) + "\n",
+            json.dumps(check_points(drop_broken_market_net(self._points(evidence))), indent=2) + "\n",
             encoding="utf-8",
         )
         return manifest_path, curated_path

@@ -14,7 +14,7 @@
         },
         {
           "section": "A",
-          "label": "Agriculture",
+          "label": "Agriculture, forestry and fishing",
           "cdid": "KKD5",
           "kind": "current_price"
         },
@@ -38,7 +38,7 @@
         },
         {
           "section": "E",
-          "label": "Water supply; sewerage, waste management and remediation activities",
+          "label": "Water supply, sewerage, waste and remediation",
           "cdid": "KKH9",
           "kind": "current_price"
         },
@@ -50,13 +50,13 @@
         },
         {
           "section": "G",
-          "label": "Wholesale and retail trade and repair of motor vehicles and motorcycles",
+          "label": "Wholesale and retail trade; repair of motor vehicles",
           "cdid": "KKI5",
           "kind": "current_price"
         },
         {
           "section": "H",
-          "label": "Transportation and storage",
+          "label": "Transport and storage",
           "cdid": "KKI9",
           "kind": "current_price"
         },
@@ -98,7 +98,7 @@
         },
         {
           "section": "O",
-          "label": "Public administration and defence; compulsory social security",
+          "label": "Public administration and defence",
           "cdid": "KKM9",
           "kind": "current_price"
         },
@@ -116,7 +116,7 @@
         },
         {
           "section": "R",
-          "label": "Arts, entrainment and recreation",
+          "label": "Arts, entertainment and recreation",
           "cdid": "KKO5",
           "kind": "current_price"
         },
@@ -146,7 +146,7 @@
         },
         {
           "section": "A",
-          "label": "Agriculture",
+          "label": "Agriculture, forestry and fishing",
           "cdid": "KL8S",
           "kind": "chained_volume"
         },
@@ -170,7 +170,7 @@
         },
         {
           "section": "E",
-          "label": "Water supply; sewerage, waste management and remediation activities",
+          "label": "Water supply, sewerage, waste and remediation",
           "cdid": "KL9C",
           "kind": "chained_volume"
         },
@@ -182,13 +182,13 @@
         },
         {
           "section": "G",
-          "label": "Wholesale and retail trade and repair of motor vehicles and motorcycles",
+          "label": "Wholesale and retail trade; repair of motor vehicles",
           "cdid": "KL9E",
           "kind": "chained_volume"
         },
         {
           "section": "H",
-          "label": "Transportation and storage",
+          "label": "Transport and storage",
           "cdid": "KL9G",
           "kind": "chained_volume"
         },
@@ -230,7 +230,7 @@
         },
         {
           "section": "O",
-          "label": "Public administration and defence; compulsory social security",
+          "label": "Public administration and defence",
           "cdid": "KL9W",
           "kind": "chained_volume"
         },
@@ -248,7 +248,7 @@
         },
         {
           "section": "R",
-          "label": "Arts, entrainment and recreation",
+          "label": "Arts, entertainment and recreation",
           "cdid": "KLA4",
           "kind": "chained_volume"
         },

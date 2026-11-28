@@ -2,7 +2,6 @@
 
 **Owner:** Economy agent  
 **Status:** Validation-ready (Economy self-QA) — **not** Registry Ready  
-**Registry:** https://app.notion.com/p/419654717685818dac2bc06033d4a01c  
 **indicator_id:** `tax-receipts-composition`  
 **Identity:** `MF6P + AIIH + NMHM + AHGR = AHHY`
 
@@ -26,11 +25,11 @@ uv run python -m economy.connectors.tax_receipts_composition
 
 | Period | MF6P | AIIH | NMHM | AHGR | Sum | AHHY | Diff |
 |--------|------|------|------|------|-----|------|------|
-| 2026-07-01 | 82,634 | 16,678 | 4,494 | -65 | 103,741 | 103,741 | 0.0 |
-| 2026-08-01 | 66,630 | 17,567 | 4,494 | -65 | 88,626 | 88,626 | 0.0 |
-| 2026-09-01 | 66,282 | 17,414 | 4,494 | -63 | 88,127 | 88,127 | 0.0 |
+| 2026-08-01 | 67,206 | 17,545 | 4,494 | -65 | 89,180 | 89,180 | 0.0 |
+| 2026-09-01 | 67,195 | 17,407 | 4,494 | -63 | 89,033 | 89,033 | 0.0 |
+| 2026-10-01 | 69,392 | 18,035 | 4,494 | -67 | 91,854 | 91,854 | 0.0 |
 
-Identity check pass=True; ok_months=345; failed=0.
+Identity check pass=True; ok_months=346; failed=0.
 
 ## Accounting
 

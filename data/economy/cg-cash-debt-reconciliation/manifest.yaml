@@ -17,115 +17,115 @@ connector_module: economy.connectors.cg_cash_debt_reconciliation
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS Public Sector Finances)
 raw_evidence:
-- path: raw/2026-11-14/appendix_a_rec3_source.xlsx
-  retrieved_at: '2026-11-14T15:33:32.712130+00:00'
-  checksum_sha256: 394cd4617f3e9f2f2e8e65e4ffb8b18321f1c5d1ee8b67ebbf5538721b792c43
+- path: raw/2026-11-28/appendix_a_rec3_source.xlsx
+  retrieved_at: '2026-11-28T22:30:12.284913+00:00'
+  checksum_sha256: 5d78b822c6a609f889770938f3675279a4afbaceac500535f490d3b68c030b7e
   content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
   official_release_date: ''
   http_status: 200
   source_url: https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110/current/publicsectorfinancessummarytablesappendixafinal.xlsx
-- path: raw/2026-11-14/m98r_pusf.json
-  retrieved_at: '2026-11-14T15:33:32.909934+00:00'
-  checksum_sha256: e9ec0bf30b5d505b42069fd6d12db09387f2db1925a8f7992db905c8e0fc0e9b
+- path: raw/2026-11-28/m98r_pusf.json
+  retrieved_at: '2026-11-28T22:30:12.379320+00:00'
+  checksum_sha256: 5e788dd548f3ac8321c232469cb217e80928f7a1df1a65b5503cac49d2a1d93c
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/m98r/pusf/data
-- path: raw/2026-11-14/lsiw_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.002329+00:00'
-  checksum_sha256: 1afbd317bc1385ccab6ee238fd3fd8f1f31282133cb2d740069573a6e4f9595c
+- path: raw/2026-11-28/lsiw_pusf.json
+  retrieved_at: '2026-11-28T22:30:12.464162+00:00'
+  checksum_sha256: 4b38e82f67606c10e612a63fe52b8ff0816085d93663b32c152a7a1bf72ff84d
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/lsiw/pusf/data
-- path: raw/2026-11-14/mw7l_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.093351+00:00'
-  checksum_sha256: b61b97cc564e950e3585c36fa28b3c3f8f6768e8d7e2b2feb50276d08cca6e42
+- path: raw/2026-11-28/mw7l_pusf.json
+  retrieved_at: '2026-11-28T22:30:12.558109+00:00'
+  checksum_sha256: fbb44225e520957c1f7c8f6e9285e5b0873c5614652b8e449fcdfcdd16b84f24
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/mw7l/pusf/data
-- path: raw/2026-11-14/e3vl_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.192990+00:00'
-  checksum_sha256: 5071088fc104ca8d30fe8dc74940e67f06ad24edbca917031c57b79d093ef7e8
+- path: raw/2026-11-28/e3vl_pusf.json
+  retrieved_at: '2026-11-28T22:30:12.634946+00:00'
+  checksum_sha256: 34d27a1b339e73658ecc4952cc868b8cae69ef0f0b9765283b507cc66574a5a0
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/e3vl/pusf/data
-- path: raw/2026-11-14/e3vm_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.292444+00:00'
-  checksum_sha256: 6dbb34a0405dd3a29eb18b23b201b78a858c13e71916362f4a47d21945514612
+- path: raw/2026-11-28/e3vm_pusf.json
+  retrieved_at: '2026-11-28T22:30:12.748680+00:00'
+  checksum_sha256: 21df58f2444e2b9cd7e04f5158f78151320e2d9ee1bf5f0ad20ee7036db35499
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/e3vm/pusf/data
-- path: raw/2026-11-14/n42a_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.367266+00:00'
-  checksum_sha256: 4f128576fda23a7870c5fa10e638580704a3c9b28837da710ebeaaf8efa2a94f
+- path: raw/2026-11-28/n42a_pusf.json
+  retrieved_at: '2026-11-28T22:30:12.854962+00:00'
+  checksum_sha256: c1b3a712c8946b8cf9a721f36f0da9e6a019040fa350199d93aab2f679dfc8a1
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/n42a/pusf/data
-- path: raw/2026-11-14/e3vx_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.451924+00:00'
-  checksum_sha256: e66673f129f8008e95a1e4d8ffd794c1687e3647b0ed842b587fc877368afcf6
+- path: raw/2026-11-28/e3vx_pusf.json
+  retrieved_at: '2026-11-28T22:30:12.936660+00:00'
+  checksum_sha256: 814bd87a1e939d326e654b0c79241945b6f39496f9977a4709e96c1692b8b53c
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/e3vx/pusf/data
-- path: raw/2026-11-14/n42c_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.542450+00:00'
-  checksum_sha256: f2b2aa2dd7b0bf379ca314cdb4525c6fd3ff466b67c7ee92abf4cd581f155331
+- path: raw/2026-11-28/n42c_pusf.json
+  retrieved_at: '2026-11-28T22:30:13.020398+00:00'
+  checksum_sha256: 89f4e56f775e568408e438c0daa418a9b360ddb97c72063e2c8073838060f654
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/n42c/pusf/data
-- path: raw/2026-11-14/n42e_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.628193+00:00'
-  checksum_sha256: ce5bac7b7fcc5ca7fe72b8e7bac9ffbe7d358556d63483165d55c25f414f70d9
+- path: raw/2026-11-28/n42e_pusf.json
+  retrieved_at: '2026-11-28T22:30:15.413579+00:00'
+  checksum_sha256: 50521d1beed87c86469b740bcc677910a169d5a71dd3302632e68786bd501865
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/n42e/pusf/data
-- path: raw/2026-11-14/n42f_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.712936+00:00'
-  checksum_sha256: 8941f9b111b971bd0f626745266276591b809756493f57655a2552850ed90b7e
+- path: raw/2026-11-28/n42f_pusf.json
+  retrieved_at: '2026-11-28T22:30:15.526980+00:00'
+  checksum_sha256: 606d4ba975ed2bc98ec0842a419e99d870dad5fe588dca96b02e50db4933e977
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/n42f/pusf/data
-- path: raw/2026-11-14/e3vy_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.795977+00:00'
-  checksum_sha256: e6a5932500323120c1783bf70b97a51cdd0c4f36a81d07064021b23839de8df3
+- path: raw/2026-11-28/e3vy_pusf.json
+  retrieved_at: '2026-11-28T22:30:15.625703+00:00'
+  checksum_sha256: 783f5bfbc3ad6638465fbb27edcc033fb354f1a7bceb430bbe2dfcbb3a3c1d5e
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/e3vy/pusf/data
-- path: raw/2026-11-14/e3vz_pusf.json
-  retrieved_at: '2026-11-14T15:33:33.926840+00:00'
-  checksum_sha256: dd583b6261403a3a1dc9bcc23dd10a5d86c8147d7bc3ce2c4b82b8f6f0387a2a
+- path: raw/2026-11-28/e3vz_pusf.json
+  retrieved_at: '2026-11-28T22:30:15.810896+00:00'
+  checksum_sha256: 5087a3e3edbd20472692582b7af302db52a73b1eafc0e15129b3923ee56f3da5
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/e3vz/pusf/data
-- path: raw/2026-11-14/n42h_pusf.json
-  retrieved_at: '2026-11-14T15:33:34.016998+00:00'
-  checksum_sha256: 4fc11a1a0bd38102cca4a939c4de26c26d1d7bf96dbf472244fe79354c5f425c
+- path: raw/2026-11-28/n42h_pusf.json
+  retrieved_at: '2026-11-28T22:30:15.924721+00:00'
+  checksum_sha256: ad679f34191420e4d59f923aed7139053441109c064521afe2306b9bf782ce0f
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/n42h/pusf/data
-- path: raw/2026-11-14/mw4w_pusf.json
-  retrieved_at: '2026-11-14T15:33:34.115644+00:00'
-  checksum_sha256: f5708fccfed9833d289ab0e62508e05042200a973f421142b84018eb7b36a907
+- path: raw/2026-11-28/mw4w_pusf.json
+  retrieved_at: '2026-11-28T22:30:16.065356+00:00'
+  checksum_sha256: 819481293b7caadcf18f201f16cfccff19f6fda01a49d20cb67ad643902d0a14
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/mw4w/pusf/data
 transformations: 'Download Appendix A xlsx + each REC3 CDID /data JSON. Keep months
   only. Notes: series=<CDID>; role=lhs|adj|rhs. Latest valued month per CDID marked
   provisional.'
-revision_notes: PSF release pin 2026-10-20; re-pin after next bulletin. Re-check REC3
+revision_notes: PSF release pin 2026-11-20; re-pin after next bulletin. Re-check REC3
   identity from curated (rec3_identity_check.json).
 caveats: Central government only. Cash requirement ≠ accruals borrowing. Do not present
   as a public-sector Borrowing Machine or invent a balancing item for HF6W−sum(DZLS).

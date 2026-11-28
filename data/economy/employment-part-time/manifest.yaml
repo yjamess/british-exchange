@@ -16,11 +16,11 @@ connector_module: economy.connectors.employment_part_time
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS labour market)
 raw_evidence:
-- path: raw/2026-11-14/ycbh_lms.json
-  retrieved_at: '2026-11-14T22:59:50.952679+00:00'
-  checksum_sha256: fb011e818a984cc5279f2c385c9b176b5294161c90292348ae683632b85477e1
+- path: raw/2026-11-28/ycbh_lms.json
+  retrieved_at: '2026-11-28T22:25:33.873494+00:00'
+  checksum_sha256: f1d9142107a8cedd13a520a729d3d2da052952e916d0f20ee85cd33737d83336
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ycbh/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.
@@ -30,8 +30,8 @@ revision_notes: LFS levels revise with reweighting and seasonal-adjustment updat
 caveats: LFS rolling three-month average shown as mid-month in LMS convention (e.g.
   Jun–Aug → July). LFS has known response-rate and reweighting issues — do not overinterpret
   small monthly moves. Claimant counts are not ILO unemployment. Aged 16+ (not 16–64).
-  Part-time is not underemployment (EMP16, NSA, people) and not involuntary
-  part-time (YCCX, could not find a full-time job).
+  Part-time ≠ underemployment (EMP16, NSA, people) and ≠ involuntary part-time (YCCX,
+  could not find a full-time job).
 status_note: ''
 related_indicator_ids:
 - cpi-inflation
@@ -57,10 +57,10 @@ related_indicator_ids:
 - average-actual-weekly-hours
 - employment-full-time
 - workforce-jobs
-- underemployment
-- involuntary-part-time
 - real-earnings
 - real-gdp
+- underemployment
+- involuntary-part-time
 open_questions: []
 notion_registry_url: https://app.notion.com/p/4186547176858154973ad2cf13766489
 schema_version: '1.0'

@@ -1,0 +1,133 @@
+{
+  "rule": "sum(M98R + adjustments) == MW4W (\u00a3 million)",
+  "monthly_trust_from": "2000-04-01",
+  "note": "Pre-2000-04 monthly gaps also appear in the official Appendix A REC3 workbook; annual/FY REC3 rows still balance. Do not treat pre-trust monthly failures as connector bugs.",
+  "months_checked_ok": 318,
+  "months_failed_from_trust": [],
+  "n_failed_from_trust": 0,
+  "months_failed_pre_trust_official_gap": [
+    {
+      "period": "1997-04-01",
+      "sum_lhs_adj": 1410.0,
+      "mw4w": 1617.0,
+      "diff": -207.0
+    },
+    {
+      "period": "1997-05-01",
+      "sum_lhs_adj": 5325.0,
+      "mw4w": 5531.0,
+      "diff": -206.0
+    },
+    {
+      "period": "1997-06-01",
+      "sum_lhs_adj": 5302.0,
+      "mw4w": 5516.0,
+      "diff": -214.0
+    },
+    {
+      "period": "1997-07-01",
+      "sum_lhs_adj": -3103.0,
+      "mw4w": -2901.0,
+      "diff": -202.0
+    },
+    {
+      "period": "1997-08-01",
+      "sum_lhs_adj": 2617.0,
+      "mw4w": 2824.0,
+      "diff": -207.0
+    },
+    {
+      "period": "1997-09-01",
+      "sum_lhs_adj": 1711.0,
+      "mw4w": 1920.0,
+      "diff": -209.0
+    },
+    {
+      "period": "1997-10-01",
+      "sum_lhs_adj": -4227.0,
+      "mw4w": -4020.0,
+      "diff": -207.0
+    },
+    {
+      "period": "1997-11-01",
+      "sum_lhs_adj": 4517.0,
+      "mw4w": 4723.0,
+      "diff": -206.0
+    },
+    {
+      "period": "1997-12-01",
+      "sum_lhs_adj": 417.0,
+      "mw4w": 627.0,
+      "diff": -210.0
+    },
+    {
+      "period": "1998-01-01",
+      "sum_lhs_adj": -10283.0,
+      "mw4w": -10064.0,
+      "diff": -219.0
+    },
+    {
+      "period": "1998-02-01",
+      "sum_lhs_adj": -1175.0,
+      "mw4w": -957.0,
+      "diff": -218.0
+    },
+    {
+      "period": "1998-03-01",
+      "sum_lhs_adj": 5490.0,
+      "mw4w": 5711.0,
+      "diff": -221.0
+    },
+    {
+      "period": "1998-04-01",
+      "sum_lhs_adj": -2067.0,
+      "mw4w": -1893.0,
+      "diff": -174.0
+    },
+    {
+      "period": "1998-05-01",
+      "sum_lhs_adj": 2884.0,
+      "mw4w": 3058.0,
+      "diff": -174.0
+    },
+    {
+      "period": "1998-06-01",
+      "sum_lhs_adj": 6598.0,
+      "mw4w": 6775.0,
+      "diff": -177.0
+    },
+    {
+      "period": "1998-07-01",
+      "sum_lhs_adj": -4383.0,
+      "mw4w": -4208.0,
+      "diff": -175.0
+    },
+    {
+      "period": "1998-08-01",
+      "sum_lhs_adj": 1528.0,
+      "mw4w": 1704.0,
+      "diff": -176.0
+    },
+    {
+      "period": "1998-09-01",
+      "sum_lhs_adj": 2176.0,
+      "mw4w": 2353.0,
+      "diff": -177.0
+    },
+    {
+      "period": "1998-10-01",
+      "sum_lhs_adj": -7008.0,
+      "mw4w": -6833.0,
+      "diff": -175.0
+    },
+    {
+      "period": "1998-11-01",
+      "sum_lhs_adj": 2411.0,
+      "mw4w": 2585.0,
+      "diff": -174.0
+    }
+  ],
+  "n_failed_pre_trust": 36,
+  "months_skipped_incomplete": 195,
+  "pass": true
+}

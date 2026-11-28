@@ -6,9 +6,9 @@ source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labour
 series_id: LZVA
 geography: United Kingdom (K02000001); excl. Crown dependencies
 frequency: quarterly
-unit: Index 2023=100, SA (productivity hours, whole economy)
+unit: Index 2024=100, SA (productivity hours, whole economy)
 definition: UK whole-economy productivity hours worked, seasonally adjusted index
-  (2023=100). ONS CDID LZVA in PRDY — the labour-input companion to output per hour
+  (2024=100). ONS CDID LZVA in PRDY — the labour-input companion to output per hour
   (LZVB).
 licence: Open Government Licence v3.0
 agent_owner: economy
@@ -16,22 +16,24 @@ connector_module: economy.connectors.labour_productivity_hours
 curated_path: curated/observations.csv
 update_cadence: quarterly (ONS productivity)
 raw_evidence:
-- path: raw/2026-11-11/lzva_prdy.json
-  retrieved_at: '2026-11-11T21:20:06.695667+00:00'
-  checksum_sha256: 8b0ea517da669940c2f60e26a4108579778a8d2f23f6f4eb0efe71a8f08c0213
+- path: raw/2026-11-28/lzva_prdy.json
+  retrieved_at: '2026-11-28T22:25:56.963726+00:00'
+  checksum_sha256: d9c2fbfc50229475f1f009fd80435d67dab6effdc42715107e546d01dbc72ebe
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-08-17'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzva/prdy/data
 transformations: Download ONS timeseries JSON (/data). Keep only the quarters array.
   Map year+Q → ISO quarter bounds. Geography K02000001. observation_status=provisional
   (ONS revises).
 revision_notes: Hours revise with LFS labour-input and seasonal-adjustment updates.
-  Index base year (2023=100 at the 2026-08-17 release) can move at the next productivity
-  release (2026-11-17); re-read the series title on every re-pin.
+  Index base year is 2024=100 as of the 2026-11-17 PRDY release (was 2023=100 through
+  2026-08-17). Re-read the ONS series title on every re-pin and keep the unit string
+  in sync.
 caveats: Productivity hours index (LZVA), not absolute hours totals and not employment
   (LF24). Same PRDY vintage as labour-productivity (LZVB). LFS labour inputs are not
   accredited official statistics — keep that on Notes.
+status_note: ''
 related_indicator_ids:
 - cpi-inflation
 - cpi-index
@@ -40,7 +42,22 @@ related_indicator_ids:
 - real-gdp-per-head
 - labour-productivity
 - employment-rate
+- employment-level
+- unemployment-rate
+- unemployment-level
 - economic-inactivity-rate
+- economic-inactivity-level
+- inactivity-reason-students
+- inactivity-reason-family-home
+- inactivity-reason-temp-sick
+- inactivity-reason-long-term-sick
+- inactivity-reason-retired
+- inactivity-reason-other
+- uk-vacancies
+- average-actual-weekly-hours
+- employment-full-time
+- employment-part-time
+- workforce-jobs
 - real-earnings
 - real-gdp
 open_questions: []

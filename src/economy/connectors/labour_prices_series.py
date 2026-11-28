@@ -222,10 +222,11 @@ LABOUR_PRODUCTIVITY = OnsSeriesSpec(
         "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/"
         "labourproductivity/timeseries/lzvb/prdy"
     ),
-    unit="Index 2023=100, SA (output per hour, whole economy)",
+    # ONS rebased to Index 2024=100 on the 2026-11-17 PRDY release (was 2023).
+    unit="Index 2024=100, SA (output per hour, whole economy)",
     definition=(
         "UK whole-economy labour productivity: output per hour worked, "
-        "seasonally adjusted index (2023=100). ONS CDID LZVB in PRDY."
+        "seasonally adjusted index (2024=100). ONS CDID LZVB in PRDY."
     ),
     frequency="quarterly",
     period_kind="quarters",
@@ -235,9 +236,9 @@ LABOUR_PRODUCTIVITY = OnsSeriesSpec(
     transformations=_QUARTERLY_TRANSFORM,
     revision_notes=(
         "Productivity revises with GDP and labour input revisions. Index "
-        "base year (2023=100 at the 2026-08-17 release) can move at the next "
-        "productivity release (2026-11-17) when output is rebased; re-read "
-        "the series title for the base year on every re-pin."
+        "base year is 2024=100 as of the 2026-11-17 PRDY release (was "
+        "2023=100 through 2026-08-17). Re-read the ONS series title for the "
+        "base year on every re-pin and keep the unit string in sync."
     ),
     caveats=(
         "Output per hour (LZVB), not output per filled job (LNNN). Pair with "
@@ -255,10 +256,11 @@ LABOUR_PRODUCTIVITY_HOURS = OnsSeriesSpec(
         "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/"
         "labourproductivity/timeseries/lzva/prdy"
     ),
-    unit="Index 2023=100, SA (productivity hours, whole economy)",
+    # Same PRDY rebase as LZVB — Index 2024=100 from 2026-11-17.
+    unit="Index 2024=100, SA (productivity hours, whole economy)",
     definition=(
         "UK whole-economy productivity hours worked, seasonally adjusted "
-        "index (2023=100). ONS CDID LZVA in PRDY — the labour-input companion "
+        "index (2024=100). ONS CDID LZVA in PRDY — the labour-input companion "
         "to output per hour (LZVB)."
     ),
     frequency="quarterly",
@@ -269,9 +271,9 @@ LABOUR_PRODUCTIVITY_HOURS = OnsSeriesSpec(
     transformations=_QUARTERLY_TRANSFORM,
     revision_notes=(
         "Hours revise with LFS labour-input and seasonal-adjustment updates. "
-        "Index base year (2023=100 at the 2026-08-17 release) can move at the "
-        "next productivity release (2026-11-17); re-read the series title on "
-        "every re-pin."
+        "Index base year is 2024=100 as of the 2026-11-17 PRDY release (was "
+        "2023=100 through 2026-08-17). Re-read the ONS series title on every "
+        "re-pin and keep the unit string in sync."
     ),
     caveats=(
         "Productivity hours index (LZVA), not absolute hours totals and not "

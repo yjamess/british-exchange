@@ -169,7 +169,9 @@ PUBLIC_SECTOR_NET_DEBT_PERCENT_GDP = OnsSeriesSpec(
 
 PUBLIC_SECTOR_DEBT_INTEREST = OnsSeriesSpec(
     indicator_id="public-sector-debt-interest",
-    title="Public sector debt interest",
+    # Title matches the CDID (NMFX = CG net interest), not the broader PS
+    # interest concept — see caveats / open_questions if a PS-wide series wins.
+    title="Central government debt interest",
     series_id="NMFX",
     dataset_id="PUSF",
     landing_url=(

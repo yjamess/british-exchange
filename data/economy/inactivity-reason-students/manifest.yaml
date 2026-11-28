@@ -16,20 +16,13 @@ connector_module: economy.connectors.inactivity_reason_students
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS labour market)
 raw_evidence:
-- path: raw/2026-11-14/lf63_lms.json
-  retrieved_at: '2026-11-14T22:56:29.858641+00:00'
-  checksum_sha256: 3ac42382ac23079e9ed3ee7137d8674a0ce216d1401be2c9e807b9c3c60eb237
+- path: raw/2026-11-28/lf63_lms.json
+  retrieved_at: '2026-11-28T22:25:34.742528+00:00'
+  checksum_sha256: 3ac7ec886c5f75da8cb6b4d2a31d9c29c0763e7f26281dd88e32df675ac672ad
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/economicinactivity/timeseries/lf63/lms/data
-- path: raw/2026-11-14/lf63_lms.csv
-  retrieved_at: '2026-11-14T23:23:32.818584+00:00'
-  checksum_sha256: 02a1aa96eadb5c6ad3ac711c41b2e333222a042ab5be5985f043e862dc6d4b74
-  content_type: text/csv
-  official_release_date: '2026-10-20'
-  http_status: null
-  source_url: https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/economicinactivity/timeseries/lf63/lms
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.
   Map year+month → ISO month bounds. Geography K02000001. Latest month provisional;
   older months final (LFS revises with reweighting and seasonal-adjustment updates).
@@ -39,9 +32,9 @@ caveats: LFS rolling three-month average shown as mid-month in LMS convention (e
   Jun–Aug → July). LFS has known response-rate and reweighting issues — do not overinterpret
   small monthly moves. Claimant counts are not ILO unemployment. Reason levels from
   LMS / INAC01 SA (economic inactivity by reason). Sum of principal reason levels
-  ≈ economic-inactivity-level (LF2M). Add inactivity-reason-discouraged (LFL8);
-  published rounding can leave a small residual. Never invent levels from
-  % series × LF2M. Do not draw person-flow arrows between reasons.
+  plus inactivity-reason-discouraged (LFL8) ≈ economic-inactivity-level (LF2M); published
+  rounding can leave a small residual. Never invent levels from % series × LF2M. Do
+  not draw person-flow arrows between reasons.
 status_note: ''
 related_indicator_ids:
 - cpi-inflation
@@ -64,6 +57,9 @@ related_indicator_ids:
 - inactivity-reason-other
 - uk-vacancies
 - average-actual-weekly-hours
+- employment-full-time
+- employment-part-time
+- workforce-jobs
 - real-earnings
 - real-gdp
 open_questions: []

@@ -1,5 +1,57 @@
 # British Exchange — Work plan
 
+## People – PE-G2-01D Population Equation (components) · 2026-11-28
+
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done** (ingest + Validation + cloud + functional Equation)
+- Inputs: ONS MYEB5 (same mid-2011–mid-2025 workbook as age structure); [agent-kickoff-people-01-components.md](agent-kickoff-people-01-components.md)
+- Output:
+  - Indicator `population-components-of-change` — 812 rows (UK + 4 nations × change years × published kinds)
+  - Connector `people.connectors.population_components_of_change`
+  - QA [qa_report_people_g2_01d_components_2026-11-28.md](../data/qa/qa_report_people_g2_01d_components_2026-11-28.md) — **16 pass / 1 warn / 0 fail**
+  - Postgres release **345** (`--via-rest`)
+  - Status matrix [people-01-status-2026-11-28.md](people-01-status-2026-11-28.md)
+  - UI: `/people?domain=population&view=equation` — SignedColumns + TimeChart; Data series option
+- Notes: UK mid-2025 reconciles exactly; MYEB5 closing 69,483,939 vs rounded UKPOP +39 (warn). LAD25 still blocked. Generations / Futures remain EmptyStage.
+- **Next:** Vital stats / fertility (Generations) → national projections (Futures); owner Equation click-through; Claude redesign still HOLD
+
+### Review — PE-G2-01D (2026-11-28)
+- **Shipped:** Components Ready in registry; Equation functional baseline live from cloud
+- **Blocked:** PE-G2-01B LAD25
+- **Next:** PE-G2-01E vital statistics (or projections) after owner preference
+
+## Economy chart fixes + stale re-pins · 2026-11-28
+
+- Owner: Orchestrator (UI) + Economy (ingest)
+- Status: **done** (UI + re-pins + Validation + cloud + label follow-ups)
+
+### UI (Orchestrator — done)
+1. **TimeChart stacks** — provisional years hatch in the layer tone (per-period columns). Spending share 2025–26 no longer draws solid. Blast radius: Tax / Employment / Energy Consumption / Housing Mortgage & Temporary life share stacks.
+2. **Growth › Growth per person** — gap chart is **year-on-year change in the gap** (SignedColumns), not the clamped level. Notes updated.
+3. **Employment › Hours** — stage title already uses LFS three-month window (`Jun–Aug 2026`), matching the figure strip.
+
+### Re-pins (Economy — local curated done 2026-11-28)
+| Wave | Release | Notes |
+|------|---------|-------|
+| **LMS** | **2026-11-17** Jul–Sep | Rates/levels, inactivity reasons, hours, FT/PT, vacancies, workforce jobs, involuntary PT. Underemployment EMP16 still on older workbook date (2026-08-18). |
+| **PSF** | **2026-11-20** (October bulletin) | AHHY/EBFT/HF6W/HF6X/DZLS/NMFX + composition + CG cash bridge. True “November 2026” PSF bulletin is due **22 Dec 2026** — not published yet. |
+| **PRDY** | **2026-11-17** | LZVB + LZVA through 2026 Q3. **Confirmed Index 2024=100** (ONS title); unit/definition/Growth labels corrected after re-pin. |
+| **Debt anatomy** | DMO QR **Apr–Jun 2026** | Portfolio + gilt holdings (holdings through Q1 2026). Market-value **net** dropped: that QR’s Net column reprints uplifted-nominal net (net > gross; documented). |
+
+### Validation (done 2026-11-28)
+- Script: `src/validation/qa_economy_repin_2026_11_28.py`
+- Report: [qa_report_economy_repin_2026-11-28.md](../data/qa/qa_report_economy_repin_2026-11-28.md) — **51 pass / 1 warn / 0 fail** at first pass; R6 closed by label follow-up below
+
+### Cloud load (done 2026-11-28)
+- `uv run python -m britain_exchange.load_ready --via-rest` for 32 indicators
+- Releases **314–344** (plus underemployment upsert **258**): LMS family, PSF + composition + CG bridge, LZVB/LZVA, DMO portfolio + gilt holdings
+
+### Label follow-ups (done 2026-11-28 evening)
+1. **NMFX title** → **Central government debt interest** (was “Public sector…”; CDID is CG-only). Cloud release **333**.
+2. **GVA section R** typo **entrainment → entertainment** — root was LLA workbook header; connector now uses official SIC 2007 names (`gva-by-industry-section`). Reloaded release **230**.
+3. **PRDY base** confirmed **2024 = 100** on 17 Nov pin; specs + curated units + GrowthCanvas (reads base from pack unit) updated. Cloud releases **331** / **332**.
+- Next: owner spot-check Debt / Growth / Output by industry against cloud; re-QA after 22 Dec PSF
+
 ## Economy Policy shell align · 2026-11-26
 
 - Owner: Orchestrator

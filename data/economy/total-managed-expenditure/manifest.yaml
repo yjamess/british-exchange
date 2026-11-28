@@ -18,11 +18,11 @@ connector_module: economy.connectors.total_managed_expenditure
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS Public Sector Finances)
 raw_evidence:
-- path: raw/2026-11-14/ebft_pusf.json
-  retrieved_at: '2026-11-14T22:39:57.139052+00:00'
-  checksum_sha256: 2669443f7b262618fe67a0346c5b0c58fba700f1091fd234dfb9977a5268cfbc
+- path: raw/2026-11-28/ebft_pusf.json
+  retrieved_at: '2026-11-28T22:25:56.988001+00:00'
+  checksum_sha256: 69becc8c3be18047bc7ff7d62807e66b64ff8fb291224ec430477add746bb11d
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/ebft/pusf/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array

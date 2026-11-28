@@ -403,7 +403,8 @@ def main() -> None:
     print(f"observations: {len(obs)}")
     print(
         f"identity: pass={check['pass']} ok_months={check['months_checked_ok']} "
-        f"failed={check['n_failed']} skipped={check['months_skipped_incomplete']}"
+        f"failed={check.get('n_failed_from_trust', check.get('n_failed', '?'))} "
+        f"skipped={check['months_skipped_incomplete']}"
     )
     for key, path in paths.items():
         print(f"  {key}: {path}")

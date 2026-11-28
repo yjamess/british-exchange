@@ -61,6 +61,32 @@ UK_GEOGRAPHY_LABEL = "United Kingdom"
 _SECTION_CODE = re.compile(r"^[A-T]$")
 _QUARTER = re.compile(r"^(\d{4})\s*Q([1-4])\s*$", re.I)
 
+# Official SIC 2007 section titles (ONS UK SIC 2007). Prefer these over workbook
+# header cells — LLA has wrapped / mistyped labels (e.g. "entrainment").
+# Same map as workforce_jobs_by_industry.SECTION_NAMES for R–T consistency.
+SECTION_NAMES: dict[str, str] = {
+    "A": "Agriculture, forestry and fishing",
+    "B": "Mining and quarrying",
+    "C": "Manufacturing",
+    "D": "Electricity, gas, steam and air conditioning supply",
+    "E": "Water supply, sewerage, waste and remediation",
+    "F": "Construction",
+    "G": "Wholesale and retail trade; repair of motor vehicles",
+    "H": "Transport and storage",
+    "I": "Accommodation and food service activities",
+    "J": "Information and communication",
+    "K": "Financial and insurance activities",
+    "L": "Real estate activities",
+    "M": "Professional, scientific and technical activities",
+    "N": "Administrative and support service activities",
+    "O": "Public administration and defence",
+    "P": "Education",
+    "Q": "Human health and social work activities",
+    "R": "Arts, entertainment and recreation",
+    "S": "Other service activities",
+    "T": "Activities of households as employers",
+}
+
 
 @dataclass(frozen=True, slots=True)
 class SectionColumn:
@@ -131,7 +157,10 @@ def parse_section_columns(labels: Sequence[object], codes: Sequence[object]) -> 
             out.append(SectionColumn(i, cdid, "total", "Total GVA"))
             continue
         if _SECTION_CODE.match(first):
-            out.append(SectionColumn(i, cdid, first, label or first))
+            # Prefer the official SIC name when we know the letter — workbook
+            # headers can wrap or mistype (section R once read "entrainment").
+            official = SECTION_NAMES.get(first)
+            out.append(SectionColumn(i, cdid, first, official or label or first))
     if not any(c.section == "total" for c in out):
         raise ValueError("Total GVA column missing from LLA header")
     letters = {c.section for c in out if c.section != "total"}
@@ -285,8 +314,10 @@ class GvaByIndustrySectionConnector(Connector):
                 "Download ONS gdplowlevelaggregates xlsx. From sheet 1 (current "
                 "prices £m SA) and sheet 2a (CVM £m SA), keep Total GVA + "
                 "single-letter SIC sections A–T only. Map annual years and "
-                "YYYY Qn to ISO quarter/year bounds. Notes carry series=section "
-                "(A–T|total), cdid, section_name, kind→category, grain. "
+                "YYYY Qn to ISO quarter/year bounds. section_name uses the "
+                "official SIC 2007 title for each letter (not the workbook "
+                "header cell, which can wrap or mistype). Notes also carry "
+                "series=section (A–T|total), cdid, kind→category, grain. "
                 "Latest valued period per section×kind marked provisional."
             ),
             revision_notes=(

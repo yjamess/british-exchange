@@ -18,11 +18,11 @@ connector_module: economy.connectors.involuntary_part_time
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS labour market)
 raw_evidence:
-- path: raw/2026-11-15/yccx_lms.json
-  retrieved_at: '2026-11-15T10:05:06.631397+00:00'
-  checksum_sha256: e9825b73379f2aaa42fcdd390164bbf6883ff9e11d5f0739ceb6a2eed19207bd
+- path: raw/2026-11-28/yccx_lms.json
+  retrieved_at: '2026-11-28T22:25:39.292983+00:00'
+  checksum_sha256: 0355d0df75089886f4cd342fdd389215608817d6450bee52fcfea274cfee3988
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/yccx/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.
@@ -36,7 +36,7 @@ caveats: 'LFS rolling three-month average shown as mid-month in LMS convention (
   not mix into the 16–64 workforce stack. Not a share of part-time jobs — the level
   only. Not EMP16 underemployment (people who want more hours, NSA, counted as people
   rather than thousands).'
-status_note: 'Validated 2026-11-15 (qa_report_economy_03_gaps_2026-11-15.md). Ready for cloud load.'
+status_note: ''
 related_indicator_ids:
 - employment-part-time
 - employment-full-time

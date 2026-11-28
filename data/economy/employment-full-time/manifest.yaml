@@ -16,11 +16,11 @@ connector_module: economy.connectors.employment_full_time
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS labour market)
 raw_evidence:
-- path: raw/2026-11-14/ycbe_lms.json
-  retrieved_at: '2026-11-14T22:59:42.681889+00:00'
-  checksum_sha256: e8b68981c90f7c665946f540366fa63ecf4cc5e1c9383764f1bcca48c5c853a6
+- path: raw/2026-11-28/ycbe_lms.json
+  retrieved_at: '2026-11-28T22:25:33.591626+00:00'
+  checksum_sha256: e7f092d9853b211acf5ab692641c930249a37a047b1b2a47607d07976ec16174
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ycbe/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.

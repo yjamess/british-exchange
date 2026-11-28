@@ -1,6 +1,6 @@
 {
   "bucket": "bx-data-archive",
-  "updated_at": "2026-11-26T20:19:22.667843+00:00",
+  "updated_at": "2026-11-28T21:35:50.719662+00:00",
   "entries": [
     {
       "path": "data/_archive_smoke/hello.txt",
@@ -378,25 +378,25 @@
     },
     {
       "path": "data/economy/economic-policy/events.json",
-      "size": 127523,
-      "checksum_sha256": "a6c41613b46277dbb621810dc3ca1669366b99ba5f99db52eaf7805249ba12c6",
+      "size": 127191,
+      "checksum_sha256": "681faebf77257b92bb957b1ee2b8f0d0f677a4a9130afa87c3f793696d133b30",
       "storage_key": "economy/economic-policy/events.json",
-      "uploaded_at": "2026-11-17T10:37:11.080613+00:00",
-      "local_deleted": false,
+      "uploaded_at": "2026-11-28T21:35:50.719535+00:00",
+      "local_deleted": true,
       "compression": null,
-      "stored_size": 127523,
-      "stored_checksum_sha256": "a6c41613b46277dbb621810dc3ca1669366b99ba5f99db52eaf7805249ba12c6"
+      "stored_size": 127191,
+      "stored_checksum_sha256": "681faebf77257b92bb957b1ee2b8f0d0f677a4a9130afa87c3f793696d133b30"
     },
     {
       "path": "data/economy/economic-policy/pledges.json",
-      "size": 8334,
-      "checksum_sha256": "fa47ad7e46253ed4ff113cb9bf1c112f4450c3bf3f421c52ca7f4471144b8394",
+      "size": 8398,
+      "checksum_sha256": "089ba06fb1310e85a081ff2062d7421c4eb91646344d37dbd265309c6d9e7edf",
       "storage_key": "economy/economic-policy/pledges.json",
-      "uploaded_at": "2026-11-17T10:37:14.538876+00:00",
-      "local_deleted": false,
+      "uploaded_at": "2026-11-28T21:35:49.910490+00:00",
+      "local_deleted": true,
       "compression": null,
-      "stored_size": 8334,
-      "stored_checksum_sha256": "fa47ad7e46253ed4ff113cb9bf1c112f4450c3bf3f421c52ca7f4471144b8394"
+      "stored_size": 8398,
+      "stored_checksum_sha256": "089ba06fb1310e85a081ff2062d7421c4eb91646344d37dbd265309c6d9e7edf"
     },
     {
       "path": "data/economy/employment-by-occupation/curated/observations.csv",

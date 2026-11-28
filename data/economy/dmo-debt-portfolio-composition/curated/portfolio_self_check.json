@@ -4,49 +4,17 @@
     {
       "valuation": "market-value",
       "basis": "gross",
-      "as_of": "2025-09-30",
-      "total": 2370.59,
-      "sum_of_parts": 2370.59,
+      "as_of": "2026-03-31",
+      "total": 2438.0,
+      "sum_of_parts": 2438.0,
       "ok": true
     },
     {
       "valuation": "market-value",
       "basis": "gross",
-      "as_of": "2025-12-31",
-      "total": 2484.57,
-      "sum_of_parts": 2484.57,
-      "ok": true
-    },
-    {
-      "valuation": "market-value",
-      "basis": "net",
-      "as_of": "2025-09-30",
-      "total": 2216.27,
-      "sum_of_parts": 2216.28,
-      "ok": true
-    },
-    {
-      "valuation": "market-value",
-      "basis": "net",
-      "as_of": "2025-12-31",
-      "total": 2327.87,
-      "sum_of_parts": 2327.86,
-      "ok": true
-    },
-    {
-      "valuation": "uplifted-nominal",
-      "basis": "gross",
-      "as_of": "2025-03-31",
-      "total": 2716.13,
-      "sum_of_parts": 2716.13,
-      "ok": true
-    },
-    {
-      "valuation": "uplifted-nominal",
-      "basis": "gross",
-      "as_of": "2025-06-30",
-      "total": 2794.99,
-      "sum_of_parts": 2794.99,
+      "as_of": "2026-06-30",
+      "total": 2528.44,
+      "sum_of_parts": 2528.44,
       "ok": true
     },
     {
@@ -67,18 +35,18 @@
     },
     {
       "valuation": "uplifted-nominal",
-      "basis": "net",
-      "as_of": "2025-03-31",
-      "total": 2558.02,
-      "sum_of_parts": 2558.02,
+      "basis": "gross",
+      "as_of": "2026-03-31",
+      "total": 2906.02,
+      "sum_of_parts": 2906.02,
       "ok": true
     },
     {
       "valuation": "uplifted-nominal",
-      "basis": "net",
-      "as_of": "2025-06-30",
-      "total": 2614.63,
-      "sum_of_parts": 2614.63,
+      "basis": "gross",
+      "as_of": "2026-06-30",
+      "total": 2994.45,
+      "sum_of_parts": 2994.45,
       "ok": true
     },
     {
@@ -95,6 +63,22 @@
       "as_of": "2025-12-31",
       "total": 2731.49,
       "sum_of_parts": 2731.49,
+      "ok": true
+    },
+    {
+      "valuation": "uplifted-nominal",
+      "basis": "net",
+      "as_of": "2026-03-31",
+      "total": 2730.57,
+      "sum_of_parts": 2730.58,
+      "ok": true
+    },
+    {
+      "valuation": "uplifted-nominal",
+      "basis": "net",
+      "as_of": "2026-06-30",
+      "total": 2818.96,
+      "sum_of_parts": 2818.97,
       "ok": true
     }
   ],

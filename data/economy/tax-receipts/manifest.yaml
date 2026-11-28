@@ -16,11 +16,11 @@ connector_module: economy.connectors.tax_receipts
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS Public Sector Finances)
 raw_evidence:
-- path: raw/2026-11-14/ahhy_pusf.json
-  retrieved_at: '2026-11-14T21:50:41.929778+00:00'
-  checksum_sha256: ea9d05903b6d5287484b95bd8c7d7eb5985d2e4b897d30070be6be3f65748ed1
+- path: raw/2026-11-28/ahhy_pusf.json
+  retrieved_at: '2026-11-28T22:25:56.683140+00:00'
+  checksum_sha256: 5ba9fabd03109bb11fdc427b1bdf2faa2c932050babcda06b7be3f881dbb107c
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-20'
+  official_release_date: '2026-11-20'
   http_status: 200
   source_url: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/timeseries/ahhy/pusf/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array

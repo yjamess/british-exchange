@@ -20,8 +20,8 @@ connector_module: economy.connectors.underemployment
 curated_path: curated/observations.csv
 update_cadence: quarterly (ONS EMP16; file name changes each edition)
 raw_evidence:
-- path: raw/2026-11-15/emp16.xls
-  retrieved_at: '2026-11-15T10:05:42.937818+00:00'
+- path: raw/2026-11-28/emp16.xls
+  retrieved_at: '2026-11-28T22:25:38.902441+00:00'
   checksum_sha256: 2a8573b783bb0f736738257db82d0b10dcb47b52606f5e5ab5908b7d83678085
   content_type: application/vnd.ms-excel;charset=utf-8
   official_release_date: '2026-08-18'
@@ -46,7 +46,7 @@ caveats: 'NSA, aged 16 and over, quarterly. Not the 16–64 SA labour market. No
   says thousands — do not divide by 1,000. The rate''s denominator is total employment,
   including people whose underemployment status is unknown (EMP16 footnote 1). Overemployment
   and the hours sub-components are not curated.'
-status_note: 'Validated 2026-11-15 (qa_report_economy_03_gaps_2026-11-15.md). Ready for cloud load.'
+status_note: ''
 related_indicator_ids:
 - involuntary-part-time
 - employment-part-time

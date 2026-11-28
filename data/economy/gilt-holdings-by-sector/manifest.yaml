@@ -2,7 +2,7 @@ indicator_id: gilt-holdings-by-sector
 title: Who owns the debt? Gilt holdings by sector (market value)
 sector: economy-public-finance
 publisher: ONS
-source_url: https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf
+source_url: https://www.dmo.gov.uk/media/r2ejghpr/apr-jun-2026a.pdf
 series_id: ONS gilt holdings by sector (DMO QR table; CDIDs not located)
 geography: United Kingdom (K02000001); holders of UK government gilts
 frequency: quarterly
@@ -18,13 +18,13 @@ connector_module: economy.connectors.gilt_holdings_by_sector
 curated_path: curated/observations.csv
 update_cadence: quarterly (DMO Quarterly Review, ~6 weeks after quarter end)
 raw_evidence:
-- path: raw/2026-11-14/dmo_quarterly_review_2025_q4.pdf
-  retrieved_at: '2026-11-14T15:52:31.128522+00:00'
-  checksum_sha256: ddd016d62c3f69f5ea8b9e8d90563ec720a52c078ecfc30b48e0d5654f26cfd7
+- path: raw/2026-11-28/dmo_quarterly_review_2026_q2.pdf
+  retrieved_at: '2026-11-28T22:26:29.835854+00:00'
+  checksum_sha256: cb5359b3b24e5e364b77974bad44aaa3e1b9064e6afea7049bc4ed583afbf6eb
   content_type: application/pdf
   official_release_date: ''
   http_status: null
-  source_url: https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf
+  source_url: https://www.dmo.gov.uk/media/r2ejghpr/apr-jun-2026a.pdf
 transformations: 'pypdf text extraction of the QR ''Gilt and Treasury Bill Holdings''
   page; regex row parse (label + four quarterly £mn values + latest-quarter %); self-check
   sum(sectors)==TOTAL within rounding and printed % vs computed. One row per sector×quarter

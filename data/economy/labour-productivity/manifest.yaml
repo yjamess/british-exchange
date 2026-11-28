@@ -6,38 +6,56 @@ source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labour
 series_id: LZVB
 geography: United Kingdom (K02000001); excl. Crown dependencies
 frequency: quarterly
-unit: Index 2023=100, SA (output per hour, whole economy)
+unit: Index 2024=100, SA (output per hour, whole economy)
 definition: 'UK whole-economy labour productivity: output per hour worked, seasonally
-  adjusted index (2023=100). ONS CDID LZVB in PRDY.'
+  adjusted index (2024=100). ONS CDID LZVB in PRDY.'
 licence: Open Government Licence v3.0
 agent_owner: economy
 connector_module: economy.connectors.labour_productivity
 curated_path: curated/observations.csv
 update_cadence: quarterly (ONS productivity)
 raw_evidence:
-- path: raw/2026-11-11/lzvb_prdy.json
-  retrieved_at: '2026-11-11T15:22:57.448457+00:00'
-  checksum_sha256: 0203bfc8991c4e3162ea6e7183859f7e522a78978a508a99bbb70cb06b816f89
+- path: raw/2026-11-28/lzvb_prdy.json
+  retrieved_at: '2026-11-28T22:25:56.647556+00:00'
+  checksum_sha256: 1707739a3f27b2e0dce3678253cac82a3406793328987ba909b8f405fca1ac3a
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-08-17'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/labourproductivity/timeseries/lzvb/prdy/data
 transformations: Download ONS timeseries JSON (/data). Keep only the quarters array.
   Map year+Q → ISO quarter bounds. Geography K02000001. observation_status=provisional
   (ONS revises).
 revision_notes: Productivity revises with GDP and labour input revisions. Index base
-  year (2023=100 at the 2026-08-17 release) can move at the next productivity release
-  (2026-11-17) when output is rebased; re-read the series title for the base year
-  on every re-pin.
-caveats: Output per hour (LZVB), not output per filled job (LNNN).
+  year is 2024=100 as of the 2026-11-17 PRDY release (was 2023=100 through 2026-08-17).
+  Re-read the ONS series title for the base year on every re-pin and keep the unit
+  string in sync.
+caveats: Output per hour (LZVB), not output per filled job (LNNN). Pair with labour-productivity-hours
+  (LZVA) for hours × output-per-hour views.
+status_note: ''
 related_indicator_ids:
 - cpi-inflation
 - cpi-index
 - cpih-index
 - cpih-inflation
 - real-gdp-per-head
+- labour-productivity-hours
 - employment-rate
+- employment-level
+- unemployment-rate
+- unemployment-level
 - economic-inactivity-rate
+- economic-inactivity-level
+- inactivity-reason-students
+- inactivity-reason-family-home
+- inactivity-reason-temp-sick
+- inactivity-reason-long-term-sick
+- inactivity-reason-retired
+- inactivity-reason-other
+- uk-vacancies
+- average-actual-weekly-hours
+- employment-full-time
+- employment-part-time
+- workforce-jobs
 - real-earnings
 - real-gdp
 open_questions: []

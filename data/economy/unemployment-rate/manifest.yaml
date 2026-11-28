@@ -16,11 +16,11 @@ connector_module: economy.connectors.unemployment_rate
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS labour market)
 raw_evidence:
-- path: raw/2026-11-14/lf2q_lms.json
-  retrieved_at: '2026-11-14T21:07:44.068133+00:00'
-  checksum_sha256: 371e47deb6d82a5239531f310cf86caad1cd0f15c110d5a4f16460be7d521014
+- path: raw/2026-11-28/lf2q_lms.json
+  retrieved_at: '2026-11-28T22:25:12.127319+00:00'
+  checksum_sha256: 3bb080da90bb880488848ab586f5c07e58bf6a15cd8e649a21af29cea8a2362e
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/lf2q/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.
@@ -46,6 +46,17 @@ related_indicator_ids:
 - unemployment-level
 - economic-inactivity-rate
 - economic-inactivity-level
+- inactivity-reason-students
+- inactivity-reason-family-home
+- inactivity-reason-temp-sick
+- inactivity-reason-long-term-sick
+- inactivity-reason-retired
+- inactivity-reason-other
+- uk-vacancies
+- average-actual-weekly-hours
+- employment-full-time
+- employment-part-time
+- workforce-jobs
 - real-earnings
 - real-gdp
 open_questions: []

@@ -16,11 +16,11 @@ connector_module: economy.connectors.economic_inactivity_level
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS labour market)
 raw_evidence:
-- path: raw/2026-11-14/lf2m_lms.json
-  retrieved_at: '2026-11-14T21:07:43.785410+00:00'
-  checksum_sha256: 6f2dc956d67b416bab5564a3eecdd60aa46b89ee95865796a965f74fef05a61a
+- path: raw/2026-11-28/lf2m_lms.json
+  retrieved_at: '2026-11-28T22:25:14.045749+00:00'
+  checksum_sha256: f3423bd0c3832855ff6e33674a145f27ec4f5bd9244c344b74d2dbe7e518212c
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/economicinactivity/timeseries/lf2m/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.
@@ -30,8 +30,9 @@ revision_notes: LFS levels revise with reweighting and seasonal-adjustment updat
 caveats: LFS rolling three-month average shown as mid-month in LMS convention (e.g.
   Jun–Aug → July). LFS has known response-rate and reweighting issues — do not overinterpret
   small monthly moves. Claimant counts are not ILO unemployment. Aged 16–64 inactivity
-  level (headline inactivity is also 16–64). Reasons-for-inactivity series are separate
-  (INAC01 / reason CDIDs) — not ingested in Phase 0.
+  level (headline inactivity is also 16–64). Outside the Workforce reason levels (LF63/LF65/LF67/LF69/LF6B/LF6D)
+  plus discouraged (LFL8) should reconcile approximately to this total. LF77 is a
+  percent of inactive people — do not invent a level from LF77 × LF2M.
 status_note: ''
 related_indicator_ids:
 - cpi-inflation
@@ -46,6 +47,17 @@ related_indicator_ids:
 - unemployment-rate
 - unemployment-level
 - economic-inactivity-rate
+- inactivity-reason-students
+- inactivity-reason-family-home
+- inactivity-reason-temp-sick
+- inactivity-reason-long-term-sick
+- inactivity-reason-retired
+- inactivity-reason-other
+- uk-vacancies
+- average-actual-weekly-hours
+- employment-full-time
+- employment-part-time
+- workforce-jobs
 - real-earnings
 - real-gdp
 open_questions: []

@@ -16,11 +16,11 @@ connector_module: economy.connectors.average_actual_weekly_hours
 curated_path: curated/observations.csv
 update_cadence: monthly (ONS labour market)
 raw_evidence:
-- path: raw/2026-11-14/ybuv_lms.json
-  retrieved_at: '2026-11-14T22:57:48.141389+00:00'
-  checksum_sha256: c921d1f97de5057879532a5b179da0c5c1c07b91c253a2d9bea3e61928dc7235
+- path: raw/2026-11-28/ybuv_lms.json
+  retrieved_at: '2026-11-28T22:25:33.200883+00:00'
+  checksum_sha256: bc6dd6406c96d140db75b5656b629b25e42d36506eef80559264ca65e5c3bf53
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ybuv/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the months array.
@@ -31,7 +31,8 @@ caveats: LFS rolling three-month average shown as mid-month in LMS convention (e
   Jun–Aug → July). LFS has known response-rate and reweighting issues — do not overinterpret
   small monthly moves. Claimant counts are not ILO unemployment. Average hours across
   workers with a main and/or second job — not total hours (YBUS) and not FT-only (YBUY).
-  Underemployment / FT–PT packs are separate EMP01 series if ingested later.
+  Pair with employment-full-time (YCBE) / employment-part-time (YCBH); those are 16+
+  levels — age-break chip vs employment-level (LF2G 16–64).
 status_note: ''
 related_indicator_ids:
 - cpi-inflation
@@ -54,6 +55,9 @@ related_indicator_ids:
 - inactivity-reason-retired
 - inactivity-reason-other
 - uk-vacancies
+- employment-full-time
+- employment-part-time
+- workforce-jobs
 - real-earnings
 - real-gdp
 open_questions: []

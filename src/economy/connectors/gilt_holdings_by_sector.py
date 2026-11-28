@@ -43,11 +43,11 @@ from economy.connectors.dmo_quarterly_review import (
 from economy.connectors.ons_timeseries import quarter_bounds
 
 INDICATOR_ID = "gilt-holdings-by-sector"
-PIN_DATE = "2026-11-14"  # date the QR PDF was pinned (see data/economy/.../raw/SHA256SUMS)
-QR_LABEL = "DMO Quarterly Review Oct-Dec 2025 (ONS Source)"
-QR_URL = "https://www.dmo.gov.uk/media/wysdetq0/oct-dec-2025.pdf"
+PIN_DATE = "2026-11-28"  # date the QR PDF was pinned (see data/economy/.../raw/SHA256SUMS)
+QR_LABEL = "DMO Quarterly Review Apr-Jun 2026 (ONS Source)"
+QR_URL = "https://www.dmo.gov.uk/media/r2ejghpr/apr-jun-2026a.pdf"
 HUB_URL = "https://www.dmo.gov.uk/data/gilt-market/"
-PDF_NAME = "dmo_quarterly_review_2025_q4.pdf"
+PDF_NAME = "dmo_quarterly_review_2026_q2.pdf"
 # The PDF is pinned once, under the composition indicator (same publication).
 SHARED_PIN = ECONOMY_DATA / "dmo-debt-portfolio-composition" / "raw" / PDF_NAME
 

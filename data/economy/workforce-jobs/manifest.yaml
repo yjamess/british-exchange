@@ -17,11 +17,11 @@ connector_module: economy.connectors.workforce_jobs
 curated_path: curated/observations.csv
 update_cadence: quarterly (ONS vacancies and jobs / workforce jobs)
 raw_evidence:
-- path: raw/2026-11-14/dydc_lms.json
-  retrieved_at: '2026-11-14T22:59:59.361975+00:00'
-  checksum_sha256: 03d34d073c6b5bcddbcd5a24e1ec54042590a20b45ec40acc3339eb9a3ba85a6
+- path: raw/2026-11-28/dydc_lms.json
+  retrieved_at: '2026-11-28T22:25:34.450114+00:00'
+  checksum_sha256: e4751d1dd67b4ec29c37465c8805a07e5c0f625ae134caf238121833892fc474
   content_type: application/json;charset=utf-8
-  official_release_date: '2026-10-19'
+  official_release_date: '2026-11-17'
   http_status: 200
   source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/dydc/lms/data
 transformations: Download ONS timeseries JSON (/data). Keep only the quarters array.
@@ -31,10 +31,9 @@ revision_notes: Workforce jobs revise with QBS/QPSES/LFS inputs and annual bench
   (typically December). Prefer JOBS02 for industry breakdown; link Energy manufacturing-employment
   — never fork.
 caveats: Jobs ≠ people in employment. One person can hold more than one job. National
-  total only. Industry sections are workforce-jobs-by-industry (JOBS02 levels,
-  not shares). Section C is the same published series as Energy
-  manufacturing-employment (JWR7). Do not fork that indicator. BRES stays
-  with Energy.
+  total only. Industry sections are workforce-jobs-by-industry (JOBS02, levels not
+  shares). Section C is the same published series as Energy manufacturing-employment
+  (JWR7) — do not fork that indicator. BRES regional jobs stay with Energy.
 status_note: ''
 related_indicator_ids:
 - cpi-inflation
