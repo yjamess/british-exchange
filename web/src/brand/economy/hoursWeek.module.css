@@ -1,0 +1,19 @@
+/* The working week as time — 168 hour squares + monthly calendar. Tokens only. */
+.week {
+  width: 100%;
+  min-width: 0;
+}
+.week svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hour { fill: var(--bo-paper); stroke: var(--bo-ink-20); stroke-width: 1; }
+.solid { fill: var(--bo-ink); }
+.paper { fill: var(--bo-paper); }
+.hatch { stroke: var(--bo-ink); stroke-width: 1; }
+.key { list-style: none; margin: var(--bo-s3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--bo-s2) var(--bo-s4); font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+.key li { display: inline-flex; align-items: center; gap: var(--bo-s2); }
+.key i { width: 0.625rem; height: 0.625rem; border: 1px solid var(--bo-ink); box-sizing: border-box; background: var(--bo-paper); display: inline-block; }
+.key i[data-print="solid"] { background: var(--bo-ink); }
+.key i[data-print="hatch"] { background-image: repeating-linear-gradient(45deg, var(--bo-ink) 0 1px, var(--bo-paper) 1px 4px); }

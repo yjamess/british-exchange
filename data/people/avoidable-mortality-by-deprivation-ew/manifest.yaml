@@ -1,0 +1,85 @@
+indicator_id: avoidable-mortality-by-deprivation-ew
+title: Avoidable mortality by deprivation (England and Wales)
+sector: people-society
+publisher: Office for National Statistics (ONS)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/socioeconomicinequalitiesinavoidablemortalityinenglandandwales
+series_id: Socioeconomic inequalities in avoidable mortality in England and Wales,
+  2025 edition (2001 to 2025)
+geography: England (E92000001) by IMD decile and quintile, and Wales (W92000004) by
+  WIMD decile and quintile. Two separate series. The Wales sheets label the column
+  'IMD'; note 7 says the Wales index is WIMD, and rows are labelled WIMD. England
+  and Wales are never added. There is no UK total. Group 1 is the most deprived. Ages
+  0-74, from the definitions sheet. LSOA vintage changes inside the series (note 13).
+frequency: annual
+unit: per 100,000 (ESP2013); death counts stored with unit deaths
+definition: Age-standardised mortality rates (2013 European Standard Population) for
+  deaths registered in each year whose underlying cause is classified as avoidable,
+  preventable or treatable, by sex and deprivation group, plus the published death
+  counts and the slope index of inequality (SII) in the same rate units. Cause-group
+  rates are the published breakdown of avoidable mortality. The definitions sheet
+  lists the ICD-10 codes. Some causes are split 50/50 between preventable and treatable,
+  so some death counts end in .5. Classification of a cause is not a judgement on
+  any one death.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.avoidable_mortality_by_deprivation_ew
+curated_path: curated/observations.csv
+update_cadence: annual; next release to be announced (ONS, 2 Nov 2026)
+raw_evidence:
+- path: raw/2026-12-15/bydeprivation2025.xlsx
+  retrieved_at: '2026-12-15T18:22:30.117767+00:00'
+  checksum_sha256: fbb318ca81f7382d5869ce4954b8ecf9c96c66ff9c2d16dd5347c9724bb08462
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-02'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/socioeconomicinequalitiesinavoidablemortalityinenglandandwales/2025/bydeprivation2025.xlsx
+transformations: 'Tables 1 and 5 (decile rates), 4 and 8 (quintile rates) and 2 and
+  6 (avoidable by cause): one rate observation and one death-count observation per
+  published cell. Tables 3 and 7: one SII observation per measure, year and sex (ci_method=simulation,
+  sii_on=deciles). notes carry measure, sex, the group (imd_decile, imd_quintile,
+  wimd_decile or wimd_quintile), deprivation_index from note 7, lsoa_vintage from
+  note 13, age=0-74, basis=registration, and the published 95% limits. [x] stays a
+  missing rate (gap=x); the death count is still stored. [u] on a Wales cause row
+  is copied onto that row''s rate and death count as reliability=u. NOT STORED: the
+  definitions sheet (ICD-10 list; it stays in the raw file), the cover, contents and
+  notes sheets. No sums across nations, deciles and quintiles, or causes.'
+revision_notes: 'Pinned the 2025 edition, released 2 Nov 2026, retrieved 2026-12-15.
+  The file hash matches the live ONS download of bydeprivation2025.xlsx. Bulletin:
+  https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/causesofdeath/bulletins/avoidablemortalityinenglandandwales/2025'
+caveats: 'ENGLAND AND WALES ARE SEPARATE. IMD and WIMD are different indexes. Do not
+  add the two countries and do not call either a UK figure. Deaths are registrations,
+  not occurrences; non-residents are excluded (notes 1 and 2). Rates are per 100,000,
+  ESP2013, ages 0-74. AVOIDABLE, PREVENTABLE AND TREATABLE ARE THE PUBLISHED CLASSIFICATION,
+  not a statement that an individual death could have been avoided. On the decile
+  sheets the preventable and treatable death counts add to the avoidable count; the
+  rates can differ by 0.1 because ONS rounds. Quintile death counts are published
+  separately and are not always the sum of the two deciles (England, males, avoidable,
+  2020, quintile 1 is 23,477; deciles 1 and 2 are 12,981 and 10,492). Do not add deciles
+  and quintiles. The SII is a modelled slope across deciles in rate units, not a gap
+  in years of life, and its intervals are simulated (notes 10 and 11). It is not the
+  life-expectancy SII in hle-by-deprivation-ew or health-inequalities-sii-rii-england.
+  INDEX VINTAGE CHANGES INSIDE THE SERIES (note 7). England: IMD 2004 (2001-2003),
+  IMD 2007 (2004-2006), IMD 2010 (2007-2010), IMD 2015 (2011-2015), IMD 2019 (2016-2020),
+  IMD 2025 (2021 onwards). Wales: WIMD 2005 (2001-2004), WIMD 2008 (2005-2007), WIMD
+  2011 (2008-2010), WIMD 2014 (2011-2014), WIMD 2019 (2015-2020), WIMD 2025 (2021
+  onwards). LSOA codes also change (note 13): 2001 codes for 2001-2008, 2011 codes
+  for 2009-2020, 2021 codes for 2021 onwards. Group 1 is the most deprived. Rates
+  are not calculated for fewer than 10 deaths; the one such cell (Wales, females,
+  injuries, quintile 5, 2005, 9 deaths) has a missing rate and the count 9. [u] means
+  low reliability, and the rate is still published. The cause group ''Provisional
+  assignment of new diseases'' is the published COVID-19 group (U07.1-U07.2, note
+  14) and appears only for England in 2020; the word provisional is the category name,
+  not a provisional statistic. Wales cause rows for infectious diseases are published
+  only from 2020. No year in this workbook is marked provisional. Tables 4, 5, 6 and
+  8 cite [note 15]; the Notes sheet ends at [note 14], so that note was not applied.
+  The contents sheet describes Table 6 as deciles; the sheet itself and the bulletin
+  use quintiles, and the quintile header is what is stored. The 2024 and 2023 editions
+  are on the same landing page and are not pinned.'
+status_note: ''
+related_indicator_ids:
+- deaths-registered-ew
+open_questions:
+- Tables 4, 5, 6 and 8 cite [note 15], which is not on the Notes sheet.
+decisions: []
+notion_registry_url: https://app.notion.com/p/43765471768581eb9f8fd3839e7dc6d2
+schema_version: '1.0'

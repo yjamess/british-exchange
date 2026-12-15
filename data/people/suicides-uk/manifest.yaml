@@ -1,0 +1,49 @@
+indicator_id: suicides-uk
+title: Suicides (England and Wales registrations)
+sector: people-society
+publisher: Office for National Statistics (ONS)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/suicidesintheunitedkingdomreferencetables
+series_id: Suicides in England and Wales, 1981 to 2025 registrations
+geography: 'England and Wales combined (includes non-residents), England, Wales, and
+  English regions as published. Not the UK: Scotland and Northern Ireland are not
+  in this workbook.'
+frequency: annual
+unit: deaths (registered); per 100,000 population (ESP2013 age-standardised)
+definition: 'Deaths registered as suicide under the ONS National Statistics definition:
+  intentional self-harm (ICD-10 X60–X84, Y87.0) at ages 10 and over, plus injury/poisoning
+  of undetermined intent (Y10–Y34, Y87.2) at ages 15 and over. Age-standardised rates
+  use ESP 2013. Counts and rates are registrations, not occurrences.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.suicides_uk
+curated_path: curated/observations.csv
+update_cadence: annual
+raw_evidence:
+- path: raw/2026-12-15/suicide2025.xlsx
+  retrieved_at: '2026-12-15T19:35:58.497274+00:00'
+  checksum_sha256: 527ee2a7871eeca9b725a05cb5c89020462a9944593597935f851e3ec42fa6f7
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-10-13'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/suicidesintheunitedkingdomreferencetables/current/suicide2025.xlsx
+transformations: 'Table_1 only: one count observation and one ASMR observation per
+  year × area × sex. Published 95% limits travel in notes. Tables on method, place
+  of death, marital status and occurrences are not stored. No Scotland or Northern
+  Ireland rows are invented.'
+revision_notes: 'Pinned 2026-10-13 edition. Bulletin: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/bulletins/suicidesintheunitedkingdom/1981to2025'
+caveats: 'Not a UK series until NRS and NISRA pins are added. England and Wales combined
+  (K04000001) includes non-residents; England and Wales separately do not. Suicide
+  is not a proxy for overall mental health. Never draw or store method-of-death shares
+  in the explorer. Samaritans: 116 123. Registrations lag occurrences because of inquests.
+  LC41 on deaths-by-cause-ew is a different all-ages definition and must not be labelled
+  ''suicides''.'
+status_note: Ready — Validation passed 2026-12-15; loaded to Supabase (release_id=423).
+related_indicator_ids:
+- deaths-by-cause-ew
+open_questions: []
+decisions:
+- Store Table_1 counts and ASMRs only; withhold method tables.
+- 'Sex: Persons→all, Males→male, Females→female.'
+- Do not add Scotland or Northern Ireland from this workbook.
+notion_registry_url: https://app.notion.com/p/43765471768581d5b226fdcfb96de7a7
+schema_version: '1.0'

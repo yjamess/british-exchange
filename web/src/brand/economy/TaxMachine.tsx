@@ -26,11 +26,13 @@ import s from "./taxMachine.module.css";
 import {
   bandPattern,
   formatGbp,
+  taxYearLabel,
   type BandPattern,
   type TaxMachineResult,
 } from "./tax-machine-model";
 import type { YearRow } from "./tax-timemachine-model";
 import type { FiscalDragProfile } from "./types";
+import { pct } from "./format";
 
 export const AXIS_MAX = 140_000;
 const PAD = { left: 8, right: 8 };
@@ -199,6 +201,18 @@ const RULE_Y = 54;
 const TAX_Y = 90;
 const TAX_H = 10;
 
+type StripFocus =
+  | { stage: "it"; kind: "allowance"; x: number }
+  | { stage: "it"; kind: "band"; i: number; x: number }
+  | { stage: "ni"; kind: "allowance"; x: number }
+  | { stage: "ni"; kind: "slice"; i: number; x: number };
+
+function stripPointerX(e: MouseEvent<SVGElement>, width: number): number {
+  const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
+  const px = rect ? e.clientX - rect.left : 0;
+  return Math.max(0, Math.min(px + 14, width - 340));
+}
+
 export function TaxRuleStrips({
   result,
   nicsNote,
@@ -213,6 +227,8 @@ export function TaxRuleStrips({
   const [wrapRef, width] = useWidth<HTMLDivElement>(900);
   const sc = useScale(width);
   const narrow = width < 560;
+  const [focus, setFocus] = useState<StripFocus | null>(null);
+  const yearHead = taxYearLabel(result.taxYear);
 
   const target = useMemo(() => {
     const t: Record<string, number> = { g: result.gross };
@@ -230,15 +246,78 @@ export function TaxRuleStrips({
     result.employeeNics != null ? `, employee National Insurance ${formatGbp(result.employeeNics)}` : ""
   }.`;
 
+  const readout = useMemo(() => {
+    if (!focus) return null;
+    if (focus.stage === "it" && focus.kind === "allowance") {
+      return {
+        head: `${yearHead} – personal allowance`,
+        rows: [
+          { label: "Allowance", value: fmtWhole(result.allowance) },
+          { label: "Rate", value: "0%" },
+          { label: "Tax from this slice", value: formatGbp(0) },
+        ] satisfies ReadRow[],
+        x: focus.x,
+      };
+    }
+    if (focus.stage === "it" && focus.kind === "band") {
+      const b = result.bandSlices[focus.i];
+      if (!b) return null;
+      return {
+        head: `${yearHead} – ${b.label}`,
+        rows: [
+          { label: "On the rule", value: fmtRange(b.fromGross, b.toGross) },
+          { label: "Rate", value: `${b.ratePercent}%` },
+          { label: "Of your gross in this band", value: fmtWhole(b.taxed) },
+          { label: "Tax from this band", value: formatGbp(b.tax) },
+        ] satisfies ReadRow[],
+        x: focus.x,
+      };
+    }
+    if (focus.stage === "ni" && focus.kind === "allowance") {
+      const pt = result.nicSlices[0]?.fromGross;
+      return {
+        head: `${yearHead} – below primary threshold`,
+        rows: [
+          { label: "Primary threshold", value: pt != null ? fmtWhole(pt) : "—" },
+          { label: "Rate", value: "0%" },
+          { label: "National Insurance from this slice", value: formatGbp(0) },
+        ] satisfies ReadRow[],
+        x: focus.x,
+      };
+    }
+    if (focus.stage === "ni" && focus.kind === "slice") {
+      const n = result.nicSlices[focus.i];
+      if (!n) return null;
+      return {
+        head: `${yearHead} – ${n.label}`,
+        rows: [
+          { label: "On the rule", value: fmtRange(n.fromGross, n.toGross) },
+          { label: "Rate", value: `${n.ratePercent}%` },
+          { label: "Of your gross in this slice", value: fmtWhole(n.taxed) },
+          { label: "National Insurance from this slice", value: formatGbp(n.tax) },
+        ] satisfies ReadRow[],
+        x: focus.x,
+      };
+    }
+    return null;
+  }, [focus, result, yearHead]);
+
   const Pointer = () => (
     <g>
       <line x1={gx} x2={gx} y1={SEG_Y - 8} y2={TAX_Y + TAX_H + 2} className={s.pointerLine} />
-      <circle cx={gx} cy={RULE_Y} r={5} className={s.pointer} />
+      <rect x={gx - 4.5} y={RULE_Y - 4.5} width={9} height={9} className={s.pointer} />
       <text x={gx + (grossLabelEnd ? -8 : 8)} y={SEG_Y - 10} textAnchor={grossLabelEnd ? "end" : "start"} className={s.label}>
         Gross {fmtWhole(result.gross)}
       </text>
     </g>
   );
+
+  const hit = (from: number, to: number | null) => {
+    const end = to == null ? AXIS_MAX : to;
+    const x0 = sc.x(from);
+    const w = Math.max(0, sc.x(end) - x0);
+    return { x: x0, w };
+  };
 
   return (
     <div ref={wrapRef} className={s.root} role="group" aria-label={aria}>
@@ -251,22 +330,80 @@ export function TaxRuleStrips({
             <small>{result.incomeTax > 0 ? `${((result.incomeTax / result.gross) * 100).toFixed(1)}% of gross` : "none due"}</small>
           </span>
         </div>
-        <svg className={s.svg} viewBox={`0 0 ${width} ${RULE_H}`} width={width} height={RULE_H} aria-hidden="true">
+        <svg
+          className={s.svg}
+          viewBox={`0 0 ${width} ${RULE_H}`}
+          width={width}
+          height={RULE_H}
+          aria-hidden="true"
+          onMouseLeave={() => setFocus(null)}
+        >
           <Patterns uid={uid} />
           <Allowance sc={sc} y={SEG_Y} h={SEG_H} to={result.allowance} />
           {result.bandSlices.map((b) => (
-            <Segment key={b.bandId} uid={uid} sc={sc} y={SEG_Y} h={SEG_H} from={b.fromGross} to={b.toGross} reach={result.gross} pattern={bandPattern(b.bandId)} />
+            <Segment
+              key={b.bandId}
+              uid={uid}
+              sc={sc}
+              y={SEG_Y}
+              h={SEG_H}
+              from={b.fromGross}
+              to={b.toGross}
+              reach={result.gross}
+              pattern={bandPattern(b.bandId)}
+            />
           ))}
           <Axis sc={sc} y={RULE_Y} narrow={narrow} />
           {result.bandSlices.map((b, i) => {
             const tax = tw[`b${i}`] ?? b.tax;
             const w = (tax / AXIS_MAX) * sc.w;
             return w > 0 ? (
-              <rect key={b.bandId} x={sc.x(b.fromGross)} y={TAX_Y} width={w} height={TAX_H} fill={fillFor(uid, bandPattern(b.bandId))} className={s.taxBar} />
+              <rect
+                key={b.bandId}
+                x={sc.x(b.fromGross)}
+                y={TAX_Y}
+                width={w}
+                height={TAX_H}
+                fill={fillFor(uid, bandPattern(b.bandId))}
+                className={s.taxBar}
+              />
             ) : null;
           })}
           <Pointer />
+          {/* Hit targets above the marks so hover inspects a band without blocking the drawing. */}
+          {result.allowance > 0
+            ? (() => {
+                const h = hit(0, result.allowance);
+                return (
+                  <rect
+                    x={h.x}
+                    y={SEG_Y - 4}
+                    width={h.w}
+                    height={TAX_Y + TAX_H - (SEG_Y - 4)}
+                    className={s.rowHit}
+                    onMouseMove={(e) => setFocus({ stage: "it", kind: "allowance", x: stripPointerX(e, width) })}
+                  />
+                );
+              })()
+            : null}
+          {result.bandSlices.map((b, i) => {
+            const h = hit(b.fromGross, b.toGross);
+            return h.w > 0 ? (
+              <rect
+                key={`hit-${b.bandId}`}
+                x={h.x}
+                y={SEG_Y - 4}
+                width={h.w}
+                height={TAX_Y + TAX_H - (SEG_Y - 4)}
+                className={s.rowHit}
+                onMouseMove={(e) => setFocus({ stage: "it", kind: "band", i, x: stripPointerX(e, width) })}
+              />
+            ) : null;
+          })}
         </svg>
+        {readout && focus?.stage === "it" ? (
+          <ReadoutCard head={readout.head} rows={readout.rows} style={{ top: 6, left: readout.x }} />
+        ) : null}
         <ul className={s.key} aria-label="Key">
           <li>
             <Swatch uid={uid} open />
@@ -288,7 +425,7 @@ export function TaxRuleStrips({
       {/* Employee National Insurance — separate stage */}
       <div className={s.strip}>
         <div className={s.stripHead}>
-          <span className={`bo-label ${s.stripTitle}`}>Employee National Insurance – Class 1</span>
+          <span className={`bo-label ${s.stripTitle}`}>Employee National Insurance</span>
           {result.employeeNics != null ? (
             <span className={s.stripFig}>
               {formatGbp(result.employeeNics)}
@@ -296,28 +433,91 @@ export function TaxRuleStrips({
             </span>
           ) : (
             <span className={s.stripFig}>
-              —<small>{nicsNote ?? "Not pinned for this tax year"}</small>
+              —<small>{nicsNote ?? "No single rule for this tax year"}</small>
             </span>
           )}
         </div>
         {result.employeeNics != null ? (
           <>
-            <svg className={s.svg} viewBox={`0 0 ${width} ${RULE_H}`} width={width} height={RULE_H} aria-hidden="true">
+            <svg
+              className={s.svg}
+              viewBox={`0 0 ${width} ${RULE_H}`}
+              width={width}
+              height={RULE_H}
+              aria-hidden="true"
+              onMouseLeave={() => setFocus(null)}
+            >
               <Patterns uid={uid} />
-              {result.nicSlices[0] ? <Allowance sc={sc} y={SEG_Y} h={SEG_H} to={result.nicSlices[0].fromGross} /> : null}
+              {result.nicSlices[0] ? (
+                <Allowance sc={sc} y={SEG_Y} h={SEG_H} to={result.nicSlices[0].fromGross} />
+              ) : null}
               {result.nicSlices.map((n, i) => (
-                <Segment key={n.id} uid={uid} sc={sc} y={SEG_Y} h={SEG_H} from={n.fromGross} to={n.toGross} reach={result.gross} pattern={i === 0 ? "solid" : "hatch"} />
+                <Segment
+                  key={n.id}
+                  uid={uid}
+                  sc={sc}
+                  y={SEG_Y}
+                  h={SEG_H}
+                  from={n.fromGross}
+                  to={n.toGross}
+                  reach={result.gross}
+                  pattern={i === 0 ? "solid" : "hatch"}
+                />
               ))}
               <Axis sc={sc} y={RULE_Y} narrow={narrow} />
               {result.nicSlices.map((n, i) => {
                 const tax = tw[`n${i}`] ?? n.tax;
                 const w = (tax / AXIS_MAX) * sc.w;
                 return w > 0 ? (
-                  <rect key={n.id} x={sc.x(n.fromGross)} y={TAX_Y} width={w} height={TAX_H} fill={fillFor(uid, i === 0 ? "solid" : "hatch")} className={s.taxBar} />
+                  <rect
+                    key={n.id}
+                    x={sc.x(n.fromGross)}
+                    y={TAX_Y}
+                    width={w}
+                    height={TAX_H}
+                    fill={fillFor(uid, i === 0 ? "solid" : "hatch")}
+                    className={s.taxBar}
+                  />
                 ) : null;
               })}
               <Pointer />
+              {result.nicSlices[0] && result.nicSlices[0].fromGross > 0
+                ? (() => {
+                    const h = hit(0, result.nicSlices[0]!.fromGross);
+                    return (
+                      <rect
+                        x={h.x}
+                        y={SEG_Y - 4}
+                        width={h.w}
+                        height={TAX_Y + TAX_H - (SEG_Y - 4)}
+                        className={s.rowHit}
+                        onMouseMove={(e) =>
+                          setFocus({ stage: "ni", kind: "allowance", x: stripPointerX(e, width) })
+                        }
+                      />
+                    );
+                  })()
+                : null}
+              {result.nicSlices.map((n, i) => {
+                const h = hit(n.fromGross, n.toGross);
+                return h.w > 0 ? (
+                  <rect
+                    key={`hit-ni-${n.id}`}
+                    x={h.x}
+                    y={SEG_Y - 4}
+                    width={h.w}
+                    height={TAX_Y + TAX_H - (SEG_Y - 4)}
+                    className={s.rowHit}
+                    onMouseMove={(e) =>
+                      setFocus({ stage: "ni", kind: "slice", i, x: stripPointerX(e, width) })
+                    }
+                  />
+                ) : null;
+              })}
             </svg>
+            {readout && focus?.stage === "ni" ? (
+              <ReadoutCard head={readout.head} rows={readout.rows} style={{ top: 6, left: readout.x }} />
+            ) : null}
             <ul className={s.key} aria-label="Key">
               <li>
                 <Swatch uid={uid} open />
@@ -389,7 +589,7 @@ export function TaxYearRows({
   const hoverRow = hover ? rows[hover.i] : null;
   const readRows: ReadRow[] = hoverRow
     ? hoverRow.gap
-      ? [{ label: "Bands", value: "not pinned" }]
+      ? [{ label: "Bands", value: "not published" }]
       : [
           { label: "Personal allowance", value: hoverRow.personalAllowance != null ? fmtWhole(hoverRow.personalAllowance) : "—" },
           ...hoverRow.bands.map((b) => ({ label: `${b.label} – ${b.ratePercent}%`, value: fmtRange(b.fromGross, b.toGross) })),
@@ -418,7 +618,7 @@ export function TaxYearRows({
                   <>
                     <line x1={scG.left} x2={scG.right} y1={segY + ROW_SEG_H / 2} y2={segY + ROW_SEG_H / 2} className={s.gapRow} />
                     <text x={scG.left + 6} y={segY + ROW_SEG_H - 3} className={s.rowNote}>
-                      not pinned
+                      not published
                     </text>
                   </>
                 ) : (
@@ -441,7 +641,7 @@ export function TaxYearRows({
           })}
           <Axis sc={scG} y={axisY} narrow={narrow} />
           <line x1={gx} x2={gx} y1={ROWS_TOP - 6} y2={axisY} className={s.pointerLine} />
-          <circle cx={gx} cy={axisY} r={5} className={s.pointer} />
+          <rect x={gx - 4.5} y={axisY - 4.5} width={9} height={9} className={s.pointer} />
           <text x={gx + (grossLabelEnd ? -8 : 8)} y={ROWS_TOP - 8} textAnchor={grossLabelEnd ? "end" : "start"} className={s.label}>
             Gross {fmtWhole(gross)}
           </text>
@@ -520,7 +720,7 @@ export function TaxDragRows({
           { label: "Average earnings that year", value: fmtWhole(hoverYear.awe_annualised_x52_gbp) },
           { label: "Personal allowance", value: fmtWhole(hoverYear.actual_statutory.personal_allowance_applied_gbp) },
           { label: "Income tax", value: formatGbp(hoverYear.actual_statutory.income_tax_gbp) },
-          { label: "Effective rate", value: `${hoverYear.actual_statutory.effective_income_tax_rate_percent.toFixed(2)}%` },
+          { label: "Effective rate", value: pct(hoverYear.actual_statutory.effective_income_tax_rate_percent, 2) },
         ];
         if (cf) {
           out.push(

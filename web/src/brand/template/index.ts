@@ -18,6 +18,7 @@ export {
   ChipToggles,
   SearchControl,
   PeriodControl,
+  YearSliderControl,
   TextButton,
   ResetButton,
   Stage,

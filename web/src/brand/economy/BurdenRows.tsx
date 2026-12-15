@@ -10,6 +10,11 @@
  * fixed across rows. Where ONS publishes only the indirect part for a denominator, only that
  * segment is drawn.
  *
+ * When both parts are published (share of gross income, pounds a year) the row is mirrored on a
+ * centre rule: direct taxes run left (solid), indirect taxes run right (hatched), on one shared scale,
+ * each with its value at the outer end and the total in a column at the row end — so each kind of
+ * tax is read from the same baseline down the five fifths (refinement R6, 2026-11-28).
+ *
  * One ink. Every length is a published ONS Effects of taxes and benefits figure.
  */
 
@@ -81,9 +86,59 @@ export function BurdenRows({
       ]
     : [];
 
-  const aria = `${label}. Five income fifths and all households; direct and indirect taxes laid end to end.`;
+  const mirror = hasDirect;
+  const totalCol = mirror ? (narrow ? 56 : 84) : 0;
+  const half = (plotW - totalCol) / 2;
+  const centre = left + half;
+  const sideMax = useMemo(
+    () => niceMax(Math.max(1, ...rows.flatMap((r) => [Math.max(0, r.direct ?? 0), Math.max(0, r.indirect ?? 0)]))),
+    [rows],
+  );
+  const mx = (v: number) => (v / sideMax) * half;
+  const sideTicks = useMemo(() => {
+    const step = niceMax(sideMax / (narrow ? 2 : 4));
+    const out: number[] = [];
+    for (let v = 0; v <= sideMax + 1e-9; v += step) out.push(v);
+    return out;
+  }, [sideMax, narrow]);
+  const tickText = (v: number) => (share ? `${v}%` : `£${v.toLocaleString("en-GB")}`);
+
+  const aria = mirror
+    ? `${label}. Five income fifths and all households; direct taxes to the left of the centre rule, indirect to the right.`
+    : `${label}. Five income fifths and all households; direct and indirect taxes laid end to end.`;
+
+  const MirrorRow = ({ r, y, i }: { r: BurdenRow; y: number; i: number }) => {
+    const segY = y + (ROW_H - SEG_H) / 2;
+    const d = Math.max(0, r.direct ?? 0);
+    const ind = Math.max(0, r.indirect ?? 0);
+    const tot = r.all ?? d + ind;
+    return (
+      <g onMouseMove={onMove(i)}>
+        <rect x={0} y={y} width={width} height={ROW_H} className={s.rowHit} />
+        <text x={g - 8} y={segY + SEG_H - 5} textAnchor="end" className={s.rowLabel}>
+          {r.label}
+        </text>
+        {d > 0 ? <rect x={centre - mx(d)} y={segY} width={mx(d)} height={SEG_H} fill={fillFor(uid, "solid")} className={s.seg} /> : null}
+        {ind > 0 ? <rect x={centre} y={segY} width={mx(ind)} height={SEG_H} fill={fillFor(uid, "hatch")} className={s.seg} /> : null}
+        {r.direct != null ? (
+          <text x={centre - mx(d) - 6} y={segY + SEG_H - 5} textAnchor="end" className={s.labelFig}>
+            {fmt(d)}
+          </text>
+        ) : null}
+        {r.indirect != null ? (
+          <text x={centre + mx(ind) + 6} y={segY + SEG_H - 5} className={s.labelFig}>
+            {fmt(ind)}
+          </text>
+        ) : null}
+        <text x={left + plotW} y={segY + SEG_H - 5} textAnchor="end" className={s.labelFig}>
+          {fmt(tot)}
+        </text>
+      </g>
+    );
+  };
 
   const Row = ({ r, y, i }: { r: BurdenRow; y: number; i: number }) => {
+    if (mirror) return <MirrorRow r={r} y={y} i={i} />;
     const segY = y + (ROW_H - SEG_H) / 2;
     const d = Math.max(0, r.direct ?? 0);
     const ind = Math.max(0, r.indirect ?? 0);
@@ -114,8 +169,27 @@ export function BurdenRows({
           {ref.map((r, i) => (
             <Row key={r.id} r={r} y={refTop + i * ROW_H} i={main.length + i} />
           ))}
-          <line x1={left} x2={left + plotW} y1={axisY} y2={axisY} className={s.rule} />
-          {ticks.map((v, i) => (
+          {mirror ? (
+            <>
+              <line x1={centre} x2={centre} y1={TOP - 4} y2={axisY} className={s.rule} />
+              <line x1={centre - half} x2={centre + half} y1={axisY} y2={axisY} className={s.rule} />
+              {sideTicks.flatMap((v) =>
+                (v === 0 ? [1] : [-1, 1]).map((sign) => (
+                  <g key={`${v}${sign}`}>
+                    <line x1={centre + sign * mx(v)} x2={centre + sign * mx(v)} y1={axisY} y2={axisY + 8} className={s.tick} />
+                    <text x={centre + sign * mx(v)} y={axisY + 20} textAnchor="middle" className={s.tickText}>
+                      {tickText(v)}
+                    </text>
+                  </g>
+                )),
+              )}
+              <text x={left + plotW} y={axisY + 20} textAnchor="end" className={s.tickText}>
+                All taxes
+              </text>
+            </>
+          ) : null}
+          {!mirror ? <line x1={left} x2={left + plotW} y1={axisY} y2={axisY} className={s.rule} /> : null}
+          {(mirror ? [] : ticks).map((v, i) => (
             <g key={v}>
               <line x1={x(v)} x2={x(v)} y1={axisY} y2={axisY + 8} className={s.tick} />
               <text x={x(v)} y={axisY + 20} textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"} className={s.tickText}>

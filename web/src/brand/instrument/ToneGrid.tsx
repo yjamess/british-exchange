@@ -12,7 +12,7 @@
 
 import { useState, type ReactNode } from "react";
 import { MapLegend } from "../map/MapLegend";
-import { band, TONE_DARK_FROM, toneColor } from "../map/model";
+import { band, lossColor, TONE_DARK_FROM, toneColor } from "../map/model";
 import { ReadoutCard, type ReadoutRow } from "./ReadoutCard";
 import s from "./toneGrid.module.css";
 
@@ -48,12 +48,22 @@ export type ToneGridProps = {
   /** Tooltip text for one cell. */
   describe: (row: number, col: number, c: ToneCell) => string;
   trailing?: { head: string; cell: (row: number) => ReactNode };
+  /**
+   * Cells outside the series' coverage (before the first or after the latest period): plain paper,
+   * no mark, not inspectable — so a calendar's unpublished months don't read as "no figure".
+   */
+  outside?: (row: number, col: number) => boolean;
   /** Extra key items after the tone legend (provisional, squares…). */
   keyExtra?: { mark: "provisional" | "missing" | "square"; label: string }[];
   /** Month/region cell inspection. Hover or focus shows the card; click pins it. */
   readout?: (row: number, col: number, c: ToneCell) => ToneReadout | null;
   /** Optional inspection for the trailing column (e.g. year total). */
   trailReadout?: (row: number) => ToneReadout | null;
+  /**
+   * Signed grid (identity › Grids › Signed grids): bands step on the size of the value; gains in ink
+   * tones, losses in the loss ramp, zero on paper. Thresholds are magnitudes. A second legend shows losses.
+   */
+  signed?: boolean;
 };
 
 type Focus =
@@ -66,6 +76,7 @@ export function ToneGrid({
   rows,
   cols,
   cell,
+  outside,
   thresholds,
   format,
   printValues = true,
@@ -77,6 +88,7 @@ export function ToneGrid({
   keyExtra = [],
   readout,
   trailReadout,
+  signed = false,
 }: ToneGridProps) {
   const [focus, setFocus] = useState<Focus | null>(null);
   const resolvedWeight = weight ?? (printValues ? "stage" : "compact");
@@ -127,6 +139,9 @@ export function ToneGrid({
                     {r.label}
                   </th>
                   {cols.map((c, ci) => {
+                    if (outside?.(ri, ci)) {
+                      return <td key={c.key} className={`${s.missing} ${s.outside}`} aria-hidden="true" />;
+                    }
                     const v = cell(ri, ci);
                     const title = describe(ri, ci, v);
                     const on = focus?.kind === "cell" && focus.row === ri && focus.col === ci;
@@ -157,14 +172,17 @@ export function ToneGrid({
                         </td>
                       );
                     }
-                    const b = band(v.v, thresholds) ?? 0;
+                    const b = band(signed ? Math.abs(v.v) : v.v, thresholds) ?? 0;
+                    const loss = signed && v.v < 0;
+                    const fill = signed && v.v === 0 ? "var(--bo-paper)" : loss ? lossColor(b) : toneColor(b);
                     return (
                       <td
                         key={c.key}
                         className={v.provisional ? s.provisional : s.cell}
-                        data-dark={!v.provisional && b >= TONE_DARK_FROM ? "true" : undefined}
+                        data-dark={!v.provisional && !loss && b >= TONE_DARK_FROM ? "true" : undefined}
+                        data-loss={loss ? "true" : undefined}
                         data-on={on ? "true" : undefined}
-                        style={v.provisional ? undefined : { background: toneColor(b) }}
+                        style={v.provisional ? undefined : { background: fill }}
                         title={title}
                         tabIndex={readout ? 0 : undefined}
                         onPointerEnter={
@@ -242,16 +260,14 @@ export function ToneGrid({
         </div>
         {active ? <ReadoutCard head={active.head} rows={active.rows} style={{ top: 8, right: 8 }} /> : null}
       </div>
-      <MapLegend title={legendTitle} thresholds={thresholds} format={format} />
-      {keyExtra.length ? (
-        <ul className={s.keyExtra}>
-          {keyExtra.map((k) => (
-            <li key={k.label}>
-              <i className={s[`key_${k.mark}`]} aria-hidden="true" />
-              {k.label}
-            </li>
-          ))}
-        </ul>
+      <MapLegend
+        title={signed ? `${legendTitle} – gain` : legendTitle}
+        thresholds={thresholds}
+        format={format}
+        extras={signed ? [] : keyExtra}
+      />
+      {signed ? (
+        <MapLegend title={`${legendTitle} – loss`} thresholds={thresholds} format={format} extras={keyExtra} ramp="loss" />
       ) : null}
     </figure>
   );

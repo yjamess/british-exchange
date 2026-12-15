@@ -1,5 +1,6 @@
 import type { Observation } from "@/lib/api";
 import { finalPts, toT, type Pt } from "../data";
+import { gbp, num, pctSigned } from "./format";
 
 /** Drop provisional / missing — Economy charts never plot provisional points. */
 export function finalObs(rows: Observation[]): Observation[] {
@@ -23,15 +24,15 @@ export function monthlyPoints(rows: Observation[]): Pt[] {
 }
 
 export function fmtGbpWeek(v: number): string {
-  return `£${v.toFixed(0)}`;
+  return gbp(v, 0);
 }
 
 export function fmtIndex(v: number): string {
-  return v.toFixed(1);
+  return num(v, 1);
 }
 
 export function fmtPct1(v: number): string {
-  return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
+  return pctSigned(v, 1);
 }
 
 /**
@@ -326,18 +327,6 @@ export function asheRegionalValue(
     return r.value as number;
   }
   return null;
-}
-
-/**
- * Distance below the highest earlier month, as % (0 = at a new high).
- * Exchange-derived from the published real pay series.
- */
-export function drawdownPoints(points: Pt[]): Pt[] {
-  let high = -Infinity;
-  return points.map((p) => {
-    if (p.v > high) high = p.v;
-    return { t: p.t, v: high > 0 ? (p.v / high - 1) * 100 : 0, provisional: false };
-  });
 }
 
 export type WorkComparison = {

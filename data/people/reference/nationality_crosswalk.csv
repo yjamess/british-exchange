@@ -1,0 +1,254 @@
+source,source_name,country_name,iso3,census_ts012_label,same_name_different_measure,note
+ltim,American (USA),United States,USA,United States,true,Name match only. Nationality is not country of birth.
+ltim,Australian,Australia,AUS,Australia,true,Name match only. Nationality is not country of birth.
+ltim,Bangladeshi,Bangladesh,BGD,Bangladesh,true,Name match only. Nationality is not country of birth.
+ltim,Bulgarian,Bulgaria,BGR,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+ltim,Canadian,Canada,CAN,Canada,true,Name match only. Nationality is not country of birth.
+ltim,Chinese,China,CHN,China,true,Name match only. Nationality is not country of birth.
+ltim,Dutch,Netherlands,NLD,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+ltim,French,France,FRA,France,true,Name match only. Nationality is not country of birth.
+ltim,German,Germany,DEU,Germany,true,Name match only. Nationality is not country of birth.
+ltim,Ghanaian,Ghana,GHA,Ghana,true,Name match only. Nationality is not country of birth.
+ltim,Greek,Greece,GRC,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+ltim,Hungarian,Hungary,HUN,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+ltim,Indian,India,IND,India,true,Name match only. Nationality is not country of birth.
+ltim,Italian,Italy,ITA,Italy,true,Name match only. Nationality is not country of birth.
+ltim,Lithuanian,Lithuania,LTU,Lithuania,true,Name match only. Nationality is not country of birth.
+ltim,Nepalese,Nepal,NPL,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+ltim,Nigerian,Nigeria,NGA,Nigeria,true,Name match only. Nationality is not country of birth.
+ltim,Norwegian,Norway,NOR,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+ltim,Pakistani,Pakistan,PAK,Pakistan,true,Name match only. Nationality is not country of birth.
+ltim,Polish,Poland,POL,Poland,true,Name match only. Nationality is not country of birth.
+ltim,Portuguese,Portugal,PRT,Portugal (including Madeira and the Azores),true,Name match only. Nationality is not country of birth.
+ltim,Romanian,Romania,ROU,Romania,true,Name match only. Nationality is not country of birth.
+ltim,Slovak,Slovakia,SVK,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+ltim,Spanish,Spain,ESP,Spain (including Canary Islands),true,Name match only. Nationality is not country of birth.
+ltim,Ukrainian,Ukraine,UKR,,true,Not named in TS012: sits in an 'Other ...' group. Nationality is not country of birth.
+home_office,Afghanistan,Afghanistan,AFG,Afghanistan,true,Name match only. Visa grants are not residents.
+home_office,Albania,Albania,ALB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Algeria,Algeria,DZA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,American Samoa (United States),American Samoa,ASM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Andorra,Andorra,AND,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Angola,Angola,AGO,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Anguilla (British),Anguilla,AIA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Antigua and Barbuda,Antigua and Barbuda,ATG,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Argentina,Argentina,ARG,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Armenia,Armenia,ARM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Aruba (Dutch),Aruba,ABW,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Australia,Australia,AUS,Australia,true,Name match only. Visa grants are not residents.
+home_office,Austria,Austria,AUT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Azerbaijan,Azerbaijan,AZE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,"Bahamas, The",Bahamas,BHS,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Bahrain,Bahrain,BHR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Bangladesh,Bangladesh,BGD,Bangladesh,true,Name match only. Visa grants are not residents.
+home_office,Barbados,Barbados,BRB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Belarus,Belarus,BLR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Belgium,Belgium,BEL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Belize,Belize,BLZ,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Benin,Benin,BEN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Bermuda (British),Bermuda,BMU,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Bhutan,Bhutan,BTN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Bolivia,Bolivia,BOL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Bosnia and Herzegovina,Bosnia and Herzegovina,BIH,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Botswana,Botswana,BWA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Brazil,Brazil,BRA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,British overseas citizens,British overseas citizens,,,true,Not a country on the map; no match attempted. Visa grants are not residents.
+home_office,Brunei,Brunei,BRN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Bulgaria,Bulgaria,BGR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Burkina Faso,Burkina Faso,BFA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Burundi,Burundi,BDI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Cambodia,Cambodia,KHM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Cameroon,Cameroon,CMR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Canada,Canada,CAN,Canada,true,Name match only. Visa grants are not residents.
+home_office,Cape Verde,Cape Verde,CPV,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Cayman Islands (British),Cayman Islands,CYM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Central African Republic,Central African Republic,CAF,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Chad,Chad,TCD,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Chile,Chile,CHL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,China,China,CHN,China,true,Name match only. Visa grants are not residents.
+home_office,Christmas Island (Australian),Christmas Island,CXR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Colombia,Colombia,COL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Comoros,Comoros,COM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Congo,Congo,COG,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Congo (Democratic Republic),Democratic Republic of the Congo,COD,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Costa Rica,Costa Rica,CRI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Croatia,Croatia,HRV,Croatia,true,Name match only. Visa grants are not residents.
+home_office,Cuba,Cuba,CUB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Cyprus,Cyprus,CYP,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Cyprus (Northern part of),Northern Cyprus,CYN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Czechia,Czechia,CZE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Denmark,Denmark,DNK,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Djibouti,Djibouti,DJI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Dominica,Dominica,DMA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Dominican Republic,Dominican Republic,DOM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,East Timor,Timor-Leste,TLS,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Ecuador,Ecuador,ECU,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Egypt,Egypt,EGY,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,El Salvador,El Salvador,SLV,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Equatorial Guinea,Equatorial Guinea,GNQ,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Eritrea,Eritrea,ERI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Estonia,Estonia,EST,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Eswatini,Eswatini,SWZ,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Ethiopia,Ethiopia,ETH,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Federated States of Micronesia,Micronesia,FSM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Fiji,Fiji,FJI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Finland,Finland,FIN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Former Yugoslavia,Former Yugoslavia,,,true,Not a country on the map; no match attempted. Visa grants are not residents.
+home_office,France,France,FRA,France,true,Name match only. Visa grants are not residents.
+home_office,French Guiana (French),French Guiana,GUF,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,French Southern & Antarctic Territories,French Southern and Antarctic Lands,ATF,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Gabon,Gabon,GAB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,"Gambia, The",Gambia,GMB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Georgia,Georgia,GEO,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Germany,Germany,DEU,Germany,true,Name match only. Visa grants are not residents.
+home_office,Ghana,Ghana,GHA,Ghana,true,Name match only. Visa grants are not residents.
+home_office,Gibraltar (British),Gibraltar,GIB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Greece,Greece,GRC,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Greenland,Greenland,GRL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Grenada,Grenada,GRD,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Guatemala,Guatemala,GTM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Guinea,Guinea,GIN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Guinea-Bissau,Guinea-Bissau,GNB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Guyana,Guyana,GUY,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Haiti,Haiti,HTI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Honduras,Honduras,HND,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Hong Kong,Hong Kong,HKG,Hong Kong (Special Administrative Region of China),true,Name match only. Visa grants are not residents.
+home_office,Hungary,Hungary,HUN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Iceland,Iceland,ISL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,India,India,IND,India,true,Name match only. Visa grants are not residents.
+home_office,Indonesia,Indonesia,IDN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Iran,Iran,IRN,Iran,true,Name match only. Visa grants are not residents.
+home_office,Iraq,Iraq,IRQ,Iraq,true,Name match only. Visa grants are not residents.
+home_office,Ireland,Ireland,IRL,Ireland,true,Name match only. Visa grants are not residents.
+home_office,Israel,Israel,ISR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Italy,Italy,ITA,Italy,true,Name match only. Visa grants are not residents.
+home_office,Ivory Coast,Côte d'Ivoire,CIV,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Jamaica,Jamaica,JAM,Jamaica,true,Name match only. Visa grants are not residents.
+home_office,Japan,Japan,JPN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Jordan,Jordan,JOR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Kazakhstan,Kazakhstan,KAZ,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Kenya,Kenya,KEN,Kenya,true,Name match only. Visa grants are not residents.
+home_office,Kiribati,Kiribati,KIR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Kosovo,Kosovo,KOS,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Kuwait,Kuwait,KWT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Kyrgyzstan,Kyrgyzstan,KGZ,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Laos,Laos,LAO,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Latvia,Latvia,LVA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Lebanon,Lebanon,LBN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Lesotho,Lesotho,LSO,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Liberia,Liberia,LBR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Libya,Libya,LBY,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Liechtenstein,Liechtenstein,LIE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Lithuania,Lithuania,LTU,Lithuania,true,Name match only. Visa grants are not residents.
+home_office,Luxembourg,Luxembourg,LUX,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Macau,Macao,MAC,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Madagascar,Madagascar,MDG,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Malawi,Malawi,MWI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Malaysia,Malaysia,MYS,Malaysia,true,Name match only. Visa grants are not residents.
+home_office,Maldives,Maldives,MDV,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Mali,Mali,MLI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Malta,Malta,MLT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Marshall Islands,Marshall Islands,MHL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Mauritania,Mauritania,MRT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Mauritius,Mauritius,MUS,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Mexico,Mexico,MEX,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Moldova,Moldova,MDA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Monaco,Monaco,MCO,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Mongolia,Mongolia,MNG,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Montenegro,Montenegro,MNE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Montserrat (British),Montserrat,MSR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Morocco,Morocco,MAR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Mozambique,Mozambique,MOZ,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Myanmar (Burma),Myanmar,MMR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Namibia,Namibia,NAM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Naoero,Nauru,NRU,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Nepal,Nepal,NPL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Netherlands,Netherlands,NLD,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,New Zealand,New Zealand,NZL,New Zealand,true,Name match only. Visa grants are not residents.
+home_office,Nicaragua,Nicaragua,NIC,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Niger,Niger,NER,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Nigeria,Nigeria,NGA,Nigeria,true,Name match only. Visa grants are not residents.
+home_office,Niue,Niue,NIU,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Norfolk Island (Australian),Norfolk Island,NFK,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,North Korea,North Korea,PRK,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,North Macedonia,North Macedonia,MKD,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Northern Mariana Islands (United States),Northern Mariana Islands,MNP,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Norway,Norway,NOR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Oman,Oman,OMN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Other and unknown,Other and unknown,,,true,Not a country on the map; no match attempted. Visa grants are not residents.
+home_office,Pakistan,Pakistan,PAK,Pakistan,true,Name match only. Visa grants are not residents.
+home_office,Palau,Palau,PLW,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Palestine,Palestine,PSX,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Panama,Panama,PAN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Papua New Guinea,Papua New Guinea,PNG,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Paraguay,Paraguay,PRY,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Peru,Peru,PER,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Philippines,Philippines,PHL,Philippines,true,Name match only. Visa grants are not residents.
+home_office,Pitcairn Islands (British),Pitcairn Islands,PCN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Poland,Poland,POL,Poland,true,Name match only. Visa grants are not residents.
+home_office,Portugal,Portugal,PRT,Portugal (including Madeira and the Azores),true,Name match only. Visa grants are not residents.
+home_office,Puerto Rico (United States),Puerto Rico,PRI,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Qatar,Qatar,QAT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Refugee,Refugee (travel document),,,true,Not a country on the map; no match attempted. Visa grants are not residents.
+home_office,Romania,Romania,ROU,Romania,true,Name match only. Visa grants are not residents.
+home_office,Russia,Russia,RUS,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Rwanda,Rwanda,RWA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Samoa,Samoa,WSM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,San Marino,San Marino,SMR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Sao Tome and Principe,São Tomé and Príncipe,STP,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Saudi Arabia,Saudi Arabia,SAU,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Senegal,Senegal,SEN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Serbia,Serbia,SRB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Serbia and Montenegro,Serbia and Montenegro (to 2006),,,true,Not a country on the map; no match attempted. Visa grants are not residents.
+home_office,Seychelles,Seychelles,SYC,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Sierra Leone,Sierra Leone,SLE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Singapore,Singapore,SGP,Singapore,true,Name match only. Visa grants are not residents.
+home_office,Slovakia,Slovakia,SVK,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Slovenia,Slovenia,SVN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Solomon Islands,Solomon Islands,SLB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Somalia,Somalia,SOM,Somalia,true,Name match only. Visa grants are not residents.
+home_office,South Africa,South Africa,ZAF,South Africa,true,Name match only. Visa grants are not residents.
+home_office,South Korea,South Korea,KOR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,South Sudan,South Sudan,SSD,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Spain,Spain,ESP,Spain (including Canary Islands),true,Name match only. Visa grants are not residents.
+home_office,Sri Lanka,Sri Lanka,LKA,Sri Lanka,true,Name match only. Visa grants are not residents.
+home_office,"St Helena, Ascension and Tristan de Cunha (British)","St Helena, Ascension and Tristan da Cunha",SHN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,St Kitts and Nevis,St Kitts and Nevis,KNA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,St Lucia,St Lucia,LCA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,St Vincent and the Grenadines,St Vincent and the Grenadines,VCT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Stateless,Stateless,,,true,Not a country on the map; no match attempted. Visa grants are not residents.
+home_office,Sudan,Sudan,SDN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Suriname,Suriname,SUR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Svalbard and Jan Mayen Islands (Norwegian),Svalbard and Jan Mayen,SJM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Sweden,Sweden,SWE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Switzerland,Switzerland,CHE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Syria,Syria,SYR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Taiwan,Taiwan,TWN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Tajikistan,Tajikistan,TJK,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Tanzania,Tanzania,TZA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Thailand,Thailand,THA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Togo,Togo,TGO,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Tokelau (New Zealand),Tokelau,TKL,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Tonga,Tonga,TON,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Trinidad and Tobago,Trinidad and Tobago,TTO,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Tunisia,Tunisia,TUN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Turkey,Turkey,TUR,Turkey,true,Name match only. Visa grants are not residents.
+home_office,Turkmenistan,Turkmenistan,TKM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Turks and Caicos Islands (British),Turks and Caicos Islands,TCA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Tuvalu,Tuvalu,TUV,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Uganda,Uganda,UGA,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Ukraine,Ukraine,UKR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,United Arab Emirates,United Arab Emirates,ARE,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,United States,United States,USA,United States,true,Name match only. Visa grants are not residents.
+home_office,Uruguay,Uruguay,URY,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Uzbekistan,Uzbekistan,UZB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Vanuatu,Vanuatu,VUT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Vatican City,Vatican City,VAT,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Venezuela,Venezuela,VEN,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Vietnam,Vietnam,VNM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Virgin Islands (British),British Virgin Islands,VGB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Virgin Islands (United States),Virgin Islands (US),VIR,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Western Sahara,Western Sahara,ESH,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Yemen,Yemen,YEM,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Zambia,Zambia,ZMB,,true,Not named in TS012: sits in an 'Other ...' group. Visa grants are not residents.
+home_office,Zimbabwe,Zimbabwe,ZWE,Zimbabwe,true,Name match only. Visa grants are not residents.

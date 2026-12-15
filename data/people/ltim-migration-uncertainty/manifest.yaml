@@ -1,0 +1,44 @@
+indicator_id: ltim-migration-uncertainty
+title: LTIM migration uncertainty intervals
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional
+series_id: LTIM Table 2 uncertainty
+geography: United Kingdom (K02000001)
+frequency: quarterly
+unit: persons
+definition: Revision-based lower and upper bounds around ONS long-term international
+  immigration, emigration and net migration estimates (Table 2), for rolling year-ending
+  periods from YE June 2022. Official statistics in development.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: __main__
+curated_path: curated/observations.csv
+update_cadence: twice yearly (May / November provisional)
+raw_evidence:
+- path: raw/2026-12-01/nov2026publicationspreadsheetfinal.xlsx
+  retrieved_at: '2026-12-01T17:15:03.774201+00:00'
+  checksum_sha256: 589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-26'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional/yearendingjune2026/nov2026publicationspreadsheetfinal.xlsx
+transformations: Read sheet 2 (Table 2) only. Emit three observations per period,
+  flow and nationality (central / lower / upper). Map YE Mon YY to ISO year-ending
+  bounds with the same helper as Table 1. P → provisional; R stays in notes.
+revision_notes: Pinned to nov2026publicationspreadsheetfinal.xlsx (LTIM provisional,
+  year ending June 2026), released 2026-11-26. Replaces the May 2026 year-ending December
+  2025 pin. Next ONS release is scheduled for 2027-05-27.
+caveats: Official statistics in development. Table 2 intervals use ONS's revision-based
+  approach (workbook note 3) and cover YE Jun 2022 onward only — shorter than Table
+  1. Bounds are not classical sampling confidence intervals. Rounded to the nearest
+  thousand. Not visa grants, asylum, census stocks, or internal migration.
+status_note: Provisional year-ending estimates published 26 November 2026. The next
+  release is 27 May 2027.
+related_indicator_ids:
+- long-term-international-immigration
+- long-term-international-emigration
+- long-term-international-net-migration
+open_questions: []
+notion_registry_url: https://app.notion.com/4296547176858149a440db7981fe5811
+schema_version: '1.0'

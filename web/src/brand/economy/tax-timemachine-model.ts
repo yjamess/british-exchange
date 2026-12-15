@@ -24,6 +24,7 @@ import {
   type TaxJurisdiction,
   type YearRules,
 } from "./tax-machine-model";
+import { gbp, signed, span } from "./format";
 
 export type TimeMachineStage = "income-tax" | "nics";
 
@@ -248,7 +249,7 @@ export function archiveFromObservations(rows: Observation[]): TimeMachineArchive
   const first = incomeTaxYears[0];
   const last = incomeTaxYears[incomeTaxYears.length - 1];
   const spanLabel =
-    first && last ? `${taxYearLabel(first)}–${taxYearLabel(last)}` : "—";
+    first && last ? span(taxYearLabel(first), taxYearLabel(last)) : "—";
 
   return { incomeTaxYears, nicsYears, spanLabel, byJuris, nicsByYear };
 }
@@ -494,7 +495,7 @@ export function timeMachineFigures(
 }
 
 export function fmtGbpWhole(n: number): string {
-  return `£${Math.round(n).toLocaleString("en-GB")}`;
+  return gbp(n, 0);
 }
 
 export function fmtPercent(n: number): string {
@@ -602,14 +603,13 @@ export function fiscalDragFigures(profile: FiscalDragProfile | null): FiscalDrag
     effectiveRateEnd: rate1,
     effectiveRateChangePp: rate1 - rate0,
     extraTaxEnd: extra,
-    spanLabel: `${taxYearLabel(first.tax_year)}–${taxYearLabel(last.tax_year)}`,
+    spanLabel: span(taxYearLabel(first.tax_year), taxYearLabel(last.tax_year)),
     profileLabel: FISCAL_DRAG_MENU_LABELS[profile.profile_id] ?? profile.label,
   };
 }
 
 export function fmtPp(n: number): string {
-  const sign = n > 0 ? "+" : "";
-  return `${sign}${n.toLocaleString("en-GB", { maximumFractionDigits: 2 })} percentage points`;
+  return `${signed(n, 2)} percentage points`;
 }
 
 /** Re-export for canvas labels. */

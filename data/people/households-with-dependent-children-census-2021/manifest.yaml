@@ -1,0 +1,74 @@
+indicator_id: households-with-dependent-children-census-2021
+title: Households containing dependent children, Census 2021 (local authorities)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/householdscontainingdependentchildrencensus2021
+series_id: 'Households containing dependent children: Census 2021, Table 1b'
+geography: 'England and Wales: 331 lower-tier local authorities (2022 boundaries)'
+frequency: census
+unit: households
+definition: Households on Census Day (21 March 2021) by the number of dependent children
+  living in the household (none, one, two, three or more) and by household type (lone
+  parent female / male, non-step couple, step couple, lone step-parent, other household
+  types) plus the total. Counts of households, not people.
+licence: Open Government Licence (version not stated on the cover sheet; ONS standard
+  OGL)
+agent_owner: people
+connector_module: people.connectors.households_dependent_children_census
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-02/householdscontainingdependentchildrencensus2021.xlsx
+  retrieved_at: '2026-12-02T19:10:58.333678+00:00'
+  checksum_sha256: b4b1c64674662eff2c4eaa3e3a6798cef4eb610d8e3b96d078bf6d7513ba1ab0
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2024-03-05'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/householdscontainingdependentchildrencensus2021/census2021/householdscontainingdependentchildrencensus2021.xlsx
+transformations: Read sheet 1b with openpyxl; one Observation per cell. kind=households_by_dependent_children;
+  dependent_children=none|one|two|three_plus; household_type=all|lone_parent_female|lone_parent_male|non_step_couple|step_couple|lone_step_parent|other
+  (household_type=all is the ONS 'Total number of households' column and is the headline).
+  Suppressed cells ('c') are stored as value=empty, observation_status=missing, gap=c.
+  No values are derived or imputed. Sheet 1a (England and Wales totals) is used only
+  as a check and is not in the curated file.
+revision_notes: 'Pinned ONS workbook, Census 2021 edition, released 5 March 2024 (dataset
+  page ''Release date'' and cover sheet ''Date of publication''). Part of ''Children
+  in families in England and Wales: Census 2021''.'
+caveats: 'Counts are rounded to the nearest 5 by ONS. Quoted: "To ensure that individuals
+  cannot be identified in the data, population counts have been rounded to the nearest
+  five and counts under 10 have been suppressed. ''c'' is used to denote that data
+  has been removed to meet disclosure control requirements." About 904 of 9,268 cells
+  (all in the household type columns, none in the totals) are suppressed and kept
+  as missing, not zero; summing the household types of a row will not give its total.
+  Counts are households, not people or children. Quoted: "The total number of households
+  may differ in each table due to rounding." This table''s 331 local-authority totals
+  sum to 24,783,260 households, 60 more than the England and Wales total in Table
+  1a of the same workbook (24,783,200), and they differ from the Census totals in
+  RM197 (24,783,220) and TS003 (24,783,199). Use each table''s own total; never subtract
+  one table from another. The workbook has no England, Wales or England-and-Wales
+  rows in 1b: do not add local authorities to make national figures. Definition of
+  dependent child (workbook cover sheet): "A dependent child is a person aged 0 to
+  15 years in a household or a person aged 16 to 18 years who is in full-time education
+  and lives in a family with their parent, parents, grandparent or grandparents. It
+  does not include any person aged 16 to 18 years who has a spouse, partner or child
+  living in the household." So households whose only child is a 16 to 18 year-old
+  in full-time education are counted as having a dependent child; non-dependent children
+  (adult children) are not. ''Other household types'': workbook note 4 reads "Households
+  containing only those aged 66-and-over have been categorised as ''other household
+  types''." British Exchange reading of note 4 (not the workbook''s wording): the
+  column holds the households that are not one of the five single-family types shown
+  beside it. British Exchange reading of the dependent-child definition quoted above:
+  in the "No dependent children" band, the lone-parent and couple columns are families
+  whose children are all non-dependent, that is aged 16 or over and not in full-time
+  education, or with their own spouse, partner or child living in the household. Census
+  Day was 21 March 2021 (England and Wales). Local authority geography is as of 2022
+  (workbook note 5), not later boundaries. England and Wales only: Scotland (2022)
+  and Northern Ireland (2021) are separate sources.'
+status_note: Counted at the 2021 Census (Census Day 21 March 2021).
+related_indicator_ids:
+- census-household-composition
+- census-household-size
+- families-dependent-children
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a65471768581388987e9d1032f7bf3
+schema_version: '1.0'

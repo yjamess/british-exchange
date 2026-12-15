@@ -1,0 +1,51 @@
+indicator_id: marital-status-living-arrangements
+title: Marital status and living arrangements (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesbymaritalstatusandlivingarrangements
+series_id: Marital status and living arrangements, E&W 2002 to 2025
+geography: England and Wales
+frequency: annual
+unit: persons
+definition: Annual estimates of the population of England and Wales by legal marital
+  status and by living arrangement (in a couple or not, and whether previously married),
+  by age group and sex, 2002–2025. Produced by applying Labour Force Survey (Q2) proportions
+  to mid-year population estimates.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.marital_status_living_arrangements
+curated_path: curated/observations.csv
+update_cadence: annual (published July; next release to be announced)
+raw_evidence:
+- path: raw/2026-12-02/maritalstatuslivingarrangements2002to2025englandandwales.xlsx
+  retrieved_at: '2026-12-02T17:23:55.979945+00:00'
+  checksum_sha256: d7b21bf5c4bcac4fc1274edb7cfe9d8ee28a44717bcb5f1229558dbae911ef1e
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-07-31'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesbymaritalstatusandlivingarrangements/current/maritalstatuslivingarrangements2002to2025englandandwales.xlsx
+transformations: Parse Tables 1–7. kind=marital_status|living_arrangement|married_partnership;
+  sex all/male/female; age as published (All Ages → all). [x]/[z] skipped, [w] → 0,
+  [u] → missing. Estimates 2022–2024 were revised in the 2026 release.
+revision_notes: Pinned release 31 July 2026; previous edition 15 Oct 2025.
+caveats: 'Age groups differ between marital-status and living-arrangement tables and
+  changed in 2025 (0–15 → 0–17; 16–19/20–24 → 18–24; 16–29 → 18–29): only unbroken
+  groups give a trend. ''Not living in a couple'' ≠ living alone. Legal marital status
+  ≠ cohabitation. Survey-based: small groups fluctuate; read CV and CI. E&W only.
+  Married and civil-partnered include separated. No like-for-like 18+ base exists
+  for 2015: the 2015 age groups are 16–19, 20–24 … (only under-16 is separate), so
+  the bulletin''s 2015 comparisons (52.3% married or civil partnered, 32.6% never
+  married) cannot be reproduced from the table; use 16+ or 20+ and say which. The
+  2025 18+ shares are reproducible: living in a couple — 49.065% married or civil
+  partnered, 10.832% cohabiting never married, 2.206% cohabiting previously married;
+  legal status — 51.111% married or civil partnered, 34.918% never married.'
+status_note: 'Bulletin: Population estimates by marital status and living arrangements:
+  2025.'
+related_indicator_ids:
+- families-and-households
+- divorces-and-dissolutions
+- marriages-england-wales
+- living-alone-by-age-sex
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a6547176858123ae02e7ec9d33a1d3
+schema_version: '1.0'

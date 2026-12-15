@@ -50,7 +50,7 @@ src/<sector>/connectors/<name>.py   # subclass of Connector
 | `update_cadence` | How often to re-fetch |
 | `raw_evidence[]` | path, retrieved_at, checksum_sha256, … |
 
-Optional but expected before Ready: `transformations`, `revision_notes`, `caveats`, `related_indicator_ids`, `open_questions`, `notion_registry_url`.
+Optional but expected before Ready: `transformations`, `revision_notes`, `caveats`, `related_indicator_ids`, `open_questions`, `decisions`, `notion_registry_url`. Put settled choices in `decisions`; leave `open_questions` for unresolved items only.
 
 Load/save with `load_manifest` / `save_manifest`.
 

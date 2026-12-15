@@ -13,7 +13,8 @@ import { useCallback, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { EconomyStageFollow } from "../connections";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
-import { SquareStacks } from "../instrument/SquareStacks";
+import { PublicEstate } from "./PublicEstate";
+import { TileBridge } from "../instrument/TileBridge";
 import { Term } from "../term";
 import { fmtT } from "../data";
 import {
@@ -55,6 +56,7 @@ import {
   type SpendingPart,
 } from "./spending-function-model";
 import type { SpendingPack } from "./types";
+import { fy, pctSigned, span as spanText } from "./format";
 
 const VIEWS: ExplorerView[] = [
   { id: "spends", label: "What the state spends" },
@@ -94,8 +96,12 @@ function asPrices(raw: string | null): Prices {
 }
 
 function fyLabel(tt: number): string {
-  const y = Math.floor(tt);
-  return `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+  return fy(Math.floor(tt));
+}
+
+/** "2024-25" from the data → "2024–25"; calendar years ("2024") pass through. */
+function fyText(y: string): string {
+  return fy(y);
 }
 
 /**
@@ -293,13 +299,13 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "12-month sum",
           value: latestRoll != null ? fmtFlowBn(latestRoll.v) : "—",
-          note: "Worked out here from monthly figures",
+          note: latest ? `12 months to ${labelMonth(latest.period_start)}` : "Sum of 12 months",
         },
         {
           label: "Change on a year",
           value:
-            yoy != null ? `${yoy >= 0 ? "+" : "−"}${Math.abs(yoy).toFixed(1)}%` : "—",
-          note: "Same month a year earlier",
+            yoy != null ? pctSigned(yoy) : "—",
+          note: latest ? `${labelMonth(latest.period_start)} on a year earlier` : "Same month a year earlier",
         },
       ];
     }
@@ -315,7 +321,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       if (ons) {
         return [
           { label: "Government spending", value: fmtFlowBn(tesLatest.tesM), note: `${tesFy} – central and local government` },
-          { label: top ? top.label : "Largest function", value: topValue, note: measure === "share" ? "Share of the total" : "Largest function that year" },
+          { label: top ? top.label : "Largest function", value: topValue, note: `${tesFy} – ${measure === "share" ? "share of the total" : "largest function"}` },
           { label: "Years", value: `${esaYears[0]}–${esaYears.at(-1)}`, note: "Calendar years" },
         ];
       }
@@ -323,23 +329,23 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: capital ? "Capital on services" : "Services total",
           value: total(tesLatest.tesM),
-          note: `${tesFy} – ${capital ? "building and equipment" : priceWord}`,
+          note: `${fyText(tesFy)} – ${capital ? "building and equipment" : priceWord}`,
         },
         {
           label: top ? top.label : "Largest function",
           value: topValue,
-          note: measure === "share" ? "Share of services total" : "Largest function that year",
+          note: `${fyText(tesFy)} – ${measure === "share" ? "share of services total" : "largest function"}`,
         },
         capital
           ? {
               label: "Of all services spending",
               value: tesAll?.tesM ? fmtSpendingShare((tesLatest.tesM / tesAll.tesM) * 100) : "—",
-              note: `${tesFy} – capital share`,
+              note: `${fyText(tesFy)} – capital share`,
             }
           : {
               label: "Adjustments to the full total",
               value: total(tesLatest.adjustmentsM),
-              note: `${tesFy} – ${priceWord}`,
+              note: `${fyText(tesFy)} – ${priceWord}`,
             },
       ];
     }
@@ -351,10 +357,10 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {
           label: "Total managed spending",
           value: fmtFlowBn(delLatest.tableTmeM),
-          note: `${delFy} – ${delReal ? "2025–26 prices" : "cash"}`,
+          note: `${fyText(delFy)} – ${delReal ? "2025–26 prices" : "cash"}`,
         },
-        { label: "Department budgets", value: del ? val(del.v) : "—", note: "Set in advance" },
-        { label: "Demand-led", value: val(demand), note: "Benefits, pensions, debt interest and more" },
+        { label: "Department budgets", value: del ? val(del.v) : "—", note: `${fyText(delFy)} – set in advance` },
+        { label: "Demand-led", value: val(demand), note: `${fyText(delFy)} – benefits, pensions, debt interest and more` },
       ];
     }
     return [];
@@ -397,8 +403,8 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         method={[
           "Figures are seasonally unadjusted. Months swing with the spending calendar. The 12-month sum is worked out here to show the trend.",
           "These are month levels, not financial-year-to-date totals. The latest month in each release is provisional and is left off the chart.",
-          "Treasury budgeting splits managed expenditure into department budgets and demand-led spending — those totals are on the Set budgets and demand tab, from a separate HMT table.",
-          "This total is not the same as services people receive (Treasury TES / COFOG on Where spending goes). Do not treat receipts minus spending as borrowing on this page.",
+          "Treasury budgeting splits managed expenditure into department budgets and demand-led spending — those totals are on the Budgets and demand-led tab, from a separate Treasury table.",
+          "This total is not the same as spending on services by function (Treasury figures on Where spending goes). Do not treat receipts minus spending as borrowing on this page.",
         ]}
       />
     );
@@ -440,27 +446,36 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
   } else if (view === "function") {
     const method = ons
       ? [
-          "Office for National Statistics ESA Table 11, £ million, calendar year. Charts use the published general-government total as the share denominator.",
+          "Office for National Statistics general government expenditure by function, £ million, calendar year. Charts use the published general-government total as the share denominator.",
           "General government (central and local) is narrower than the public sector the Treasury years count, and calendar years are not financial years. Do not set these figures against the Treasury ones.",
         ]
       : real
         ? [
-            "HM Treasury Public Spending Statistics Table 4.3, £ billion, 2025-26 prices. Functions are published totals; day-to-day and capital are not split at these prices.",
-            "Price base uses ONS GDP deflators (workbook: released 30 June 2026). In 2025-26, real equals cash. Shares within a year are the same as in cash.",
+            "HM Treasury Public Spending Statistics, spending by function in 2025–26 prices, £ billion. Functions are published totals; day-to-day and capital are not split at these prices.",
+            "Prices are adjusted with ONS GDP deflators. In 2025–26, real equals cash. Shares within a year are the same as in cash.",
           ]
         : functionLong
           ? [
-              "HM Treasury Public Spending Statistics Table 4.2, £ billion, financial year from 2003-04. Published function totals (current and capital already summed).",
+              "HM Treasury Public Spending Statistics, spending by function since 2003–04, £ billion, financial year. Published function totals (current and capital already summed).",
               "Rounding can leave gaps of about £0.1–0.2 billion versus the published services total. The published total is used. EU transactions sit outside the ten functions.",
             ]
           : [
-              "HM Treasury Public Spending Statistics Table 5.4, £ million, financial year. Each function is current plus capital, or capital alone when Capital only is chosen. Charts use the published services total as the share denominator.",
+              "HM Treasury Public Spending Statistics, spending on services by function, £ million, financial year. Each function is current plus capital, or capital alone when Capital only is chosen. Charts use the published services total as the share denominator.",
               "Level-1 functions can miss the published services total by up to about £2 million; the published total is used. EU transactions sit inside services but outside the ten functions.",
               "Accounting adjustments take spending on services to this table’s managed-expenditure total — they are not a function. That total is not the same as the monthly ONS series.",
-              "2025-26 is a first outturn estimate. Do not treat receipts minus spending as borrowing on this page.",
+              "2025–26 is a first outturn estimate. Do not treat receipts minus spending as borrowing on this page.",
             ];
     foot = (
-      <FigureRecord terms={["function-of-government", "tes", "current-spending", "capital-spending", "general-government", "gdp-deflator", "financial-year", "outturn"]}
+      <FigureRecord
+        terms={
+          ons
+            ? ["function-of-government", "general-government"]
+            : real
+              ? ["function-of-government", "tes", "gdp-deflator", "financial-year"]
+              : functionLong
+                ? ["function-of-government", "tes", "financial-year"]
+                : ["function-of-government", "tes", "current-spending", "capital-spending", "financial-year", "outturn"]
+        }
         source={economySource(
           ons
             ? ECONOMY_SOURCE.esaGgByFunction
@@ -477,9 +492,9 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
             ? "How central and local government spent, by United Nations function of government — health, education, social protection and others — in calendar years since 1995."
             : "Where public-sector spending on services goes, by United Nations function of government — health, education, social protection and others.",
           ons
-            ? "This is the Office for National Statistics count (ESA Table 11), not Treasury Total Expenditure on Services."
-            : "This is Treasury Total Expenditure on Services (TES / COFOG), not a split of the monthly managed-expenditure line on What the state spends.",
-          "The squares share out £100 across the ten functions, rounded so they add to exactly £100. Totals under each column are the published figures.",
+            ? "This is the Office for National Statistics count, not Treasury Total Expenditure on Services."
+            : "This is the Treasury's total spending on services, by function, not a split of the monthly managed-expenditure line on What the state spends.",
+          "Each function's area is its share of the year's total. The pictures stand for each function; their size does not measure anything.",
         ]}
         method={method}
       />
@@ -495,25 +510,23 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
           <h3 className={t.stageTitle}>
             {ons ? (
               <>
-                Of every £100 <Term slug="general-government">government</Term> spent
+                <Term slug="general-government">Government</Term> spending
               </>
             ) : capital ? (
               <>
-                Of every £100 of <Term slug="capital-spending">capital spending</Term> on services
+                <Term slug="capital-spending">Capital spending</Term> on services
               </>
             ) : (
               <>
-                Of every £100 spent on <Term slug="tes">services</Term>
+                Spending on <Term slug="tes">services</Term>
               </>
             )}{" "}
-            – <Term slug="function-of-government">by function</Term> – {tesFy}
+            – <Term slug="function-of-government">by function</Term> – {fyText(tesFy)} – {unitWord}
           </h3>
-          <SquareStacks
-            key={`tes-stacks-${span}-${prices}-${functionPart}`}
-            replayKey={`${tesFy}-${measure}`}
-            label={`${capital ? "Capital spending" : "Spending"} by function, ${tesFy}`}
-            head={tesFy}
-            unit="£1 of every £100"
+          <PublicEstate
+            key={`tes-estate-${span}-${prices}-${functionPart}`}
+            label={`${capital ? "Capital spending" : "Spending"} by function, ${fyText(tesFy)}`}
+            head={fyText(tesFy)}
             parts={tesLatest.ranks.map((r) => ({
               id: r.id,
               label: r.label,
@@ -532,7 +545,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
           <h3 className={t.stageTitle}>
             {capital ? "Capital – " : ""}
             {share ? "Share of the total – " : "Each function – "}
-            {functionYears[0]}–{functionYears[functionYears.length - 1]} – {unitWord}
+            {spanText(fyText(functionYears[0] ?? ""), fyText(functionYears[functionYears.length - 1] ?? ""))} – {unitWord}
           </h3>
           <TimeChart
             key={`tes-stack-${span}-${prices}-${measure}`}
@@ -549,7 +562,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         {servicesBridge ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              From spending on services to the full total – {tesFy} – £bn
+              From spending on services to the full total – {fyText(tesFy)} – £bn
             </h3>
             <RankBars
               key={`services-bridge-${tesFy}`}
@@ -572,7 +585,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
     );
   } else if (view === "delame") {
     foot = (
-      <FigureRecord terms={["del", "ame", "tme", "gdp-deflator", "financial-year", "outturn"]}
+      <FigureRecord terms={delReal ? ["del", "ame", "tme", "gdp-deflator", "financial-year", "outturn"] : ["del", "ame", "tme", "financial-year", "outturn"]}
         source={economySource(
           delReal ? ECONOMY_SOURCE.tmeDelAmeReal : ECONOMY_SOURCE.tmeDelAme,
           "United Kingdom",
@@ -584,10 +597,10 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
         ]}
         method={[
           delReal
-            ? "HM Treasury Public Spending Statistics Table 1.2, £ million, 2025-26 prices (ONS GDP deflators, released 30 June 2026). In 2025-26, real equals cash."
-            : "HM Treasury Public Spending Statistics Table 1.1, £ million, financial year.",
+            ? "HM Treasury Public Spending Statistics, budgets and demand-led spending in 2025–26 prices (adjusted with ONS GDP deflators), £ million. In 2025–26, real equals cash."
+            : "HM Treasury Public Spending Statistics, budgets and demand-led spending, £ million, financial year.",
           "Department budgets are the published Total DEL row, not rebuilt from resource and capital budgets.",
-          "2025-26 is a first outturn estimate. Do not invent a residual with tax receipts or monthly managed expenditure on this page.",
+          "2025–26 is a first outturn estimate. Do not invent a residual with tax receipts or monthly managed expenditure on this page.",
         ]}
       />
     );
@@ -600,20 +613,40 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            <Term slug="del">Department budgets</Term> and <Term slug="ame">demand-led spending</Term> – {delFy} –{" "}
-            {delReal ? <Term slug="gdp-deflator">{unitWord}</Term> : unitWord}
+            <Term slug="del">Department budgets</Term> and <Term slug="ame">demand-led spending</Term> add up to the total – {fyText(delFy)} –{" "}
+            {delReal && !share ? (
+              <>
+                £bn, <Term slug="gdp-deflator">2025–26 prices</Term>
+              </>
+            ) : (
+              unitWord
+            )}
           </h3>
-          <RankBars
-            key={`del-ranks-${delFy}-${measure}-${prices}`}
-            label="Department budgets and demand-led spending"
-            rows={delLatest.ranks.map((r) => ({ id: r.id, label: r.label, v: r.v }))}
-            format={fmt}
+          <TileBridge
+            key={`del-bridge-${delFy}-${measure}-${prices}`}
+            label="Department budgets and demand-led spending add up to total managed spending"
+            head={fyText(delFy)}
+            format={(v) => fmt(v)}
+            rows={[
+              ...delLatest.ranks.map((r, k) => ({
+                id: r.id,
+                label: r.label,
+                v: r.v,
+                kind: (k === 0 ? "total" : "step") as "total" | "step",
+              })),
+              {
+                id: "table-tme",
+                label: "Total managed spending",
+                v: share ? 100 : delLatest.tableTmeM / 1000,
+                kind: "total" as const,
+              },
+            ]}
           />
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
             {share ? "Share of the total – " : "Each total – "}
-            {delYears[0]}–{delYears[delYears.length - 1]} – {share ? "%" : unitWord}
+            {spanText(fyText(delYears[0] ?? ""), fyText(delYears[delYears.length - 1] ?? ""))} – {share ? "%" : unitWord}
           </h3>
           <TimeChart
             key={`del-stack-${measure}-${prices}`}
@@ -641,7 +674,7 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
           "Observation tables for monthly managed expenditure, spending by function (recent and long-run), department budgets and demand-led spending, the 2025–26 price tables, and the ONS calendar-year count.",
         ]}
         method={[
-          "Latest month on the monthly series is provisional. Function and budget tables are financial-year outturn; 2025-26 is estimated. The ONS count is calendar year.",
+          "Latest month on the monthly series is provisional. Function and budget tables are financial-year outturn; 2025–26 is estimated. The ONS count is calendar year.",
           "Spending by function, budget totals, the price-adjusted tables and the ONS count are not slices of the monthly managed-expenditure total.",
         ]}
       />
@@ -651,9 +684,9 @@ export function SpendingCanvas({ pack }: { pack: SpendingPack }) {
 
   const yearOptions =
     view === "function"
-      ? functionYears.map((y) => ({ value: y, label: y }))
+      ? functionYears.map((y) => ({ value: y, label: fyText(y) }))
       : view === "delame"
-        ? delYears.map((y) => ({ value: y, label: y }))
+        ? delYears.map((y) => ({ value: y, label: fyText(y) }))
         : [];
   const activeFy = view === "function" ? tesFy : view === "delame" ? delFy : null;
   const yearControlLabel = view === "function" && ons ? "Calendar year" : "Financial year";
@@ -802,7 +835,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       {tes && tesFy ? (
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Expenditure on services by function – {tesFy} – £ billion
+            Expenditure on services by function – {fyText(tesFy)} – £ billion
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -827,7 +860,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       {tesLong && tesLongFy ? (
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Long-run services by function – {tesLongFy} – £ billion
+            Long-run services by function – {fyText(tesLongFy)} – £ billion
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>
@@ -851,7 +884,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       ) : null}
       {del && delFy ? (
         <div className={t.tableGroup}>
-          <p className={t.stageTitle}>Department budgets and demand-led spending – {delFy} – £ billion</p>
+          <p className={t.stageTitle}>Department budgets and demand-led spending – {fyText(delFy)} – £ billion</p>
           <div className={t.tableWrap}>
             <table className={t.table}>
               <thead>
@@ -879,7 +912,7 @@ function SpendingData({ pack }: { pack: SpendingPack }) {
       {esa && esaY ? (
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            ESA general government by function – {esaY} – £ billion
+            General government spending by function – {esaY} – £ billion
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>

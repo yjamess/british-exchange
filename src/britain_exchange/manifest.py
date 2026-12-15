@@ -87,6 +87,8 @@ class Manifest:
     status_note: str = ""
     related_indicator_ids: list[str] = field(default_factory=list)
     open_questions: list[str] = field(default_factory=list)
+    # Settled choices (orchestrator / owner). Keep open_questions for unresolved items only.
+    decisions: list[str] = field(default_factory=list)
     notion_registry_url: str = ""
     schema_version: str = "1.0"
 

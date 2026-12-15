@@ -114,7 +114,7 @@ export function PrintMultiSelect<T extends string>({
             sideOffset={-1}
             collisionAvoidance={{ side: "none", align: "none", fallbackAxisSide: "none" }}
           >
-            <B.Popup className={p.popup} finalFocus={false}>
+            <B.Popup className={p.popup}>
               <B.List className={p.list}>
                 {options.map((o) => (
                   <B.Item key={o.value} value={o.value} className={p.item} disabled={o.disabled} title={o.title}>
@@ -177,7 +177,7 @@ export function PrintSelect<T extends string>({
             sideOffset={-1}
             collisionAvoidance={{ side: "none", align: "none", fallbackAxisSide: "none" }}
           >
-            <B.Popup className={p.popup} finalFocus={false}>
+            <B.Popup className={p.popup}>
               <B.List className={p.list}>
                 {options.map((o) => (
                   <B.Item key={o.value} value={o.value} className={p.item}>

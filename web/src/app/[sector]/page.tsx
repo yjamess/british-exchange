@@ -8,7 +8,7 @@ import { legacyEnergyRedirect } from "@/brand/energy/legacy-views";
 import { loadEnergy } from "@/brand/energy/load";
 import { resolveEnergyDomain } from "@/brand/energy/domain-sources";
 import { PeopleSector } from "@/brand/people/PeopleSector";
-import { resolvePeopleDomain } from "@/brand/people/domain-sources";
+import { legacyPeopleRedirect, resolvePeopleDomain } from "@/brand/people/domain-sources";
 import { loadPeople } from "@/brand/people/load";
 import { SECTOR_PAGES } from "@/brand/sector-pages";
 import { SectorTemplate } from "@/brand/template";
@@ -73,6 +73,9 @@ export default async function SectorRoute({ params, searchParams }: Params & Sea
   }
   if (sector === "people") {
     const query = await searchParams;
+    // Within Britain moved to its own domain (2026-12-02); old links land on the new tab.
+    const moved = legacyPeopleRedirect(query);
+    if (moved) redirect(`/people?${moved}`);
     const domain = resolvePeopleDomain(query.domain);
     if (typeof query.domain === "string" && query.domain !== domain) {
       const u = new URLSearchParams();

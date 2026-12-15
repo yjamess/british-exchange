@@ -1,0 +1,42 @@
+indicator_id: total-fertility-rate-england-wales
+title: Total fertility rate (England and Wales)
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/birthsinenglandandwalesbirthregistrations
+series_id: Birth registrations TFR / Table_10 ASFR
+geography: England and Wales (not UK); England; Wales
+frequency: annual
+unit: children per woman (period TFR)
+definition: 'Period total fertility rate: average number of live children a group
+  of women would have if they experienced the calendar-year age-specific fertility
+  rates throughout childbearing. Long series for England, Wales and elsewhere from
+  Table_10 ASFRs; 2025 published Table_1 TFR (ages 15–44) for England, Wales and E&W.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.total_fertility_rate_england_wales
+curated_path: curated/observations.csv
+update_cadence: annual (birth registrations / final rates)
+raw_evidence:
+- path: raw/2026-11-28/2025birthregistrations.xlsx
+  retrieved_at: '2026-11-28T23:35:11.949261+00:00'
+  checksum_sha256: 25bec6d3fd7d03135da3e9a57f4100e7187e99458f94084dae83872c7e7f27c7
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-09-08'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/birthsinenglandandwalesbirthregistrations/2025/2025birthregistrations.xlsx
+transformations: 'Table_10 Mother ASFR: TFR = sum(rate × 5) / 1000 over classic bands
+  Under 20…40 and over. Table_1: Country × All births × All registration types → published
+  TFR ages 15–44 for 2025.'
+revision_notes: Pinned birth registrations release 2026-09-08.
+caveats: Period fertility — not completed family size. Coverage is England and Wales
+  (plus 'elsewhere' for the long ASFR series); not a UK total. Mid-year MYEB5 births
+  are a different concept. ASFR-derived TFR may differ from rounded bulletin figures
+  in the second decimal place. Scotland and Northern Ireland need NRS/NISRA.
+status_note: ''
+related_indicator_ids:
+- population-components-of-change
+- population-age-structure
+- population-dependency-ratio
+open_questions: []
+notion_registry_url: https://app.notion.com/41c65471768581b69963c96a36d35457
+schema_version: '1.0'

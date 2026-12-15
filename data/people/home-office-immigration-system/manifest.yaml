@@ -1,0 +1,57 @@
+indicator_id: home-office-immigration-system
+title: Home Office immigration system headlines
+sector: people-society
+publisher: Home Office
+source_url: https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables
+series_id: ISS Vis_01 / Asy_00a / Se_01 (YE Sep 2026)
+geography: United Kingdom (administrative)
+frequency: annual (+ YE September)
+unit: persons (administrative events)
+definition: 'Home Office administrative headlines: entry-clearance visa grants (work,
+  study, family); asylum claims, initial decisions, grants of protection or other
+  leave, refusals, people awaiting a decision, and grant rate; and grants of settlement.
+  Calendar years and year-ending September periods as published. Not long-term international
+  migration estimates.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.home_office_immigration_system
+curated_path: curated/observations.csv
+update_cadence: quarterly (Immigration system statistics)
+raw_evidence:
+- path: raw/2026-12-01/visas-summary-sep-2026-tables.ods
+  retrieved_at: '2026-12-01T20:26:27.689854+00:00'
+  checksum_sha256: fec9385c96f14e2bf91c66877bc8df4b12a722cbc3ca296a76c86c3e5562f83a
+  content_type: application/vnd.oasis.opendocument.spreadsheet
+  official_release_date: '2026-11-26'
+  http_status: null
+  source_url: https://assets.publishing.service.gov.uk/media/6afd7fb1df17de35d3a44e69/visas-summary-sep-2026-tables.ods
+- path: raw/2026-12-01/asylum-summary-sep-2026-tables.ods
+  retrieved_at: '2026-12-01T20:26:27.698749+00:00'
+  checksum_sha256: 7dc6655d5f546c221f4f7910a84ffecc3a3dc4f9e3447adfcbe48e24450172f6
+  content_type: application/vnd.oasis.opendocument.spreadsheet
+  official_release_date: '2026-11-26'
+  http_status: null
+  source_url: https://assets.publishing.service.gov.uk/media/6afd7ccf2ee8ec8187b5700c/asylum-summary-sep-2026-tables.ods
+- path: raw/2026-12-01/settlement-summary-sep-2026-tables.ods
+  retrieved_at: '2026-12-01T20:26:27.702227+00:00'
+  checksum_sha256: e86bfb33f1744aefac9a090d3631fc69d82991ff55999296140d000c755d88e6
+  content_type: application/vnd.oasis.opendocument.spreadsheet
+  official_release_date: '2026-11-26'
+  http_status: null
+  source_url: https://assets.publishing.service.gov.uk/media/6b06ff961467fac8f01bd6fc/settlement-summary-sep-2026-tables.ods
+transformations: Parse Vis_01 work/study/family grant rows; Asy_00a claims, initial
+  decisions, grants, refusals, awaiting, grant rate; Se_01 total settlement grants.
+  kind= + period_type=calendar|year_ending in notes.
+revision_notes: Pinned YE September 2026 summaries released 2026-11-26.
+caveats: Administrative events ≠ ONS LTIM. Visa grants are not arrivals; asylum claims
+  are not grants of protection; initial-decision grants exclude later appeal grants;
+  grant rate is main applicants only (excludes withdrawals). Settlement is indefinite
+  leave, not an immigration flow. Calendar and year-ending columns must not be mixed
+  without labelling.
+status_note: 'Release page: https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026'
+related_indicator_ids:
+- long-term-international-immigration
+- long-term-international-net-migration
+open_questions: []
+notion_registry_url: https://app.notion.com/42965471768581d2a651d2a789e6f455
+schema_version: '1.0'

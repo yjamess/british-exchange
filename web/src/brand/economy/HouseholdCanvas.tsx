@@ -11,7 +11,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { Observation } from "@/lib/api";
 import { EconomyStageFollow } from "../connections";
 import { RankBars, TimeChart } from "../instrument/TimeChart";
-import { SquareStacks, type StackPart } from "../instrument/SquareStacks";
+import { LabelledColumns } from "../instrument/LabelledColumns";
+import { HouseholdShelf } from "./HouseholdShelf";
+import { ReceiptRolls } from "./ReceiptRolls";
 import { fmtT } from "../data";
 import type { PrintOption } from "../PrintSelect";
 import { Term } from "../term";
@@ -75,7 +77,9 @@ import {
   spendCategoryRanks,
   spendGroupAt,
   spendHistory,
+  spendCalendarSpan,
   spendNoteLabel,
+  spendPriceBase,
   spendTotal,
   wasAnyFormal,
   wasBandRanks,
@@ -92,6 +96,7 @@ import {
   type LedgerMeasure,
 } from "./household-living-model";
 import { coerceFromYear, fromYearOptions, pointsFrom } from "./series-window";
+import { gbp, pct, prov, span } from "./format";
 import { burdenRanks, fmtBurdenShare } from "./tax-burden-model";
 import type { HouseholdPack, SeriesPack } from "./types";
 
@@ -113,11 +118,6 @@ const MEASURE_OPTIONS: PrintOption<HouseholdMeasure>[] = [
 const COST_MEASURE_OPTIONS: PrintOption<CostMeasure>[] = [
   { value: "weekly", label: "Pounds a week" },
   { value: "share", label: "Share of spending" },
-];
-
-const LEDGER_MEASURE_OPTIONS: PrintOption<LedgerMeasure>[] = [
-  { value: "category", label: "By spending group" },
-  { value: "quintile", label: "By income group" },
 ];
 
 const CREDIT_MEASURE_OPTIONS: PrintOption<CreditMeasure>[] = [
@@ -147,21 +147,26 @@ function labelMonth(iso: string): string {
   return fmtT(y + (m - 1) / 12, "monthly");
 }
 
+/** Axis labels for the wealth bands (full names in the readout). */
+const WEALTH_BAND_SHORT: Record<string, string> = {
+  "less-than-minus-5000": "< −£5k",
+  "minus-5000-to-minus-500": "−£5k to −£500",
+  "minus-500-to-minus-0": "−£500 to £0",
+  "0-to-500": "£0 to £500",
+  "500-to-5000": "£500 to £5k",
+  "5000-to-12500": "£5k to £12.5k",
+  "12500-to-25000": "£12.5k to £25k",
+  "25000-to-50000": "£25k to £50k",
+  "50000-to-100000": "£50k to £100k",
+  "100000-or-more": "£100k +",
+};
+
 /** Stable empty list so `?? []` does not rebuild memo deps every render. */
 const EMPTY_OBS: Observation[] = [];
 
-/** Waffle parts for a week's spending: the instrument shares out 100; values stay published £. */
-function spendStackParts(parts: { id: string; label: string; v: number }[], total: number | null): StackPart[] {
-  return parts.map((p) => ({
-    id: p.id,
-    label: p.label,
-    v: p.v,
-    value: fmtWeekGbp(p.v),
-    readout: [
-      { label: "A week", value: fmtWeekGbp(p.v) },
-      ...(total ? [{ label: "Share of spending", value: fmtShare1((100 * p.v) / total) }] : []),
-    ],
-  }));
+/** "Year to March 2025" → "year to March 2025" for use mid-sentence. */
+function lcFirst(text: string): string {
+  return text ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }
 
 export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
@@ -200,7 +205,6 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       const v = next.view ?? view;
       const m = next.measure ?? measure;
       const cm = next.costMeasure ?? costMeasure;
-      const lm = next.ledgerMeasure ?? ledgerMeasure;
       const dm = next.creditMeasure ?? creditMeasure;
       const st = next.start ?? fromRaw;
       const cat = next.category ?? categoryRaw;
@@ -212,14 +216,13 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       u.delete("measure");
       if (v === "better-off") u.set("measure", m);
       if (v === "cost") u.set("measure", cm);
-      if (v === "ledger") u.set("measure", lm);
       if (v === "debt") u.set("measure", dm);
       if ((v === "better-off" || v === "saving" || v === "cost" || v === "debt") && st) {
         u.set("start", st);
       } else u.delete("start");
       if (v === "cost" && cat) u.set("category", cat);
       else u.delete("category");
-      if (v === "ledger" && lm === "quintile" && fi !== "all") u.set("fifth", fi);
+      if ((v === "ledger" || (v === "cost" && cm === "weekly")) && fi !== "all") u.set("fifth", fi);
       else u.delete("fifth");
       if (v === "data" && ser) u.set("series", ser);
       else u.delete("series");
@@ -239,7 +242,6 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       view,
       measure,
       costMeasure,
-      ledgerMeasure,
       creditMeasure,
       fromRaw,
       categoryRaw,
@@ -354,8 +356,8 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
   const label = measure === "per-head" ? "Income per person" : "Total household income";
   const unit =
     measure === "per-head"
-      ? `£ per person – ${REF_YEAR} prices`
-      : `£ million – ${REF_YEAR} prices`;
+      ? `£ per person a quarter – ${REF_YEAR} prices`
+      : `£ a quarter – ${REF_YEAR} prices`;
   const sourceLine = measure === "per-head" ? ECONOMY_SOURCE.rhdiPerHead : ECONOMY_SOURCE.rhdi;
   const fmt = measure === "per-head" ? fmtPerHead : fmtRhdiM;
   const indicatorId =
@@ -363,9 +365,16 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       ? "real-household-disposable-income-per-head"
       : "real-household-disposable-income";
 
-  const housingWeek = spendPeriod ? spendGroupAt(catRows, spendPeriod, "housing_fuel_power") : null;
-  const foodShareAll = incomeShareHit(incRows, "food", "all");
-  const housingShareLow = incomeShareHit(incRows, "housing_fuel_power", "lowest");
+  const priceBase = useMemo(() => spendPriceBase(catRows), [catRows]);
+  const calendarSpan = useMemo(() => spendCalendarSpan(history.points), [history.points]);
+  // Cost strip follows the Households and Group menus.
+  const groupWeek =
+    fifth === "all"
+      ? spendPeriod
+        ? (spendGroupAt(catRows, spendPeriod, activeCategory)?.value ?? null)
+        : null
+      : (fifthSpend?.parts.find((p) => p.id === activeCategory)?.v ?? null);
+  const groupShare = incomeShareHit(incRows, activeCategory, fifth);
   const medianWealth = wasPercentile(wealthRows, "median");
   const p25Wealth = wasPercentile(wealthRows, "p25");
   const p75Wealth = wasPercentile(wealthRows, "p75");
@@ -403,47 +412,65 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     }
     if (view === "cost") {
       const when = spendPeriod ? labelSpendPeriod(spendPeriod) : "Not loaded";
+      if (costMeasure === "share") {
+        const shareWhen = shareSlice ? labelSpendPeriod(shareSlice.periodStart) : "Not loaded";
+        const low = shareSlice?.ranks.find((r) => r.id === "lowest");
+        const high = shareSlice?.ranks.find((r) => r.id === "highest");
+        const name = shareSlice?.label ?? history.label;
+        return [
+          {
+            label: `${name} – all households`,
+            value: shareSlice?.all != null ? fmtShare1(shareSlice.all) : "—",
+            note: `Share of spending – ${lcFirst(shareWhen)}`,
+          },
+          {
+            label: `${name} – lowest-income fifth`,
+            value: low ? fmtShare1(low.v) : "—",
+            note: `Share of spending – ${lcFirst(shareWhen)}`,
+          },
+          {
+            label: `${name} – highest-income fifth`,
+            value: high ? fmtShare1(high.v) : "—",
+            note: `Share of spending – ${lcFirst(shareWhen)}`,
+          },
+        ];
+      }
+      const who = quintileLabel(fifth);
+      const fifthWhen =
+        fifth === "all" ? when : fifthSpend ? labelSpendPeriod(fifthSpend.periodStart) : "Not loaded";
+      const weekTotal = fifth === "all" ? spendAll : (fifthSpend?.total ?? null);
       return [
         {
-          label: "All households – a week",
-          value: spendAll != null ? fmtWeekGbp(spendAll) : "—",
-          note: when,
+          label: `${who} – a week`,
+          value: weekTotal != null ? fmtWeekGbp(weekTotal) : "—",
+          note: fifthWhen,
         },
         {
-          label: housingWeek?.label ?? "Housing (net), fuel and power",
-          value: housingWeek ? fmtWeekGbp(housingWeek.value) : "—",
-          note: when,
+          label: `${history.label} – a week`,
+          value: groupWeek != null ? fmtWeekGbp(groupWeek) : "—",
+          note: `${who} – ${lcFirst(fifthWhen)}`,
         },
         {
-          label:
-            costMeasure === "share"
-              ? "Housing (net) – lowest-income fifth"
-              : "Food – share of spending",
-          value:
-            costMeasure === "share"
-              ? housingShareLow != null
-                ? fmtShare1(housingShareLow)
-                : "—"
-              : foodShareAll != null
-                ? fmtShare1(foodShareAll)
-                : "—",
-          note: "Published share – year to March 2025",
+          label: `${history.label} – share of spending`,
+          value: groupShare != null ? fmtShare1(groupShare) : "—",
+          note: `${who} – ${lcFirst(fifthWhen)}`,
         },
       ];
     }
     if (view === "ledger") {
+      const ledgerWhen = spendPeriod ? lcFirst(labelSpendPeriod(spendPeriod)) : "latest available year";
       const low = quintileTotals?.ranks.find((r) => r.id === "lowest");
       const high = quintileTotals?.ranks.find((r) => r.id === "highest");
       return [
         {
           label: "Lowest-income fifth – a week",
           value: low ? fmtWeekGbp(low.v) : "—",
-          note: "Group average – year to March 2025",
+          note: `Group average – ${ledgerWhen}`,
         },
         {
           label: "Highest-income fifth – a week",
           value: high ? fmtWeekGbp(high.v) : "—",
-          note: "Group average – year to March 2025",
+          note: `Group average – ${ledgerWhen}`,
         },
         {
           label: "All households – a week",
@@ -465,15 +492,15 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
             p25Wealth != null && p75Wealth != null
               ? `${fmtWealthGbp(p25Wealth)} – ${fmtWealthGbp(p75Wealth)}`
               : "—",
-          note: "All households – Great Britain",
+          note: `All households – Great Britain – ${WAS_ROUND8_LABEL}`,
         },
         {
           label: "Any formal financial assets",
-          value: anyFormal != null ? fmtShare1(anyFormal) : "—",
+          value: anyFormal != null ? pct(anyFormal, 0) : "—",
           note:
             highBand != null
-              ? `${fmtShare1(highBand)} have £100,000 or more`
-              : "Share of households",
+              ? `${pct(highBand, 0)} have £100,000 or more – ${WAS_ROUND8_LABEL}`
+              : `Share of households – ${WAS_ROUND8_LABEL}`,
         },
       ];
     }
@@ -491,12 +518,16 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         {
           label: "Credit cards",
           value: latestCards?.value != null ? fmtCreditM(latestCards.value) : "—",
-          note: "Seasonally adjusted – £ million stocks",
+          note: latestCards
+            ? `Outstanding – ${labelMonth(latestCards.period_start)}${prov(latestCards)}`
+            : "Not loaded",
         },
         {
           label: "Other consumer credit",
           value: latestOther?.value != null ? fmtCreditM(latestOther.value) : "—",
-          note: "Excludes student loans",
+          note: latestOther
+            ? `Excludes student loans – ${labelMonth(latestOther.period_start)}${prov(latestOther)}`
+            : "Not loaded",
         },
       ];
     }
@@ -529,7 +560,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         : `${PRE_PANDEMIC_LABEL} is the documented base`;
     return [
       {
-        label: measure === "per-head" ? "Per person – latest" : "Total – latest",
+        label: measure === "per-head" ? "Per person – a quarter" : "All households – a quarter",
         value: latest?.value != null ? fmt(latest.value) : "—",
         note: latest
           ? `${labelQuarter(latest.period_start)}${
@@ -563,9 +594,12 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     fmt,
     spendAll,
     spendPeriod,
-    housingWeek,
-    foodShareAll,
-    housingShareLow,
+    fifth,
+    fifthSpend,
+    shareSlice,
+    history.label,
+    groupWeek,
+    groupShare,
     quintileTotals,
     medianWealth,
     p25Wealth,
@@ -587,7 +621,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
   if (view === "data") {
     const dataSource = dataSourceLine(activeDataSeries);
     foot = (
-      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "consumer-credit", "net-financial-wealth"]}
+      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "lcf", "net-financial-wealth", "consumer-credit"]}
         source={economySource(dataSource, "United Kingdom", economyPeriod("annual"))}
         definition="The published figures behind this domain, latest first."
         method={dataMethod(activeDataSeries)}
@@ -596,7 +630,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     body = <HouseholdData pack={pack} seriesId={activeDataSeries} />;
   } else if (view === "saving") {
     foot = (
-      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "consumer-credit", "net-financial-wealth"]}
+      <FigureRecord terms={["saving-ratio"]}
         source={economySource(
           ECONOMY_SOURCE.householdSavingRatio,
           "United Kingdom",
@@ -646,7 +680,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
   } else if (view === "cost") {
     const when = spendPeriod ? labelSpendPeriod(spendPeriod) : "";
     foot = (
-      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "consumer-credit", "net-financial-wealth", "lcf", "income-fifths"]}
+      <FigureRecord terms={["lcf", "income-fifths"]}
         source={economySource(
           costMeasure === "share"
             ? ECONOMY_SOURCE.familySpendingByIncome
@@ -656,8 +690,14 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         )}
         definition="How private households spent, on average, across published spending groups — not the consumer-price basket, and not a typical household's shop."
         method={[
-          "Living Costs and Food Survey, Family spending, year to March 2025. Housing (net), fuel and power excludes mortgage interest and Council Tax; those sit in other expenditure items.",
-          "Shares by income group use the published two-adult ranking. No extras basket is built here. Pounds a week are in year-to-March-2025 prices.",
+          `Living Costs and Food Survey, Family spending, ${lcFirst(when)}. Housing (net), fuel and power excludes mortgage interest and Council Tax; those sit in other expenditure items.`,
+          `Shares by income group use the published two-adult ranking. No extras basket is built here.${priceBase ? ` Pounds a week are in ${priceBase}.` : ""}`,
+          `The shelf shows each spending group with what a week of it costs and its share of the week, largest first; the drawings name the group and never measure anything. The Households menu switches the price tags to an income fifth, same year. The change since the first published year is shown for all households only, the only group with a long run${priceBase ? `, in ${priceBase}` : ""}.`,
+          ...(calendarSpan
+            ? [
+                `The long run counts years to March, except ${span(calendarSpan[0], calendarSpan[1])}, which the survey published as calendar years.`,
+              ]
+            : []),
         ]}
       />
     );
@@ -672,14 +712,31 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         {costMeasure === "weekly" && spendRanks.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Spending by group – all households – {when} – £ a week
+              Spending by group – {quintileLabel(fifth)} – {when} – £ a week
             </h3>
-            <RankBars
-              key={`cost-week-${spendPeriod}`}
-              label="Spending by group"
-              rows={spendRanks}
-              format={fmtWeekGbp}
-            />
+            {(() => {
+              const parts = fifth === "all" ? spendRanks : (fifthSpend?.parts ?? []);
+              const total = fifth === "all" ? spendAll : (fifthSpend?.total ?? null);
+              let since: string | null = null;
+              const items = parts.map((p) => {
+                const pts = spendHistory(catRows, p.id).points;
+                const first = pts[0];
+                const last = pts.at(-1);
+                if (fifth === "all" && first && !since) since = labelSpendT(first.t);
+                // The long run is published for all households only; a single fifth shows no change.
+                const change = fifth === "all" && first && last && last !== first ? last.v - first.v : null;
+                return { id: p.id, label: p.label, v: p.v, change };
+              });
+              return (
+                <HouseholdShelf
+                  key={`cost-shelf-${fifth}`}
+                  label={`Weekly spending by group, ${quintileLabel(fifth)}, ${when}`}
+                  items={items}
+                  total={total}
+                  since={since}
+                />
+              );
+            })()}
           </section>
         ) : null}
         {costMeasure === "share" && shareSlice ? (
@@ -702,8 +759,9 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         {costMeasure === "weekly" && historyPts.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              {history.label} – {labelSpendT(historyPts[0]!.t)}–{labelSpendT(historyPts[historyPts.length - 1]!.t)}{" "}
-              – £ a week – year to March 2025 prices
+              {history.label} – {labelSpendT(historyPts[0]!.t)} to{" "}
+              {lcFirst(labelSpendT(historyPts[historyPts.length - 1]!.t))}{" "}
+              – £ a week{priceBase ? ` – ${priceBase}` : ""}
             </h3>
             <TimeChart
               key={`cost-history-${activeCategory}-${fromYear}`}
@@ -722,16 +780,17 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     );
   } else if (view === "ledger") {
     foot = (
-      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "consumer-credit", "net-financial-wealth", "lcf", "income-fifths"]}
+      <FigureRecord terms={["lcf", "income-fifths", "disposable-income", "saving-ratio"]}
         source={economySource(
-          ledgerSourceLine(ledgerMeasure, Boolean(burdenSlice)),
+          ledgerSourceLine("quintile", Boolean(burdenSlice)),
           "United Kingdom",
-          economyPeriod("annual", "Year to March 2025"),
+          economyPeriod("annual", spendPeriod ? labelSpendPeriod(spendPeriod) : null),
         )}
         definition="Average weekly spending from the Living Costs and Food Survey, split into its published groups, which add up to total spending. Taxes beside it come from a different survey and do not add to it — this is not a household budget."
         method={[
-          "Spending is year to March 2025, private households, two-adult ranking. Taxes are Effects of taxes and benefits, year to March 2024. Different years, different groups, different pounds.",
+          `Spending is ${spendPeriod ? lcFirst(labelSpendPeriod(spendPeriod)) : "the latest available year"}, private households, two-adult ranking.${burdenSlice ? ` Taxes are Effects of taxes and benefits, ${lcFirst(burdenSlice.periodLabel)}.` : ""} Different years, different groups, different pounds.`,
           "Do not add these figures to household disposable income or to the national saving ratio. They are adjacent statistics, not one ledger.",
+          "Each receipt is one income fifth (and all households). Every line is as tall as the pounds it records, on one scale shared by all six, so a longer receipt means more spent a week. The Income group menu marks one receipt.",
         ]}
       />
     );
@@ -756,16 +815,16 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Of every £100 spent a week – {whole.who} – {whole.period}
-            {whole.total != null ? ` – ${fmtWeekGbp(whole.total)} a week in all` : ""}
+            A week&apos;s spending by income fifth – printed to scale – {whole.period} – £ a week
           </h3>
-          <SquareStacks
-            key={`ledger-stacks-${ledgerMeasure}-${fifth}`}
-            replayKey={`${ledgerMeasure}-${fifth}`}
-            label={`Weekly spending by group, ${whole.who}, ${whole.period}`}
-            head={`${whole.who} – ${whole.period}`}
-            unit="£1 of every £100 spent"
-            parts={spendStackParts(whole.parts, whole.total)}
+          <ReceiptRolls
+            period={whole.period}
+            selected={fifth}
+            order={(spendPartsForBand(incRows, "all")?.parts ?? whole.parts).map((p) => p.id)}
+            rolls={["lowest", "2nd", "3rd", "4th", "highest", "all"].flatMap((band) => {
+              const b = spendPartsForBand(incRows, band);
+              return b ? [{ id: band, label: quintileLabel(band), parts: b.parts, total: b.total }] : [];
+            })}
           />
         </section>
         {burdenSlice ? (
@@ -788,7 +847,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     );
   } else if (view === "buffer") {
     foot = (
-      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "consumer-credit", "net-financial-wealth", "was"]}
+      <FigureRecord terms={["net-financial-wealth", "was", "saving-ratio"]}
         source={economySource(
           ECONOMY_SOURCE.householdFinancialWealth,
           "Great Britain",
@@ -798,6 +857,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         method={[
           "Wealth and Assets Survey, April 2020 to March 2022. Accreditation for this round is suspended. Figures are pounds of the day, Great Britain, not the United Kingdom.",
           "This is not the national saving ratio. Property wealth lives on Housing. Do not add the two.",
+          "The columns run from households whose financial debts outweigh their savings by more than £5,000 on the left to those with £100,000 or more on the right, each the published share of all households. Shares are rounded as published and may not add to exactly 100.",
         ]}
       />
     );
@@ -810,20 +870,14 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         {bandRanks.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Of every 100 households – net financial wealth – Great Britain – {WAS_ROUND8_LABEL}
+              Households by net financial wealth – from most in debt to most saved – Great Britain – {WAS_ROUND8_LABEL} – % of households
             </h3>
-            <SquareStacks
-              key="buffer-stacks"
-              label={`Households by net financial wealth, Great Britain, ${WAS_ROUND8_LABEL}`}
-              head={WAS_ROUND8_LABEL}
-              unit="1 in 100 households"
-              parts={bandRanks.map((b) => ({
-                id: b.id,
-                label: b.label,
-                v: b.v,
-                value: fmtShare1(b.v),
-                readout: [{ label: "Share of households", value: fmtShare1(b.v) }],
-              }))}
+            <LabelledColumns
+              label={`Share of households in each band of net financial wealth, Great Britain, ${WAS_ROUND8_LABEL}`}
+              columns={bandRanks.map((b) => ({ id: b.id, label: WEALTH_BAND_SHORT[b.id] ?? b.label, head: b.label, v: b.v }))}
+              format={(v) => pct(v, 0)}
+              readoutLabel="Share of households"
+              height={200}
             />
           </section>
         ) : null}
@@ -845,7 +899,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
   } else if (view === "debt") {
     const through = creditPts.length ? fmtT(creditPts[creditPts.length - 1]!.t, "monthly") : null;
     foot = (
-      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "consumer-credit", "net-financial-wealth"]}
+      <FigureRecord terms={["consumer-credit"]}
         source={economySource(
           ECONOMY_SOURCE.consumerCredit,
           "United Kingdom",
@@ -853,7 +907,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         )}
         definition="What lenders report as outstanding consumer credit in the United Kingdom — a stock of lending, not what a household is paying back."
         method={[
-          "Seasonally adjusted, excluding student loans. Credit cards plus other equals the total on this pin. The latest month is provisional (dotted).",
+          "Seasonally adjusted, excluding student loans. Credit cards plus other equals the total in this series. The latest month is provisional (dotted).",
           "This is not the Housing mortgage book, and a quoted two-year fixed mortgage rate is not a repayment burden.",
         ]}
       />
@@ -893,7 +947,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
     );
   } else {
     foot = (
-      <FigureRecord terms={["disposable-income", "rhdi", "saving-ratio", "consumer-credit", "net-financial-wealth"]}
+      <FigureRecord terms={["disposable-income", "rhdi"]}
         source={economySource(
           sourceLine,
           "United Kingdom",
@@ -910,7 +964,7 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
         method={[
           `Chained-volume measures in ${REF_YEAR} prices, seasonally adjusted, United Kingdom.`,
           "Households here means the national-accounts household sector, not charities. Per person is a companion mean; the Office for National Statistics title for that series does not print the sector code.",
-          `Change is measured from ${PRE_PANDEMIC_LABEL}. The low-point figure is the lowest quarter on or after that date in this pin — not a typical household's worst year.`,
+          `Figures are income received in one quarter. Change is measured from ${PRE_PANDEMIC_LABEL}. The low-point figure is the lowest quarter on or after that date in this series — not a typical household's worst year.`,
           "The latest quarter is provisional (dotted) until the next accounts round.",
         ]}
       />
@@ -969,14 +1023,6 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
             onChange={(id) => sync({ costMeasure: id as CostMeasure })}
           />
         ) : null}
-        {view === "ledger" ? (
-          <MenuControl
-            label="Measure"
-            value={ledgerMeasure}
-            options={LEDGER_MEASURE_OPTIONS}
-            onChange={(id) => sync({ ledgerMeasure: id as LedgerMeasure })}
-          />
-        ) : null}
         {view === "debt" ? (
           <MenuControl
             label="Measure"
@@ -993,7 +1039,15 @@ export function HouseholdCanvas({ pack }: { pack: HouseholdPack }) {
             onChange={(id) => sync({ category: id })}
           />
         ) : null}
-        {view === "ledger" && ledgerMeasure === "quintile" ? (
+        {view === "cost" && costMeasure === "weekly" ? (
+          <MenuControl
+            label="Households"
+            value={fifth}
+            options={FIFTH_OPTIONS}
+            onChange={(id) => sync({ fifth: id })}
+          />
+        ) : null}
+        {view === "ledger" ? (
           <MenuControl
             label="Income group"
             value={fifth}
@@ -1059,7 +1113,7 @@ function ledgerSourceLine(measure: LedgerMeasure, showTax: boolean): string {
 
 function dataMethod(seriesId: string): string[] {
   const together =
-    "Each Series menu item is one Ready table. These publications sit beside each other — they are not added together.";
+    "Each Series menu item is one published table. These publications sit beside each other — they are not added together.";
   if (seriesId === "family-spending-by-category" || seriesId === "family-spending-by-income") {
     return [
       together,
@@ -1128,16 +1182,21 @@ type DataTable = {
 };
 
 function householdDataTables(pack: HouseholdPack): DataTable[] {
+  const catObs = pack.familySpendingByCategory?.observations ?? EMPTY_OBS;
+  const incObs = finiteObs(pack.familySpendingByIncome?.observations ?? EMPTY_OBS);
+  const priceBase = spendPriceBase(catObs);
+  const incLatest = incObs.reduce<string>((a, r) => (r.period_start > a ? r.period_start : a), "");
+  const incWhen = incLatest ? labelSpendPeriod(incLatest) : "";
   return [
     {
       id: "real-household-disposable-income",
-      title: `Total household income – £ million – ${REF_YEAR} prices – seasonally adjusted`,
+      title: `Total household income – £ a quarter – ${REF_YEAR} prices – seasonally adjusted`,
       pack: pack.rhdi,
       fmt: fmtRhdiM,
     },
     {
       id: "real-household-disposable-income-per-head",
-      title: `Income per person – £ – ${REF_YEAR} prices – seasonally adjusted`,
+      title: `Income per person – £ a quarter – ${REF_YEAR} prices – seasonally adjusted`,
       pack: pack.rhdiPerHead,
       fmt: fmtPerHead,
     },
@@ -1149,7 +1208,7 @@ function householdDataTables(pack: HouseholdPack): DataTable[] {
     },
     {
       id: "family-spending-by-category",
-      title: "Family spending by group – £ a week – year to March 2025 prices",
+      title: `Family spending by group – £ a week${priceBase ? ` – ${priceBase}` : ""}`,
       pack: pack.familySpendingByCategory,
       fmt: fmtWeekGbp,
       period: (r) => labelSpendPeriod(r.period_start),
@@ -1157,7 +1216,7 @@ function householdDataTables(pack: HouseholdPack): DataTable[] {
     },
     {
       id: "family-spending-by-income",
-      title: "Family spending by income group – year to March 2025",
+      title: `Family spending by income group${incWhen ? ` – ${lcFirst(incWhen)}` : ""}`,
       pack: pack.familySpendingByIncome,
       fmt: (v, r) => {
         const m = parseNotes(r.notes).measure;
@@ -1180,8 +1239,8 @@ function householdDataTables(pack: HouseholdPack): DataTable[] {
       pack: pack.householdFinancialWealth,
       fmt: (v, r) => {
         const n = parseNotes(r.notes);
-        if (n.table === "5.12") return `£${v.toFixed(0)}bn`;
-        if (n.table === "5.1" || n.table === "5.11" || n.series === "coverage") return fmtShare1(v);
+        if (n.table === "5.12") return gbp(v, 0, "bn");
+        if (n.table === "5.1" || n.table === "5.11" || n.series === "coverage") return pct(v, 0);
         return fmtWealthGbp(v);
       },
       period: (r) => `${labelMonth(r.period_start)} to ${labelMonth(r.period_end)}`,
@@ -1189,7 +1248,7 @@ function householdDataTables(pack: HouseholdPack): DataTable[] {
     },
     {
       id: "consumer-credit-outstanding",
-      title: "Consumer credit outstanding excluding student loans – £ million – seasonally adjusted",
+      title: "Consumer credit outstanding excluding student loans – £ – seasonally adjusted",
       pack: pack.consumerCredit,
       fmt: fmtCreditM,
       period: (r) => labelMonth(r.period_start),

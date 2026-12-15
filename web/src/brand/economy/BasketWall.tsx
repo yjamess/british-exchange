@@ -12,12 +12,12 @@
 import { FlickerFigure } from "../motion";
 import { Plate } from "../Plate";
 import { fmtPrice } from "./inflation-model";
+import { pctSigned } from "./format";
 import { monthLabel, type BasketTag } from "./basket";
 import w from "./basketWall.module.css";
 
 function pct(a: number, b: number): string {
-  const c = (b / a - 1) * 100;
-  return `${c >= 0 ? "+" : "−"}${Math.abs(c).toFixed(0)}%`;
+  return pctSigned((b / a - 1) * 100, 0);
 }
 
 function Tag({
@@ -84,7 +84,7 @@ export function BasketWall({
   to: string;
   playing: boolean;
   onStep: (slug: string, d: number) => void;
-  totals: { from: number; to: number; items: number; left: string[] };
+  totals: { from: number; to: number; items: number; left: string[]; missingFrom: boolean; missingTo: boolean };
   /** Items matching the current Show + search (the wall draws at most `tags.length`). */
   matched: number;
   /** Shown when nothing matches. */
@@ -128,7 +128,10 @@ export function BasketWall({
         </p>
         {totals.left.length ? (
           <p className={`bo-label ${w.tillNote}`}>
-            Leaves out {totals.left.join(", ").toLowerCase()}: no price in {monthLabel(from)}
+            Leaves out {totals.left.join(", ").toLowerCase()}: no price in{" "}
+            {totals.missingFrom && totals.missingTo
+              ? `${monthLabel(from)} or ${monthLabel(to)}`
+              : monthLabel(totals.missingTo ? to : from)}
           </p>
         ) : null}
       </div>

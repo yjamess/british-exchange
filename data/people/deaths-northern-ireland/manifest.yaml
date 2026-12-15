@@ -1,0 +1,103 @@
+indicator_id: deaths-northern-ireland
+title: 'Deaths, Northern Ireland (NISRA: counts, crude and age-standardised rates)'
+sector: people-society
+publisher: Northern Ireland Statistics and Research Agency (NISRA)
+source_url: https://www.nisra.gov.uk/publications/registrar-general-annual-report-2025-deaths
+series_id: 'Registrar General Annual Report 2025, Deaths tables: 5.3, 5.4a, 5.4b,
+  5.6a, 5.6b, 5.7b (5.1 checked)'
+geography: 'Northern Ireland (N92000002); 11 Local Government Districts (N09000001
+  to N09000011, 2015 boundaries); 5 Health and Social Care Trusts (keyed by NHS ODS
+  organisation codes ZT001 to ZT005 because NISRA prints no geography code; ZT001
+  Belfast, ZT002 Northern, ZT003 Southern, ZT004 South Eastern, ZT005 Western). Northern
+  Ireland only: no other nation, no UK total. Districts and Trusts overlap in space
+  and cut each other''s areas: never add across them.'
+frequency: annual
+unit: 'deaths / per 1,000 (crude) / per 100,000 (ESP2013): see each row''s unit'
+definition: 'Deaths registered in Northern Ireland in the calendar year of registration
+  (deaths that occurred in Northern Ireland, including non-residents; excluding residents
+  who died elsewhere): counts by Trust (1974-2025), District (2008-2025), and sex
+  x age band for Trusts and Districts (2025); crude death rates by sex and age band
+  (2015-2025); age-standardised mortality rates (2013 European Standard Population,
+  per 100,000) by sex for Northern Ireland and Districts (2015-2025).'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.deaths_northern_ireland
+curated_path: curated/observations.csv
+update_cadence: annual (November); next release Autumn 2027 (workbook cover)
+raw_evidence:
+- path: raw/2026-12-09/Section_5_-_Death_Tables_2025_0.xlsx
+  retrieved_at: '2026-12-09T19:27:50.160954+00:00'
+  checksum_sha256: 5522b49e61ae9c1ae96419593429d6e7d22a4f28800c8c071d0ba7d96830b8ea
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-19'
+  http_status: 200
+  source_url: https://www.nisra.gov.uk/system/files/statistics/2026-11/Section%205%20-%20Death_Tables_2025_0.xlsx
+transformations: 'Six tables read; one more (5.1) read for checks. Each published
+  number -> one observation. Period = 1 January to 31 December of the registration
+  year. notes carry series (deaths / crude death rate / age-standardised mortality
+  rate), table (sheet first read from), sex (all = NISRA ''Persons''; male; female),
+  age_group (NISRA band: 0, 1-4, 5-9 ... 85-89, 90+ in Tables 5.4; 0, 1-4, 5-9, 10-14,
+  15-24 ... 75-84, 85+ in Table 5.3; ''all ages'' where no band applies), basis=registration
+  and geo_level (country / local_government_district / hsc_trust). Area names: ''and''
+  for ''&''; GSS codes for districts, NHS ODS codes for trusts (see geography). A
+  number in two tables (2025 Trust and District all-age counts appear in 5.4 and 5.6)
+  is stored once; copies are checked equal. NOT STORED: Northern Ireland all-cause
+  death COUNTS (Table 5.1; the Northern Ireland row/column of 5.4a, 5.4b, 5.6b) because
+  People 01 owns total deaths (switch STORE_NATIONAL_TOTAL_COUNTS); Table 5.2 (single
+  year of age), 5.5 (monthly registration), 5.8 to 5.17 (certificate, country of birth,
+  place and month of death, excess deaths, average age, ethnicity). Table 5.7a (ASMR
+  by Trust) has no data: NISRA labels it ''Not available''. No ESP2013 rate, interval,
+  population or total was derived or invented. No rounding, summing or interpolation.'
+revision_notes: Pinned the 2025 report tables (published 19 Nov 2026), retrieved 2026-12-09.
+  The file name ends '_0' on the NISRA site (an updated upload); the checksum is recorded
+  in raw_evidence. Earlier reports are not pinned.
+caveats: 'REGISTRATIONS, not occurrences: a death counts in the year it was registered
+  (Definitions sheet; note 14: some deaths are registered in a later year). Suicide,
+  drug and alcohol deaths are the most delayed (coroner). Never join to an occurrence
+  series (Table 5.16 is by month of occurrence and is not stored). Deaths are all
+  those that occurred in Northern Ireland, INCLUDING non-residents, and EXCLUDING
+  Northern Ireland residents who died outside it; geography is usual residence if
+  in Northern Ireland, otherwise place of death (Definitions). NORTHERN IRELAND ONLY:
+  England and Wales (ONS, includes non-residents in its combined figure), Scotland
+  (NRS) and Northern Ireland use different registrars and bases; never sum them into
+  a UK total. ASMR is NISRA''s own, standardised to ESP2013 and expressed per 100,000
+  (note 9); NISRA publishes NO confidence limits for it, so none are stored and none
+  should be invented. The NRS Scotland page says NISRA does not publish ESP rates;
+  the 2025 workbook does (Table 5.7b), so that page is out of date. Table 5.7b gives
+  Northern Ireland and Districts only; there is NO Trust rate (rebased population
+  estimates for 2012 onwards are not available at Trust level, notes 8 and the Table
+  5.7a header). Rates use the rebased mid-year population estimates up to 2020 and
+  current ones from 2021 (NISRA series page), and are revised when population estimates
+  are, so older editions differ. Crude rates (Table 5.3) are per 1,000 population
+  and are NOT age-standardised: do not compare areas or years with them without that
+  caveat; age-0 rates are per 1,000 population, not per 1,000 live births (note 7);
+  some rates are published as 0 in small age bands (for example females aged 1-4,
+  2023). Trust counts (5.6a) have no rates. Table 5.4 counts are for 2025 only and
+  small cells (0 to 4 deaths) are published unrounded; handle disclosure and volatility
+  with care. District counts 2008-2024 come from Table 5.6b, whose sheet title says
+  ''2008 to 2025'' and whose Contents row says ''2008 to 2024'': the workbook holds
+  2025. Table 5.6a starts in 1974 and uses today''s five Trust names for every year;
+  the workbook does not say how years before the 2007 reorganisation of the Trusts
+  were allocated, so read the early Trust counts with care. Observations are ''final'':
+  the cover says the data are final. NISRA accredited official statistics (OSR review
+  April 2012). Quarterly provisional totals differ by one death (Q4 2025 release:
+  17,755; final: 17,754).'
+status_note: ''
+related_indicator_ids:
+- deaths-registered-ew
+- deaths-scotland
+- population-components-of-change
+- life-expectancy-nations-ages
+open_questions:
+- Northern Ireland all-cause death counts are not stored (People 01 owns total deaths,
+  mid-year basis; same ruling as deaths-registered-ew). Orchestrator to confirm; set
+  STORE_NATIONAL_TOTAL_COUNTS = True and re-run to store them (Table 5.1, 1887-2025,
+  and the NI all-ages cells).
+- Health and Social Care Trusts use NHS ODS codes (ZT001-ZT005) as keys because NISRA
+  gives no geography code. Orchestrator to confirm, or supply a GSS-style Trust code,
+  before any map uses them.
+- No ASMR confidence limits and no Trust ASMR exist in the source. Do not derive them
+  without the population base.
+decisions: []
+notion_registry_url: https://app.notion.com/p/42a65471768581b7aa54d7da1d6a6831
+schema_version: '1.0'

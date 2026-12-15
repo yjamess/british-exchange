@@ -1,0 +1,51 @@
+indicator_id: home-office-asylum-claims-by-nationality
+title: Home Office asylum claims by nationality
+sector: people-society
+publisher: Home Office
+source_url: https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables#asylum
+series_id: ISS Asy_D01 / Data_Asy_D01 (YE Sep 2026)
+geography: United Kingdom (administrative)
+frequency: annual (+ YE September)
+unit: people claiming asylum
+definition: People claiming asylum (main applicants and dependants) by stated nationality,
+  as calendar years 2014-2025 and years ending September 2015-2026. Administrative
+  events, not long-term international migration estimates.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.home_office_asylum_claims_by_nationality
+curated_path: curated/observations.csv
+update_cadence: quarterly (Immigration system statistics)
+raw_evidence:
+- path: raw/2026-12-02/asylum-claims-datasets-sep-2026.xlsx
+  retrieved_at: '2026-12-02T16:06:57.120710+00:00'
+  checksum_sha256: 0e691e88958be1b430a49e7db7fc5e054c5713619fef62be38f659d72e8c115e
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-26'
+  http_status: null
+  source_url: https://assets.publishing.service.gov.uk/media/6afd7a71f24e0dfc46aa7f73/asylum-claims-datasets-sep-2026.xlsx
+transformations: Read Data_Asy_D01 by header text. Sum Claims by nationality and quarter
+  over applicant type (main applicant and dependant), age, sex, UASC and location
+  of claim. Add quarters into calendar years 2014-2025 and years ending September
+  2015-2026 (October to September). Match each published nationality name to a country
+  and map code by hand (home_office_nationality_names.py). notes carry nationality,
+  country, iso3, region, kind, period_type and period_label.
+revision_notes: Pinned YE September 2026 asylum detailed dataset released 2026-11-26.
+  Data from 2026 Q1 onwards are provisional.
+caveats: 'Unit is people claiming asylum (main applicants and dependants), not grants,
+  decisions or people granted protection. A claim is not a grant of protection; use
+  the initial decisions dataset (Asy_D02) for outcomes. Nationality is the claimant''s
+  stated nationality, not country of birth. A nationality with no claims in a period
+  is absent, not zero. Periods including 2026 Q1 or later are provisional. Stateless
+  includes people recognised as stateless, including Kuwaiti Bidoon (publisher note
+  7). ''Other and unknown'', ''Stateless'', ''Refugee'', ''British overseas citizens'',
+  ''Former Yugoslavia'' and ''Serbia and Montenegro'' are not countries on today''s
+  map: they are kept in tables and totals and never drawn. Claims from 2001 to 2013
+  are in the source but not kept here. Do not compare with ONS LTIM nationality counts
+  or Home Office visa grants: different unit, event and definition of who is counted.'
+status_note: 'Release page: https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026'
+related_indicator_ids:
+- home-office-immigration-system
+- home-office-visas-by-nationality
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a65471768581acb99de9731752add8
+schema_version: '1.0'

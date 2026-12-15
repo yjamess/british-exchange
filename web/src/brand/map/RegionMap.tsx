@@ -63,6 +63,7 @@ export function RegionMap({
   size = "panel",
   shapes = REGION_SHAPES,
   labelLines,
+  labelSide,
   emptyCaption = "Select a region",
 }: {
   data: RegionDatum[];
@@ -81,6 +82,12 @@ export function RegionMap({
   /** Default: English regions. Pass `UK_NATION_SHAPES` for the four nations. */
   shapes?: RegionShape[];
   labelLines?: Record<string, string[]>;
+  /**
+   * Optional. Move a name tab off the middle of its shape, to the left or right of the label point.
+   * Use it where a small shape sits under its own name (Northern Ireland on the nations map, whose
+   * tab covers the whole shape at the home view). Leave it out and every name stays centred.
+   */
+  labelSide?: Record<string, "left" | "right">;
   /** @deprecated SVG-era label offsets; names now sit on the ONS internal point. */
   labelAt?: Record<string, [number, number]>;
   emptyCaption?: string;
@@ -136,6 +143,23 @@ export function RegionMap({
       },
     });
     map.addLayer(areaNames(ink, "region-labels"));
+    if (labelSide && Object.keys(labelSide).length > 0) {
+      // Text anchor "right" puts the tab to the left of the point, "left" to the right. The extra offset
+      // (in text heights, so it scales with the type) clears the middle of a small shape.
+      const sides = Object.entries(labelSide);
+      const anchors = sides.flatMap(([code, side]) => [code, side === "right" ? "right" : "left"]);
+      const offsets = sides.flatMap(([code, side]) => [code, ["literal", side === "right" ? [-2.4, 0] : [2.4, 0]]]);
+      // `match` takes a variable number of code → value pairs, which MapLibre's types cannot express,
+      // so the expression is cast (the same way the filters in this file are).
+      const anchorExpr = ["match", ["get", "code"], ...anchors, "center"] as unknown as MapLibre.DataDrivenPropertyValueSpecification<
+        "left" | "right" | "center"
+      >;
+      const offsetExpr = ["match", ["get", "code"], ...offsets, ["literal", [0, 0]]] as unknown as MapLibre.DataDrivenPropertyValueSpecification<
+        [number, number]
+      >;
+      map.setLayoutProperty("region-labels-names", "text-anchor", anchorExpr);
+      map.setLayoutProperty("region-labels-names", "text-offset", offsetExpr);
+    }
     map.on("mousemove", "region-fill", (e) => {
       const code = String(e.features?.[0]?.properties?.code ?? "");
       map.getCanvas().style.cursor = code ? "pointer" : "";

@@ -1,0 +1,46 @@
+indicator_id: census-passports-held
+title: Census passports held (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/datasets/TS005
+series_id: TS005 Census 2021
+geography: England and Wales (country, region, LTLA)
+frequency: census
+unit: persons (usual residents)
+definition: 'Usual residents of England and Wales on Census Day 2021 by passports
+  held (priority: UK, Irish, other). Includes derived non_uk (= total − UK − no passport).
+  Stocks, not LTIM flows.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_passports_held
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-01/census2021-ts005.zip
+  retrieved_at: '2026-12-02T18:30:27.299577+00:00'
+  checksum_sha256: 7e268e09d277ee8f661ddfd97c87d06a437b85378bd8b359ea6551f989b406be
+  content_type: application/zip
+  official_release_date: '2022-12-13'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts005.zip
+transformations: Parse Nomis TS005 country, region and LTLA CSVs. kind= dims for published
+  groups; non_uk = total − uk − no_passport. boundary_version=census2021.
+revision_notes: Pinned Nomis bulk zip (ONS TS005 version 1); ONS table release date
+  2022-12-13.
+caveats: 'England and Wales only. Passport ≠ nationality ≠ country of birth. Multiple
+  passports counted once by ONS priority. Cell-key perturbation can leave totals a
+  few persons off TS004. Foreign passport stock ≠ arrivals that year. Version: this
+  file is pinned to ONS version 1 (release date 2022-12-13). Later versions exist;
+  the latest is version 3 (release date 2023-03-28). Checked on 2 Dec 2026 against
+  the ONS version 3 CSV (local authority level only): all 331 local authority totals
+  and all 8,606 local authority cells that map to a version 1 column are identical
+  (0 cells differ; England, Wales and England-and-Wales sums of local authority totals
+  are also identical). ONS lists no alerts or changes.'
+status_note: 'Bulletin: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/internationalmigrationenglandandwales/census2021'
+related_indicator_ids:
+- census-country-of-birth
+- census-year-of-arrival
+- long-term-international-net-migration
+open_questions: []
+notion_registry_url: https://app.notion.com/429654717685813e9f52c3b7793147b1
+schema_version: '1.0'

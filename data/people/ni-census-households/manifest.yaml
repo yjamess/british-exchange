@@ -1,0 +1,85 @@
+indicator_id: ni-census-households
+title: Census households by size and composition (Northern Ireland)
+sector: people-society
+publisher: Northern Ireland Statistics and Research Agency
+source_url: https://www.nisra.gov.uk/publications/census-2021-main-statistics-housing-and-accommodation-tables
+series_id: MS-E02 household size; MS-A26 household composition (Census 2021)
+geography: Northern Ireland (country, 11 local government districts, 80 district electoral
+  areas, 462 wards, 222 named settlements plus the ELSEWHERE IN NI row (not a place),
+  850 super data zones, 3,780 data zones; composition has no DEA, SDZ or DZ sheet)
+frequency: census
+unit: households
+definition: 'Households in Northern Ireland with at least one usual resident on Census
+  Day 2021 (21 March 2021), by number of usual residents (MS-E02: 1 to 5 and 6 or
+  more) and by household composition (MS-A26: one person, couple, lone parent and
+  other households, by age and dependent children). MS-E02 also publishes usual residents
+  living in households and the average household size. Counts of households, not dwellings,
+  rooms or bedrooms.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.ni_census_households
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-02/census-2021-ms-e02.xlsx
+  retrieved_at: '2026-12-02T19:30:36.013729+00:00'
+  checksum_sha256: 5fefe7dff51e1a2701ba6e08ef3ecfc84d0e4c8c3e7f84cb2f68d258a706981b
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2022-09-22'
+  http_status: null
+  source_url: https://www.nisra.gov.uk/system/files/statistics/census-2021-ms-e02.xlsx
+- path: raw/2026-12-02/census-2021-ms-a26.xlsx
+  retrieved_at: '2026-12-02T19:30:36.017033+00:00'
+  checksum_sha256: b62fd9042e0e834c58be7500f0c7ef6bae7bab28fcb34c1e164705f9ff46c8a2
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2023-03-16'
+  http_status: null
+  source_url: https://www.nisra.gov.uk/system/files/statistics/census-2021-ms-a26.xlsx
+transformations: 'Read table a (counts) on every geography sheet of MS-E02 and MS-A26;
+  skip table b (percentages). Units by kind: counts of households (unit=households)
+  for every kind except residents_in_households (unit=persons (usual residents)) and
+  average_size (unit=persons per household); the unit is the per-row unit column,
+  never sum value across kinds. kind=total|size_1…size_6_plus|residents_in_households|average_size
+  (series=MS-E02) and kind=total|one_person_*|married_couple_*|cohabiting_couple_*|lone_parent_*|other_*
+  (series=MS-A26). nation=northern_ireland; boundary_version=census2021; no derived
+  values; the published average household size is copied, not recomputed. kind=one_person_under_66
+  is the published ''One person household: Other'' (the only other group once ''Aged
+  66 and over'' is taken out).'
+revision_notes: 'MS-E02 first published 22 Sep 2022 (phase 1); data zone, super data
+  zone and district electoral area sheets added 31 May 2023; ward and settlement sheets
+  added in the 30 Nov 2023 re-issue. MS-A26: the NISRA page gives 16 Mar 2023 as the
+  date published (the manifest date) and the workbook cover gives 21 Mar 2023 as first
+  publication; corrected 7 Sep 2023, ward and settlement sheets added 30 Nov 2023.
+  Pinned files are the versions served on 2 Dec 2026 (HTTP Last-Modified 30 Nov 2023).'
+caveats: 'Northern Ireland Census 2021 (Census Day 21 March 2021, NISRA). Not comparable
+  with the England and Wales Census 2021 tables (ONS, TS017 and TS003, same Census
+  Day) or the Scotland Census 2022 tables (NRS, Census Day 20 March 2022) except where
+  the definition is the same: only household sizes 1 to 5 line up (the top band is
+  6 or more here but 8 or more in England and Wales and in Scotland), and the composition
+  groups differ (this table splits lone parents by sex and has an ''other family composition''
+  group; students are ''all in full-time education''). Do not add the nations into
+  a UK total without labelling the census years and producers. Disclosure control:
+  MS-E02 and MS-A26 give different totals for the same geography (Northern Ireland
+  768,804 vs 768,808 households), so use each table''s own total and never subtract
+  one table from the other. Geographies are not nested (district electoral areas,
+  wards and settlements overlap) and do not add up across levels; settlements exist
+  only where 500 or more usual residents live and their counts are approximated from
+  data zones and grid squares (NISRA notes 2 to 4 in MS-E02; 4 to 6 in MS-A26). The
+  settlement sheet also has a catch-all row ELSEWHERE IN NI (code N11999999, stored
+  as geo_level=settlement) for everyone outside a settlement of 500 or more usual
+  residents: 161,748 households, 21% of Northern Ireland. It is not a place; do not
+  rank or map it as a settlement. MS-A26 was corrected on 7 September 2023 (data corrections
+  DC002 and DC003; the pinned file is the corrected version). Household size is not
+  overcrowding or occupancy (Housing & Land owns those). The top band is 6 or more
+  people (MS-E02) and the household-size mean cannot be worked out exactly from the
+  bands; the published average household size is provided as its own row (kind=average_size).'
+status_note: Loaded to Postgres as release 392 after Validation re-check 2026-12-02
+  (13 pass / 1 warn; the ELSEWHERE IN NI row is not a place and must be excluded by
+  code, N11999999).
+related_indicator_ids:
+- census-household-size
+- census-household-composition
+- scotland-census-households
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a654717685812bbfe8e781a9d717a5
+schema_version: '1.0'

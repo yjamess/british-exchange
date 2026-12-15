@@ -1,0 +1,52 @@
+indicator_id: ltim-migration-by-nationality
+title: LTIM migration by nationality (top ten)
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional
+series_id: LTIM Tables 3a–3f top ten nationalities
+geography: United Kingdom (K02000001)
+frequency: annual
+unit: persons
+definition: Long-term international immigration and emigration for the ten highest-contributing
+  nationalities, separately for EU+ visa holders (3a/3b), EU settled status (3c/3d)
+  and non-EU+ nationals (3e/3f), year ending June 2022 to 2026, by reason where published.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.ltim_migration_by_nationality
+curated_path: curated/observations.csv
+update_cadence: twice yearly (May / November provisional)
+raw_evidence:
+- path: raw/2026-12-01/nov2026publicationspreadsheetfinal.xlsx
+  retrieved_at: '2026-12-01T17:15:03.774201+00:00'
+  checksum_sha256: 589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-26'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional/yearendingjune2026/nov2026publicationspreadsheetfinal.xlsx
+transformations: Read sheets 3a–3f. Emit one observation per nationality, year-ending
+  period, flow and reason column. Nationality names are stripped of stray spaces and
+  mapped to a country name and ISO3 (name match only). rank_ye_jun_2026 is the nationality's
+  position in that table's published order, checked to be non-increasing by its YE
+  Jun 2026 all-reasons value. P → provisional; R recorded in notes.
+revision_notes: Pinned to nov2026publicationspreadsheetfinal.xlsx (LTIM provisional,
+  year ending June 2026), released 2026-11-26. Replaces the May 2026 year-ending December
+  2025 pin. Next ONS release is scheduled for 2027-05-27.
+caveats: The ten nationalities are chosen per table by their YE Jun 2026 value; earlier
+  years show those ten, not the top ten of those years. Immigration and emigration
+  lists can differ, and EU settled status differs most. EU+ visa holders (3a/3b),
+  EU settled status (3c/3d) and non-EU+ nationals (3e/3f) are published separately
+  and must not be merged into one list. EU settled status has a total only (no reasons).
+  No net by nationality is published; none is derived. Emigration reason is the original
+  reason for immigration. Rounded to the nearest thousand, so small groups read as
+  0 or 1,000. Official statistics in development.
+status_note: Provisional year-ending estimates published 26 November 2026. The next
+  release is 27 May 2027.
+related_indicator_ids:
+- long-term-international-immigration
+- long-term-international-emigration
+- long-term-international-net-migration
+- ltim-migration-by-reason
+- ltim-migration-uncertainty
+open_questions: []
+notion_registry_url: https://app.notion.com/429654717685810f94ffc8140383d292
+schema_version: '1.0'

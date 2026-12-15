@@ -6,7 +6,7 @@
 **Kickoff:** [agent-kickoff-people-01-population.md](agent-kickoff-people-01-population.md)  
 **Contracts:** [handover-people-g1-denominators-geography.md](handover-people-g1-denominators-geography.md) – [people-g1-taxonomy-ownership.md](people-g1-taxonomy-ownership.md)
 
-**Status:** Research audit complete – **no React – no Ready from this document alone**
+**Status (as of 2026-11-29):** Domain 01 functional data complete — see [people-01-status-2026-11-28.md](people-01-status-2026-11-28.md). Releases 117 / 307 / 116 / 308 / 345 / 349 / 350 / **351**. All six experiences live; LAD25 still blocked; Claude redesign HOLD. This file remains the G1 research audit.
 
 ---
 

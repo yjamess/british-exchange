@@ -51,6 +51,15 @@ Housing `VIEWS` in `web/src/brand/housing/canvas/model.tsx` is the reference. La
 - Do **not** use `.bo-label` “FIG. 1 – …” caps for chart titles — that is index/label type, not section titles.
 - Reference: Energy Consumption Metabolism panels; Housing supply `view === "pipeline"` only as a secondary multi-chart example.
 
+## Say it once (labels and notes)
+
+Full rule: `docs/visual-identity.md` › Composition › Say it once. Nothing under the controls repeats what they show.
+
+- Chart title = measure – unit, about eight words; a period only on a one-period snapshot no control already dates; no method words (derived, registrations, standard population, “in development”).
+- Legend, line labels and readout rows name only what tells the lines apart (`Females`, not `United Kingdom – Females`).
+- Figure strip: label ≤ 3 words, note = the period.
+- What to know: ≤ 4 bullets for the open view, only what changes how a number is read. No citations, no other views' notes, no “never added up” promises, no repeats of the domain copy.
+
 ## Briefs do not override the shell
 
 - A Notion brief ("signature design", "woven ribbons", "split flow") changes **content**, not the frame. Build the tab as Consumption Metabolism / Appetite do: outer `ControlRow`, then Stage body as `s.stack` of `s.panel` sections, `stageTitle`, shared `TimeChart` / `RankBars` / `ChangeRows` (and the **map** when the data is geographical).

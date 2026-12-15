@@ -1,0 +1,28 @@
+id,indicator,result,notes
+S1,health-inequalities-sii-rii-england,pass,Raw SHA-256 matches manifest, retrieval log, and live Fingertips re-download on 2026-12-15 for 92901, 93190, 92031, 90825, and indicator_metadata.
+S2,health-inequalities-sii-rii-england,pass,"16058 rows; Observation header; final 14546, provisional 1294, missing 218; no duplicate identity keys."
+S3,health-inequalities-sii-rii-england,pass,Every kept raw measurement matches curated value, both interval ends, status, period, area, and unit. 0 missing, 0 extra.
+S4,health-inequalities-sii-rii-england,pass,"7848 chart-helper rows on 92901 (category Min, life-expectancy levels) are absent from curated. Other three files have none."
+S5,health-inequalities-sii-rii-england,pass,All area codes start with E. 90825 is England only (20 rows). 92031 has no England row. No UK code.
+S6,health-inequalities-sii-rii-england,pass,"Units are years only: life expectancy 15714 rows, healthy life expectancy 344 rows."
+S7,health-inequalities-sii-rii-england,pass,"1294 provisional rows, all 2021-23, on 92901 and 93190 only. 2022-24 is final. 90825 is final in every year."
+S8,health-inequalities-sii-rii-england,pass,92901 and 93190 vintages match the Fingertips methodology year spans. 90825 matches ONS note 4. 92031 is IMD 2025. No 2010-12 period.
+S9,health-inequalities-sii-rii-england,pass,90825 vs ONS sheet 6 HLE SII at birth: 20/20 values and 20/20 intervals exact. Not the proportion column.
+S10,health-inequalities-sii-rii-england,warn,"48 England LE cells vs ONS sheet 3 are within 0.1 year. 2022-24 matches at one decimal. 9 cells exceed 0.05; the largest is male 2021-23 at birth, 10.504 vs 10.6, provisional."
+S11,health-inequalities-sii-rii-england,pass,No relative-index rows. Metadata value type is Slope Index of Inequality. The id says rii; RII is not calculated.
+S12,health-inequalities-sii-rii-england,pass,"218 blanks are missing (too small), not zero. 149 negative slopes kept. Every valued row is inside its simulated interval."
+S13,health-inequalities-sii-rii-england,warn,"92901 and 93190 each store 21 counties and 164 districts. Fingertips area type UA also covers E08 metropolitan boroughs and E09 London boroughs. 92031 has no districts and no England row."
+S14,health-inequalities-sii-rii-england,warn,90825 methodology text still opens with IMD 2019. Row labels and values follow ONS note 4. Quality label is the ONS in-development designation.
+A1,avoidable-mortality-by-deprivation-ew,pass,Raw SHA-256 matches manifest, retrieval log, and live ONS download. Cover date 2 November 2026.
+A2,avoidable-mortality-by-deprivation-ew,pass,"19460 rows; Observation header; final 19459, missing 1; no duplicate identity keys; no provisional status."
+A3,avoidable-mortality-by-deprivation-ew,pass,"19460 workbook cells match curated values and intervals. Vintage and LSOA labels match notes 7 and 13. Age 0-74 and registration on every row."
+A4,avoidable-mortality-by-deprivation-ew,pass,"Bulletin 2025 decile rates: 8/8 (England 547.8/144.7 and 327.5/95.2; Wales 611.7/162.6 and 393.6/117.9)."
+A5,avoidable-mortality-by-deprivation-ew,pass,"Preventable + treatable death counts equal avoidable on 1500 cells. Rate gaps are at most 0.1 per 100000."
+A6,avoidable-mortality-by-deprivation-ew,pass,"2020 England male avoidable quintile 1 is 23477; deciles 1 and 2 are 12981 and 10492. 99 of 500 quintile counts are not the sum of the two deciles."
+A7,avoidable-mortality-by-deprivation-ew,pass,Only E92000001 (11690 rows) and W92000004 (7770 rows). No UK total.
+A8,avoidable-mortality-by-deprivation-ew,pass,Wales sheet headers say IMD. Note 7 and the bulletin say WIMD. Curated Wales rows are labelled WIMD. England rows are IMD.
+A9,avoidable-mortality-by-deprivation-ew,warn,"Tables 4, 5, 6 and 8 cite note 15. The Notes sheet ends at note 14. No text was invented."
+A10,avoidable-mortality-by-deprivation-ew,pass,"9580 rates per 100000 ESP2013, 9580 death counts, 300 rate slopes from 59.0 to 531.9 per 100000. No year unit."
+A11,avoidable-mortality-by-deprivation-ew,pass,"One missing rate: Wales females injuries quintile 5 2005, count 9. 186 [u] observations. Treatable decile 1 male England 2025 is 3407.5. COVID group is final and England 2020 only."
+A12,avoidable-mortality-by-deprivation-ew,warn,Contents sheet calls Table 6 a decile table. The sheet title, header, and stored groups are quintiles.
+A13,avoidable-mortality-by-deprivation-ew,pass,"Definitions ages are all 0-74. Notes 1 and 2 are registration and non-residents. Slope is on deciles with simulated intervals. Wales infectious diseases start in 2020."

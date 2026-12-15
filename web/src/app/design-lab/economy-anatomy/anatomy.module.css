@@ -1,0 +1,61 @@
+/* Economy "Anatomy" lab — shared chrome. Page + tile chrome come from housing-inspo / economy-counted. Tokens only. */
+
+.missing {
+  margin: var(--bo-s2) 0 0;
+  font: var(--bo-t-note) / 1.4 var(--bo-f-body);
+  color: var(--bo-text);
+}
+
+.lede { max-width: 62ch; }
+
+/* register strip under the header: the three cadences */
+.cadence { display: flex; flex-wrap: wrap; gap: var(--bo-s2) var(--bo-s5); margin: 0 0 var(--bo-s5); padding: 0; list-style: none; font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+.cadence b { color: var(--bo-ink); font-weight: 500; }
+
+/* joined square choice (house selection mark) */
+.choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bo-s2) var(--bo-s3); margin: 0 0 var(--bo-s4); }
+.choiceLabel { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.08em; color: var(--bo-text); }
+.choiceRow { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--bo-ink); }
+.choiceRow button {
+  font: var(--bo-t-ui) var(--bo-f-body);
+  padding: var(--bo-s1) var(--bo-s3);
+  border: 0;
+  background: var(--bo-paper);
+  color: var(--bo-ink);
+  cursor: pointer;
+}
+.choiceRow button + button { border-left: 1px solid var(--bo-ink); }
+.choiceRow button[aria-pressed="true"],
+.choiceRow button:hover { background: var(--bo-ink); color: var(--bo-paper); }
+.choiceRow button:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 0 var(--bo-s6); }
+
+/* plate glyph */
+.glyph {
+  display: inline-block;
+  flex: none;
+  background: var(--bo-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+}
+
+/* big condensed figure + mono caption */
+.fig { margin: 0; font: 300 var(--bo-t-d2) / 0.95 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.figS { margin: 0; font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.cap { margin: var(--bo-s1) 0 0; font: 500 var(--bo-t-micro) / 1.4 var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+.figRow { display: flex; flex-wrap: wrap; gap: var(--bo-s4) var(--bo-s7); align-items: flex-end; margin: 0 0 var(--bo-s5); }
+
+.title3 { font: 400 var(--bo-t-ed-m) / 1.25 var(--bo-f-head); color: var(--bo-ink); margin: var(--bo-s6) 0 var(--bo-s3); }
+
+/* key */
+.key { list-style: none; margin: var(--bo-s4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--bo-s2) var(--bo-s4); font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); align-items: center; }
+.key li { display: inline-flex; align-items: center; gap: var(--bo-s2); }
+.key i[data-print] { width: 0.625rem; height: 0.625rem; border: 1px solid var(--bo-ink); box-sizing: border-box; background: var(--bo-paper); display: inline-block; }
+.key i[data-print="solid"] { background: var(--bo-ink); }
+.key i[data-print="hatch"] { background-image: repeating-linear-gradient(-45deg, var(--bo-ink) 0 1px, var(--bo-paper) 1px 3px); }
+.key i[data-print="dash"] { width: 1.25rem; height: 0; border: 0; border-top: 1px dashed var(--bo-ink); background: none; }
+.key .unit { margin-left: auto; }

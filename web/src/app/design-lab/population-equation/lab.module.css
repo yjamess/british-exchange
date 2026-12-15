@@ -1,0 +1,46 @@
+/* Population Equation motion lab — tokens only, one ink. Lab chrome; not ported. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bo-s3) var(--bo-s6);
+  padding: var(--bo-s3) 0;
+  margin-bottom: var(--bo-s5);
+  background: var(--bo-paper);
+  border-bottom: var(--bo-hair);
+}
+.bar > * { margin: 0; }
+.time { display: grid; gap: 6px; min-width: min(100%, 26rem); flex: 1; }
+.time label { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.08em; color: var(--bo-text); }
+.timeRow { display: flex; align-items: center; gap: var(--bo-s3); }
+.timeRow button {
+  appearance: none;
+  border: 1px solid var(--bo-ink);
+  background: var(--bo-paper);
+  color: var(--bo-ink);
+  font: 13px var(--bo-f-data);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.timeRow button:hover { background: var(--bo-ink); color: var(--bo-paper); }
+.timeRow button:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 2px; }
+.timeRow input { flex: 1; }
+.year { font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); min-width: 4ch; font-variant-numeric: tabular-nums; }
+
+/* Year card: the exact published flows, plus the figures counted so far. */
+.card { list-style: none; margin: 0 0 var(--bo-s6); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); border-top: 1px solid var(--bo-ink); }
+.card li { display: grid; gap: 4px; padding: var(--bo-s3) var(--bo-s3) var(--bo-s3) 0; border-bottom: var(--bo-hair); }
+.card b { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+.card span { font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.card i { font: var(--bo-t-micro) var(--bo-f-data); font-style: normal; color: var(--bo-text); font-variant-numeric: tabular-nums; }
+.card li[data-total] span { font-weight: 500; }
+
+.canvas { display: block; width: 100%; background: var(--bo-paper); border: var(--bo-hair); }
+.doorway { height: 320px; }
+.coast { height: min(84vh, 760px); }
+.lanes { height: 400px; }
+.source { margin: var(--bo-s3) 0 0; font: var(--bo-t-micro) var(--bo-f-data); color: var(--bo-text); }
+.sequence { height: min(86vh, 720px); }

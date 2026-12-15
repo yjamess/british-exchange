@@ -1,0 +1,63 @@
+indicator_id: divorces-and-dissolutions
+title: Divorces and civil partnership dissolutions (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/divorce/datasets/divorcesanddissolutionsinenglandandwales
+series_id: 'Divorces and dissolutions in England and Wales: 2024 and 2025'
+geography: England and Wales
+frequency: annual
+unit: legal events / per 1,000 married people / years
+definition: Number of divorces and civil partnership dissolutions in England and Wales
+  by year (1858–2025) and partnership type; rates per 1,000 married or civil-partnered
+  people by sex (1950–2025); median duration of the marriage or civil partnership
+  at dissolution (1963–2025).
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.divorces_and_dissolutions
+curated_path: curated/observations.csv
+update_cadence: annual (combined 2024 and 2025 edition; next release TBA)
+raw_evidence:
+- path: raw/2026-12-02/divorcesanddissolutionsworkbookfinal2024and2025.xlsx
+  retrieved_at: '2026-12-02T18:30:26.726369+00:00'
+  checksum_sha256: f526727431c069f6d7959e7b694d9219cb54bfee1b597ac0c0ee3d6ac7b3c889
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-09-23'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/divorce/datasets/divorcesanddissolutionsinenglandandwales/2024and2025/divorcesanddissolutionsworkbookfinal2024and2025.xlsx
+transformations: Parse Tables 1, 6, 8. partnership=all|opposite_sex|same_sex; same-sex
+  male/female kept as sex=. [x]/[z] skipped; [u] → missing. Rates keep ONS reliability
+  letter in notes.
+revision_notes: Pinned 23 Sep 2026 combined 2024 and 2025 edition.
+caveats: 'Legal events, not household or relationship breakdowns (separations without
+  a court order are not counted). Divorce Dissolution and Separation Act 2020 (no-fault,
+  in force 6 April 2022; 20-week minimum wait) distort year-to-year changes, as do
+  a processing backlog of divorce petitions in 2017–19 (ONS Notes, note 9) and disruption
+  to family court activity during the coronavirus pandemic ''from 2020 onwards'',
+  which may have affected the timing of divorces granted in later years (ONS Notes,
+  note 6). Rate denominators are the married / civil-partnered population, never that
+  year''s marriages. England and Wales only; Scotland and Northern Ireland publish
+  separately. Civil partnership dissolution rates (Table 6) are published only for
+  2007–2019; ONS does not publish them for 2020 onwards because of quality concerns
+  about the civil partnered population estimates (ONS Notes, note 26). Rates (Table
+  6) published for 2024 and earlier are based on populations aged 16 years and over;
+  rates published for 2025 onwards are based on populations aged 18 years and over,
+  after the minimum age for marriage and civil partnership rose from 16 to 18 on 27
+  February 2023 (ONS Notes, note 21). For the 2024 and 2025 release ONS changed the
+  divorce-rate method and applied it to the back series: opposite-sex and same-sex
+  divorce rates now use the population in opposite-sex or same-sex marriages as the
+  denominator, not the total married population; rates for all divorces still use
+  the total married population (ONS Notes, note 23). Source inconsistency, stored
+  as published: in Table 1 for 2021 the ''All'' row gives 114,185 all legal partnership
+  dissolutions but 113,505 divorces + 682 civil partnership dissolutions = 114,187
+  (2 events more). The ''Opposite-sex'' row repeats the cause: 111,934 dissolutions
+  = 111,934 divorces, yet 2 civil partnership dissolutions are listed. The 2 opposite-sex
+  civil partnership dissolutions are not in the ''all dissolutions'' column. Do not
+  derive 2021 ''all'' as divorces + civil partnership dissolutions.'
+status_note: Tables 2–5 and 7 (order type, grounds, duration bands, nullities) not
+  ingested.
+related_indicator_ids:
+- marriages-england-wales
+- marital-status-living-arrangements
+open_questions: []
+notion_registry_url: https://app.notion.com/p/429654717685811caea7c48cb9ae99f2
+schema_version: '1.0'

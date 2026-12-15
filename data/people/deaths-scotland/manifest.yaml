@@ -1,0 +1,105 @@
+indicator_id: deaths-scotland
+title: 'Deaths, Scotland: age-standardised death rates (NRS, ESP2013)'
+sector: people-society
+publisher: National Records of Scotland (NRS)
+source_url: https://nrscotland.gov.uk/publications/age-standardised-death-rates-calculated-using-the-european-standard-population/
+series_id: 'Age-standardised death rates calculated using the European Standard Population,
+  2025: Tables 1, 2, 3CA, 3HB, 4CA, 4HB, 5, 6'
+geography: 'Scotland (S92000003); 32 council areas (S12...) and the NRS ''combined
+  council area'' Clackmannanshire and Stirling (code ''S12000005, S12000030''); 14
+  NHS board areas (S08..., 2014 boundaries, NRS note 4). Scotland only: no England,
+  Wales or Northern Ireland and no UK total. Council areas and NHS boards overlap
+  in space: never add across them. Clackmannanshire and Stirling are published separately
+  AND combined; the combined row is not their sum of rates.'
+frequency: annual
+unit: 'per 100,000 (ESP2013) / per 100,000 under 75 (ESP2013) / deaths / deaths under
+  75: see each row''s unit'
+definition: Age-standardised death rates per 100,000 population, standardised to the
+  2013 European Standard Population (top age band 90+), with NRS lower and upper 95%
+  confidence limits, and the number of deaths, by year of REGISTRATION, sex, underlying
+  cause (ICD-10) and area. Scotland 1994-2025; council areas and NHS boards 2006-2025;
+  all ages and under 75.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.deaths_scotland
+curated_path: curated/observations.csv
+update_cadence: annual (November); the 2025 edition was published 3 Nov 2026
+raw_evidence:
+- path: raw/2026-12-09/age-standard-death-rates-tables-2025.xlsx
+  retrieved_at: '2026-12-09T19:24:22.934664+00:00'
+  checksum_sha256: 5ddc0762bcff194afa08b41ac54e0718eceebedb969c8f3c1afa3c3b1e9678d0
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-03'
+  http_status: 200
+  source_url: https://nrscotland.gov.uk/media/ijwf11gz/age-standard-death-rates-tables-2025.xlsx
+transformations: 'Eight sheets read (Table1, 2, 3CA, 3HB, 4CA, 4HB, 5, 6). Each row
+  gives up to two observations: the age-standardised rate (value; limits in notes
+  ci95_lower / ci95_upper, unchanged) and the number of deaths. Period = 1 January
+  to 31 December of the registration year. notes carry series, table (sheet the number
+  was first read from), sex (all = NRS Persons; male; female; age_sex_standardised
+  = NRS ''Age and sex standardised'', rate only), age_scope (all ages / under 75;
+  also in the unit), cause (publisher''s title) with icd10 from the Definitions sheet
+  (omitted where NRS gives [z]), basis, geo_level and area_type. NRS publishes area
+  names without codes: GSS codes were mapped from the ONS local-areas workbook (S12
+  council areas, S08 health boards); the connector stops if a name has none. A number
+  printed in two sheets is stored once and the copies are checked equal (Scotland
+  rows of Tables 3-6 repeat Tables 1-2). [z] cells are skipped; [l] rates are stored
+  as observation_status=suppressed with an empty value and gap=l, and their death
+  counts are stored. NOT STORED: Scotland all-cause death counts (People 01 owns total
+  deaths; switch STORE_NATIONAL_TOTAL_COUNTS); Table7-12 (SIMD quintiles, urban-rural
+  classification); the Charts workbook; the methodology PDF. No derivation, rounding,
+  summing or interpolation.'
+revision_notes: Pinned the 2025 edition (published 3 Nov 2026), retrieved 2026-12-09.
+  The 2024 edition sits at a separate NRS address and is not pinned. Rates for 2023
+  and 2024 in this edition were updated for revised mid-2023 and mid-2024 populations
+  (cover sheet).
+caveats: 'REGISTRATIONS, not occurrences: a death counts in the year it was registered
+  (the workbook column is ''Registration year''). Scotland''s statutory registration
+  period (8 days) was named in the brief; the workbook and the NRS pages read do not
+  state it, so it is context, not verified here. Deaths registered late (for example
+  after a fatal accident inquiry or a procurator fiscal investigation) fall in a later
+  year. Never join to an occurrence series. SCOTLAND ONLY: England and Wales (ONS,
+  includes non-residents), Northern Ireland (NISRA) and Scotland use different registrars,
+  area-of-residence rules and population bases; never sum them into a UK total. NRS
+  counts deaths by usual residence if in Scotland, otherwise by place of death. Rates
+  are age-standardised to ESP2013 with a single 90+ band (NRS did not use separate
+  90-94 and 95+ bands because population estimates are not available by single year
+  there), so they are not identical to ONS ASMRs unless the same upper band is used;
+  compare nations with this stated. ''Persons'' is NRS''s own standardised rate, not
+  the mean of males and females; ''Age and sex standardised'' is that mean. Under-75
+  rates are a different measure from all-age rates and carry their own unit. Areas:
+  small populations make council-area, NHS-board-by-cause and under-75 rates volatile:
+  NRS asks for caution and flags unreliable rates with [l] (kept as suppressed rows:
+  19 in Table5, 81 in Table6). Check the death count before reading a rate; for probable
+  suicide (ICD-10 X60-X84, Y10-Y34, Y870, Y872, NRS note 6: age thresholds apply and
+  the series was revised) use the publisher''s definition only, never method of death,
+  no rate under 20 deaths, no ranking language, and show the Samaritans line (116
+  123). ''Drug use'' was called ''drug misuse'' before 2026 (note 7). Causes: ICD-9
+  before 2000, ICD-10 from 2000; a WHO update implemented in 2011 breaks accidents
+  and probable suicide; dementia and Alzheimer''s ICD-9 codes before 2000 are not
+  comparable (note 3). Cause rows are ''selected causes'', not a full list: ''All
+  other causes of death'' appears only in Tables 5-6 (board level, persons). COVID-19
+  is ICD-10 U07 (2020 on); the COVID-19 row for Western Isles in 2020 (Tables 5 and
+  6) is simply not published (no row, not a zero). Revisions: NRS recalculated 2023
+  and 2024 rates with updated mid-year population estimates, so older NRS editions
+  differ. NHS board boundaries are the 2014 ones. All rows are ''final'': NRS marks
+  no annual figure provisional (weekly, monthly and quarterly releases are provisional
+  until finalised each autumn). Accredited official statistics (NRS general background
+  page).'
+status_note: ''
+related_indicator_ids:
+- deaths-registered-ew
+- deaths-northern-ireland
+- deaths-by-cause-ew
+- population-components-of-change
+- life-expectancy-nations-ages
+open_questions:
+- Tables 7-12 (SIMD quintile and urban-rural classification rates) are not stored.
+  The owner decides whether they become a separate registry row; SIMD versions change
+  inside the series (note 5).
+- Scotland all-cause death counts are not stored (People 01 owns total deaths, mid-year
+  basis). Orchestrator to confirm, as for deaths-registered-ew (set STORE_NATIONAL_TOTAL_COUNTS
+  = True and re-run to store them).
+decisions: []
+notion_registry_url: https://app.notion.com/p/42a654717685812da571d3836bd05b8f
+schema_version: '1.0'

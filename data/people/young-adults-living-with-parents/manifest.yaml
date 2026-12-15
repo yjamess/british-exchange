@@ -1,0 +1,43 @@
+indicator_id: young-adults-living-with-parents
+title: Young adults living with their parents (UK LFS)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/youngadultslivingwiththeirparents
+series_id: Young adults living with their parents UK 2025
+geography: United Kingdom (LFS household dataset)
+frequency: annual
+unit: persons
+definition: Labour Force Survey estimates of people aged 15–34 living with their parents,
+  by single year of age and sex, 1996–2025 (Q2 reference), with the matching population.
+  A person with a partner or child counts as having formed their own family and is
+  not counted as living with parents; term-time students in halls count as not living
+  with parents.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.young_adults_living_with_parents
+curated_path: curated/observations.csv
+update_cadence: annual (Families and households release)
+raw_evidence:
+- path: raw/2026-12-02/youngadults2025.xlsx
+  retrieved_at: '2026-12-02T17:23:55.136456+00:00'
+  checksum_sha256: e40e8c61d93fc68a96efdcc660e8d923ba5c4ff5e855b09f1cb11513d58dff1c
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-04-17'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/youngadultslivingwiththeirparents/current/youngadults2025.xlsx
+transformations: Parse People / Males / Females sheets. Counts published in thousands
+  are scaled ×1000. kind=living_with_parents and kind=population; shares are derived
+  from the two counts, not from the rounded published % column. CV class and 95% CI
+  half-width are kept in notes.
+revision_notes: Pinned 2025 edition released 2026-04-17; next release to be announced.
+caveats: 'Survey estimate with sampling error: read CV class and CI, especially for
+  single ages and males/females split. ''Parent'' may include grandparents and step-parents.
+  Not living with parents ≠ living alone ≠ living independently. LFS weighting changed
+  in 2020–22 (Covid reweighting).'
+status_note: Same release family as the Families and households bulletin 2025.
+related_indicator_ids:
+- families-and-households
+- living-alone-by-age-sex
+open_questions: []
+notion_registry_url: https://app.notion.com/p/429654717685813eaf9ef322daf50be3
+schema_version: '1.0'

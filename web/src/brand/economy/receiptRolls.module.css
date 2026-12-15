@@ -1,0 +1,25 @@
+/* Receipts printed to scale — till rolls, one ink. Tokens only. */
+.rolls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--bo-s4); align-items: start; width: 100%; min-width: 0; }
+.roll { min-width: 0; }
+.torn { display: block; width: 100%; height: var(--bo-s2); }
+.torn[data-flip] { transform: scaleY(-1); }
+.tornFill { fill: var(--bo-paper); }
+.tornLine { fill: none; stroke: var(--bo-ink); stroke-width: 1; }
+.paper { background: var(--bo-paper); border-left: 1px solid var(--bo-ink); border-right: 1px solid var(--bo-ink); padding: var(--bo-s3) var(--bo-s2); }
+.head { margin: 0; padding: var(--bo-s1) 0; font: 500 var(--bo-t-label) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.1em; color: var(--bo-ink); text-align: center; }
+.roll[data-selected] .head { background: var(--bo-ink); color: var(--bo-paper); }
+.sub { margin: var(--bo-s1) 0 var(--bo-s3); padding-bottom: var(--bo-s2); border-bottom: 1px dashed var(--bo-ink-40); font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); text-align: center; }
+.lines { list-style: none; margin: 0; padding: 0; }
+.line { position: relative; display: flex; align-items: flex-start; gap: var(--bo-s1); box-sizing: border-box; border-bottom: 1px dotted var(--bo-ink-20); overflow: hidden; cursor: crosshair; outline: none; }
+.line[data-on] { background: var(--bo-ink); overflow: visible; z-index: 1; }
+.line[data-on] .item,
+.line[data-on] .price { color: var(--bo-paper); background: var(--bo-ink); }
+.line[data-on] .leader { border-color: var(--bo-paper); }
+.line:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 1px; }
+.item { min-width: 0; padding-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--bo-t-micro) / 1.2 var(--bo-f-data); color: var(--bo-text); }
+.leader { flex: 1; min-width: var(--bo-s2); margin-top: 0.7em; border-bottom: 1px dotted var(--bo-ink-40); align-self: flex-start; }
+.price { padding-top: 1px; font: 300 var(--bo-t-micro) / 1.2 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin: var(--bo-s2) 0 0; padding-top: var(--bo-s2); border-top: 3px double var(--bo-ink); font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.08em; color: var(--bo-ink); }
+.totalFig { font: 300 var(--bo-t-fig-s) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .rolls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .rolls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -15,6 +15,7 @@ import type { Observation } from "@/lib/api";
 import { toT, type Pt } from "../data";
 import type { ChartSeries } from "../instrument/TimeChart";
 import { finalObs } from "./debt-model";
+import { gbp, pct } from "./format";
 
 export type AnatomyRank = { id: string; label: string; v: number };
 
@@ -62,7 +63,7 @@ type AnatomyHead<C extends string> = { id: C; label: string; series: string };
 
 export const ANATOMY_CATEGORIES: AnatomyHead<AnatomyCategory>[] = [
   { id: "cg-taxes", label: "Central government taxes", series: "MF6P" },
-  { id: "social-contributions", label: "Social contributions (mainly NICs)", series: "AIIH" },
+  { id: "social-contributions", label: "Social contributions (mainly National Insurance)", series: "AIIH" },
   { id: "council-tax", label: "Council tax", series: "NMHM" },
   { id: "other-lg-taxes", label: "Other local government taxes", series: "AHGR" },
 ];
@@ -315,12 +316,9 @@ export function anatomyCgLatestRanks(
 }
 
 export function fmtAnatomyBn(v: number): string {
-  const abs = Math.abs(v);
-  const body = abs >= 100 ? abs.toFixed(0) : abs.toFixed(1);
-  return `${v < 0 ? "−" : ""}£${body}bn`;
+  return gbp(v, Math.abs(v) >= 100 ? 0 : 1, "bn");
 }
 
 export function fmtAnatomyShare(v: number): string {
-  const sign = v < 0 ? "−" : "";
-  return `${sign}${Math.abs(v).toFixed(1)}%`;
+  return pct(v, 1);
 }

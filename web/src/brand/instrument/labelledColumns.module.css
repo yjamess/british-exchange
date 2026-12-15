@@ -1,0 +1,18 @@
+/* Labelled columns — owner-preferred bar form. Tokens only. */
+.wrap { position: relative; width: 100%; min-width: 0; }
+.svg { display: block; overflow: visible; }
+.axis { stroke: var(--bo-ink); stroke-width: 1; }
+.solid { fill: var(--bo-ink); }
+.prov { stroke: var(--bo-ink); stroke-width: 1; }
+.paper { fill: var(--bo-paper); }
+.hatch { stroke: var(--bo-ink); stroke-width: 1; }
+.hit { fill: transparent; }
+.col { cursor: crosshair; outline: none; }
+.col[role="button"] { cursor: pointer; }
+.col:focus-visible .hit { stroke: var(--bo-signal); stroke-width: 2; }
+.col[data-on] .solid,
+.col[data-sel] .solid { fill: var(--bo-ink); }
+.fig { font: 400 var(--bo-t-note) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); fill: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.figOn { font: 500 var(--bo-t-note) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); fill: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.lab { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-text); letter-spacing: 0.04em; }
+.labOn { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-paper); letter-spacing: 0.04em; }

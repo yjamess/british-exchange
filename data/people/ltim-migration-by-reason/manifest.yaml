@@ -1,0 +1,45 @@
+indicator_id: ltim-migration-by-reason
+title: LTIM migration by reason
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional
+series_id: LTIM Tables 4a / 4b reason
+geography: United Kingdom (K02000001)
+frequency: quarterly
+unit: persons
+definition: Long-term international immigration, emigration and net migration by reason
+  for EU+ visa holders (Table 4a) and non-EU+ nationals (Table 4b). Reason is not
+  published for British nationals or all nationalities combined.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: __main__
+curated_path: curated/observations.csv
+update_cadence: twice yearly (May / November provisional)
+raw_evidence:
+- path: raw/2026-12-01/nov2026publicationspreadsheetfinal.xlsx
+  retrieved_at: '2026-12-01T17:15:03.774201+00:00'
+  checksum_sha256: 589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-26'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional/yearendingjune2026/nov2026publicationspreadsheetfinal.xlsx
+transformations: Read sheets 4a (EU+ visa holders) and 4b (non-EU+ nationals). Emit
+  one observation per period, flow, nationality_group and reason column. Map YE periods
+  with the shared Table 1 helper. P → provisional; R in notes.
+revision_notes: Pinned to nov2026publicationspreadsheetfinal.xlsx (LTIM provisional,
+  year ending June 2026), released 2026-11-26. Replaces the May 2026 year-ending December
+  2025 pin. Next ONS release is scheduled for 2027-05-27.
+caveats: Reason is published only for EU+ visa holders (4a) and non-EU+ nationals
+  (4b) — not British nationals and not a single all-nationalities total. Main/dependant
+  splits are nested under work/study. Humanitarian reasons appear on 4b only. Official
+  statistics in development; rounded to nearest thousand. Not Home Office visa grants.
+status_note: Provisional year-ending estimates published 26 November 2026. The next
+  release is 27 May 2027.
+related_indicator_ids:
+- long-term-international-immigration
+- long-term-international-emigration
+- long-term-international-net-migration
+- ltim-migration-uncertainty
+open_questions: []
+notion_registry_url: https://app.notion.com/4296547176858196bc2bc5850ec0bffa
+schema_version: '1.0'

@@ -105,6 +105,7 @@ def upsert_indicator(conn, manifest: Manifest) -> None:
 METADATA_FIELDS = (
     "title", "publisher", "source_url", "series_id", "geography", "frequency", "unit",
     "definition", "licence", "caveats", "revision_notes", "update_cadence", "status_note",
+    "notion_registry_url", "agent_owner",
 )
 
 
@@ -399,16 +400,13 @@ def load_all(*, only: set[str] | None = None) -> None:
 def _rest_config() -> tuple[str, str]:
     load_repo_env()
     url = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
-    key = (
-        os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-        or os.environ.get("SUPABASE_ANON_KEY")
-        or os.environ.get("SUPABASE_KEY")
-        or ""
-    )
+    # Writing needs the service-role key. The anon key is public, and RLS
+    # (migration 011) correctly refuses its writes, so never fall back to it.
+    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or ""
     if not url or not key:
         raise SystemExit(
-            " --via-rest needs SUPABASE_URL and SUPABASE_ANON_KEY "
-            "(or SUPABASE_SERVICE_ROLE_KEY) in .env"
+            " --via-rest needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env "
+            "(Project Settings → API → service_role). Keep it server-side only."
         )
     return url, key
 

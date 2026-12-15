@@ -1,0 +1,78 @@
+indicator_id: civil-partnership-formations
+title: Civil partnership formations (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/datasets/civilpartnershipstatisticsunitedkingdomcivilpartnershipformations
+series_id: 'Civil partnership formations in England and Wales: 2023 data tables'
+geography: England and Wales (also England, Wales and the nine English regions)
+frequency: annual
+unit: civil partnerships formed
+definition: 'Number of civil partnerships formed (registered) in England and Wales
+  in each calendar year, from civil registration records: all partnership types, same-sex
+  (total, male couples, female couples) and opposite-sex, for England and Wales, England,
+  Wales and the nine English regions. Years covered: all types and same-sex for the
+  three countries 2005–2023; opposite-sex for the three countries 2019–2023; the nine
+  English regions 2008–2023 for same-sex (Table 8a) and 2019–2023 for opposite-sex
+  (Table 8b). In the stored data sex=male and sex=female mean male couples and female
+  couples (both partners male, or both female), not men and women. One count is one
+  partnership (couple), not one person.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.civil_partnership_formations
+curated_path: curated/observations.csv
+update_cadence: annual (next release to be announced by ONS)
+raw_evidence:
+- path: raw/2026-12-02/cpformationsworkbook2023.xlsx
+  retrieved_at: '2026-12-02T18:51:43.853269+00:00'
+  checksum_sha256: 782d9455735697d485c3cf51388ef9796fd41d22da70e1925a7b825b3ae8b615
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2025-11-18'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/datasets/civilpartnershipstatisticsunitedkingdomcivilpartnershipformations/current/cpformationsworkbook2023.xlsx
+transformations: Annual 'Total' rows only. Table 1 (all types, England and Wales);
+  Tables 2a/2b (same-sex total/male/female and opposite-sex, for England and Wales,
+  England, Wales); Tables 8a/8b (nine English regions; district rows not ingested).
+  partnership=all|same_sex|opposite_sex; sex=male|female means male or female couples
+  (same-sex only). [z] skipped, not turned into zero. Each row's notes carry cell=<table>!<cell>
+  pointing at the raw workbook cell.
+revision_notes: Pinned the 18 Nov 2025 edition (2023 data tables), the latest on the
+  ONS dataset page when retrieved on 2 Dec 2026. Earlier editions are not mixed in;
+  ONS may revise back years in later releases.
+caveats: 'Counts of civil partnerships formed (one per couple), from civil registration;
+  not the number of people currently in a civil partnership (that stock is a survey/population
+  estimate, see marital-status-living-arrangements). Same-sex civil partnerships have
+  been possible since 21 December 2005; opposite-sex civil partnerships only from
+  31 December 2019 (ONS Notes, notes 1 and 2). Opposite-sex partnerships are therefore
+  ''from 31 December 2019'': 2019 holds a single day (171 formations in England and
+  Wales) and is not a full year; earlier years are [z] not applicable and are not
+  published as zero. 2005 is likewise a part-year for same-sex partnerships (21–31
+  December). The Cover Sheet says 18 civil partnerships were formed under special
+  arrangements before the routine start dates ("18 civil partnerships were formed
+  under special arrangements before these dates, all were in England and Wales");
+  the workbook does not say whether the 18 are included in the 2005 total. Rows carry
+  part_year=yes (or part_year=opposite_sex on the 2019 ''all types'' total, which
+  mixes a full year of same-sex with one day of opposite-sex). The year totals are
+  stored as calendar years. Counts for 2020 and 2021 may be affected by pandemic restrictions
+  on ceremonies and registration services (ONS Cover Sheet). Same-sex marriage has
+  been possible since 29 March 2014 and conversion of a civil partnership to marriage
+  since 10 December 2014 (ONS Cover Sheet, Legislations section); the series is not
+  adjusted for this. Minimum age rose to 18 on 27 February 2023 (ONS Notes, note 20).
+  Note 20 says the 2023 data include 16–17 year olds who formed before then, but the
+  workbook attaches it only to the age tables (4a, 4b, 5a, 5b, 6a, 6b), which are
+  not ingested; it is not tagged on Tables 1, 2a, 2b, 8a or 8b and was not used here.
+  Geography follows the place of formation, England and Wales only; civil partnerships
+  formed abroad by residents are not included, formations in England and Wales to
+  non-residents are. Regions are on boundaries as at April 2023 (ONS Notes, note 16).
+  Only the ''Region'' rows of Table 8 are stored; small region counts are published
+  as exact numbers, including real zeros; no [x], [u] or blank cells appear in the
+  cells used. The only symbol is [z] (not applicable): opposite-sex before 2019 in
+  Table 1, which is skipped, never turned into zero. Nothing is suppressed.'
+status_note: Latest data year is 2023 (released 18 November 2025). Monthly, age and
+  previous-status tables and district rows are not ingested.
+related_indicator_ids:
+- divorces-and-dissolutions
+- marriages-england-wales
+- marital-status-living-arrangements
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a6547176858153894ee71816a1c4e9
+schema_version: '1.0'

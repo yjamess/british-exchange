@@ -11,7 +11,23 @@
 .row[data-labels="name"] .label { font: var(--bo-t-ui) var(--bo-f-body); color: var(--bo-text); }
 .run { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 var(--bo-s1); min-width: 0; }
 .cell { display: inline-block; flex: none; overflow: hidden; }
-.glyph { display: block; background: var(--bo-ink); mask-size: contain; mask-repeat: no-repeat; mask-position: center bottom; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center bottom; }
+.glyph {
+  display: block;
+  background: var(--bo-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+}
+/* Wide multi-figure plates (household groups): fill the cell and crop empty margins. */
+.glyph[data-fit="cover"] {
+  mask-size: cover;
+  mask-position: center 58%;
+  -webkit-mask-size: cover;
+  -webkit-mask-position: center 58%;
+}
 .value { text-align: right; font-size: var(--bo-t-fig); color: var(--bo-ink); }
 .key { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--bo-s2) var(--bo-s5); font-family: var(--bo-f-data); font-size: var(--bo-t-micro); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
 .unit { color: var(--bo-ink); }

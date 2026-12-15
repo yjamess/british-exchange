@@ -11,6 +11,7 @@
 import type { Observation } from "@/lib/api";
 import { toT, type Pt } from "../data";
 import { rolling12mSum } from "./debt-model";
+import { fy } from "./format";
 
 export const BRIDGE_CASH = "M98R";
 export const BRIDGE_CHANGE = "MW4W";
@@ -109,7 +110,7 @@ export function bridgePeriods(rows: Observation[]): BridgePeriod[] {
 }
 
 export function fyLabel(y: number): string {
-  return `${y}/${String((y + 1) % 100).padStart(2, "0")}`;
+  return fy(y);
 }
 
 function monthLabel(iso: string): string {

@@ -15,8 +15,12 @@ export type SeriesLegendItem = {
   tone: string;
   /** Optional latest / summary figure, already formatted. */
   value?: string;
-  /** `band` = lavender stipple block for a statistical range; default is a line swatch. */
-  mark?: "line" | "band";
+  /**
+   * Swatch shape. Default is a solid line. `band` = lavender stipple for a statistical
+   * range. `dashed` = gap / not published (house line language: dashed = not observed).
+   * `dotted` = provisional.
+   */
+  mark?: "line" | "band" | "dashed" | "dotted";
 };
 
 export function SeriesLegend({
@@ -35,8 +39,14 @@ export function SeriesLegend({
       {items.map((item) => (
         <li key={item.id}>
           <i
-            data-mark={item.mark === "band" ? "band" : undefined}
-            style={item.mark === "band" ? undefined : { background: item.tone }}
+            data-mark={item.mark === "line" || item.mark == null ? undefined : item.mark}
+            style={
+              item.mark === "band"
+                ? undefined
+                : item.mark === "dashed" || item.mark === "dotted"
+                  ? { borderColor: item.tone }
+                  : { background: item.tone }
+            }
             aria-hidden="true"
           />
           <span>{item.label}</span>

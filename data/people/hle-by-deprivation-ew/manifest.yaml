@@ -1,0 +1,104 @@
+indicator_id: hle-by-deprivation-ew
+title: Healthy life expectancy and life expectancy by deprivation (England and Wales)
+sector: people-society
+publisher: Office for National Statistics (ONS)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthinequalities/datasets/healthylifeexpectancybynationalareadeprivationenglandtimeseries
+series_id: 'Healthy life expectancy by national area deprivation, England and Wales,
+  time series: 2013-15 to 2022-24 edition (England workbook and Wales workbook)'
+geography: 'England (E92000001) by IMD deprivation decile (1 = most deprived 10% of
+  LSOAs) and Wales (W92000004) by WIMD deprivation quintile (1 = most deprived 20%
+  of LSOAs). Two separate series: IMD and WIMD are different indices cut into different
+  numbers of groups, so England and Wales are never compared or combined. LSOAs are
+  the Census 2021 areas (32,844 in England, 1,909 in Wales). Scotland (SIMD) and Northern
+  Ireland (NIMDM) are not covered.'
+frequency: annual
+unit: years (see each row's unit)
+definition: 'Period life expectancy (LE) and healthy life expectancy (HLE: expected
+  years in ''very good'' or ''good'' self-reported general health) by sex, age band
+  and national deprivation group, with 95% lower and upper limits as published, and
+  the slope index of inequality (SII, the population-weighted absolute gap in years
+  between the most and least deprived areas) and the publisher''s ''range'' (the extremes)
+  at birth and at age 65. Age band ''<1'' is expectancy at birth; ''65 to 69'' is
+  at age 65. LE 2011-13 to 2022-24; HLE 2013-15 to 2022-24.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.hle_by_deprivation_ew
+curated_path: curated/observations.csv
+update_cadence: annual-ish; next release to be announced (ONS 2026-12-02)
+raw_evidence:
+- path: raw/2026-12-02/hleimd2224eng.xlsx
+  retrieved_at: '2026-12-02T18:46:57+00:00'
+  checksum_sha256: 0c9e8052b6dbaafa6dfb9e1ef0f4e0476f4482d0ee264d971552a4617f9299c6
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-04-15'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/healthandsocialcare/healthinequalities/datasets/healthylifeexpectancybynationalareadeprivationenglandtimeseries/between2013to2015and2022to2024/hleimd2224eng.xlsx
+- path: raw/2026-12-02/hleimd2224wal.xlsx
+  retrieved_at: '2026-12-02T18:47:02+00:00'
+  checksum_sha256: 065b25f957e2258a936601678a7b1bb78952e3c78dd680b10e8a71d250756c87
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-04-15'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/healthandsocialcare/healthinequalities/datasets/healthylifeexpectancybynationalareadeprivationwalestimeseries/between2013to2015and2022to2024/hleimd2224wal.xlsx
+transformations: 'Per workbook (England, Wales): sheet 1 (LE) and sheet 4 (HLE) ->
+  one observation per period x deprivation group x sex x age band, with the published
+  lower/upper limits in notes (ci95_lower / ci95_upper); sheet 3 (LE) and sheet 6
+  (HLE) -> one SII observation (with its published limits, ci_method=simulation) and
+  one ''range'' observation per period x sex x age band (<1, 65 to 69). notes carry
+  imd_decile=1..10 (England) or wimd_quintile=1..5 (Wales), band=, sex=, and deprivation_index=
+  (the index vintage for that period, read from ONS note 4 in each workbook: England
+  IMD 2015 for 2011-13 to 2015-17, IMD 2019 for 2016-18 to 2021-23, IMD 2025 for 2022-24;
+  Wales WIMD 2014 for 2011-13 and 2012-14 and 2013-15, WIMD 2019 for 2014-16 to 2021-23,
+  WIMD 2025 for 2022-24). No calculation. NOT STORED: the workbooks'' rounded ''Proportion
+  (%)'' columns and the SII and range of that proportion (stay in the raw file); pivot
+  sheets 2 and 5 (copies of sheets 1 and 4). DERIVED BY THE EXCHANGE, never stored
+  as published: years in poor health = LE - HLE (same country, deprivation group,
+  sex, age band and period; both come from this one workbook so they are like-for-like)
+  and share of life in good health = HLE / LE. Do not subtract or combine the intervals.
+  The SII is published, not recomputed (it needs population weights that are not in
+  the workbook).'
+revision_notes: Pinned the 15 Apr 2026 edition (2013-15 to 2022-24; LE from 2011-13),
+  retrieved 2026-12-02. The previous edition (2020-22, released 4 Jul 2025, different
+  workbook names reftablehsleimd2022eng.xlsx / reftablehsleimd2022wales.xlsx) is listed
+  on the release page and is not pinned; the new edition revised the series (December
+  2024 method).
+caveats: 'OFFICIAL STATISTICS IN DEVELOPMENT (ONS; accredited status of Annual Population
+  Survey outputs cancelled by OSR on 24 Aug 2026). HLE uses an interim method (logistic regression for ''good''
+  health prevalence, December 2024 change): not comparable with HLE releases before
+  that change. The workbook cover sheet labels the HLE estimates in development; it
+  does not state a designation for the LE sheets (NOT VERIFIED), which are built on
+  the subnational (abridged) life-table method, so they differ slightly from the national
+  life tables (life-expectancy-nations-ages). INDEX VINTAGE CHANGES INSIDE THE SERIES:
+  England uses IMD 2015 (2011-13 to 2015-17), IMD 2019 (2016-18 to 2021-23) and IMD
+  2025 (2022-24); Wales uses WIMD 2014 (2011-13 to 2013-15), WIMD 2019 (2014-16 to
+  2021-23) and WIMD 2025 (2022-24). Each vintage re-ranks areas, so a change in a
+  decile or the SII across a vintage boundary (especially 2021-23 to 2022-24) can
+  partly reflect the new index, not only a change in health; the Exchange must mark
+  vintage breaks. ENGLAND AND WALES ARE TWO SERIES: IMD deciles and WIMD quintiles
+  are not comparable and are never added or compared. Group 1 is the MOST deprived.
+  Three-year windows overlap (2021-23 shares years with 2022-24): no change or significance
+  claims between overlapping windows; ONS compares 2019-21 with 2022-24. Deaths of
+  non-residents are excluded (note 2). The SII confidence limits are SIMULATED (note
+  6), and the SII is a modelled slope across the whole distribution, whereas the ''range''
+  compares only the extremes (ONS glossary). Wales quintile intervals are wide, so
+  many Wales changes are statistically uncertain (ONS says so). HLE is a self-reported-health
+  measure from a survey, not clinical. The ONS bulletin itself says years in ''poorer''
+  health are the difference between LE and HLE at birth, but this workbook does not
+  publish that number, so it is derived and labelled so by the Exchange. HLE series
+  starts 2013-15 (LE 2011-13); the ''range'' and SII columns rounded to one decimal
+  can differ by 0.1 from the difference of the rounded decile values (ONS calculates
+  from unrounded figures). Scotland (SIMD) and Northern Ireland (NIMDM) are separate
+  sources and not in the Registry. Fingertips (OHID) publishes similar SII figures
+  on other deprivation vintages and methods; Fingertips is a validation cross-check
+  only and nothing from it is stored here. All rows are ''final''; ONS marks none
+  provisional.'
+status_note: ''
+related_indicator_ids:
+- healthy-life-expectancy-uk
+- life-expectancy-nations-ages
+- deaths-registered-ew
+open_questions: []
+decisions:
+- 2026-12-02 (orchestrator): index-vintage breaks are shown, not hidden. Each line is drawn in segments, one per index vintage, with a labelled gap at each boundary; no line or change is drawn across a boundary. Full rule in docs/handover-people-04-health.md section 8.
+notion_registry_url: https://app.notion.com/p/42a6547176858106a715ee6bf84c1d2a
+schema_version: '1.0'

@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Observation } from "@/lib/api";
 import type { ExplorerFigure } from "../template";
 import { fmtPrice } from "./inflation-model";
+import { pctSigned } from "./format";
 import { buildCatalogue, itemSlug, type CatalogueItem } from "./basket-catalogue";
 import { fetchBasketItem } from "./basket-load";
 
@@ -258,19 +259,23 @@ export function useBasket(rows: Observation[], params: URLSearchParams) {
       let b = 0;
       let n = 0;
       const left: string[] = [];
+      let missingFrom = false;
+      let missingTo = false;
       for (const [slug, k] of Object.entries(qty)) {
         const c = bySlug.get(slug);
         if (!c || !k) continue;
         const t = tagFor(c, at);
         if (t.from == null || t.to == null) {
           left.push(c.label);
+          if (t.from == null) missingFrom = true;
+          if (t.to == null) missingTo = true;
           continue;
         }
         a += k * t.from;
         b += k * t.to;
         n += k;
       }
-      return { from: a, to: b, items: n, left };
+      return { from: a, to: b, items: n, left, missingFrom, missingTo };
     },
     [qty, bySlug, tagFor],
   );
@@ -294,7 +299,7 @@ export function useBasket(rows: Observation[], params: URLSearchParams) {
       },
       {
         label: "Change",
-        value: change != null ? `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(0)}%` : "—",
+        value: change != null ? pctSigned(change, 0) : "—",
         note: from && figTo ? `${monthLabel(from)} to ${monthLabel(figTo)}` : "",
       },
     ];

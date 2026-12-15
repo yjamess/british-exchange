@@ -7,6 +7,7 @@ import { ReadoutCard } from "./ReadoutCard";
 import { SeriesLegend } from "./SeriesLegend";
 import { explorerClasses as t } from "../template";
 import s from "./instrument.module.css";
+import st from "./stepRows.module.css";
 
 /**
  * v1 time chart — the chart template for every sector (see docs/visual-identity.md › Charts).
@@ -43,7 +44,7 @@ export function assignSeriesSlots(previous: Map<string, number>, ids: string[], 
   for (const id of ids) if (!next.has(id)) next.set(id, next.size % Math.max(1, paletteSize));
   return next;
 }
-/** Stack layers — distinct solids so SeriesLegend swatches match the plot (hatch is for provisional bars only). */
+/** Stack layers — distinct solids so SeriesLegend swatches match the plot. Provisional stack years use pen hatch in the layer tone. */
 const LAYERS = SERIES_TONES;
 /** Open rings at observations only when they can be told apart; dense series stay a clean line.
  * Chart rings (docs/visual-identity.md › Charts › Rings) — map places use squares; charts use rings. */
@@ -151,6 +152,7 @@ export function TimeChart({
   zero = false,
   area = false,
   gaps = "dashed",
+  gapLegend,
   marks = false,
   height = 340,
   label,
@@ -186,7 +188,7 @@ export function TimeChart({
    * printed as a lavender dot screen between matching observations; edges are named
    * in the margin. `lo` and `hi` share their periods.
    */
-  band?: { lo: Pt[]; hi: Pt[]; loLabel: string; hiLabel: string };
+  band?: { lo: Pt[]; hi: Pt[]; loLabel: string; hiLabel: string; /** Legend name (default "Spread of local authorities"). */ label?: string };
   kind?: "line" | "bars" | "stack";
   cadence: Cadence;
   format: (v: number) => string;
@@ -201,6 +203,12 @@ export function TimeChart({
    * Pass `"break"` only when an empty stretch is deliberate.
    */
   gaps?: "break" | "dashed";
+  /**
+   * When the plot uses dashed joins and at least one gap exists, add this label to the
+   * open legend with a dashed swatch (e.g. "Years not published"). Omit when Notes alone
+   * carry the meaning, or when the series has no gaps.
+   */
+  gapLegend?: string;
   /** Small open rings at observations (sparse series only; ignored above 60 points). */
   marks?: boolean;
   height?: number;
@@ -341,6 +349,16 @@ export function TimeChart({
     }
     return { solid: solid.join(""), dotted: dotted.join(""), dashed: dashed.join("") };
   };
+  // Only key the dashed join when the plot actually draws one (e.g. marriages 1915–1961).
+  const showGapLegend =
+    Boolean(gapLegend) &&
+    gaps === "dashed" &&
+    series.some((sr) => {
+      for (let i = 1; i < sr.points.length; i++) {
+        if (sr.points[i]!.t - sr.points[i - 1]!.t > step * 1.6) return true;
+      }
+      return false;
+    });
 
   const xt = yearTicks(t0, t1, narrow ? 4 : 8, cadence);
   const first = series[0]?.points ?? [];
@@ -376,8 +394,11 @@ export function TimeChart({
   const readoutRows = kind === "stack" ? [...readout].reverse() : readout;
 
   const slot = W / Math.max(1, times.length);
-  // Bars: capped width + paper gap so dense monthly volumes read as a clean strip, not a solid block.
-  const barW = kind === "bars" ? Math.max(1.5, Math.min(slot * 0.58, slot > 8 ? 11 : slot * 0.7)) : 0;
+  // Bars and stack columns: capped width + paper gap so dense periods read as a clean strip.
+  const barW =
+    kind === "bars" || kind === "stack"
+      ? Math.max(1.5, Math.min(slot * 0.58, slot > 8 ? 11 : slot * 0.7))
+      : 0;
 
   const isLine = kind === "line";
 
@@ -466,18 +487,32 @@ export function TimeChart({
             <pattern id={`range-${uid}`} width="5" height="5" patternUnits="userSpaceOnUse">
               <circle cx="1.5" cy="1.5" r="1" fill="var(--bo-chart-band)" />
             </pattern>
-            {/* Pen hatching: provisional bars and the fourth stack layer */}
+            {/* Pen hatching: provisional bars (ink) and provisional stack years (per layer tone). */}
             <pattern id={`hatch-${uid}`} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="4" stroke="var(--bo-ink)" strokeWidth="1" />
             </pattern>
+            {kind === "stack" &&
+              layers.map((tone, i) => (
+                <pattern
+                  key={`stack-hatch-${i}`}
+                  id={`stack-hatch-${uid}-${i}`}
+                  width="4"
+                  height="4"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(45)"
+                >
+                  <rect width="4" height="4" fill="var(--bo-paper)" />
+                  <line x1="0" y1="0" x2="0" y2="4" stroke={tone} strokeWidth="1.2" />
+                </pattern>
+              ))}
             {/* The plot: marks stay inside while axes travel, and are revealed by the carriage.
-                Bars are centred on the first and last year, so the frame has to include half a bar
-                or those two columns are sliced narrower than the rest. */}
+                Bars and stack columns are centred on the first and last period, so the frame has
+                to include half a column or those two are sliced narrower than the rest. */}
             <clipPath id={`plot-${uid}`}>
               <rect
-                x={M.l - (kind === "bars" ? barW / 2 + 1 : 2)}
+                x={M.l - (kind === "bars" || kind === "stack" ? barW / 2 + 1 : 2)}
                 y={M.t - 6}
-                width={W * reveal + (reveal >= 1 ? (kind === "bars" ? barW + 2 : 4) : 2)}
+                width={W * reveal + (reveal >= 1 ? (kind === "bars" || kind === "stack" ? barW + 2 : 4) : 2)}
                 height={H + 12}
               />
             </clipPath>
@@ -569,17 +604,33 @@ export function TimeChart({
 
           {kind === "stack" &&
             (() => {
+              // Per-period stacked columns so a provisional year can hatch without solid fill.
+              // A year is provisional when any layer at that time is flagged (e.g. Spending 2025–26).
               let base = times.map(() => 0);
               return series.map((sr, i) => {
                 const top = times.map((t, k) => base[k]! + (lookup[i]!.get(t)?.v ?? 0) / (stackTotals[k] || 1));
-                const d = `M${times.map((t, k) => `${x(t).toFixed(1)} ${y(top[k]!).toFixed(1)}`).join("L")}L${times
-                  .map((t, k) => `${x(t).toFixed(1)} ${y(base[k]!).toFixed(1)}`)
-                  .reverse()
-                  .join("L")}Z`;
-                // Names live in SeriesLegend under the plot — no in-plot tags (avoids top/bottom split).
+                const tone = layers[i % layers.length]!;
                 const el = (
                   <g key={sr.id}>
-                    <path d={d} fill={layers[i % layers.length]} stroke="var(--bo-paper)" strokeWidth={1.5} />
+                    {times.map((t, k) => {
+                      const y0 = y(base[k]!);
+                      const y1 = y(top[k]!);
+                      const h = Math.abs(y0 - y1);
+                      if (h < 0.4) return null;
+                      const provisional = series.some((_, j) => lookup[j]!.get(t)?.provisional === true);
+                      return (
+                        <rect
+                          key={t}
+                          x={x(t) - barW / 2}
+                          y={Math.min(y0, y1)}
+                          width={barW}
+                          height={h}
+                          fill={provisional ? `url(#stack-hatch-${uid}-${i % layers.length})` : tone}
+                          stroke="var(--bo-paper)"
+                          strokeWidth={1.5}
+                        />
+                      );
+                    })}
                   </g>
                 );
                 base = top;
@@ -765,7 +816,7 @@ export function TimeChart({
               ? [
                   {
                     id: "band",
-                    label: "Spread of local authorities",
+                    label: band.label ?? "Spread of local authorities",
                     tone: "var(--bo-chart-band, var(--bo-lavender))",
                     mark: "band" as const,
                     value: (() => {
@@ -773,6 +824,16 @@ export function TimeChart({
                       const hi = band.hi.at(-1);
                       return lo && hi ? `${format(lo.v)}–${format(hi.v)}` : undefined;
                     })(),
+                  },
+                ]
+              : []),
+            ...(showGapLegend && gapLegend
+              ? [
+                  {
+                    id: "gap",
+                    label: gapLegend,
+                    tone: "var(--bo-ink)",
+                    mark: "dashed" as const,
                   },
                 ]
               : []),
@@ -790,13 +851,18 @@ export function TimeChart({
 /** Ranked horizontal bars for a snapshot (e.g. latest price by region), with a reference row. */
 export function RankBars({
   rows,
+  partKey,
   reference,
   format,
   label,
   onSelect,
   motion = true,
 }: {
-  rows: { id: string; label: string; v: number; active?: boolean }[];
+  /** `part` (optional, 0 ≤ part ≤ v): the leading share of the bar printed solid; the rest is printed
+   *  in the StepRows step hatch (e.g. healthy years inside life expectancy). `sub` prints a short line under the name. */
+  rows: { id: string; label: string; v: number; active?: boolean; part?: number; sub?: string }[];
+  /** Key for split bars, drawn as the StepRows key: what the solid part and the hatched rest stand for. */
+  partKey?: { part: string; rest: string };
   /** Bars are set one after another on first view and when the values change (default on). */
   motion?: boolean;
   reference?: { label: string; v: number };
@@ -831,9 +897,19 @@ export function RankBars({
       {rows.map((r, j) => {
         const body = (
           <>
-            <span>{r.label}</span>
+            <span>
+              {r.label}
+              {r.sub ? <small className={s.rankSub}>{r.sub}</small> : null}
+            </span>
             <span className={s.rankTrack}>
-              <i style={barStyle(r.v, j)} />
+              {r.part != null && !signed ? (
+                <>
+                  <i className={st.step} style={barStyle(r.v, j)} />
+                  <i style={barStyle(Math.min(r.part, r.v), j)} />
+                </>
+              ) : (
+                <i style={barStyle(r.v, j)} />
+              )}
               {refMarkLeft != null && <em style={{ left: refMarkLeft }} aria-hidden="true" />}
             </span>
             <b className="bo-fig">{format(r.v)}</b>
@@ -855,11 +931,17 @@ export function RankBars({
           </div>
         );
       })}
-      {reference && (
+      {partKey ? (
+        <figcaption className={st.key}>
+          <span><i aria-hidden="true" />{partKey.part}</span>
+          <span><i aria-hidden="true" data-step="" />{partKey.rest}</span>
+          {reference && <span>Dashed line – {reference.label} {format(reference.v)}</span>}
+        </figcaption>
+      ) : reference ? (
         <figcaption className="bo-label">
           Dashed line – {reference.label} {format(reference.v)}
         </figcaption>
-      )}
+      ) : null}
     </figure>
   );
 }
@@ -877,6 +959,7 @@ export function ChangeRows({
   format,
   axisFormat = format,
   label,
+  focusId,
 }: {
   rows: { id: string; label: string; from: number; to: number }[];
   reference?: { label: string; from: number; to: number };
@@ -885,12 +968,16 @@ export function ChangeRows({
   format: (v: number) => string;
   axisFormat?: (v: number) => string;
   label: string;
+  /** Row to keep. Every other row slides shut; the scale does not change, so the kept row stays
+   *  where it was. Ignored when no row has this id (never folds the chart to nothing). */
+  focusId?: string | null;
 }) {
   const all = [...rows, ...(reference ? [reference] : [])].flatMap((r) => [r.from, r.to]);
   if (all.length === 0) return null;
   const { ticks, lo, hi } = niceTicks(Math.min(0, ...all), Math.max(...all), 5);
   const labels = labelTicks(ticks, 3);
   const pos = (v: number) => ((v - lo) / Math.max(1e-9, hi - lo)) * 100;
+  const focused = focusId != null && rows.some((r) => r.id === focusId);
   const row = (r: { label: string; from: number; to: number }, key: string, isRef = false) => {
     const a = pos(Math.min(r.from, r.to));
     const b = pos(Math.max(r.from, r.to));
@@ -926,8 +1013,12 @@ export function ChangeRows({
         </span>
       </div>
       {reference && row(reference, "ref", true)}
-      {rows.map((r) => row(r, r.id))}
-      <div className={s.changeRow} aria-hidden="true">
+      {rows.map((r) => (
+        <div key={r.id} className={s.changeItem} data-folded={focused && r.id !== focusId ? "true" : undefined}>
+          <div className={s.changeClip}>{row(r, r.id)}</div>
+        </div>
+      ))}
+      <div className={`${s.changeRow} ${s.changeAxis}`} aria-hidden="true">
         <span />
         <span className={s.changeScale}>
           {labels.map((v) => (

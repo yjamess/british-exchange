@@ -1,0 +1,29 @@
+/* Gilt holder specimen wall. Tokens only. */
+.wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  border-top: 1px solid var(--bo-ink);
+  width: 100%;
+  min-width: 0;
+}
+.tile { display: flex; flex-direction: column; gap: var(--bo-s2); padding: var(--bo-s4) var(--bo-s4) var(--bo-s4) 0; border-bottom: var(--bo-hair); min-width: 0; }
+.plate {
+  display: block;
+  width: 100%;
+  height: 7.5rem;
+  background: var(--bo-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+}
+.plate[data-empty] { background: none; }
+.name { margin: 0; font: var(--bo-t-ui) / 1.25 var(--bo-f-body); color: var(--bo-text); min-height: 2.5em; }
+.fig { margin: 0; font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.of { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+.sub { margin: 0; font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }

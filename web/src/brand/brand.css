@@ -68,6 +68,15 @@
   --bo-tone-4: color-mix(in srgb, var(--bo-ink) 60%, var(--bo-paper));
   --bo-tone-5: color-mix(in srgb, var(--bo-ink) 78%, var(--bo-paper));
   --bo-tone-6: var(--bo-ink);
+  /* Loss ramp — signed two-way grids only (identity › Grids › Signed grids, owner exception 2026-12-01):
+     Tangerine mixed toward paper at the same steps as the ink tones. Type on it prints in Union. */
+  --bo-loss-0: color-mix(in srgb, var(--bo-chart-2) 7%, var(--bo-paper));
+  --bo-loss-1: color-mix(in srgb, var(--bo-chart-2) 17%, var(--bo-paper));
+  --bo-loss-2: color-mix(in srgb, var(--bo-chart-2) 30%, var(--bo-paper));
+  --bo-loss-3: color-mix(in srgb, var(--bo-chart-2) 45%, var(--bo-paper));
+  --bo-loss-4: color-mix(in srgb, var(--bo-chart-2) 60%, var(--bo-paper));
+  --bo-loss-5: color-mix(in srgb, var(--bo-chart-2) 78%, var(--bo-paper));
+  --bo-loss-6: var(--bo-chart-2);
 
   /* Deprecated: sector pigments are retired (one ink). Kept so old components render. */
   --bo-sector: var(--bo-ink);

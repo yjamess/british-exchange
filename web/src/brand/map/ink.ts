@@ -15,7 +15,10 @@ import type { ExpressionSpecification, LayerSpecification, StyleSpecification } 
 import { apiBase } from "@/lib/api";
 import { TONE_STEPS } from "./model";
 
-export function tilesUrl(name: "boundaries" | "gb-basemap"): string {
+/** Tile files the API serves. `boundaries-2021` is the Census 2021 council set (layer `lad` only). */
+export type TileName = "boundaries" | "boundaries-2021" | "gb-basemap";
+
+export function tilesUrl(name: TileName): string {
   return `pmtiles://${apiBase().replace(/\/$/, "")}/tiles/${name}.pmtiles`;
 }
 

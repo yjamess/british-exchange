@@ -9,6 +9,7 @@
 import type { Observation } from "@/lib/api";
 import { toT, type Pt } from "../data";
 import type { ChartSeries } from "../instrument/TimeChart";
+import { gbp, pct } from "./format";
 
 export type SpendingMeasure = "absolute" | "share";
 
@@ -133,6 +134,17 @@ function functionTotal(
   return cell.total;
 }
 
+/** Financial years with any non-final row (Treasury marks plan years "estimated"). */
+function nonFinalYears(rows: Observation[]): Set<string> {
+  const out = new Set<string>();
+  for (const r of valuedRows(rows)) {
+    if (r.observation_status === "final") continue;
+    const fy = parseNotes(r.notes).fy;
+    if (fy) out.add(fy);
+  }
+  return out;
+}
+
 export function tesFinancialYears(rows: Observation[]): string[] {
   return [...byFySeries(rows).keys()].sort();
 }
@@ -183,6 +195,7 @@ export function tesFunctionStack(
 ): ChartSeries[] {
   const byFy = byFySeries(rows);
   const years = [...byFy.keys()].sort();
+  const notFinal = nonFinalYears(rows);
   return COFOG_ORDER.map((id) => {
     const points: Pt[] = [];
     for (const fy of years) {
@@ -197,6 +210,7 @@ export function tesFunctionStack(
       points.push({
         t,
         v: measure === "share" ? (raw / tesM) * 100 : toChartBn(raw, unit),
+        ...(notFinal.has(fy) ? { provisional: true } : {}),
       });
     }
     const label = byFy.get(years[0]!)?.get(id)?.label ?? id;
@@ -288,6 +302,7 @@ export function delAmeRanks(
 export function delAmeStack(rows: Observation[], measure: SpendingMeasure): ChartSeries[] {
   const byFy = delAmeByFy(rows);
   const years = [...byFy.keys()].sort();
+  const notFinal = nonFinalYears(rows);
   return DEL_AME_ORDER.map((id) => {
     const points: Pt[] = [];
     for (const fy of years) {
@@ -299,6 +314,7 @@ export function delAmeStack(rows: Observation[], measure: SpendingMeasure): Char
       points.push({
         t: toT(`${startY}-10-01`),
         v: measure === "share" ? (cell.v / tme) * 100 : cell.v / 1000,
+        ...(notFinal.has(fy) ? { provisional: true } : {}),
       });
     }
     const label = byFy.get(years[0]!)?.get(id)?.label ?? id;
@@ -308,15 +324,12 @@ export function delAmeStack(rows: Observation[], measure: SpendingMeasure): Char
 
 export function fmtSpendingBn(v: number): string {
   if (!Number.isFinite(v)) return "—";
-  const abs = Math.abs(v);
-  const body = abs >= 100 ? abs.toFixed(0) : abs.toFixed(1);
-  return `${v < 0 ? "−" : ""}£${body}bn`;
+  return gbp(v, Math.abs(v) >= 100 ? 0 : 1, "bn");
 }
 
 export function fmtSpendingShare(v: number): string {
   if (!Number.isFinite(v)) return "—";
-  const sign = v < 0 ? "−" : "";
-  return `${sign}${Math.abs(v).toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 /** ESA Table 11 — calendar year key as "2024". */

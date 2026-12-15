@@ -13,6 +13,7 @@
 
 import type { Observation } from "@/lib/api";
 import { finalPts, toT, type Pt } from "../data";
+import { gbp, pct } from "./format";
 
 /** Drop provisional / missing — Economy charts never plot provisional points. */
 export function finalObs(rows: Observation[]): Observation[] {
@@ -75,19 +76,17 @@ function nextMonthStart(iso: string): string {
 
 /** HF6W is already £ billion. */
 export function fmtDebtBn(v: number): string {
-  return `£${v.toFixed(v >= 100 ? 0 : 1)}bn`;
+  return gbp(v, Math.abs(v) >= 100 ? 0 : 1, "bn");
 }
 
 /** DZLS / NMFX are £ million → display £bn. */
 export function fmtFlowBn(v: number): string {
-  const bn = v / 1000;
-  const sign = bn < 0 ? "−" : "";
-  const abs = Math.abs(bn);
-  return `${sign}£${abs.toFixed(abs >= 10 ? 1 : 2)}bn`;
+  // One decimal everywhere so a strip never mixes "£136.4bn" with "£7.67bn".
+  return gbp(v, 1, "bn");
 }
 
 export function fmtPctGdp(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 export type DebtMeasure = "debt" | "borrowing" | "interest" | "percent";

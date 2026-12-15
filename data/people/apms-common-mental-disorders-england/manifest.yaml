@@ -1,0 +1,45 @@
+indicator_id: apms-common-mental-disorders-england
+title: APMS common mental health conditions (England)
+sector: people-society
+publisher: NHS England
+source_url: https://digital.nhs.uk/data-and-information/publications/statistical/adult-psychiatric-morbidity-survey/survey-of-mental-health-and-wellbeing-england-2023-24
+series_id: APMS 2023/4 Chapter 1 Common mental health conditions
+geography: England (adults 16+ in private households)
+frequency: occasional survey
+unit: percent (APMS CIS-R, past week)
+definition: Past-week prevalence of common mental health conditions (CMHCs) among
+  adults in England from the Adult Psychiatric Morbidity Survey, assessed with the
+  Clinical Interview Schedule – Revised (CIS-R). Conditions include GAD, depressive
+  episode, phobias, OCD, panic disorder, CMHC-NOS, and any CMHC.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.apms_common_mental_disorders_england
+curated_path: curated/observations.csv
+update_cadence: occasional
+raw_evidence:
+- path: raw/2026-12-15/APMS23-24-Common-mental-health-conditions-data-tables.xlsx
+  retrieved_at: '2026-12-15T21:18:30.244281+00:00'
+  checksum_sha256: f07f943b8b36aca85ba8f28d0bdc50cbf9468043f3a801f5c6441402942dbb2e
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2025-11-27'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/CC/E6A57B/APMS23-24-Common-mental-health-conditions-data-tables.xlsx
+transformations: 'Read Table 1.3 only: CMHC past-week % by condition, age band and
+  gender (men, women, all adults). Values rounded to one decimal as published. Trend
+  Table 1.4 and service-use tables are not stored in this pass.'
+revision_notes: Pinned Chapter 1 tables from https://digital.nhs.uk/data-and-information/publications/statistical/adult-psychiatric-morbidity-survey/survey-of-mental-health-and-wellbeing-england-2023-24/dataset,
+  released 2025-11-27.
+caveats: England adults only — not the UK. CIS-R survey assessment is not QOF recorded
+  prevalence and not suicide registrations. Named CMHCs can co-occur; never sum them.
+  Use Any CMHC for overall prevalence. Gender identity (not sex at birth) in Table
+  1.3.
+status_note: Ready — Validation passed 2026-12-15.
+related_indicator_ids:
+- qof-disease-prevalence-england
+- suicides-uk
+open_questions: []
+decisions:
+- Store Table 1.3 prevalence by type, age and gender.
+- Withhold method-of-death and treatment/service-use tables here.
+notion_registry_url: https://app.notion.com/p/43765471768581d792a2e5819498aee3
+schema_version: '1.0'

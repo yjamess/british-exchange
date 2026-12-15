@@ -2,12 +2,14 @@
 
 /**
  * Economy Domain 03 — Employment & Labour Market.
- * Flagship: The British Workforce — working-age composition from matched counts.
- * Outside the Workforce uses INAC reason levels. Hours – vacancies – workforce jobs
- * are Ready. Geography links Regions HI00 rates (no Economy fork) — map-first wide
- * choropleth with ranks below (Energy / Wages shape; never geoSplit). Industry uses
- * JOBS02 section levels. Discouraged workers join Outside the Workforce (LFL8).
- * British firms (enterprises, demography, insolvencies) moved here from Trade.
+ * Flagship: The British Workforce — Britain in 100 people, then composition over time.
+ * Outside the Workforce uses INAC reason levels. Working week: 168-hour squares,
+ * hours calendar, FT/PT, one pressure chart (Show: want more hours | no full-time).
+ * Vacancies – workforce jobs are Ready. Geography links Regions HI00 rates (no Economy
+ * fork) — map-first wide choropleth with ranks below (Energy / Wages shape; never
+ * geoSplit). Industry uses JOBS02 section levels. Discouraged workers join Outside
+ * the Workforce (LFL8). British firms (enterprises, demography, insolvencies) moved
+ * here from Trade.
  */
 
 import { useCallback, useMemo, useState } from "react";
@@ -16,7 +18,8 @@ import { Term } from "../term";
 import { EconomyStageFollow } from "../connections";
 import { ReadoutCard } from "../instrument/ReadoutCard";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
-import { SquareStacks } from "../instrument/SquareStacks";
+import { GlyphRows, type GlyphKey, type GlyphRow } from "../instrument/GlyphRows";
+import { LabelledColumns } from "../instrument/LabelledColumns";
 import { RegionMap, type RegionDatum } from "../map";
 import { fmtT } from "../data";
 import type { PrintOption } from "../PrintSelect";
@@ -34,9 +37,12 @@ import {
   type ExplorerView,
 } from "../template";
 import s from "../energy/generation.module.css";
-import { Plate, WORK_PLATES } from "../Plate";
+import { PEOPLE_GLYPH_PLATES, Plate, WORK_PLATES } from "../Plate";
+import { PeopleHundred } from "./PeopleHundred";
+import { HoursWeek } from "./HoursWeek";
 import { HalftoneMotion, type MotionAtlas } from "../motion";
 import { ECONOMY_SOURCE, economyPeriod, economySource } from "./citations";
+import { num, signed, span } from "./format";
 import { SpecimenDetailRise } from "../SpecimenDetailRise";
 import type { EmploymentPack, SeriesPack } from "./types";
 import type { Observation } from "@/lib/api";
@@ -86,11 +92,8 @@ import {
   windowLabel,
   rateSeries,
   reasonSeries,
-  shareChange,
   shareRows,
   workforceParts,
-  workforcePeriods,
-  workforceSliceAt,
   type RegionalLabourMeasure,
   type WorkforceShow,
 } from "./workforce-model";
@@ -124,6 +127,18 @@ const SHOW_OPTIONS: PrintOption<WorkforceShow>[] = [
   { value: "people", label: "People" },
 ];
 
+/** Working week: which “not enough hours” series the pressure chart shows. */
+type HoursPressure = "want-hours" | "no-full-time";
+
+const PRESSURE_OPTIONS: PrintOption<HoursPressure>[] = [
+  { value: "want-hours", label: "Want more hours" },
+  { value: "no-full-time", label: "Could not find full-time" },
+];
+
+function asHoursPressure(raw: string | null): HoursPressure {
+  return raw === "no-full-time" ? "no-full-time" : "want-hours";
+}
+
 const GEO_MEASURE_OPTIONS: PrintOption<RegionalLabourMeasure>[] = [
   { value: "employment", label: "Employment rate" },
   { value: "unemployment", label: "Unemployment rate" },
@@ -149,11 +164,38 @@ function viewLabel(id: string): string {
   return VIEWS.find((v) => v.id === id)?.label ?? "Employment";
 }
 
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Three-month window starting at month index (0-based from year 0): "May–Jul 2026", "Dec 2025–Feb 2026". */
+function lfsWindow(y: number, m0: number): string {
+  const startY = y + Math.floor(m0 / 12);
+  const startM = ((m0 % 12) + 12) % 12;
+  const endIdx = m0 + 2;
+  const endY = y + Math.floor(endIdx / 12);
+  const endM = ((endIdx % 12) + 12) % 12;
+  return startY === endY
+    ? `${MON[startM]}–${MON[endM]} ${endY}`
+    : `${MON[startM]} ${startY}–${MON[endM]} ${endY}`;
+}
+
+/** LMS monthly rows (LFS and vacancies) are three-month averages stored at the middle month. */
 function labelMonth(iso: string): string {
-  return fmtT(
-    Number(iso.slice(0, 4)) + (Number(iso.slice(5, 7)) - 1) / 12,
-    "monthly",
-  );
+  return lfsWindow(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 2);
+}
+
+/** Regional LFS rows are stored at the first month of the three-month window. */
+function labelWindowFrom(iso: string): string {
+  return lfsWindow(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1);
+}
+
+/** A single calendar month (insolvencies). */
+function labelCalMonth(iso: string): string {
+  return fmtT(Number(iso.slice(0, 4)) + (Number(iso.slice(5, 7)) - 1) / 12, "monthly");
+}
+
+/** Quarterly rows (workforce jobs): "Q2 2026". */
+function labelQuarter(iso: string): string {
+  return `Q${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1} ${iso.slice(0, 4)}`;
 }
 
 export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
@@ -163,7 +205,9 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
   const [show, setShow] = useState<WorkforceShow>(() =>
     asWorkforceShow(searchParams.get("show")),
   );
-  const [compareRaw, setCompare] = useState(() => searchParams.get("compare") ?? "");
+  const [pressure, setPressure] = useState<HoursPressure>(() =>
+    asHoursPressure(searchParams.get("pressure")),
+  );
   const [industryRaw, setIndustry] = useState(() => searchParams.get("industry") ?? "all");
   /** Specimen under the pointer or keyboard focus: its plate plays its loop (one at a time). */
   const [hoverIndustry, setHoverIndustry] = useState<string | null>(null);
@@ -171,6 +215,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     asRegionalLabourMeasure(searchParams.get("measure")),
   );
   const [fromRaw, setFrom] = useState(() => searchParams.get("from") ?? "");
+  /** Outside the workforce: the year the reason rows are compared with. */
+  const [sinceRaw, setSince] = useState(() => searchParams.get("since") ?? "");
   const [dataSeries, setDataSeries] = useState(() => searchParams.get("series") ?? "");
   /** Selected English region on the Geography map / list (local; not a URL key yet). */
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
@@ -179,15 +225,17 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     (next: {
       view?: string;
       show?: WorkforceShow;
-      compare?: string;
+      pressure?: HoursPressure;
       measure?: RegionalLabourMeasure;
       industry?: string;
       from?: string;
+      since?: string;
       series?: string;
     }) => {
       const v = next.view ?? view;
       const sh = next.show ?? show;
-      const compare = next.compare ?? compareRaw;
+      const pr = next.pressure ?? pressure;
+      const since = next.since ?? sinceRaw;
       const measure = next.measure ?? geoMeasure;
       const ind = next.industry ?? industryRaw;
       const fr = next.from ?? fromRaw;
@@ -197,12 +245,12 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       u.set("view", v);
       if (v === "workforce") {
         u.set("show", sh);
-        if (compare) u.set("compare", compare);
-        else u.delete("compare");
       } else {
         u.delete("show");
-        u.delete("compare");
       }
+      u.delete("compare");
+      if (v === "hours") u.set("pressure", pr);
+      else u.delete("pressure");
       if (v === "geography") u.set("measure", measure);
       else u.delete("measure");
       if (v === "industry" && ind && ind !== "all") u.set("industry", ind);
@@ -211,12 +259,15 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         if (fr) u.set("from", fr);
         else u.delete("from");
       } else u.delete("from");
+      if (v === "inactive" && since) u.set("since", since);
+      else u.delete("since");
       if (v === "data" && ser) u.set("series", ser);
       else u.delete("series");
       window.history.replaceState(null, "", `${pathname}?${u}`);
       if (next.view != null) setView(next.view);
+      if (next.since != null) setSince(next.since);
       if (next.show != null) setShow(next.show);
-      if (next.compare != null) setCompare(next.compare);
+      if (next.pressure != null) setPressure(next.pressure);
       if (next.industry != null) setIndustry(next.industry);
       if (next.from != null) setFrom(next.from);
       if (next.series != null) setDataSeries(next.series);
@@ -225,7 +276,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         setSelectedRegion(null);
       }
     },
-    [pathname, view, show, compareRaw, geoMeasure, industryRaw, fromRaw, dataSeries],
+    [pathname, view, show, pressure, geoMeasure, industryRaw, fromRaw, sinceRaw, dataSeries],
   );
 
   const toggleRegion = useCallback((code: string) => {
@@ -248,11 +299,20 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     () => latestIndustryJobRanks(pack.workforceJobsByIndustry?.observations ?? []),
     [pack.workforceJobsByIndustry],
   );
+  const occupationTop = useMemo(() => {
+    const occ = latestOccupationSlice(pack.employmentByOccupation?.observations ?? []);
+    const top = occ?.ranks[0];
+    return occ && top ? { window: occ.window, top } : null;
+  }, [pack.employmentByOccupation]);
 
   const enterpriseRows = useMemo(
     () => (pack.enterprises?.observations ?? []).filter(isUkEnterpriseGeo),
     [pack.enterprises],
   );
+  const enterpriseYear = useMemo(() => {
+    const years = enterpriseRows.map((r) => r.period_start.slice(0, 4)).sort();
+    return years.at(-1) ?? null;
+  }, [enterpriseRows]);
   const enterpriseRanks = useMemo(() => {
     const ranked: { id: string; label: string; v: number }[] = [];
     for (const r of enterpriseRows) {
@@ -314,45 +374,6 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       ),
     [pack.employmentLevel, pack.unemploymentLevel, pack.inactivityLevel],
   );
-  const periods = useMemo(
-    () =>
-      workforcePeriods(
-        pack.employmentLevel?.observations ?? [],
-        pack.unemploymentLevel?.observations ?? [],
-        pack.inactivityLevel?.observations ?? [],
-      ),
-    [pack.employmentLevel, pack.unemploymentLevel, pack.inactivityLevel],
-  );
-  const comparePeriod = useMemo(() => {
-    if (compareRaw && periods.includes(compareRaw)) {
-      // Coerce a stored month to that year's July (or first month) when the menu is year-only.
-      const y = Number(compareRaw.slice(0, 4));
-      const july = `${y}-07-01`;
-      if (periods.includes(july)) return july;
-      return periods.find((p) => p.startsWith(`${y}-`)) ?? compareRaw;
-    }
-    // Default: about ten years before the latest period, still one year anchor.
-    if (periods.length > 120) {
-      const anchor = periods[periods.length - 121]!;
-      const y = Number(anchor.slice(0, 4));
-      const july = `${y}-07-01`;
-      return periods.includes(july) ? july : anchor;
-    }
-    return periods[0] ?? "";
-  }, [compareRaw, periods]);
-  const compareSlice = useMemo(
-    () =>
-      comparePeriod
-        ? workforceSliceAt(
-            pack.employmentLevel?.observations ?? [],
-            pack.unemploymentLevel?.observations ?? [],
-            pack.inactivityLevel?.observations ?? [],
-            comparePeriod,
-          )
-        : null,
-    [pack.employmentLevel, pack.unemploymentLevel, pack.inactivityLevel, comparePeriod],
-  );
-
   const stackSeries = useMemo(
     () =>
       compositionSeries(
@@ -409,18 +430,25 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
   const latestUnempRate = finalObs(pack.unemploymentRate?.observations ?? []).at(-1);
   const latestLabel = slice ? labelMonth(slice.periodStart) : null;
 
-  const compareOptions: PrintOption<string>[] = useMemo(() => {
-    // One anchor per calendar year (prefer July mid-month — LFS three-month label).
-    const byYear = new Map<number, string>();
-    for (const p of periods) {
-      const y = Number(p.slice(0, 4));
-      if (!byYear.has(y)) byYear.set(y, p);
-      if (p.endsWith("-07-01")) byYear.set(y, p);
-    }
-    return [...byYear.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([y, value]) => ({ value, label: String(y) }));
-  }, [periods]);
+  /* Outside the workforce: one reason slice per year (July preferred), for the Compare with menu. */
+  const reasonYears = useMemo(
+    () =>
+      reasonYearSlices({
+        reasonStudents: pack.reasonStudents?.observations ?? [],
+        reasonFamilyHome: pack.reasonFamilyHome?.observations ?? [],
+        reasonTempSick: pack.reasonTempSick?.observations ?? [],
+        reasonLongTermSick: pack.reasonLongTermSick?.observations ?? [],
+        reasonRetired: pack.reasonRetired?.observations ?? [],
+        reasonOther: pack.reasonOther?.observations ?? [],
+        reasonDiscouraged: pack.reasonDiscouraged?.observations ?? [],
+      }),
+    [pack],
+  );
+  const sinceOptions: PrintOption<string>[] = useMemo(
+    () => reasonYears.slice(0, -1).map((r) => ({ value: r.period, label: r.period.slice(0, 4) })),
+    [reasonYears],
+  );
+  const sincePeriod = sinceOptions.some((o) => o.value === sinceRaw) ? sinceRaw : (sinceOptions[0]?.value ?? "");
 
   const figures: ExplorerFigure[] = useMemo(() => {
     if (view === "rates") {
@@ -428,17 +456,17 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {
           label: "Employment rate",
           value: latestEmpRate?.value != null ? fmtRate(latestEmpRate.value) : "—",
-          note: "Share of people aged 16 to 64 who are in work",
+          note: latestEmpRate ? `Share of people aged 16 to 64 in work – ${labelMonth(latestEmpRate.period_start)}` : "Share of people aged 16 to 64 in work",
         },
         {
           label: "Unemployment rate",
           value: latestUnempRate?.value != null ? fmtRate(latestUnempRate.value) : "—",
-          note: "Share of people looking for work who are unemployed",
+          note: latestUnempRate ? `Share of economically active people aged 16 to 64 – ${labelMonth(latestUnempRate.period_start)}` : "Share of economically active people aged 16 to 64",
         },
         {
           label: "Inactivity rate",
           value: latestInactRate?.value != null ? fmtRate(latestInactRate.value) : "—",
-          note: "Share of people aged 16 to 64 outside the labour force",
+          note: latestInactRate ? `Share of people aged 16 to 64 outside the labour force – ${labelMonth(latestInactRate.period_start)}` : "Share of people aged 16 to 64 outside the labour force",
         },
       ];
     }
@@ -490,31 +518,42 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       }));
     }
     if (view === "hours") {
-      const h = finalObs(pack.averageHours?.observations ?? []).at(-1);
+      const h = (pack.averageHours?.observations ?? [])
+        .filter((r) => r.value != null && Number.isFinite(r.value))
+        .sort((a, b) => a.period_start.localeCompare(b.period_start))
+        .at(-1);
       const pt = finalObs(pack.employmentPartTime?.observations ?? []).at(-1);
       const under = latestUnderemploymentRate(pack.underemployment?.observations ?? []);
       return [
         {
           label: "Average hours",
-          value: h?.value != null ? `${(h.value as number).toFixed(1)}` : "—",
-          note: h ? labelMonth(h.period_start) : "Hours per week",
+          value: h?.value != null ? `${num(h.value as number, 1)} hours` : "—",
+          note: h
+            ? `A week – ${labelMonth(h.period_start)}${h.observation_status === "provisional" ? " – provisional" : ""}`
+            : "Hours a week",
         },
         {
           label: "Part-time",
           value: pt?.value != null ? fmtPeopleShort(pt.value as number) : "—",
-          note: "Aged 16 and over",
+          note: pt ? `Aged 16 and over – ${labelMonth(pt.period_start)}` : "Aged 16 and over",
         },
         {
           label: "Want more hours",
           value: under?.value != null ? fmtRate(under.value as number) : "—",
           note: under
-            ? `of people in employment – ${fmtT(Number(under.period_start.slice(0, 4)) + (Number(under.period_start.slice(5, 7)) - 1) / 12, "quarterly")}`
+            ? `Of people in employment – ${fmtT(Number(under.period_start.slice(0, 4)) + (Number(under.period_start.slice(5, 7)) - 1) / 12, "quarterly")}`
             : "Of people in employment",
         },
       ];
     }
     if (view === "vacancies") {
-      const v = finalObs(pack.vacancies?.observations ?? []).at(-1);
+      const vRows = finalObs(pack.vacancies?.observations ?? []).filter((r) => r.value != null);
+      const v = vRows.at(-1);
+      const yearAgoIso = v ? `${Number(v.period_start.slice(0, 4)) - 1}${v.period_start.slice(4)}` : null;
+      const yearAgo = yearAgoIso ? vRows.find((r) => r.period_start === yearAgoIso) : undefined;
+      const fromRow = vRows.find((r) => Number(r.period_start.slice(0, 4)) >= fromYear);
+      const change = (was: Observation | undefined) =>
+        v?.value != null && was?.value != null ? `${signed((v.value as number) - (was.value as number), 0)}k` : "—";
       return [
         {
           label: "Vacancies",
@@ -522,14 +561,14 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           note: v ? labelMonth(v.period_start) : "United Kingdom",
         },
         {
-          label: "Measure",
-          value: "Open posts",
-          note: "Not hires",
+          label: "Change on a year",
+          value: change(yearAgo),
+          note: yearAgo ? `Since ${labelMonth(yearAgo.period_start)}` : "Latest available",
         },
         {
-          label: "Basis",
-          value: "Survey",
-          note: "Three-month average",
+          label: `Change since ${fromYear}`,
+          value: fromRow && fromRow !== v ? change(fromRow) : "—",
+          note: fromRow && fromRow !== v ? `Since ${labelMonth(fromRow.period_start)}` : "Latest available",
         },
       ];
     }
@@ -547,62 +586,69 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
                 ? fmtPeopleShort(j.value as number)
                 : "—",
           note: industry
-            ? labelMonth(industry.periodStart)
+            ? labelQuarter(industry.periodStart)
             : j
-              ? labelMonth(j.period_start)
+              ? labelQuarter(j.period_start)
               : "United Kingdom",
         },
         {
           label: selectedIndustry ? "Selected industry" : "Largest industry",
           value: top != null ? fmtPeopleShort(top.v) : "—",
-          note: top?.label ?? "By industry",
+          note: top != null && industry ? `${top.label} – ${labelQuarter(industry.periodStart)}` : "By industry",
         },
         {
-          label: "Unit",
-          value: "Jobs",
-          note: "Not people in work",
+          label: "Largest occupation",
+          value: occupationTop ? fmtSharePct(occupationTop.top.v) : "—",
+          note: occupationTop
+            ? `${occupationTop.top.label} – ${windowLabel(occupationTop.window)} – % of people in work`
+            : "Of people in work",
         },
       ];
     }
     if (view === "geography" && geoRanks?.ranks.length) {
-      const high = geoRanks.ranks[0]!;
-      const low = geoRanks.ranks[geoRanks.ranks.length - 1]!;
+      /* England is the sum of its regions – rank regions, Wales, Scotland and Northern Ireland only. */
+      const placed = [...geoRanks.ranks.filter((r) => r.id !== "E92000001")].sort((a, b) => b.v - a.v);
+      const high = placed[0] ?? geoRanks.ranks[0]!;
+      const low = placed[placed.length - 1] ?? geoRanks.ranks[geoRanks.ranks.length - 1]!;
+      const win = labelWindowFrom(geoRanks.periodStart);
       return [
         {
           label: "Highest",
           value: fmtRate(high.v),
-          note: high.label,
+          note: `${high.label} – ${win}`,
         },
         {
           label: "Lowest",
           value: fmtRate(low.v),
-          note: low.label,
+          note: `${low.label} – ${win}`,
         },
         {
-          label: "Places",
-          value: String(geoRanks.ranks.length),
-          note: labelMonth(geoRanks.periodStart),
+          label: "Gap",
+          value: `${num(high.v - low.v, 1)} points`,
+          note: `Highest minus lowest – English regions and the other nations – ${win}`,
         },
       ];
     }
     if (view === "firms") {
       const births = latestValue(demogBirths);
       const deaths = latestValue(demogDeaths);
+      const birthYear = annualPoints(demogBirths).at(-1)?.t;
+      const deathYear = annualPoints(demogDeaths).at(-1)?.t;
       return [
         {
           label: "Registered enterprises",
           value: enterpriseTotal != null ? fmtCount(enterpriseTotal) : "—",
-          note: "United Kingdom – VAT / PAYE register",
+          note: enterpriseYear ? `United Kingdom – VAT / PAYE register – ${enterpriseYear}` : "United Kingdom – VAT / PAYE register",
         },
         {
           label: "Business births",
           value: births != null ? fmtCount(births) : "—",
-          note: "Latest year – demography",
+          note: birthYear != null ? `United Kingdom – ${fmtT(birthYear, "annual")}` : "United Kingdom",
         },
         {
           label: "Business deaths",
           value: deaths != null ? fmtCount(deaths) : "—",
-          note: "Latest year – demography",
+          note: deathYear != null ? `United Kingdom – ${fmtT(deathYear, "annual")}` : "United Kingdom",
         },
       ];
     }
@@ -619,7 +665,10 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     geoRanks,
     industryRanks,
     selectedIndustry,
+    occupationTop,
+    fromYear,
     enterpriseTotal,
+    enterpriseYear,
     demogBirths,
     demogDeaths,
   ]);
@@ -628,12 +677,8 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
   let body: React.ReactNode;
 
   if (view === "workforce") {
-    const change =
-      slice && compareSlice && compareSlice.periodStart < slice.periodStart
-        ? shareChange(compareSlice, slice)
-        : [];
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity"]}
         source={economySource(
           ECONOMY_SOURCE.labourForce,
           "United Kingdom",
@@ -644,9 +689,10 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           "Unemployed means without a job, available to start, and looking for work. Outside the labour force includes students, people looking after family, people who are long-term sick, and others who are not looking for work.",
         ]}
         method={[
-          "The chart uses official headcounts for the same age group, geography and seasonally adjusted basis. Employment, inactivity and unemployment rates are not added together to make this picture.",
+          "Both panels use official headcounts for the same age group, geography and seasonally adjusted basis. Employment, inactivity and unemployment rates are not added together to make this picture.",
           "Each month is a rolling three-month average, labelled at the middle month (for example Jun–Aug appears as July).",
-          "The squares share out 100 people across the groups, rounded so they add to exactly 100. Outside the labour force is split by main reason for the same month; temporarily sick and discouraged workers, under one in a hundred together, are counted in Other reasons.",
+          "The figures share out 100 people across the groups, one figure for each person in a hundred, rounded so they add to exactly 100. A figure's pose shows the group; its size never measures anything. Outside the labour force is split by main reason for the same month; temporarily sick and discouraged workers, under one in a hundred together, are counted in Other reasons.",
+          "The history chart is the same three groups over time. Show switches between share of working age and people.",
           "The Labour Force Survey revises. Small month-to-month moves are noisy. Claimant counts are a different measure and are not shown here.",
         ]}
       />
@@ -657,6 +703,27 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       </EmptyStage>
     ) : (
       <div className={s.stack}>
+        <section className={s.panel}>
+          <h3 className={t.stageTitle}>
+            Britain in 100 people – people aged 16 to 64 – {latestLabel}
+          </h3>
+          <PeopleHundred
+            key={`workforce-people-${slice.periodStart}`}
+            label={`Working-age population by labour-force status, ${latestLabel}`}
+            parts={workforceParts(
+              slice,
+              latestReasonSlice({
+                reasonStudents: pack.reasonStudents?.observations ?? [],
+                reasonFamilyHome: pack.reasonFamilyHome?.observations ?? [],
+                reasonTempSick: pack.reasonTempSick?.observations ?? [],
+                reasonLongTermSick: pack.reasonLongTermSick?.observations ?? [],
+                reasonRetired: pack.reasonRetired?.observations ?? [],
+                reasonOther: pack.reasonOther?.observations ?? [],
+                reasonDiscouraged: pack.reasonDiscouraged?.observations ?? [],
+              }),
+            )}
+          />
+        </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
             Working-age population – United Kingdom –{" "}
@@ -673,64 +740,11 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             periodLabel={(tt) => fmtT(tt, "monthly")}
           />
         </section>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            Of every 100 people aged 16 to 64 – {latestLabel}
-          </h3>
-          <SquareStacks
-            key={`workforce-stacks-${slice.periodStart}`}
-            replayKey={show}
-            label={`Working-age population by labour-force status, ${latestLabel}`}
-            head={latestLabel ?? ""}
-            unit="1 in 100 people aged 16 to 64"
-            parts={workforceParts(
-              slice,
-              latestReasonSlice({
-                reasonStudents: pack.reasonStudents?.observations ?? [],
-                reasonFamilyHome: pack.reasonFamilyHome?.observations ?? [],
-                reasonTempSick: pack.reasonTempSick?.observations ?? [],
-                reasonLongTermSick: pack.reasonLongTermSick?.observations ?? [],
-                reasonRetired: pack.reasonRetired?.observations ?? [],
-                reasonOther: pack.reasonOther?.observations ?? [],
-                reasonDiscouraged: pack.reasonDiscouraged?.observations ?? [],
-              }),
-            ).map((p) => {
-              const pct = fmtSharePct((100 * p.v) / slice.total);
-              const ppl = fmtPeopleThousands(p.v);
-              return {
-                id: p.id,
-                label: p.label,
-                v: p.v,
-                value: show === "share" ? pct : ppl,
-                readout: [
-                  { label: "Share of people aged 16 to 64", value: pct },
-                  { label: "People", value: ppl },
-                ],
-              };
-            })}
-          />
-        </section>
-        {change.length && compareSlice ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Change in share – {labelMonth(compareSlice.periodStart)} to {latestLabel} – % of
-              working age
-            </h3>
-            <ChangeRows
-              key={`workforce-change-${compareSlice.periodStart}-${slice.periodStart}`}
-              label={`Share of working age, ${labelMonth(compareSlice.periodStart)} to ${latestLabel}`}
-              rows={change}
-              fromLabel={labelMonth(compareSlice.periodStart)}
-              toLabel={latestLabel ?? ""}
-              format={fmtSharePct}
-            />
-          </section>
-        ) : null}
       </div>
     );
   } else if (view === "rates") {
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord terms={["employment-rate", "unemployment-rate", "economic-inactivity"]}
         source={economySource(
           ECONOMY_SOURCE.labourForceRates,
           "United Kingdom",
@@ -741,7 +755,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         )}
         definition={[
           "The employment rate and the inactivity rate are shares of everyone aged 16 to 64.",
-          "The unemployment rate is a share of people who are economically active (in work or looking for work) — not of the whole working-age population.",
+          "The unemployment rate is a share of people who are economically active (in work or looking for work) – not of the whole working-age population.",
         ]}
         method={[
           "These three rates do not add up to 100%. Do not treat them as a single pie.",
@@ -791,20 +805,21 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     }));
     const reasonLabel = reasonSlice ? labelMonth(reasonSlice.periodStart) : null;
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord terms={["economic-inactivity", "seasonally-adjusted"]}
         source={economySource(
           ECONOMY_SOURCE.inactivityReasons,
           "United Kingdom",
           economyPeriod("monthly", reasonLabel),
         )}
         definition={[
-          "People aged 16 to 64 who are outside the labour force, by their main reason — not in work and not looking for work.",
+          "People aged 16 to 64 who are outside the labour force, by their main reason – not in work and not looking for work.",
           "Being outside the labour force is not the same as being unemployed. Discouraged workers are people who want a job but are not looking because they believe none are available.",
         ]}
         method={[
-          "Official seasonally adjusted levels in thousands (INAC01 / LMS). The seven published reason levels together leave about a one-thousand residual versus total inactivity (LF2M).",
-          "Discouraged workers use the published LFL8 level — not LF77 percent × inactivity, and not the wants-a-job subset (LF8B).",
+          "Official seasonally adjusted levels in thousands from the Labour Force Survey. The seven published reasons together differ from the published total outside the labour force by about one thousand people.",
+          "Discouraged workers are the published count of discouraged people – not worked out from a percentage of everyone outside the labour force, and not limited to those who say they want a job.",
           "Charts use final months only. These are principal-reason categories, not observed person-by-person flows between reasons.",
+          "Each figure stands for 100,000 people; a row is read by counting, and the last figure is cut at the exact value. The pose shows the reason; figure size never measures anything. Hover a row for the level and the change since the year chosen in Compare with.",
         ]}
       />
     );
@@ -816,23 +831,41 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Outside the labour force by reason – {reasonLabel} – thousands
+            Outside the labour force by reason – {reasonLabel} – each figure 100,000 people
           </h3>
-          <RankBars
-            label="Inactivity by reason"
-            rows={reasonSlice.parts.map((p) => ({
-              id: p.id,
-              label: p.label,
-              v: p.v,
-            }))}
-            format={fmtPeopleThousands}
+          <GlyphRows
+            label="People aged 16 to 64 outside the labour force, by reason"
+            labels="name"
+            size={24}
+            unit="Each figure – 100,000 people"
+            glyphs={INACTIVE_GLYPHS}
+            rows={[...reasonSlice.parts]
+              .sort((p, q) => q.v - p.v)
+              .map((p): GlyphRow => {
+                const was = reasonYears.find((r) => r.period === sincePeriod)?.parts[p.id];
+                return {
+                  key: p.id,
+                  label: p.label,
+                  counts: { [p.id]: p.v / 100 },
+                  value: fmtPeopleShort(p.v),
+                  detail: [
+                    { label: reasonLabel ?? "Latest", value: fmtPeopleThousands(p.v) },
+                    ...(was != null
+                      ? [
+                          { label: labelMonth(sincePeriod), value: fmtPeopleThousands(was) },
+                          { label: "Change", value: `${p.v - was >= 0 ? "+" : "−"}${fmtPeopleThousands(Math.abs(p.v - was))}` },
+                        ]
+                      : []),
+                  ],
+                };
+              })}
           />
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
             Reasons over time –{" "}
             {fmtT(reasonLines[0]!.points[0]!.t)}–
-            {fmtT(reasonLines[0]!.points[reasonLines[0]!.points.length - 1]!.t)} – thousands
+            {fmtT(reasonLines[0]!.points[reasonLines[0]!.points.length - 1]!.t)} – % of people outside the labour force
           </h3>
           <TimeChart
             key={`inactivity-reasons-${fromYear}`}
@@ -852,28 +885,28 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     const industryRows = pack.workforceJobsByIndustry?.observations ?? [];
     const sectionPts = selectedIndustry ? industryJobsPoints(industryRows, selectedIndustry.id) : [];
     const jobsPts = selectedIndustry ? sectionPts : allPts;
-    const industryLabel = industryRanks ? labelMonth(industryRanks.periodStart) : null;
+    const industryLabel = industryRanks ? labelQuarter(industryRanks.periodStart) : null;
     const ranks = industryRanks?.ranks ?? [];
     const maxJobs = Math.max(...ranks.map((r) => r.v), 1e-6);
     const total = industryRanks?.total ?? null;
     const facts = selectedIndustry ? industryJobsFacts(sectionPts) : null;
     const occupation = latestOccupationSlice(pack.employmentByOccupation?.observations ?? []);
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord terms={["workforce-jobs", "seasonally-adjusted"]}
         source={economySource(
-          ECONOMY_SOURCE.workforceJobsByIndustry,
+          `${ECONOMY_SOURCE.workforceJobsByIndustry}; ${ECONOMY_SOURCE.employmentByOccupation.replace(/^ONS via Nomis – /, "")}`,
           "United Kingdom",
           economyPeriod("quarterly", industryLabel),
         )}
         definition={[
-          "Workforce jobs by industry — the national count of jobs in each industry group, not the number of people in work.",
+          "Workforce jobs by industry – the national count of jobs in each industry group, not the number of people in work.",
         ]}
         method={[
-          "ONS JOBS02 sheet WFJ SA, seasonally adjusted, thousands of jobs. Each industry's share is its published jobs divided by the published all-jobs total.",
-          "Jobs are not the same as employed people (Labour Force Survey levels). Manufacturing is the same published series as Energy › Jobs — Follow there for the manufacturing cut; this tab does not fork it.",
+          "Seasonally adjusted workforce jobs, in thousands. Each industry's share is its published jobs divided by the published all-jobs total.",
+          "Jobs are not the same as employed people (Labour Force Survey levels). Manufacturing is the same published series as Energy › Jobs – Follow there for the manufacturing cut; this tab does not fork it.",
           "The drawings are specimens of the kit each kind of work is done with; their size is not jobs or share. Pick an industry from the wall or the menu. Charts use final quarters only.",
           "Employment by occupation counts people, not jobs, from the Annual Population Survey over the twelve months ending in the quarter shown, aged 16 and over. The nine groups leave a small remainder whose occupation is not classified.",
-          "Change over ten years, change since the series began and the peak quarter are read from the published quarterly levels for the chosen industry — worked out here, not an ONS statistic.",
+          "Change over ten years, change since the series began and the peak quarter are read from the published quarterly levels for the chosen industry – worked out here, not an ONS statistic.",
         ]}
       />
     );
@@ -1071,10 +1104,10 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       </div>
     );
   } else if (view === "hours") {
-    const hoursPts = pointsFrom(monthlyPoints(pack.averageHours?.observations ?? []), fromYear);
+    const hoursRows = pack.averageHours?.observations ?? [];
     const ftPts = pointsFrom(monthlyPoints(pack.employmentFullTime?.observations ?? []), fromYear);
     const ptPts = pointsFrom(monthlyPoints(pack.employmentPartTime?.observations ?? []), fromYear);
-    const hoursLatest = finalObs(pack.averageHours?.observations ?? []).at(-1);
+    const hoursLatest = finalObs(hoursRows).at(-1);
     const underPts = pointsFrom(
       underemploymentRatePoints(pack.underemployment?.observations ?? []),
       fromYear,
@@ -1083,53 +1116,39 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       monthlyPoints(pack.involuntaryPartTime?.observations ?? []),
       fromYear,
     );
+    const pressurePts = pressure === "want-hours" ? underPts : involPts;
+    const pressureCadence = pressure === "want-hours" ? "quarterly" : "monthly";
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord terms={["seasonally-adjusted"]}
         source={economySource(
-          ECONOMY_SOURCE.averageHours,
+          `${ECONOMY_SOURCE.averageHours} – ${[
+            ECONOMY_SOURCE.employmentFullPartTime,
+            ECONOMY_SOURCE.underemployment,
+            ECONOMY_SOURCE.involuntaryPartTime,
+          ]
+            .map((x) => x.replace(/^ONS – /, ""))
+            .join(" – ")}`,
           "United Kingdom",
           economyPeriod("monthly", hoursLatest ? labelMonth(hoursLatest.period_start) : null),
         )}
         definition={[
-          "Average actual weekly hours worked, the split between full-time and part-time employment, people who want more hours, and people working part-time because they could not find a full-time job.",
+          "Average actual weekly hours worked, the split between full-time and part-time employment, and whether people have enough hours – those who want more, or who work part-time because they could not find a full-time job.",
         ]}
         method={[
-          "Full-time and part-time employment levels are for people aged 16 and over — not the same age span as the working-age workforce composition (16 to 64).",
-          "Underemployment is the ONS count of people aged 16 and over who want more hours and could start them within two weeks, shown as a share of everyone in employment. It is quarterly and not seasonally adjusted, so compare the same quarter across years.",
-          "Part-time because no full-time job could be found is a published seasonally adjusted count of people, not a share of part-time work and not the same as underemployment. Charts use final periods only.",
+          "The week's 168 hours count out the latest average actual weekly hours in squares, one square an hour, against the first published month; it is a count, not a timetable of which hours are worked. The calendar shades every month by average hours in seven steps; months not yet published are blank and the latest month is provisional.",
+          "Full-time and part-time employment levels are for people aged 16 and over – not the same age span as the working-age workforce composition (16 to 64).",
+          "Show switches the pressure chart. Want more hours is the ONS underemployment rate: people aged 16 and over who want more hours and could start within two weeks, as a share of everyone in employment. It is quarterly and not seasonally adjusted, so compare the same quarter across years.",
+          "Could not find full-time is a published seasonally adjusted count of people in part-time work because no full-time job could be found – not a share of part-time work and not the same as underemployment. Charts use final periods only.",
         ]}
       />
     );
-    body = !hoursPts.length && !ftPts.length ? (
+    body = !hoursRows.length && !ftPts.length ? (
       <EmptyStage label="Not available">
         Hours and full-time / part-time employment are not loaded from the Exchange API right now.
       </EmptyStage>
     ) : (
       <div className={s.stack}>
-        {hoursPts.length ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Average actual weekly hours – {fmtT(hoursPts[0]!.t)}–
-              {fmtT(hoursPts[hoursPts.length - 1]!.t)} – hours
-            </h3>
-            <TimeChart
-              key={`avg-hours-${fromYear}`}
-              label="Average actual weekly hours"
-              series={[
-                {
-                  id: "average-actual-weekly-hours",
-                  label: "Hours per week",
-                  points: hoursPts,
-                },
-              ]}
-              cadence="monthly"
-              kind="line"
-              showTable={false}
-              format={(v) => `${v.toFixed(1)}`}
-              periodLabel={(tt) => fmtT(tt, "monthly")}
-            />
-          </section>
-        ) : null}
+        <HoursWeek rows={hoursRows} panelClass={s.panel} />
         {ftPts.length && ptPts.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
@@ -1150,44 +1169,33 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             />
           </section>
         ) : null}
-        {underPts.length ? (
+        {pressurePts.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              People who want more hours – aged 16 and over –{" "}
-              {fmtT(underPts[0]!.t, "quarterly")}–{fmtT(underPts[underPts.length - 1]!.t, "quarterly")} –
-              % of people in employment
+              {pressure === "want-hours"
+                ? `People who want more hours – aged 16 and over – ${fmtT(pressurePts[0]!.t, "quarterly")}–${fmtT(pressurePts[pressurePts.length - 1]!.t, "quarterly")} – % of people in employment`
+                : `Part-time because no full-time job could be found – ${fmtT(pressurePts[0]!.t)}–${fmtT(pressurePts[pressurePts.length - 1]!.t)} – thousands`}
             </h3>
             <TimeChart
-              key={`underemployment-${fromYear}`}
-              label="Underemployment rate"
+              key={`pressure-${pressure}-${fromYear}`}
+              label={
+                pressure === "want-hours"
+                  ? "Underemployment rate"
+                  : "Part-time because no full-time job could be found"
+              }
               series={[
-                { id: "underemployment-rate", label: "Want more hours", points: underPts },
+                {
+                  id: pressure === "want-hours" ? "underemployment-rate" : "involuntary-part-time",
+                  label:
+                    pressure === "want-hours" ? "Want more hours" : "Could not find full-time job",
+                  points: pressurePts,
+                },
               ]}
-              cadence="quarterly"
+              cadence={pressureCadence}
               kind="line"
               showTable={false}
-              format={fmtRate}
-              periodLabel={(tt) => fmtT(tt, "quarterly")}
-            />
-          </section>
-        ) : null}
-        {involPts.length ? (
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Part-time because no full-time job could be found – {fmtT(involPts[0]!.t)}–
-              {fmtT(involPts[involPts.length - 1]!.t)} – thousands
-            </h3>
-            <TimeChart
-              key={`involuntary-part-time-${fromYear}`}
-              label="Part-time because no full-time job could be found"
-              series={[
-                { id: "involuntary-part-time", label: "Could not find full-time job", points: involPts },
-              ]}
-              cadence="monthly"
-              kind="line"
-              showTable={false}
-              format={fmtPeopleShort}
-              periodLabel={(tt) => fmtT(tt, "monthly")}
+              format={pressure === "want-hours" ? fmtRate : fmtPeopleShort}
+              periodLabel={(tt) => fmtT(tt, pressureCadence)}
             />
           </section>
         ) : null}
@@ -1197,17 +1205,18 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     const vacPts = pointsFrom(monthlyPoints(pack.vacancies?.observations ?? []), fromYear);
     const vacLatest = finalObs(pack.vacancies?.observations ?? []).at(-1);
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord terms={["seasonally-adjusted", "unemployment"]}
         source={economySource(
           ECONOMY_SOURCE.vacancies,
           "United Kingdom",
           economyPeriod("monthly", vacLatest ? labelMonth(vacLatest.period_start) : null),
         )}
         definition={[
-          "Job vacancies in the United Kingdom — open posts reported by employers, not hires or individual job offers.",
+          "Job vacancies in the United Kingdom – open posts reported by employers, not hires or individual job offers.",
         ]}
         method={[
           "Vacancy Survey three-month average, seasonally adjusted, in thousands. Not the same as unemployment, and not a local occupational map.",
+          "Change on a year compares the latest three months with the same three months a year earlier; the change since the year chosen in From compares with the first three months shown. Both are worked out here from the published levels.",
         ]}
       />
     );
@@ -1236,7 +1245,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     );
   } else if (view === "geography") {
     const measureTitle = GEO_MEASURE_TITLE[geoMeasure];
-    const geoLabel = geoRanks ? labelMonth(geoRanks.periodStart) : null;
+    const geoLabel = geoRanks ? labelWindowFrom(geoRanks.periodStart) : null;
     const regionRanks = geoRanks?.ranks.filter((r) => ENGLISH_REGION.test(r.id)) ?? [];
     const nationRanks = geoRanks?.ranks.filter((r) => NATION_CODES.has(r.id)) ?? [];
     const geoMapData: RegionDatum[] = regionRanks.map((r) => ({
@@ -1260,22 +1269,30 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         ? "% of people aged 16 and over who are economically active"
         : "% of people aged 16 to 64";
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord
+        terms={[
+          "lfs",
+          geoMeasure === "unemployment"
+            ? "unemployment-rate"
+            : geoMeasure === "inactivity"
+              ? "economic-inactivity"
+              : "employment-rate",
+        ]}
         source={economySource(
           ECONOMY_SOURCE.regionalLabour,
           "UK countries and English regions",
           economyPeriod("monthly", geoLabel),
-          "ONS English regions – countries as published in HI00",
         )}
         definition={[
-          "Labour Force Survey rates by UK country and English region — employment, unemployment and economic inactivity for resident people.",
+          "Labour Force Survey rates by UK country and English region – employment, unemployment and economic inactivity for resident people.",
           "These are headline regional rates, not Claimant Count and not employee jobs.",
         ]}
         method={[
-          "ONS HI00 persons sheets, seasonally adjusted rolling three-month periods. Ownership sits with Regions & Places; this tab reads those packs and does not fork them under Economy.",
-          "The map draws English regions. England, Wales, Scotland and Northern Ireland sit in the ranked list — the shared region map does not shade whole countries.",
-          "HI00 has no United Kingdom or Great Britain sheet. Do not add regions together. National UK rates on the Rates tab are a different geography.",
-          "Employment and inactivity rates are for people aged 16 to 64. Unemployment in HI00 is published for people aged 16 and over who are economically active. Claimant counts are not shown.",
+          "Official regional rates for all persons, seasonally adjusted, each a rolling three-month period. The same figures appear under Regions & Places; this tab reads them and does not keep a separate copy.",
+          "The map draws English regions; select a region for its reading. England, Wales, Scotland and Northern Ireland sit in the nations list – the shared region map does not shade whole countries. The change rows list every place once, earlier period to latest.",
+          "Highest, lowest and the gap compare the nine English regions with Wales, Scotland and Northern Ireland; England as a whole is left out because it is made up of its regions.",
+          "The regional release has no United Kingdom or Great Britain figure. Do not add regions together. National UK rates on the Rates tab are a different geography.",
+          "Employment and inactivity rates are for people aged 16 to 64. The regional unemployment rate is published for people aged 16 and over who are economically active. Claimant counts are not shown.",
         ]}
       />
     );
@@ -1336,23 +1353,6 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
                 </aside>
               ) : null}
             </div>
-            <section className={s.panel}>
-              <h3 className={t.stageTitle}>
-                English regions ranked – {measureTitle.toLowerCase()} – {geoLabel} – {rateUnit}
-              </h3>
-              <RankBars
-                key={`regional-${geoMeasure}-${geoRanks.periodStart}`}
-                label={`${measureTitle} by English region`}
-                rows={regionRanks.map((r) => ({
-                  id: r.id,
-                  label: r.label,
-                  v: r.v,
-                  active: selectedRegion === r.id,
-                }))}
-                format={fmtRate}
-                onSelect={toggleRegion}
-              />
-            </section>
           </>
         ) : null}
         {nationRanks.length ? (
@@ -1379,14 +1379,14 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
         {changeRows.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Regions and nations – {labelMonth(geoRanks.priorPeriodStart!)} to {geoLabel} –
-              percentage points
+              Regions and nations – {measureTitle.toLowerCase()} – {labelWindowFrom(geoRanks.priorPeriodStart!)} to {geoLabel} –
+              %
             </h3>
             <ChangeRows
               key={`regional-change-${geoMeasure}`}
               label={`${measureTitle} change by place`}
               rows={changeRows}
-              fromLabel={labelMonth(geoRanks.priorPeriodStart!)}
+              fromLabel={labelWindowFrom(geoRanks.priorPeriodStart!)}
               toLabel={geoLabel ?? ""}
               format={fmtRate}
             />
@@ -1395,10 +1395,17 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       </div>
     );
   } else if (view === "firms") {
+    const demogYears = [...annualPoints(demogBirths), ...annualPoints(demogDeaths)].map((p) => p.t);
+    const demogSpan = demogYears.length
+      ? span(fmtT(Math.min(...demogYears), "annual"), fmtT(Math.max(...demogYears), "annual"))
+      : null;
+    const insolvencySpan = insolvencyPts.length
+      ? span(fmtT(insolvencyPts[0]!.t), fmtT(insolvencyPts[insolvencyPts.length - 1]!.t))
+      : null;
     foot = (
       <FigureRecord
         source={economySource(
-          `${ECONOMY_SOURCE.ukBusiness} – ${ECONOMY_SOURCE.businessDemography} – ${ECONOMY_SOURCE.insolvencies}`,
+          `${ECONOMY_SOURCE.ukBusiness} – ${ECONOMY_SOURCE.businessDemography.replace(/^ONS – /, "")} – ${ECONOMY_SOURCE.insolvencies}`,
           "United Kingdom",
           economyPeriod("annual"),
         )}
@@ -1407,32 +1414,23 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           "Enterprises are firms, not people in work. Firm births are not hiring.",
         ]}
         method={[
-          "UK business counts are registered enterprises — not every company filing.",
-          "Company insolvencies are a different register from business births and deaths.",
+          "UK business counts are registered enterprises – not every company filing.",
+          "Company insolvencies are a different register from business births and deaths, so they are context for the business deaths chart, not part of it.",
+          "Company insolvencies are seasonally adjusted. The newest month is provisional and is drawn dotted.",
           "Industry ranks use the latest UK total geography rows; demography is annual.",
+          "Firms gained is worked out as business births minus business deaths in the same year. A negative year means more firms closed than started. Demography is published for the UK as a whole, not by industry, so births and deaths cannot be split by industry here.",
         ]}
       />
     );
     body = (
       <div className={s.stack}>
+        
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            British business landscape – registered enterprises
+            Business births and deaths – United Kingdom{demogSpan ? ` – ${demogSpan}` : ""} – enterprises
           </h3>
-          {enterpriseRanks.length === 0 ? (
-            <EmptyStage label="Enterprise ranks empty">No UK business rows in pack.</EmptyStage>
-          ) : (
-            <RankBars
-              label="Enterprises by industry"
-              format={fmtCount}
-              rows={enterpriseRanks}
-            />
-          )}
-        </section>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>Business births and deaths – demography</h3>
           {annualPoints(demogBirths).length < 2 && annualPoints(demogDeaths).length < 2 ? (
-            <EmptyStage label="Demography empty">No business demography rows in pack.</EmptyStage>
+            <EmptyStage label="Demography empty">Business births and deaths are not loaded right now.</EmptyStage>
           ) : (
             <TimeChart
               label="Business births and deaths"
@@ -1446,13 +1444,47 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             />
           )}
         </section>
+        {(() => {
+          const births = new Map(annualPoints(demogBirths).map((p) => [p.t, p.v]));
+          const cols = annualPoints(demogDeaths)
+            .filter((p) => births.has(p.t))
+            .map((p) => ({ id: String(p.t), label: String(Math.round(p.t)), v: births.get(p.t)! - p.v }));
+          return cols.length ? (
+            <section className={s.panel}>
+              <h3 className={t.stageTitle}>
+                Firms gained – births minus deaths – United Kingdom
+                {cols.length > 1 ? ` – ${span(cols[0]!.label, cols[cols.length - 1]!.label)}` : ""} – enterprises
+              </h3>
+              <LabelledColumns
+                label="Business births minus business deaths, each year"
+                columns={cols}
+                format={(v) => `${v >= 0 ? "+" : "−"}${fmtCount(Math.abs(v))}`}
+                readoutLabel="Births minus deaths"
+                height={140}
+              />
+            </section>
+          ) : null;
+        })()}
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Company insolvencies – England and Wales – seasonally adjusted – context
-            (not demography deaths)
+            Registered enterprises by industry – United Kingdom{enterpriseYear ? ` – ${enterpriseYear}` : ""} – enterprises
+          </h3>
+          {enterpriseRanks.length === 0 ? (
+            <EmptyStage label="Enterprise ranks empty">Registered enterprises are not loaded right now.</EmptyStage>
+          ) : (
+            <RankBars
+              label="Enterprises by industry"
+              format={fmtCount}
+              rows={enterpriseRanks}
+            />
+          )}
+        </section>
+        <section className={s.panel}>
+          <h3 className={t.stageTitle}>
+            Company insolvencies – England and Wales{insolvencySpan ? ` – ${insolvencySpan}` : ""} – companies a month
           </h3>
           {insolvencyPts.length < 2 ? (
-            <EmptyStage label="Insolvencies empty">No insolvency series in pack.</EmptyStage>
+            <EmptyStage label="Insolvencies empty">Company insolvencies are not loaded right now.</EmptyStage>
           ) : (
             <TimeChart
               label="Company insolvencies England and Wales"
@@ -1473,7 +1505,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
     );
   } else {
     foot = (
-      <FigureRecord terms={["lfs", "unemployment", "economic-inactivity", "employment-rate", "unemployment-rate"]}
+      <FigureRecord terms={["lfs"]}
         source={economySource(
           ECONOMY_SOURCE.labourForce,
           "United Kingdom",
@@ -1483,7 +1515,7 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
           "Observation tables for the Ready United Kingdom labour-force series used in this domain.",
         ]}
         method={[
-          "Latest month is provisional. Charts on the other tabs use final months only.",
+          "Tables list final periods only; the newest provisional period is left out. Labour Force Survey figures are three-month averages.",
         ]}
       />
     );
@@ -1496,22 +1528,12 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
       {figures.length ? <FigureStrip figures={figures} /> : null}
       <ControlRow>
         {view === "workforce" ? (
-          <>
-            <MenuControl
-              label="Show"
-              value={show}
-              options={SHOW_OPTIONS}
-              onChange={(id) => sync({ show: id as WorkforceShow })}
-            />
-            {compareOptions.length ? (
-              <MenuControl
-                label="Compare from"
-                value={comparePeriod}
-                options={compareOptions}
-                onChange={(id) => sync({ compare: id })}
-              />
-            ) : null}
-          </>
+          <MenuControl
+            label="Show"
+            value={show}
+            options={SHOW_OPTIONS}
+            onChange={(id) => sync({ show: id as WorkforceShow })}
+          />
         ) : null}
         {(view === "rates" || view === "inactive" || view === "hours" || view === "vacancies") &&
         fromOpts.length ? (
@@ -1520,6 +1542,22 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             value={String(fromYear)}
             options={fromOpts}
             onChange={(id) => sync({ from: id })}
+          />
+        ) : null}
+        {view === "hours" ? (
+          <MenuControl
+            label="Show"
+            value={pressure}
+            options={PRESSURE_OPTIONS}
+            onChange={(id) => sync({ pressure: id as HoursPressure })}
+          />
+        ) : null}
+        {view === "inactive" && sinceOptions.length ? (
+          <MenuControl
+            label="Compare with"
+            value={sincePeriod}
+            options={sinceOptions}
+            onChange={(id) => sync({ since: id })}
           />
         ) : null}
         {view === "industry" && industryOptions.length > 1 ? (
@@ -1551,10 +1589,11 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
             setSelectedRegion(null);
             sync({
               show: "share",
-              compare: "",
+              pressure: "want-hours",
               industry: "all",
               measure: "employment",
               from: "",
+              since: "",
               series: "",
             });
           }}
@@ -1578,6 +1617,38 @@ export function EmploymentCanvas({ pack }: { pack: EmploymentPack }) {
   );
 }
 
+/** Outside the workforce reason → people glyph (Isotype rows; a figure is 100,000 people). */
+const INACTIVE_GLYPHS: GlyphKey[] = [
+  { id: "students", label: "Students", src: PEOPLE_GLYPH_PLATES.student.src },
+  { id: "long-term-sick", label: "Long-term sick", src: PEOPLE_GLYPH_PLATES.longsick.src },
+  { id: "family-home", label: "Looking after family or home", src: PEOPLE_GLYPH_PLATES.family.src },
+  { id: "retired", label: "Retired", src: PEOPLE_GLYPH_PLATES.retired.src },
+  { id: "other", label: "Other", src: PEOPLE_GLYPH_PLATES.other.src },
+  { id: "temp-sick", label: "Temporarily sick", src: PEOPLE_GLYPH_PLATES.tempsick.src },
+  { id: "discouraged", label: "Discouraged workers", src: PEOPLE_GLYPH_PLATES.discouraged.src },
+];
+
+type ReasonPacks = Parameters<typeof latestReasonSlice>[0];
+
+/** One reason slice per calendar year (July preferred), months shared by every reason series. */
+function reasonYearSlices(packs: ReasonPacks): { period: string; parts: Record<string, number> }[] {
+  const ids = ["students", "long-term-sick", "family-home", "retired", "other", "temp-sick", "discouraged"] as const;
+  const keys = ["reasonStudents", "reasonLongTermSick", "reasonFamilyHome", "reasonRetired", "reasonOther", "reasonTempSick", "reasonDiscouraged"] as const;
+  const maps = keys.map((k) => new Map(finalObs(packs[k]).map((r) => [r.period_start, r.value as number])));
+  if (maps.some((m) => m.size === 0)) return [];
+  const periods = [...maps[0]!.keys()].filter((p) => maps.every((m) => m.has(p))).sort();
+  const byYear = new Map<string, string>();
+  for (const p of periods) {
+    const y = p.slice(0, 4);
+    const cur = byYear.get(y);
+    if (!cur || p.slice(5, 7) === "07" || (cur.slice(5, 7) !== "07" && p > cur)) byYear.set(y, p);
+  }
+  return [...byYear.values()].sort().map((period) => ({
+    period,
+    parts: Object.fromEntries(ids.map((id, k) => [id, maps[k]!.get(period)!])),
+  }));
+}
+
 type EmploymentDataTable = {
   id: string;
   title: string;
@@ -1585,7 +1656,7 @@ type EmploymentDataTable = {
   fmt: (v: number) => string;
   /** Keep only these rows (multi-series packs). */
   filter?: (r: Observation) => boolean;
-  /** Period column label and formatter; default "Month" from period_start. */
+  /** Period column label and formatter; default "Three months" (LMS middle-month windows). */
   periodHeader?: string;
   period?: (r: Observation) => string;
   /** Optional middle column (e.g. occupation group). */
@@ -1643,6 +1714,9 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
       title: "Workforce jobs by industry – thousands of jobs",
       pack: pack.workforceJobsByIndustry,
       fmt: fmtPeopleThousands,
+      periodHeader: "Quarter",
+      period: (r) => labelQuarter(r.period_start),
+      extra: { header: "Industry", value: (r) => seriesNote(r, "section_name") || "—" },
     },
     {
       id: "uk-vacancies",
@@ -1652,9 +1726,9 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
     },
     {
       id: "average-actual-weekly-hours",
-      title: "Average actual weekly hours",
+      title: "Average actual weekly hours – hours a week",
       pack: pack.averageHours,
-      fmt: (v: number) => v.toFixed(1),
+      fmt: (v: number) => num(v, 1),
     },
     {
       id: "underemployment",
@@ -1686,6 +1760,8 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
       title: "Workforce jobs – thousands",
       pack: pack.workforceJobs,
       fmt: fmtPeopleThousands,
+      periodHeader: "Quarter",
+      period: (r) => labelQuarter(r.period_start),
     },
     {
       id: "employment-rate",
@@ -1695,7 +1771,7 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
     },
     {
       id: "unemployment-rate",
-      title: "Unemployment rate – % of people looking for work (aged 16 to 64)",
+      title: "Unemployment rate – % of economically active people aged 16 to 64",
       pack: pack.unemploymentRate,
       fmt: fmtRate,
     },
@@ -1710,18 +1786,27 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
       title: "Employment rate by region – % of people aged 16 to 64",
       pack: pack.regionalEmploymentRate,
       fmt: fmtRate,
+      periodHeader: "Three months",
+      period: (r) => labelWindowFrom(r.period_start),
+      extra: { header: "Region", value: (r) => r.geography_label || "—" },
     },
     {
       id: "unemployment-rate-by-region",
-      title: "Unemployment rate by region – % looking for work (aged 16 to 64)",
+      title: "Unemployment rate by region – % of economically active people aged 16 and over",
       pack: pack.regionalUnemploymentRate,
       fmt: fmtRate,
+      periodHeader: "Three months",
+      period: (r) => labelWindowFrom(r.period_start),
+      extra: { header: "Region", value: (r) => r.geography_label || "—" },
     },
     {
       id: "economic-inactivity-rate-by-region",
       title: "Inactivity rate by region – % of people aged 16 to 64",
       pack: pack.regionalInactivityRate,
       fmt: fmtRate,
+      periodHeader: "Three months",
+      period: (r) => labelWindowFrom(r.period_start),
+      extra: { header: "Region", value: (r) => r.geography_label || "—" },
     },
     {
       id: "uk-business-enterprises",
@@ -1759,7 +1844,7 @@ function employmentDataTables(pack: EmploymentPack): EmploymentDataTable[] {
       fmt: fmtCount,
       filter: isInsolvencyHeadline,
       periodHeader: "Month",
-      period: (r) => labelMonth(r.period_start),
+      period: (r) => labelCalMonth(r.period_start),
     },
   ];
 }
@@ -1770,9 +1855,15 @@ function tableRows(tbl: EmploymentDataTable): Observation[] {
 }
 
 function employmentDataSeriesOptions(pack: EmploymentPack): PrintOption<string>[] {
-  return employmentDataTables(pack)
-    .filter((tbl) => tableRows(tbl).length > 0)
-    .map((tbl) => ({ value: tbl.id, label: tbl.title.split(" – ")[0] ?? tbl.title }));
+  const tables = employmentDataTables(pack).filter((tbl) => tableRows(tbl).length > 0);
+  const head = (tbl: EmploymentDataTable) => tbl.title.split(" – ")[0] ?? tbl.title;
+  const seen = new Map<string, number>();
+  for (const tbl of tables) seen.set(head(tbl), (seen.get(head(tbl)) ?? 0) + 1);
+  // Titles sharing a first part ("Outside the labour force – …") keep their second part too.
+  return tables.map((tbl) => ({
+    value: tbl.id,
+    label: (seen.get(head(tbl)) ?? 0) > 1 ? tbl.title.split(" – ").slice(0, 2).join(" – ") : head(tbl),
+  }));
 }
 
 function EmploymentData({ pack, seriesId }: { pack: EmploymentPack; seriesId: string }) {
@@ -1803,7 +1894,7 @@ function EmploymentData({ pack, seriesId }: { pack: EmploymentPack; seriesId: st
           <table className={t.table}>
             <thead>
               <tr>
-                <th scope="col">{tbl.periodHeader ?? "Month"}</th>
+                <th scope="col">{tbl.periodHeader ?? "Three months"}</th>
                 {tbl.extra ? <th scope="col">{tbl.extra.header}</th> : null}
                 <th scope="col">Value</th>
               </tr>

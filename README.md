@@ -29,7 +29,8 @@ Requires Python 3.13+ ([uv](https://docs.astral.sh/uv/)).
 Energy and Housing explorers load curated packs via FastAPI `GET /packs/{id}` (and `GET /packs/rel/...` for planning plates) — disk or Supabase Storage. See Cloud Completeness in [docs/work-plan.md](docs/work-plan.md).
 
 ```bash
-# After setting SUPABASE_URL + SUPABASE_ANON_KEY (or SERVICE_ROLE) in .env
+# After setting SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY in .env
+# (RLS is on for every public table, so `load_ready --via-rest` needs the service-role key)
 uv run python -m britain_exchange.archive_data status
 uv run python -m britain_exchange.archive_data push-largest --min-mb 10
 uv run python -m britain_exchange.archive_data pull data/housing/private-rental-prices/curated/observations.csv

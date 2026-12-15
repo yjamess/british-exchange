@@ -46,11 +46,32 @@
   outline: 1px solid var(--bo-ink-20);
   outline-offset: -1px;
 }
+/* Dashed = not observed / gap; dotted = provisional (docs/visual-identity.md › line language). */
+.legend i[data-mark="dashed"],
+.legend i[data-mark="dotted"] {
+  width: 14px;
+  height: 0;
+  background: transparent;
+  border-top-width: 2px;
+  border-top-style: dashed;
+  border-top-color: var(--bo-ink);
+}
+.legend i[data-mark="dotted"] {
+  border-top-style: dotted;
+}
+.legend[data-dense="true"] i[data-mark="dashed"],
+.legend[data-dense="true"] i[data-mark="dotted"] {
+  width: 14px;
+  height: 0;
+}
+/* Dense key: entries size to their content and wrap between entries, so a long
+ * name keeps one line while the row has room. Equal-width grid tracks made a
+ * 218px name wrap inside a 193px cell with 200px of the row unused. A name
+ * only wraps (below) when one entry alone is wider than the row. */
 .legend[data-dense="true"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: 4px 16px;
 }
+.legend[data-dense="true"] li { flex: 0 1 auto; max-width: 100%; }
 .legend[data-dense="true"] i { width: 10px; height: 10px; }
 .legend[data-dense="true"] span { min-width: 0; overflow-wrap: anywhere; white-space: normal; line-height: 1.4; }
 .legend[data-dense="true"] b {
@@ -60,7 +81,6 @@
   font-size: var(--bo-t-ui);
   color: var(--bo-ink);
   font-variant-numeric: tabular-nums;
-  margin-left: auto;
 }
 
 /* Chart / Table switch — quieter joined squares (same mark as explorer view tabs). */
@@ -147,6 +167,7 @@
 .rankActive span:first-child { color: var(--bo-ink); font-weight: 500; }
 .rankTrack em { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed var(--bo-ink); }
 .rank figcaption { margin-top: var(--bo-s3); }
+.rankSub { display: block; margin-top: 2px; font-size: var(--bo-t-note); color: var(--bo-ink-80); }
 
 @media (max-width: 560px) {
   .rankRow { grid-template-columns: minmax(0, 1fr) minmax(3rem, 1fr) max-content; gap: var(--bo-s3); font-size: var(--bo-t-note); align-items: start; }
@@ -163,7 +184,27 @@
 .changeKeyItem { position: relative; display: inline-block; padding-left: 16px; line-height: 14px; }
 .changeKeyItem .changeFrom, .changeKeyItem .changeTo { left: 0; margin-left: 0; }
 .changeRow { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) max-content; gap: var(--bo-s4); align-items: center; padding: 7px 0; border-bottom: var(--bo-hair); font-size: var(--bo-t-ui); color: var(--bo-text); }
-.changeRow:last-child { border-bottom: 0; padding-top: 4px; }
+/* The scale row under the rows. Named, not :last-child: each data row sits in a fold wrapper. */
+.changeAxis { border-bottom: 0; padding-top: 4px; }
+/* A row that can fold away (ChangeRows focusId). The wrapper animates 1fr → 0fr, so the row
+   slides shut under its neighbours with no fade. visibility drops it from the tab order and
+   screen readers once it has finished closing. */
+.changeItem {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--bo-med) var(--bo-ease);
+}
+.changeItem[data-folded="true"] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--bo-med) var(--bo-ease),
+    visibility 0s linear var(--bo-med);
+}
+.changeClip { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .changeItem, .changeItem[data-folded="true"] { transition: none; }
+}
 .changeRef { border-bottom: var(--bo-rule); }
 .changeRef .changeName { color: var(--bo-ink); font-weight: 500; }
 .changeTrack { position: relative; height: 14px; min-width: 0; }

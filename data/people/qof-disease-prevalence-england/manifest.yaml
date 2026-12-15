@@ -1,0 +1,93 @@
+indicator_id: qof-disease-prevalence-england
+title: QOF disease prevalence (England)
+sector: people-society
+publisher: NHS England
+source_url: https://digital.nhs.uk/data-and-information/publications/statistical/quality-and-outcomes-framework-achievement-prevalence-and-exceptions-data
+series_id: QOF prevalence, achievement and PCA (regional and national)
+geography: England and seven NHS commissioning regions
+frequency: annual
+unit: patients on QOF register; percent (QOF recorded prevalence)
+definition: Recorded disease prevalence from Quality and Outcomes Framework clinical
+  registers in participating English GP practices. Prevalence is register size divided
+  by the published list-size denominator (all ages or an age band where the register
+  is age-specific). Diagnosed/recorded prevalence only.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.qof_disease_prevalence_england
+curated_path: curated/observations.csv
+update_cadence: annual
+raw_evidence:
+- path: raw/2026-12-15/qof-1920-prev-ach-pca-reg-nat.xlsx
+  retrieved_at: '2026-12-15T22:52:02.758113+00:00'
+  checksum_sha256: 7c552c9b6e31378aa5c33dcb7e728b0ba00b589bfd0924a8fa21c4d0ebc75e99
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2020-08-20'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/32/72D4B7/qof-1920-prev-ach-pca-reg-nat.xlsx
+- path: raw/2026-12-15/qof-2021-prev-ach-pca-reg-nat-v2.xlsx
+  retrieved_at: '2026-12-15T22:52:02.760093+00:00'
+  checksum_sha256: 63eab91396ad0043e9a92c484b1dc337317c5d6ee0e87020d78274bffe4be2a5
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2021-09-30'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/E7/790861/qof-2021-prev-ach-pca-reg-nat-v2.xlsx
+- path: raw/2026-12-15/qof-2122-nat-reg-ach-prev-pca.xlsx
+  retrieved_at: '2026-12-15T22:52:02.760346+00:00'
+  checksum_sha256: c60ef222c161d45580a2e84691ab9d5f394c7f90bd6599673995655e53ab4c1f
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2022-09-22'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/DB/F796B8/qof-2122-nat-reg-ach-prev-pca.xlsx
+- path: raw/2026-12-15/qof-2223-nat-reg-ach-prev-pca.xlsx
+  retrieved_at: '2026-12-15T22:52:02.760564+00:00'
+  checksum_sha256: f0b7ad837d21eb056af1854972ac0b15e94168a54be739dd7cbfe43b18c60b33
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2023-09-07'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/15/54AB27/qof-2223-nat-reg-ach-prev-pca.xlsx
+- path: raw/2026-12-15/qof-2324-nat-reg-ach-prev-pca-v1.1.xlsx
+  retrieved_at: '2026-12-15T22:52:02.760806+00:00'
+  checksum_sha256: 84a0e8ba982683a6b10d6e0e84e08a65a8c524eb8f3aa9c764a48edc385227cd
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2024-08-29'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/36/E555DE/qof-2324-nat-reg-ach-prev-pca-v1.1.xlsx
+- path: raw/2026-12-15/qof-2425-nat-reg-ach-prev-pca.xlsx
+  retrieved_at: '2026-12-15T22:52:02.761050+00:00'
+  checksum_sha256: a32a2b8ce5c1493c164cd06167044f89fbb459cbce01ff02bfc9aa32557b1446
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2025-08-28'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/53/9DC070/qof-2425-nat-reg-ach-prev-pca.xlsx
+- path: raw/2026-12-15/qof-2526-nat-reg-prev-ach-pca-v2.xlsx
+  retrieved_at: '2026-12-15T19:37:46.179984+00:00'
+  checksum_sha256: 50985e939ff66f967dc4823a3c6181cbff81eee5849bb40bc9d36b5c4c5ac64b
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-08-27'
+  http_status: null
+  source_url: https://files.digital.nhs.uk/B4/19DC2E/qof-2526-nat-reg-prev-ach-pca-v2.xlsx
+transformations: Read each clinical sheet that publishes Register + Prevalence columns
+  across the pinned regional/national workbooks for 2018-19 to 2025-26. Store register
+  counts and prevalence percentages for England and NHS regions. When a year is reprinted
+  in a later book, keep the later figure. Achievement scores and PCA columns are not
+  stored. Practice and ICB files are not pinned.
+revision_notes: Pinned seven national/regional workbooks from https://digital.nhs.uk/data-and-information/publications/statistical/quality-and-outcomes-framework-achievement-prevalence-and-exceptions-data
+  (2019-20 … 2025-26 publications). Overlapping prior-year columns resolved in favour
+  of the later release.
+caveats: England only. QOF registers are not epidemiological prevalence and are not
+  care-quality scores. Never sum conditions across registers (people have comorbidities).
+  Age-specific denominators apply for asthma (6+), CKD/depression/obesity/epilepsy/NDH
+  (18+), diabetes (17+), osteoporosis (50+), rheumatoid arthritis (16+). NHS region
+  ONS codes can change between years; England (E92000001) is the stable series for
+  the condition-by-year grid. Use the 2025-26 v2 workbook after the 1 Oct 2026 CHOL003
+  PCA correction for the newest two years.
+status_note: Extended history; re-validate and reload before treating as Ready in
+  cloud.
+related_indicator_ids: []
+open_questions: []
+decisions:
+- National + NHS region prevalence only; practice deferred.
+- Store registers and prevalence; never achievement scores.
+- Multi-year pin 2018-19 to 2025-26; later book wins on overlap.
+notion_registry_url: https://app.notion.com/p/43765471768581ba9d8cd9e954bbb619
+schema_version: '1.0'

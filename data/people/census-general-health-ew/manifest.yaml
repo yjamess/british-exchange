@@ -1,0 +1,74 @@
+indicator_id: census-general-health-ew
+title: Census general health (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/datasets/TS037/editions/2021/versions/1
+series_id: TS037 and TS037ASP Census 2021
+geography: 'England and Wales: country (England, Wales, England and Wales), nine English
+  regions, 331 lower-tier local authorities, 24 English counties (E10). Census 2021
+  boundaries.'
+frequency: census
+unit: persons (usual residents); percent (age-standardised, ESP2013) — see each row's
+  unit
+definition: 'Usual residents of England and Wales on Census Day 2021 by self-reported
+  general health: very good, good, fair, bad, very bad. TS037 is the count. TS037ASP
+  is the age-standardised percentage (2013 European Standard Population), which is
+  the figure the ONS bulletin uses to compare places and to compare with 2011.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_general_health_ew
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-15/census2021-ts037.zip
+  retrieved_at: '2026-12-15T18:17:56.649343+00:00'
+  checksum_sha256: d379050211a02021e6b6d9a398600de363a6b82e3ded537bdfb3c0216555d959
+  content_type: application/zip
+  official_release_date: '2023-01-19'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts037.zip
+- path: raw/2026-12-15/census2021-ts037asp.zip
+  retrieved_at: '2026-12-15T18:17:56.649733+00:00'
+  checksum_sha256: 194dd1c38ea8eefda292f1264d177c2091b7ec3c6de732b8e4d78c6500caf7f1
+  content_type: application/zip
+  official_release_date: '2023-01-19'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts037asp.zip
+transformations: Read Nomis TS037 and TS037ASP country, region, upper-tier and lower-tier
+  CSVs. Store every published count column (total and five categories) and every published
+  age-standardised percentage. series=TS037 is a count; series=TS037ASP is an ESP2013
+  percentage. geo_level=country|region|utla|la. No crude percentage is calculated.
+  Wales is kept from the country file only. Upper-tier rows that repeat a lower-tier
+  code are not stored again. OA, LSOA and MSOA stay in the raw count zip.
+revision_notes: 'Pinned Nomis bulk zips whose metadata says ONS version 1, issued
+  2023-01-19. Bulletin: https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandwellbeing/bulletins/generalhealthenglandandwales/census2021'
+caveats: 'England and Wales only. Not the UK. Scotland and Northern Ireland are different
+  censuses and are not in these files. This is a self-report on one day (21 March
+  2021), during the coronavirus pandemic; ONS says that may have affected how people
+  rated their health. It is not a clinical measure, not healthy life expectancy, and
+  not a death rate. Do not plot a count against an age-standardised percentage. The
+  bulletin''s percentages are the age-standardised ones; the millions beside them
+  are the counts. A crude percentage (count divided by total) is a different number:
+  England very good health is 48.5% crude and 47.5% age-standardised. Disclosure control
+  means places do not add up: the nine English regions sum to 1 more usual resident
+  than England, and England plus Wales is 1 fewer than England and Wales. Use each
+  place''s own total. The five categories do add to the total inside one place. Age-standardised
+  percentages are rounded to one decimal and need not sum to 100. Nomis metadata says
+  ONS version 1 (issued 2023-01-19). Checked 2026-12-15 against the latest ONS lower-tier
+  CSV (TS037 version 3, TS037ASP version 2): all 1,655 category cells in each file
+  match. The ONS long file also has ''Does not apply'', which is 0 in every lower-tier
+  authority and is not a Nomis column, so it is not stored.'
+status_note: Usual residents on Census Day, 21 March 2021, England and Wales only.
+  The next census is due in 2031. Built for Validation; not Ready and not loaded to
+  the cloud.
+related_indicator_ids:
+- census-disability-ew
+open_questions: []
+decisions:
+- Keep country, English regions, lower-tier authorities and English counties (E10).
+  Do not store a second copy where the upper-tier code is the same authority as the
+  lower-tier code.
+- Leave output areas, LSOAs and MSOAs in the raw count zip.
+- Do not derive a crude percentage. Place comparison uses TS037ASP.
+notion_registry_url: https://app.notion.com/p/43765471768581f98a21f0899f421504
+schema_version: '1.0'

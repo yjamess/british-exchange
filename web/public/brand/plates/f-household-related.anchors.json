@@ -1,0 +1,13 @@
+{
+  "plate": "f-household-related",
+  "anchors": {
+    "adult-1": [
+      0.6149,
+      0.4333
+    ],
+    "adult-2": [
+      0.3759,
+      0.4132
+    ]
+  }
+}

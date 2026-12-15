@@ -1,0 +1,12 @@
+/* Pay curve — ASHE percentiles as lines (TimeChart grammar). Tokens only. */
+.wrap { display: grid; gap: var(--bo-s3); width: 100%; min-width: 0; }
+.plot { position: relative; width: 100%; min-width: 0; outline: none; }
+.plot:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 2px; }
+.plot svg { display: block; overflow: visible; }
+.grid { stroke: var(--bo-ink-10); stroke-width: 1; }
+.zero { stroke: var(--bo-ink); stroke-width: 1; }
+.tick { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-text); }
+.tickOn { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-ink); }
+.guide { stroke: var(--bo-ink); stroke-width: 1; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.hit { fill: transparent; cursor: crosshair; }

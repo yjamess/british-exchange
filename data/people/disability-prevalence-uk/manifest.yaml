@@ -1,0 +1,45 @@
+indicator_id: disability-prevalence-uk
+title: Disability prevalence (Family Resources Survey, UK)
+sector: people-society
+publisher: Department for Work and Pensions (DWP)
+source_url: https://www.gov.uk/government/statistics/family-resources-survey-financial-year-2024-to-2025
+series_id: Family Resources Survey 2024 to 2025, disability chapter
+geography: United Kingdom, GB, four nations and English regions as published
+frequency: annual
+unit: percent (survey, not age-standardised); million people (survey estimate)
+definition: 'Share and number of people classified as disabled under the Equality
+  Act 2010 core definition used by the Family Resources Survey: a long-standing illness,
+  disability or impairment that causes substantial difficulty with day-to-day activities.
+  Survey estimates for private households in the United Kingdom.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.disability_prevalence_uk
+curated_path: curated/observations.csv
+update_cadence: annual
+raw_evidence:
+- path: raw/2026-12-15/ch4_disability.ods
+  retrieved_at: '2026-12-15T19:37:45.907647+00:00'
+  checksum_sha256: 8dafca22e259594d8c7b0334921af33d9d49223615c07e3a859de7b0d9b8ce12
+  content_type: application/vnd.oasis.opendocument.spreadsheet
+  official_release_date: '2026-03-26'
+  http_status: null
+  source_url: https://assets.publishing.service.gov.uk/media/69b976d8a564b64fbe35ab74/ch4_disability.ods
+transformations: Read ODS tables 4.1, 4.2a, 4.2b, 4.4, 4.5a, 4.5b and 4.6. Store published
+  percentages, million-person counts and overlapping impairment-type shares. No age-standardisation.
+  Benefit-unit tables are not stored.
+revision_notes: Pinned ODS from GOV.UK assets, released 2026-03-26. Extended 2026-12-15
+  to store impairment types 4.5a/4.5b/4.6.
+caveats: Not age-standardised. Not Census TS038 (England and Wales, two-stage Equality
+  Act question on Census Day). Do not plot FRS against Census disability rates. 2020/21
+  has a reduced sample (note 12). Region rates for one year are not a time series.
+  Impairment types (4.5–4.6) overlap — never sum them into 'people with a condition'.
+status_note: Ready — impairment types added 2026-12-15.
+related_indicator_ids:
+- census-disability-ew
+open_questions: []
+decisions:
+- FRS Equality Act survey definition, UK scope.
+- Store 4.1, 4.2a, 4.2b, 4.4, 4.5a, 4.5b and 4.6.
+- Impairment shares among disabled people; never sum types.
+notion_registry_url: https://app.notion.com/p/437654717685817d8a02f580522641b2
+schema_version: '1.0'

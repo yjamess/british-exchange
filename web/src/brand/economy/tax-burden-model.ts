@@ -8,6 +8,7 @@
 
 import type { Observation } from "@/lib/api";
 import { finalObs } from "./debt-model";
+import { fy, gbp, pct } from "./format";
 
 export type BurdenMeasure =
   | "direct_gross"
@@ -100,22 +101,23 @@ export function burdenRanks(rows: Observation[], measure: BurdenMeasure): Burden
 
   const ranks = BAND_ORDER.filter((b) => byBand.has(b)).map((b) => {
     const hit = byBand.get(b)!;
-    return { id: b, label: hit.label === "Bottom" ? "Bottom fifth" : hit.label === "Top" ? "Top fifth" : `${hit.label} fifth`, v: hit.v };
+    return { id: b, label: ROW_LABEL[b] ?? `${hit.label} fifth`, v: hit.v };
   });
   if (!ranks.length) return null;
 
+  // Same words as Family spending beside it on Household › Weekly spending.
   const y0 = periodStart ? Number(periodStart.slice(0, 4)) : 2023;
-  const periodLabel = `Financial year ending ${y0 + 1}`;
+  const periodLabel = `Year to March ${y0 + 1}`;
 
   return { ranks, all, periodLabel };
 }
 
 export function fmtBurdenShare(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 export function fmtBurdenGbp(v: number): string {
-  return `£${Math.round(v).toLocaleString("en-GB")}`;
+  return gbp(v, 0);
 }
 
 export function isBurdenShare(measure: BurdenMeasure): boolean {
@@ -198,7 +200,8 @@ export function burdenRows(rows: Observation[], view: BurdenView): { rows: Burde
   });
   const period = finalObs(rows)[0]?.period_start ?? "";
   const y0 = period ? Number(period.slice(0, 4)) : 2023;
-  return { rows: out, periodLabel: `Financial year ending ${y0 + 1}` };
+  // Tax domain prints tax years as "2023–24" (rates, gap); same style here.
+  return { rows: out, periodLabel: fy(y0) };
 }
 
 export function isBurdenViewShare(view: BurdenView): boolean {

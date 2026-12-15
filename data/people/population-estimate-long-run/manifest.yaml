@@ -1,0 +1,42 @@
+indicator_id: population-estimate-long-run
+title: Population estimate long run
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/ukpopulationestimates1838to2025
+series_id: MYE historical 1838–2025
+geography: UK, GB, England & Wales, four nations (GSS)
+frequency: annual (with early UK decade gaps)
+unit: persons (mid-year estimate)
+definition: 'Long-run mid-year usually resident population totals from the ONS UK
+  population estimates 1838 to 2025 workbook: UK (from mid-1851), Great Britain, England
+  and Wales (from mid-1838), and the four nations on their published start years.
+  Mid-year estimates, not census-day counts.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.population_estimate_long_run
+curated_path: curated/observations.csv
+update_cadence: annual (with mid-year estimates release)
+raw_evidence:
+- path: raw/2026-12-01/ukpopulationestimates18382025.xlsx
+  retrieved_at: '2026-12-01T20:10:46.803225+00:00'
+  checksum_sha256: 5f2b92d0c9191198f5fd0d9515928f8d48c13aba1b52d8e7399c82cc2dd25bb0
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-10-01'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/ukpopulationestimates1838to2025/ukpopulationestimates18382025.xlsx
+transformations: Read Persons totals from Tables 1, 4, 7, 10, 12, 14, 17 only. Preserve
+  published year gaps; no interpolation.
+revision_notes: Pinned 1838–2025 edition released 2026-10-01.
+caveats: UK Table 1 starts mid-1851 with decade steps to mid-1871, then annual. England
+  and Wales Table 7 starts mid-1838. Do not treat as census-day population. Do not
+  imply LA/age coverage for early years. Mid-2025 (and later until revised) is provisional,
+  matching uk-population-estimate. Latest UK total may differ from rounded UKPOP by
+  a few tens (same MYE unrounded series as other People pins). Separate from uk-population-estimate
+  (UKPOP timeseries).
+status_note: ''
+related_indicator_ids:
+- uk-population-estimate
+- population-by-uk-nation
+open_questions: []
+notion_registry_url: https://app.notion.com/p/4296547176858161aef3f93f60aa8f94
+schema_version: '1.0'

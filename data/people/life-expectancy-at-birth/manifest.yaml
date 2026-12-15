@@ -15,19 +15,22 @@ connector_module: people.connectors.life_expectancy_at_birth
 curated_path: curated/observations.csv
 update_cadence: annual
 raw_evidence:
-- path: raw/2026-11-03/nlt_uk.xlsx
-  retrieved_at: '2026-11-03T17:52:56.895955+00:00'
-  checksum_sha256: cbc71edc1a46b75f3ecf6326f05501216c68fa2d648f54f231a4a82cea786846
+- path: raw/2026-12-15/nltuk198020233.xlsx
+  retrieved_at: '2026-12-15T18:05:32.190121+00:00'
+  checksum_sha256: c4c4446248f4f38c3f9c8b2d0e46e6dc394e1c26f7748d270fc38acc4b068787
   content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-  official_release_date: '2025-12-10'
+  official_release_date: '2026-12-10'
   http_status: null
-  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies/datasets/nationallifetablesunitedkingdomreferencetables/current/nltuk198020223.xlsx
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies/datasets/nationallifetablesunitedkingdomreferencetables/current/nltuk198020233.xlsx
 transformations: Each YYYY-YYYY sheet → two observations (sex=male/female) for age
   0 ex.
-revision_notes: Pinned release 10 December 2025 (tables 2022-2024).
+revision_notes: Re-pinned 15 December 2026 to the 10 December 2026 release (tables
+  2023-2025). Previous pin was 10 December 2025 (2022-2024).
 caveats: Period (not cohort) life expectancy based on three consecutive years of mortality.
   UK aggregate; nation breakdowns in sibling datasets.
+status_note: ''
 related_indicator_ids: []
 open_questions: []
+decisions: []
 notion_registry_url: https://app.notion.com/40d65471768581de9f5ccb61cf6b27aa
 schema_version: '1.0'

@@ -1,0 +1,39 @@
+indicator_id: internal-migration-age-sex
+title: Internal migration by age and sex (England and Wales)
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales
+series_id: IM2025-T3 / IM2025-T7 age and sex
+geography: England and Wales (LAD23 local authorities and regions)
+frequency: annual
+unit: persons (internal migration YE)
+definition: Internal migration inflow, outflow and net by five-year age band and sex
+  for England and Wales local authorities (T3) and English regions plus Wales (T7),
+  year ending June 2025.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: __main__
+curated_path: curated/observations.csv
+update_cadence: annual
+raw_evidence:
+- path: raw/2026-12-01/internalmigration2025tables.xlsx
+  retrieved_at: '2026-12-01T17:43:24.035621+00:00'
+  checksum_sha256: f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-07-29'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx
+transformations: Read IM2025-T3 and IM2025-T7. Emit nine observations per place and
+  age (in/out/net × all/male/female). LAD23; sex= and age= in notes.
+revision_notes: Same pin as internal-migration-england-wales (raw/2026-12-01/internalmigration2025tables.xlsx),
+  released 2026-07-29.
+caveats: England and Wales only. Not the detailed LA×LA origin–destination pack. Age
+  bands are five-year groups as published; no All ages row on T3/T7. Boundary version
+  LAD23.
+status_note: Year ending June 2025 internal migration (July 2026 release).
+related_indicator_ids:
+- internal-migration-england-wales
+- internal-migration-region-od
+open_questions: []
+notion_registry_url: https://app.notion.com/4296547176858114b6a8c615808bcd22
+schema_version: '1.0'

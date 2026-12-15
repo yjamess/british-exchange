@@ -1,0 +1,47 @@
+indicator_id: census-household-composition
+title: Census household composition (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/datasets/TS003
+series_id: TS003 Census 2021
+geography: England and Wales (country, region, LTLA)
+frequency: census
+unit: households
+definition: 'Households on Census Day 2021 by composition: one-person, single-family
+  (married/civil, cohabiting, lone parent) and other household types. Stocks of households
+  — not LFS survey estimates and not dwelling tenure.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_household_composition
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-01/census2021-ts003.zip
+  retrieved_at: '2026-12-02T18:30:26.982155+00:00'
+  checksum_sha256: 86f1a4097a2e1cd69e162cd5d36f75ce2f23c05e5da70a81075e36fbde9c92f1
+  content_type: application/zip
+  official_release_date: '2022-12-13'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts003.zip
+transformations: Parse Nomis TS003 country, region and LTLA CSVs. kind= dims; boundary_version=census2021;
+  measure_type=stock.
+revision_notes: Pinned Nomis bulk zip (ONS TS003 version 1); ONS table release date
+  2022-12-13.
+caveats: 'England and Wales only. Household ≠ dwelling ≠ family count from LFS. Census
+  2021 LA boundaries may differ from LAD23. Do not splice with Families and households
+  LFS without labelling. Version: this file is pinned to ONS version 1 (release date
+  2022-12-13). Later versions exist; the latest is version 4 (release date 2023-11-16).
+  Checked on 2 Dec 2026 against the ONS version 4 CSV (local authority level only):
+  all 331 local authority totals and all 4,634 local authority cells that map to a
+  version 1 column are identical (0 cells differ; England, Wales and England-and-Wales
+  sums of local authority totals are also identical). ONS lists no alerts or changes.
+  The only difference is the label of the category ''Other family composition'', which
+  version 4 files under ''Other household types: Other related household'' instead
+  of ''Single family household''; its values are identical.'
+status_note: 'Bulletin: https://www.ons.gov.uk/peoplepopulationandcommunity/householdcharacteristics/homeinternetandsocialmediausage/bulletins/householdandresidentcharacteristicsenglandandwales/census2021'
+related_indicator_ids:
+- families-and-households
+- census-country-of-birth
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42965471768581479729f1b975cd847c
+schema_version: '1.0'

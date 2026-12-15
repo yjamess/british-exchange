@@ -1,7 +1,7 @@
 /**
  * Domain 08 – debt instruments — Anatomy, Who owns the debt, Repayment calendar.
  *
- * Approach: each Ready pack is a flat list of observations whose meaning lives in the
+ * Approach: each pack is a flat list of observations whose meaning lives in the
  * `notes` string (`key=value; key=value`) and, from the API, in `dimensions.series`.
  * These helpers read those fields once and return plain, typed rows for the charts.
  *
@@ -18,6 +18,7 @@
 import type { Observation } from "@/lib/api";
 import { fmtT, toT, type Pt } from "../data";
 import { finalObs } from "./debt-model";
+import { gbp, pct } from "./format";
 
 /** Read `key=value` from a notes string (`; `-separated). */
 export function noteField(notes: string, key: string): string | null {
@@ -48,8 +49,7 @@ export function labelDateIso(iso: string): string {
 
 /** "£2,731bn" for large stocks, "£89.5bn" for small ones. Input already in £ billion. */
 export function fmtBn(v: number): string {
-  const abs = Math.abs(v);
-  return abs >= 100 ? `£${Math.round(v).toLocaleString("en-GB")}bn` : `£${v.toFixed(1)}bn`;
+  return gbp(v, Math.abs(v) >= 100 ? 0 : 1, "bn");
 }
 
 /** Input in £ million → "£152.3bn". */
@@ -58,7 +58,7 @@ export function fmtMillionAsBn(v: number): string {
 }
 
 export function fmtSharePct(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 /* ——— A. Anatomy – DMO debt portfolio ——— */
@@ -212,6 +212,7 @@ const SECTOR_LABEL: Record<string, string> = {
   "other-financial-pnfc": "Other financial and non-financial companies",
   "households-npish": "Households and non-profit bodies",
   "bank-of-england-apf": "Bank of England (asset purchase facility)",
+  "monetary-financial-institutions": "Banks and building societies",
 };
 
 export type OwnershipPeriod = { period: string; provisional: boolean };

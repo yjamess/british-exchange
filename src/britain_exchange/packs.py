@@ -48,12 +48,25 @@ PACK_REGISTRY: dict[str, str] = {
     "economy.policy-events": "economy/economic-policy/events.json",
     "economy.policy-pledges": "economy/economic-policy/pledges.json",
     "people.population": "people/subnational-population-estimate/curated/population.json",
+    "people.population-figures": "people/population-figures/curated/figures.json",
+    # LA×LA internal migration OD (IM2025-T2) — heavy blob; Journeys From elsewhere.
+    "people.internal-migration-la-od": "people/internal-migration-la-od/curated/la_od.json",
+    # Same LA×LA flows split by sex and five-year age band (PE-G2-02S) — Journeys By age.
+    "people.internal-migration-la-od-age-sex": "people/internal-migration-la-od-age-sex/curated/la_od_age_sex.json",
     "regions.gb-boundaries": "regions/housing-boundaries/curated/boundaries.geojson",
     "regions.gb-boundaries-source": "regions/housing-boundaries/curated/source.json",
     "regions.english-regions-display": "regions/housing-boundaries/curated/english-regions-display.json",
     # Four UK nations (Countries Dec 2025 BUC) — Economy Trading World UK-nation lens.
     "regions.uk-nations-display": "regions/housing-boundaries/curated/uk-nations-display.json",
     "regions.boundaries-display": "regions/housing-boundaries/curated/boundaries-display.json",
+    # Census 2021 local authorities (LAD21, England and Wales, 331) — People Households Map.
+    "regions.census-2021-boundaries": "regions/census-2021-la-boundaries/curated/boundaries-2021.geojson",
+    "regions.census-2021-boundaries-display": (
+        "regions/census-2021-la-boundaries/curated/boundaries-2021-display.json"
+    ),
+    "regions.census-2021-boundaries-source": "regions/census-2021-la-boundaries/curated/source.json",
+    # Same councils as map-ready lookup: label points and bounds per code (AreaMap places format).
+    "regions.census-2021-places": "regions/census-2021-la-boundaries/curated/places-2021.json",
     # Housing atlas / maps
     "housing.atlas": "housing/housing-atlas/curated/atlas.json",
     "housing.atlas-average": "housing/housing-atlas/curated/atlas-average.json",

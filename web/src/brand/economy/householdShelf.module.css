@@ -1,0 +1,28 @@
+/* The household shelf — spending groups as specimens with price tags. Tokens only. */
+.shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  border-top: 1px solid var(--bo-ink);
+  width: 100%;
+  min-width: 0;
+}
+.item { display: flex; flex-direction: column; gap: var(--bo-s1); padding: var(--bo-s4) var(--bo-s3) var(--bo-s3); border-bottom: 3px solid var(--bo-ink); min-width: 0; }
+.plate {
+  display: block;
+  width: 100%;
+  height: 6rem;
+  margin-bottom: var(--bo-s2);
+  background: var(--bo-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+}
+.name { font: var(--bo-t-ui) / 1.25 var(--bo-f-body); color: var(--bo-text); min-height: 2.5em; }
+.fig { font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.sub { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }

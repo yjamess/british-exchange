@@ -1,0 +1,114 @@
+indicator_id: health-inequalities-sii-rii-england
+title: Slope index of inequality in life expectancy and healthy life expectancy (England)
+sector: people-society
+publisher: Office for Health Improvement and Disparities (OHID)
+source_url: https://fingertips.phe.org.uk/profile/public-health-outcomes-framework
+series_id: 'Fingertips public health outcomes framework A02a/A02b/A02c: 92901, 93190,
+  90825, 92031'
+geography: 'England only (area codes starting with E). 92901 and 93190: England (E92000001),
+  regions, counties, unitary authorities and districts, as published. 90825: England
+  only. 92031: regions, counties and unitary authorities; no England row is published
+  and none is added. No Wales, Scotland, Northern Ireland or UK figure.'
+frequency: annual
+unit: years (slope index of inequality; see each row)
+definition: 'Slope index of inequality (SII): the gap in years between the most and
+  least deprived end of a population-weighted straight line through deprivation groups.
+  Not the relative index of inequality, which is not in these files and is not calculated.
+  92901 life expectancy at birth and 93190 at age 65, three-year windows, slope within
+  each published area (LSOA deprivation deciles). 90825 healthy life expectancy at
+  birth for England, three-year, national deprivation deciles. 92031 healthy life
+  expectancy at birth within each region and upper-tier local authority, one five-year
+  window (2019-23), using MSOA estimates. 95% intervals are the publisher''s simulated
+  intervals.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.health_inequalities_sii_rii_england
+curated_path: curated/observations.csv
+update_cadence: 92901, 93190 and 90825 annually; 92031 is a Census-based five-year
+  estimate that Fingertips says will not be updated
+raw_evidence:
+- path: raw/2026-12-15/92901.csv
+  retrieved_at: '2026-12-15T18:21:56.003586+00:00'
+  checksum_sha256: 3b8cc592c1b30b29ef0ae0ea0971c90b05f858fc92d0acbb38f29c7dd4d7ddee
+  content_type: text/csv; charset=utf-8
+  official_release_date: '2026-04-20'
+  http_status: 200
+  source_url: https://fingertips.phe.org.uk/api/all_data/csv/for_one_indicator?indicator_id=92901
+- path: raw/2026-12-15/93190.csv
+  retrieved_at: '2026-12-15T18:22:03.187088+00:00'
+  checksum_sha256: 925f13d43f0fe4a14da7245fe8488cb1d19496901851923d674a0a19cf373d05
+  content_type: text/csv; charset=utf-8
+  official_release_date: '2026-04-20'
+  http_status: 200
+  source_url: https://fingertips.phe.org.uk/api/all_data/csv/for_one_indicator?indicator_id=93190
+- path: raw/2026-12-15/92031.csv
+  retrieved_at: '2026-12-15T18:22:08.440926+00:00'
+  checksum_sha256: efc15bdc8dc30f0fe259beacc12881372fab96a931388b56d6eaa943445e3aa4
+  content_type: text/csv; charset=utf-8
+  official_release_date: '2026-10-21'
+  http_status: 200
+  source_url: https://fingertips.phe.org.uk/api/all_data/csv/for_one_indicator?indicator_id=92031
+- path: raw/2026-12-15/90825.csv
+  retrieved_at: '2026-12-15T18:22:13.672621+00:00'
+  checksum_sha256: a73d7970ae5f0534bf3cfb727ea696784f15f6dc659bbf286f28daf99967e0af
+  content_type: text/csv; charset=utf-8
+  official_release_date: '2026-04-21'
+  http_status: 200
+  source_url: https://fingertips.phe.org.uk/api/all_data/csv/for_one_indicator?indicator_id=90825
+- path: raw/2026-12-15/indicator_metadata.csv
+  retrieved_at: '2026-12-15T18:22:19.158168+00:00'
+  checksum_sha256: fd1b91605511fd09a8e81b8ad1e72a519f5637b2d6e119c49d515be25e7a3387
+  content_type: text/csv; charset=utf-8
+  official_release_date: ''
+  http_status: 200
+  source_url: https://fingertips.phe.org.uk/api/indicator_metadata/csv/by_indicator_id?indicator_ids=90825,92031,92901,93190
+transformations: 'Four Fingertips CSVs, one indicator id each. Chart-helper rows whose
+  category type is ''Limits for SII regression charts'' are dropped (7,848 rows on
+  92901; none on the others). Each remaining row is one observation. Blank values
+  stay missing (gap=too_small when the note says the number of cases is too small).
+  notes carry fingertips_id, sex, band (at birth or at 65), the published age_label,
+  area_type, window (3y or 5y), deprivation_index, method, and the simulated 95% limits.
+  Vintages: 92901 uses IMD 2010 (2001-03 to 2009-11, England only), IMD 2015 (2011-13
+  to 2015-17), IMD 2019 (2016-18 to 2021-23), IMD 2025 (2022-24); 93190 uses the same
+  three from 2011-13, with no IMD 2010 years. 92031 is IMD 2025. 90825 vintages follow
+  ONS England HLE (IMD 2015, IMD 2019, IMD 2025) because the values match that workbook.
+  No UK total, no RII, no England row added to 92031. Metadata CSV is pinned and not
+  turned into observations.'
+revision_notes: 'First Fingertips pin, retrieved 2026-12-15. File hashes match the
+  live API on that day. Metadata dates: 92901 and 93190 20 Apr 2026, 90825 21 Apr
+  2026, 92031 21 Oct 2026.'
+caveats: 'ENGLAND ONLY. These rows are not a UK series. METHOD DIFFERENCES, do not
+  plot against ONS hle-by-deprivation-ew unless both source and method are labelled.
+  90825 (method=national_ons_republish) matches the ONS England healthy-life-expectancy
+  slope index at birth exactly, including intervals (20 comparisons, difference 0.00)
+  and carries quality=official statistics in development for that reason. Fingertips''
+  methodology text still opens with IMD 2019; that sentence was not updated when the
+  back series was aligned to ONS. 92901 and 93190 (method=within_area_lsoa) are OHID
+  calculations inside each area. Where years overlap, the England rows are within
+  0.1 year of the ONS England life-expectancy slope index rounded to one decimal,
+  except 2021-23, which this file marks as provisional population data (male at birth
+  10.504 against ONS 10.6). Fingertips says the England and region figures are not
+  a benchmark for local-authority figures, because a local slope only sees deprivation
+  inside that authority. 92031 (method=within_area_msoa) is one five-year period,
+  IMD 2025, Census 2021 self-reported health at MSOA level. It has no England row.
+  Fingertips says it must not be compared with 90825. The published age label on 92901,
+  90825 and 92031 is ''All ages''; the measure is expectancy at birth (band=at birth).
+  93190 age label is ''65''. Confidence intervals are simulated. Index vintage changes
+  inside 92901, 93190 and 90825: do not read a change across a vintage boundary as
+  only a health change. Three-year windows overlap. 2021-23 rows with the provisional
+  population note are observation_status=provisional; 2022-24 is not marked provisional
+  in this extract. A negative slope is published for some local authorities and is
+  kept. Relative index of inequality is not in these four indicators and is not calculated.
+  Designation of 92901, 93190 and 92031 is not stated in the metadata caveats field.'
+status_note: ''
+related_indicator_ids:
+- hle-by-deprivation-ew
+open_questions:
+- Fingertips 90825 methodology text still opens with IMD 2019, while the values match
+  the ONS workbook (mixed IMD 2015 / 2019 / 2025). Rows are labelled with the ONS
+  vintage.
+- Relative index of inequality is in the registry title but not in these four indicator
+  files. It is not calculated.
+decisions: []
+notion_registry_url: https://app.notion.com/p/43765471768581419de9c86d632c9c9a
+schema_version: '1.0'

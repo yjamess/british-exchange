@@ -1,0 +1,74 @@
+indicator_id: lfs-regional-households-and-families
+title: Households and families by region (England regions, Wales, Scotland; LFS survey
+  estimate)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/householdsbyhouseholdsizeregionsofenglandandgbconstituentcountries
+series_id: Households by household size, regions of England and GB constituent countries
+  2025; Families by family type, regions of England and GB constituent countries 2025
+geography: Nine regions of England, England, Wales and Scotland (no UK total and no
+  Northern Ireland in these tables)
+frequency: annual
+unit: households / families / people per household
+definition: Labour Force Survey survey estimates (April–June quarter) of households
+  by household size (one to six or more people, plus average household size) and of
+  families by family type and presence of children, for the regions of England, England,
+  Wales and Scotland, 2015–2025. Each estimate carries an ONS CV class (a–d) and a
+  95% confidence interval.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.lfs_regional_households_families
+curated_path: curated/observations.csv
+update_cadence: annual (Families and households bulletin)
+raw_evidence:
+- path: raw/2026-12-02/householdsizebyregionscountries2025.xlsx
+  retrieved_at: '2026-12-02T18:57:21.367697+00:00'
+  checksum_sha256: a9db3df47cd05072a1d51c5f222da4e9c5cfa19af88f22b903a6032e72b80720
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-04-17'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/householdsbyhouseholdsizeregionsofenglandandgbconstituentcountries/2025/householdsizebyregionscountries2025.xlsx
+- path: raw/2026-12-02/familiesbyregionscountries2025.xlsx
+  retrieved_at: '2026-12-02T18:57:21.384455+00:00'
+  checksum_sha256: e7660351194a85c1ecea731ddced843e238222af0d5379d029958b31a37bbb0b
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-04-17'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/familiesbyfamilytyperegionsofenglandandgbconstituentcountries/2025/familiesbyregionscountries2025.xlsx
+transformations: Read the 12 place sheets in each workbook (header row = 'Number of
+  households/families'). Counts published in thousands are scaled ×1000; CI+/- is
+  scaled the same way; average household size is kept as published. kind=households_by_size
+  / average_household_size / families; household_size=six and seven_plus are the parts
+  of six_plus (never summed with it). [x]/[z]/blank cells are skipped; [u] and [w]
+  cells are kept as missing with gap= recording the symbol. cv= holds only the CV
+  class a–d. Wales and Scotland carry comparison_only=yes. ONS 'East' is labelled
+  East of England (E12000006).
+revision_notes: 2025 edition released 2026-04-17 (ONS cover sheet). (Analyst note,
+  not from ONS) Earlier editions (2021–2024) exist as separate files and are not used.
+  (Analyst note, not from ONS) Next release to be announced.
+caveats: 'Survey estimates from the Labour Force Survey, not Census counts. Each figure
+  is for the April to June quarter of the year; the period columns run 1 January to
+  31 December only to match families-and-households, so read each year as the April
+  to June snapshot. Every estimate has a CV class and a 95% confidence interval: check
+  cv= and ci95= on every row. Wales and Scotland figures are published so GB countries
+  can be compared; the official household estimates come from the Welsh Government
+  and National Records of Scotland. No UK total and no Northern Ireland (ONS no longer
+  publishes LFS family and household estimates for Northern Ireland). ONS says totals
+  may not sum because of rounding. Dependent / non-dependent children follow the ONS
+  definitions in notes 5 and 6. LFS weighting changed from 2020 because of COVID-19.
+  (Analyst note, not from ONS) Regional samples are smaller than the UK sample, so
+  regional estimates are less precise. (Analyst note, not from ONS) Many small groups
+  (civil partner, same-sex cohabiting, lone father, six or more people) are CV class
+  d in our rows. (Analyst note, not from ONS) Not a dwelling count (Housing owns stock).
+  (Analyst note, not from ONS) These figures will not match Census 2021 household
+  counts. (Analyst note, not from ONS) The series starts in 2015, not 1996.'
+status_note: Regional sister tables of the Families and households bulletin 2025 (Q2
+  2025 survey).
+related_indicator_ids:
+- families-and-households
+- families-dependent-children
+- census-household-size
+- census-household-composition
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a65471768581df8c3ac3f0d5906176
+schema_version: '1.0'

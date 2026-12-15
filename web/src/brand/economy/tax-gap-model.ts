@@ -15,15 +15,21 @@
 
 import type { Observation } from "@/lib/api";
 import { toT, type Pt } from "../data";
+import { gbp, pct } from "./format";
 
-export type GapMode = "by_tax" | "by_behaviour" | "history";
+/** Over time = total gap, gap by headline tax, share of tax due (owner-approved study 08). */
+export type GapMode = "over_time" | "by_behaviour";
 export type GapHistoryMeasure = "gbp" | "percent";
 
 export const GAP_MODE_OPTIONS: { value: GapMode; label: string }[] = [
-  { value: "by_tax", label: "By tax type" },
+  { value: "over_time", label: "Over time" },
   { value: "by_behaviour", label: "By behaviour" },
-  { value: "history", label: "History" },
 ];
+
+/** Legacy `gm` values (By tax type / History) open Over time, which now draws both. */
+export function asGapMode(raw: string | null): GapMode {
+  return raw === "by_behaviour" ? "by_behaviour" : "over_time";
+}
 
 export const GAP_HISTORY_OPTIONS: { value: GapHistoryMeasure; label: string }[] = [
   { value: "gbp", label: "Tax gap – £ billion" },
@@ -211,12 +217,29 @@ export function gapHistoryPoints(
   return out.sort((a, b) => a.t - b.t);
 }
 
+/** Gap £bn by headline tax (Table 1.2 totals), every tax year; provisional years dotted. */
+export function gapTaxSeries(rows: Observation[]): { id: string; label: string; points: Pt[] }[] {
+  const by = new Map<string, { label: string; points: Pt[] }>();
+  for (const row of valued(rows)) {
+    const n = parseNotes(row.notes);
+    if (n.table !== "1.2" || n.measure !== "gap-gbp-bn") continue;
+    const typ = n.type;
+    if (!(TAX_TOTAL_TYPES as readonly string[]).includes(typ) || (n.component && n.component !== typ)) continue;
+    const hit = by.get(typ) ?? { label: n.tax_label || typ, points: [] };
+    hit.points.push({ t: toT(row.period_start), v: row.value as number, provisional: row.observation_status === "provisional" });
+    by.set(typ, hit);
+  }
+  return TAX_TOTAL_TYPES.filter((id) => by.has(id))
+    .map((id) => ({ id, label: by.get(id)!.label, points: by.get(id)!.points.sort((a, b) => a.t - b.t) }))
+    .sort((a, b) => (b.points.at(-1)?.v ?? 0) - (a.points.at(-1)?.v ?? 0));
+}
+
 export function fmtGapBn(v: number): string {
-  return `£${v.toFixed(1)}bn`;
+  return gbp(v, 1, "bn");
 }
 
 export function fmtGapPercent(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 /** Axis / title label for a tax-year point (April start → FY-style label). */

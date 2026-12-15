@@ -1,5 +1,6 @@
 import type { Observation } from "@/lib/api";
 import { finalPts, toT, type Pt } from "../data";
+import { gbp, num, pctSigned } from "./format";
 
 /** Drop provisional / missing — Economy charts never plot provisional points. */
 export function finalObs(rows: Observation[]): Observation[] {
@@ -23,8 +24,13 @@ export function periodPoints(rows: Observation[]): Pt[] {
 }
 
 export function fmtGdpM(v: number): string {
-  if (Math.abs(v) >= 1000) return `£${(v / 1000).toFixed(0)}bn`;
-  return `£${v.toFixed(0)}m`;
+  if (Math.abs(v) >= 1000) return gbp(v / 1000, 0, "bn");
+  return gbp(v, 0, "m");
+}
+
+/** Exact £ million for Data tables headed "£ million" (e.g. 744,453), true minus. */
+export function fmtMillionExact(v: number): string {
+  return num(v, 0);
 }
 
 export function fmtPerHead(v: number): string {
@@ -32,11 +38,11 @@ export function fmtPerHead(v: number): string {
 }
 
 export function fmtIndex(v: number): string {
-  return v.toFixed(1);
+  return num(v, 1);
 }
 
 export function fmtPct1(v: number): string {
-  return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
+  return pctSigned(v, 1);
 }
 
 /** Quarter-on-quarter % change (latest vs prior quarter). */
@@ -148,11 +154,17 @@ export function growthMeasureDefinition(measure: GrowthMeasure): string {
 }
 
 /** Pack index rows → TimeChart points (`t` already fractional year). */
+/** Vintage index points; quarters after the pack's last final quarter are provisional (dotted). */
 export function vintageIndexPoints(
-  rows: { t: number; v: number }[] | undefined,
+  rows: { period_start?: string; t: number; v: number }[] | undefined,
+  lastFinalPeriod?: string | null,
 ): Pt[] {
   if (!rows?.length) return [];
-  return rows.map((r) => ({ t: r.t, v: r.v }));
+  return rows.map((r) => ({
+    t: r.t,
+    v: r.v,
+    ...(lastFinalPeriod && r.period_start && r.period_start > lastFinalPeriod ? { provisional: true } : {}),
+  }));
 }
 
 /* ——— Productivity engine: output = hours × output per hour (accounting identity) ——— */
@@ -160,7 +172,7 @@ export function vintageIndexPoints(
 export type EngineReading = {
   from: string;
   to: string;
-  /** Index levels at each end (2023 = 100). */
+  /** Index levels at each end (ONS PRDY base; 2024 = 100 from Nov 2026). */
   hours0: number;
   hours1: number;
   perHour0: number;

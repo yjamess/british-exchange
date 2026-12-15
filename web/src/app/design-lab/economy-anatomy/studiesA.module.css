@@ -1,0 +1,41 @@
+/* Studies 01–06 — lab only. Tokens only. */
+
+.sq { fill: var(--bo-ink); }
+.hour { fill: var(--bo-paper); stroke: var(--bo-ink-20); stroke-width: 1; }
+
+/* 02 pay parade */
+.parade { width: 100%; min-width: 0; }
+.parade svg { display: block; overflow: visible; }
+.paradeCol { cursor: crosshair; outline: none; }
+.paradeCol:focus-visible rect:first-child { stroke: var(--bo-signal); stroke-width: 2; }
+.paradeCol[data-on] .sq { fill: var(--bo-ink); }
+.person { fill: var(--bo-ink); }
+.lab { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; fill: var(--bo-text); }
+.labOn { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; fill: var(--bo-ink); text-decoration: underline; }
+.val { font: 300 var(--bo-t-fig-s) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); fill: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.mean { stroke: var(--bo-ink); stroke-width: 1; stroke-dasharray: 4 4; }
+
+/* 03 crowd */
+.crowd { display: grid; gap: var(--bo-s1); width: 100%; min-width: 0; justify-content: start; }
+.crowdKey { list-style: none; margin: var(--bo-s5) 0 0; padding: var(--bo-s3) 0 0; border-top: var(--bo-hair); display: flex; flex-wrap: wrap; gap: var(--bo-s3) var(--bo-s6); }
+.crowdKey li { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: var(--bo-s2); align-items: end; }
+.crowdKey li > :first-child { grid-row: 1 / 3; }
+
+/* 05 week */
+.week { width: 100%; min-width: 0; }
+.week svg { display: block; max-width: 44rem; }
+
+/* 06 shelf */
+.shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  border-top: 1px solid var(--bo-ink);
+}
+.item { display: flex; flex-direction: column; gap: var(--bo-s2); padding: var(--bo-s4) var(--bo-s3) var(--bo-s3); border-bottom: 3px solid var(--bo-ink); min-width: 0; }
+.tag { display: grid; gap: var(--bo-s1); }
+.tagName { font: var(--bo-t-ui) / 1.25 var(--bo-f-body); color: var(--bo-text); min-height: 2.5em; }
+.tagFig { font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.tagSub { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
