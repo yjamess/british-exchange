@@ -479,7 +479,7 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 | 03 Households | Depth + cloud Ready; **close leftovers** | PE-G2-03J (blocked) · PE-G1-03N (waiting) · PE-G3-03D (todo); PE-G3-03C done |
 | 04 Health | Wave A–D Ready; deepen shipped | Wave E / MBRRACE HQIP-blocked; owner+Claude redesign after exit |
 | **05 Healthcare** | Seed `nhs-elective-waiting-list` only | **Parked — owner + Claude design** (Cursor G1 deferred) |
-| **06 Education** | Wave A C17 pass; destinations Ready w/ caveats | Cloud load (owner yes) → Notion Ready after cloud serve |
+| **06 Education** | Wave A **cloud Ready** (releases 425–432) | Functional Education shell (G3); Registry Ready clerk |
 | 07–10 | Notion briefs complete | After 06 Wave A / owner assign |
 
 ---
@@ -521,7 +521,7 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 - Single GCSE id kept; re-pin only.
 
 ### PE-G2-06A — Education Wave A ingest
-- Owner: People → Validation → Orchestrator (cloud) · Status: **ingest done** (2026-12-15); Validation done with destinations blocker; nothing Ready
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats — cloud loaded** (2026-12-15, owner yes)
 - Indicators (England, DfE EES): `school-pupils-headcount-england`, `school-fsm-eligibility-england`, `pupil-absence-overall-england`, `pupil-persistent-absence-england`, `ks2-expected-standard-rwm-england`, `gcse-grade-4-english-maths` (re-pin), `ks4-attainment-8-england`, `ks4-sustained-destinations-england` (national first)
 - Inputs: [handover-people-06-education.md](handover-people-06-education.md); [agent-kickoff-people-06-education.md](agent-kickoff-people-06-education.md) Wave A hand-off
 - Output: connectors + manifests + curated CSVs under `src/people/` / `data/people/`; checksums; no cloud load; nothing Ready until Validation + owner load yes
@@ -548,8 +548,8 @@ Validation closed Wave A sample QA in `data/qa/people-06-education-wave-a.md`: s
 
 ### Review — PE-G2-06A-FIX (2026-12-15)
 - **Shipped:** Destinations extract now carries publisher `version`; 2023/24 → `provisional`, earlier cohorts → `final` (Revised). Curated 60 rows; pin SHA `d63b9f56…250e1b8a`. Caveats note latest cohort Provisional. Absence manifests: `frequency: annual (autumn and spring terms)`.
-- **Blocked:** Still not cloud-loaded / not Ready — needs Validation C17 re-check.
-- **Next:** Validation re-check → owner cloud load yes.
+- **Blocked:** none for data (C17 re-check passed).
+- **Next:** Owner cloud load yes for all eight.
 
 ### PE-G2-06A-QA-RECHECK — Destinations C17 only
 - Owner: Validation · Status: **done** (2026-12-15)
@@ -559,8 +559,26 @@ Validation closed Wave A sample QA in `data/qa/people-06-education-wave-a.md`: s
 ### Review — PE-G2-06A-QA-RECHECK (2026-12-15)
 - **C17:** **pass** (was fail). Pin SHA matches manifest `d63b9f56…250e1b8a`; pin has `version`; 2023/24 all four series `provisional` / `edition=Provisional`; earlier Revised cohorts `final`; headline **91.3%**; 60 rows. Absence `frequency` polish **pass**.
 - **Destinations Ready recommendation:** **Ready with caveats** (after cloud load).
-- **Blocked:** Cloud load + owner yes only — C17 data blocker cleared.
-- **Next:** Orchestrator cloud-load Wave A eight after owner yes; Notion Ready only once cloud-served.
+- **Blocked:** none for data.
+- **Next:** Cloud load done below.
+
+### Review — PE-G2-06A cloud load (2026-12-15, ~23:48 Europe/London)
+- **Owner:** approved load.
+- **Shipped:** All eight Wave A series in Supabase Postgres as current releases (via MCP SQL; no local `.env` / service-role in this VM). Spot-check headlines match QA: pupils **8,920,227**; FSM **26.5%**; absence **6.60%** / persistent **17.50%**; KS2 **63.47** final; GCSE **64.8** provisional; A8 **46.2** provisional; destinations **91.3%** provisional.
+
+| Indicator | Release | Rows |
+| --- | ---: | ---: |
+| `gcse-grade-4-english-maths` | **425** | 8 |
+| `ks2-expected-standard-rwm-england` | **426** | 8 |
+| `ks4-attainment-8-england` | **427** | 8 |
+| `ks4-sustained-destinations-england` | **428** | 60 |
+| `pupil-absence-overall-england` | **429** | 40 |
+| `pupil-persistent-absence-england` | **430** | 40 |
+| `school-fsm-eligibility-england` | **431** | 77 |
+| `school-pupils-headcount-england` | **432** | 88 |
+
+- **Blocked:** Notion Registry Ready clerk still to do (Scoping → Ready + Evidence). Railway `/indicators` serve depends on deploy reading this Postgres.
+- **Next:** PE-G3-06 Education functional shell (Pupils · Attendance · Attainment · Destinations · Data); Registry clerk.
 
 ---
 
