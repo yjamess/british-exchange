@@ -1,0 +1,46 @@
+indicator_id: school-pupils-headcount-england
+title: School pupil headcount (England)
+sector: people-society
+publisher: DfE
+source_url: https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26
+series_id: total_pupil_count (England, by school type)
+geography: England (E92000001) — not UK
+frequency: annual
+unit: pupils
+definition: Headcount of pupils of all ages in schools in England at the January school
+  census, by school type. The Total includes state-funded nursery, primary, secondary
+  and special schools, non-maintained special schools, state-funded alternative provision
+  and independent schools.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.school_pupils_headcount_england
+curated_path: curated/observations.csv
+update_cadence: annual (January school census, published around June)
+raw_evidence:
+- path: raw/2026-12-15/school_pupils_headcount_national.csv
+  retrieved_at: '2026-12-15T23:27:58.143868+00:00'
+  checksum_sha256: 95f2e418261411969841e52ad134a8ecc68f8d1859ce2eb4328c1a1d91af3fbc
+  content_type: text/csv
+  official_release_date: '2026-06-04'
+  http_status: null
+  source_url: https://api.education.gov.uk/statistics/v1/data-sets/019e7401-bedb-711a-ae3d-836fbca519f3/query?dataSetVersion=1.0
+transformations: Statistics API query, dataset 019e7401-bedb-711a-ae3d-836fbca519f3
+  version 1.0, England only. Characteristic filters held at Total; school type kept.
+  National extract CSV is the pinned raw file.
+revision_notes: Pinned from the 2025/26 release published 2026-06-04. The release
+  page records later text updates through 2026-10-16; the API dataset version remains
+  1.0 and the 2025/26 total matches the published headline 8,920,227.
+caveats: Pupil headcount is not an FSM share, an absence rate, or a school count.
+  The Total includes independent schools; the FSM eligibility percentage does not.
+  Do not add phase rows to the Total. England only — not a UK total.
+status_note: Ingested for PE-G2-06A. Not Ready — awaiting Validation. Not loaded to
+  cloud.
+related_indicator_ids:
+- school-fsm-eligibility-england
+open_questions: []
+decisions:
+- National school-type breakdown only; local authority rows stay in the source file.
+- All-schools total includes independent schools, matching the release headline.
+- School counts in the same dataset are not emitted.
+notion_registry_url: ''
+schema_version: '1.0'

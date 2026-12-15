@@ -1,0 +1,45 @@
+indicator_id: school-fsm-eligibility-england
+title: Free school meal eligibility (England)
+sector: people-society
+publisher: DfE
+source_url: https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26
+series_id: pupil_percent (FSM eligible, All pupils, England)
+geography: England (E92000001) — not UK
+frequency: annual
+unit: '% of pupils'
+definition: Percentage of pupils known to be eligible for free school meals at the
+  January school census. The 'All pupils' breakdown matches the release headline.
+  It is not the performance-table FSM metric and not pupil premium (eligible in the
+  last six years).
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.school_fsm_eligibility_england
+curated_path: curated/observations.csv
+update_cadence: annual (January school census, published around June)
+raw_evidence:
+- path: raw/2026-12-15/pupil_fsm_eligibility_v1.0.csv
+  retrieved_at: '2026-12-15T23:27:58.165343+00:00'
+  checksum_sha256: db5a3ec58808c7ba8fcbc4ba36147346e57bbd0a4f9ae9ea479e440ae114af36
+  content_type: text/csv
+  official_release_date: '2026-06-04'
+  http_status: null
+  source_url: https://api.education.gov.uk/statistics/v1/data-sets/019e7404-df19-71ce-90a8-f2e3db7dd7fa/csv?dataSetVersion=1.0
+transformations: Filter National, FSM eligible, breakdown All pupils. Value is pupil_percent.
+  Eligible headcount is kept in notes.
+revision_notes: Pinned dataset 019e7404-df19-71ce-90a8-f2e3db7dd7fa version 1.0, published
+  2026-06-04.
+caveats: An FSM percentage is not a pupil headcount. The denominator excludes independent
+  schools, so it is smaller than the all-schools headcount. Do not add phase percentages.
+  England only. The CSV stores extra decimal places; the release headline rounds to
+  one decimal place (26.5% in 2025/26, 25.7% in 2024/25).
+status_note: Ingested for PE-G2-06A. Not Ready — awaiting Validation. Not loaded to
+  cloud.
+related_indicator_ids:
+- school-pupils-headcount-england
+open_questions: []
+decisions:
+- Use the All pupils breakdown, which matches the 26.5% headline.
+- Do not emit the performance-table FSM metric in this indicator.
+- National and school-type rows only.
+notion_registry_url: ''
+schema_version: '1.0'

@@ -1,0 +1,42 @@
+indicator_id: ks4-attainment-8-england
+title: KS4 Attainment 8 (England)
+sector: people-society
+publisher: DfE
+source_url: https://explore-education-statistics.service.gov.uk/find-statistics/key-stage-4-performance/2025-26
+series_id: attainment8_average (All state-funded, England)
+geography: England (E92000001) — not UK
+frequency: annual
+unit: Attainment 8 points
+definition: Average Attainment 8 score per pupil at the end of key stage 4 in all
+  state-funded schools in England. Attainment 8 adds point scores across eight qualifications.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.ks4_attainment_8_england
+curated_path: curated/observations.csv
+update_cadence: annual (provisional autumn; revised the following year)
+raw_evidence:
+- path: raw/2026-12-15/ks4_national_characteristics_v2.0.1.csv
+  retrieved_at: '2026-12-15T23:27:58.825828+00:00'
+  checksum_sha256: 50c883f70b59ab01999d85c44c5ed76fdb43a796479b65eed6b9348034afa6b2
+  content_type: text/csv
+  official_release_date: '2026-10-28'
+  http_status: null
+  source_url: https://api.education.gov.uk/statistics/v1/data-sets/18e39901-7fe3-8372-8b2b-33f7ae1e1d12/csv?dataSetVersion=2.0.1
+transformations: Same national all-state-funded total rows as gcse-grade-4-english-maths.
+  Value is attainment8_average.
+revision_notes: Pinned dataset 18e39901-7fe3-8372-8b2b-33f7ae1e1d12 version 2.0.1,
+  published 2026-10-28 (release first published 2026-10-15).
+caveats: An Attainment 8 score is not a percentage and not the grade 4+ English and
+  maths rate. Progress 8 is not published for 2024/25 or 2025/26 and is not read.
+  2025/26 is provisional. 2019/20 and 2020/21 used centre or teacher assessed grades.
+  England state-funded schools only.
+status_note: Ingested for PE-G2-06A. Not Ready — awaiting Validation. Not loaded to
+  cloud.
+related_indicator_ids:
+- gcse-grade-4-english-maths
+open_questions: []
+decisions:
+- Share the KS4 national characteristics file with grade 4+ English and maths.
+- Do not emit Progress 8.
+notion_registry_url: ''
+schema_version: '1.0'

@@ -1,0 +1,46 @@
+indicator_id: pupil-absence-overall-england
+title: Overall pupil absence (England)
+sector: people-society
+publisher: DfE
+source_url: https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england/2025-26-autumn-and-spring-term
+series_id: sess_overall_percent (autumn and spring, England)
+geography: England (E92000001) — not UK
+frequency: annual
+unit: '% of sessions'
+definition: 'Overall absence rate for pupil enrolments in state-funded primary, secondary
+  and special schools in England: sessions missed as a percentage of possible sessions,
+  for the autumn and spring terms combined.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.pupil_absence_overall_england
+curated_path: curated/observations.csv
+update_cadence: termly accredited release; this pin is autumn and spring
+raw_evidence:
+- path: raw/2026-12-15/absence_autumn_spring_geographic.csv
+  retrieved_at: '2026-12-15T23:27:58.458857+00:00'
+  checksum_sha256: 41ac4dc6227db79c03ff71404b893e38d82195bf05dd25c55ecd4cd3c5af9680
+  content_type: text/csv
+  official_release_date: '2026-10-15'
+  http_status: null
+  source_url: https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/b452323a-9c6c-4d24-929e-200b5a368116/csv
+transformations: 'National rows only. Phases: Total, state-funded primary, state-funded
+  secondary, Special. Value is sess_overall_percent. 2019/20 has no row in this file
+  and is stored as missing.'
+revision_notes: Pinned data-catalogue file Absence_2term_nat_reg_la.csv from the release
+  published 2026-10-15. The Statistics API full-year absence files end at 2024/25
+  and are not spliced in.
+caveats: Autumn and spring terms only — not the full academic year. Period dates identify
+  the academic year; coverage=autumn_and_spring. A session rate is not a persistent-absence
+  rate and not an exclusion count. Do not add phase rates. 2019/20 is a gap in this
+  file. England only.
+status_note: Ingested for PE-G2-06A. Not Ready — awaiting Validation. Not loaded to
+  cloud.
+related_indicator_ids:
+- pupil-persistent-absence-england
+open_questions: []
+decisions:
+- Use the 15 Oct 2026 autumn-and-spring file, not the March 2026 full-year API file.
+- Do not splice full-year and autumn-spring rates into one line.
+- Omit the primary-and-secondary roll-up and the 50% severe-absence rate.
+notion_registry_url: ''
+schema_version: '1.0'

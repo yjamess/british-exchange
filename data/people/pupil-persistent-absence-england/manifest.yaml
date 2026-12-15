@@ -1,0 +1,44 @@
+indicator_id: pupil-persistent-absence-england
+title: Persistent pupil absence (England)
+sector: people-society
+publisher: DfE
+source_url: https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england/2025-26-autumn-and-spring-term
+series_id: enrolments_pa_10_exact_percent (autumn and spring, England)
+geography: England (E92000001) — not UK
+frequency: annual
+unit: '% of enrolments'
+definition: Percentage of pupil enrolments in state-funded primary, secondary and
+  special schools in England who missed 10% or more of possible sessions across the
+  autumn and spring terms.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.pupil_persistent_absence_england
+curated_path: curated/observations.csv
+update_cadence: termly accredited release; this pin is autumn and spring
+raw_evidence:
+- path: raw/2026-12-15/absence_autumn_spring_geographic.csv
+  retrieved_at: '2026-12-15T23:27:58.512649+00:00'
+  checksum_sha256: 41ac4dc6227db79c03ff71404b893e38d82195bf05dd25c55ecd4cd3c5af9680
+  content_type: text/csv
+  official_release_date: '2026-10-15'
+  http_status: null
+  source_url: https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/b452323a-9c6c-4d24-929e-200b5a368116/csv
+transformations: Same national extract rules as overall absence. Value is enrolments_pa_10_exact_percent
+  (the 10% threshold).
+revision_notes: Same catalogue CSV as pupil-absence-overall-england, release 2026-10-15.
+  Not the Statistics API persistent-absence dataset, which still ends at the 2024/25
+  full year.
+caveats: A persistent-absence percentage counts enrolments, not sessions, so it is
+  not the overall absence rate. The 50% severe-absence column in the same file is
+  not this indicator. Autumn and spring only. 2019/20 is missing from the file. England
+  only.
+status_note: Ingested for PE-G2-06A. Not Ready — awaiting Validation. Not loaded to
+  cloud.
+related_indicator_ids:
+- pupil-absence-overall-england
+open_questions: []
+decisions:
+- Persistent absence means the 10% threshold, not severe absence at 50%.
+- Same autumn-and-spring publication as overall absence, so the two can be compared.
+notion_registry_url: ''
+schema_version: '1.0'

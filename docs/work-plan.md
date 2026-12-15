@@ -479,7 +479,7 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 | 03 Households | Depth + cloud Ready; **close leftovers** | PE-G2-03J (blocked) · PE-G1-03N (waiting) · PE-G3-03D (todo); PE-G3-03C done |
 | 04 Health | Wave A–D Ready; deepen shipped | Wave E / MBRRACE HQIP-blocked; owner+Claude redesign after exit |
 | **05 Healthcare** | Seed `nhs-elective-waiting-list` only | **Parked — owner + Claude design** (Cursor G1 deferred) |
-| **06 Education** | Seed `gcse-grade-4-english-maths` (re-pin) | **PE-G1-06 done** → owner confirms Wave A |
+| **06 Education** | Wave A ingested, not Ready | **PE-G2-06A** ingest done → Validation |
 | 07–10 | Notion briefs complete | After 06 Wave A / owner assign |
 
 ---
@@ -514,6 +514,23 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 - **Shipped:** Education G1 handover; Wave A indicator id list; Scoping drafts; seed GCSE re-pin diagnosis (manifest release date stale; live 2025/26 provisional engmath_94 = 64.8).
 - **Blocked:** owner Wave A confirm; Railway `/indicators` restore before any Ready/cloud claim; HESA licence path before HE ingest.
 - **Next:** Owner confirms Wave A → People ingest (prefer cloud agent for G2) → Validation → cloud load → functional Education shell.
+
+### Owner decisions — Education Wave A (2026-12-15, ~23:08 Europe/London)
+- Owner confirmed Wave A as handover §6 (full slice including national KS4 destinations).
+- Progress 8 omitted while DfE cannot publish it.
+- Single GCSE id kept; re-pin only.
+
+### PE-G2-06A — Education Wave A ingest
+- Owner: People → Validation → Orchestrator (cloud) · Status: **in_progress** (People ingest done 2026-12-15; awaiting Validation; nothing Ready)
+- Indicators (England, DfE EES): `school-pupils-headcount-england`, `school-fsm-eligibility-england`, `pupil-absence-overall-england`, `pupil-persistent-absence-england`, `ks2-expected-standard-rwm-england`, `gcse-grade-4-english-maths` (re-pin), `ks4-attainment-8-england`, `ks4-sustained-destinations-england` (national first)
+- Inputs: [handover-people-06-education.md](handover-people-06-education.md); [agent-kickoff-people-06-education.md](agent-kickoff-people-06-education.md) Wave A hand-off
+- Output: connectors + manifests + curated CSVs under `src/people/` / `data/people/`; checksums; no cloud load; nothing Ready until Validation + owner load yes
+- Notes: GCSE status mapping fixed (Provisional stays provisional; Revised and Final are final). KS2 uses the 10 Dec 2026 revised file (63.47, headline 63%). Absence is autumn and spring 2025/26, not the full-year API series. No Progress 8. No UK total.
+
+### Review — PE-G2-06A ingest (2026-12-15)
+- **Shipped:** Eight England indicators. Headline checks passed: pupils 8,920,227; FSM 26.5%; autumn+spring absence 6.60% and persistent absence 17.50%; KS2 revised RWM 63.47 (final); GCSE grade 4+ 64.8 (provisional); Attainment 8 46.2 (provisional); KS4 sustained destination 91.3% for 2023/24 mainstream leavers. Curated row counts 88 / 77 / 40 / 40 / 8 / 8 / 8 / 60. Raw SHA-256 values are on each manifest. Connectors re-run from the pins.
+- **Blocked:** Validation not started. Not loaded to cloud. Not Ready. Full academic-year absence 2025/26 is not published; the Statistics API full-year file still ends at 2024/25 and was not spliced in.
+- **Next:** Validation writes `data/qa/people-06-education-wave-a.md`. Cloud load waits for a QA pass and an owner yes.
 
 ---
 
