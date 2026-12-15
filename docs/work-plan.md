@@ -1,5 +1,858 @@
 # British Exchange — Work plan
 
+## Sector status and People split · 2026-12-15
+
+**Owner decision (2026-12-02, still current):** Housing & Land, Economy & Public Finance and Energy & Industry are **complete** and are the golden standard for every later sector (frame, charts, maps, Notes foot, terms, sources, Data tab, policy ledger, Reference band). People & Society is the sector in progress. Rule: [`.cursor/rules/orchestrator.mdc`](../.cursor/rules/orchestrator.mdc); checklists: [`.cursor/skills/orchestrator/SKILL.md`](../.cursor/skills/orchestrator/SKILL.md).
+
+**OMD refresh (2026-12-15, sector orchestrator):** Orchestrator rule + skill updated for golden-sector status, People Health / Households / Sector ownership, component kit (`PlaceThreads`, plate families, map import paths), glossary/definitions/sources checklist, and `REFERENCE_COPY` (People households + health filled). Disk cleanup (screenshots, dist, `.next`, lab-tiles) done locally; not part of this commit.
+
+**Owner decision (2026-12-15) — design handoff:** Cursor ships each domain with the **existing brand kit** (Explorer shell, `TimeChart`, maps, instruments from `@/brand`). That functional G3 does **not** wait for Claude creative design. After a domain's data + functional shell are done, the **owner + Claude** push the visual design further. Older "Claude creative redesign HOLD" lines mean *Claude does not redesign mid-build*; they do **not** block G3. Matches the People hub workflow: Cursor data/research → owner/ChatGPT visual scope → Claude creative → G4.
+
+**Owner decision (2026-12-15) — domains 05–10 assigned:** All ten Notion domain briefs are complete. Orchestrator may open Wave C onward without waiting for 03/04 formal close. Sequencing from the hub: **C** 04 Health / 05 Healthcare / 06 Education → **D** 07–09 → **E** 10.  
+**Owner redirect (2026-12-15, same evening):** Domain **05 Healthcare** is **owner + Claude design** right now — Cursor does **not** run G1/G2/G3 on 05 until that design pass hands back. **Active Cursor build: Domain 06 Education & Skills** (then 07+).
+| Sector | Status |
+| --- | --- |
+| Housing & Land | Complete (Gate 4: [housing-gate4-audit-2026-11-26.md](housing-gate4-audit-2026-11-26.md)) |
+| Economy & Public Finance | Complete (Gate 4: [gate4-audit-economy-sector-2026-11-17.md](gate4-audit-economy-sector-2026-11-17.md)) |
+| Energy & Industry | Complete (domain Gate 4 audits `gate4-audit-*.md`; close audit 2026-11-26) |
+| People & Society | In progress — 01–02 built; 03–04 deep; **05 Claude design**; **06 Education G1 done → Wave A** |
+| Government, Infrastructure, Regions, History | Seed configuration only; start after People closes |
+
+**People runs two orchestrators in parallel** (Economy 09 / 10 precedent):
+
+| Orchestrator | Domain | Section in this plan |
+| --- | --- | --- |
+| Households | 03 Households & family life | "People – Domain 03 Households & Family Life" below |
+| Health | 04 Health & health outcomes | "People – Domain 04 Health & Health Outcomes · Wave C" below |
+| **Sector (this chat)** | 06+ (05 parked for Claude) | "People – Domain 06 Education & Skills" below |
+
+Neither domain orchestrator runs the sector audit. Shared People files are edited by exact-string replacement only (list in the rule). Glossary slugs are unique across `terms.yaml`.
+
+## People – Domain 04 Health & Health Outcomes · Wave C · 2026-12-02
+
+**Notion:** [04 · Health & Health Outcomes](https://app.notion.com/p/41c65471768581f5b4afceac411d742a) — scope approved 2026-12-02; the nine research areas are coverage requirements, **not nine tabs**. Claude creative redesign is **owner+Claude after functional close** (2026-12-15 handoff); do not block G3 on it.  
+**Kickoff:** [agent-kickoff-people-04-health.md](agent-kickoff-people-04-health.md) · **Handover:** [handover-people-04-health.md](handover-people-04-health.md)  
+**Ownership:** People (`src/people/`, `data/people/`) for data; Orchestrator (Health) for UI, glossary, sources and the Registry.  
+**Status (2026-12-15):** Wave A–D Ready in cloud. **Owner override:** Health explorer is **seven research tabs + Data** (defy “nine areas ≠ tabs”): Life and health · Deaths · Long-term conditions · Disability · Mental health · Rich and poor areas · Avoidable deaths · Data. Behaviours and maternal/infant omitted until Ready. **Deepen (2026-12-15):** Disability (FRS age/region/impairment + Census severity) and Mental (suicide counts, APMS CMHC, QOF mental registers) on-stage; APMS release 424 Ready. **HLE Notes (2026-12-15):** Life and health › Healthy life expectancy — What this shows / How it is counted reworded (self-rated health + 95% interval as survey uncertainty; inspect-only, no chart band); years in poor health notes that no interval is invented. **Next:** Wave E / MBRRACE still HQIP-blocked; spot-check deepen + HLE Notes on deploy; chart-form wiring inventory deferred by owner. Owner+Claude visual push when domain exits.
+
+### PE-G1-04 — Health research audit
+- Owner: People (Orchestrator executing the audit)
+- Status: **done** (2026-12-02)
+- Inputs: Notion brief; [people-g1-taxonomy-ownership.md](people-g1-taxonomy-ownership.md); repo connectors and manifests; cloud `/indicators`; Registry; live publisher pages
+- Output: [handover-people-04-health.md](handover-people-04-health.md) (coverage by area, source families, ~60 candidate indicators, statistical contract, build order, owner decisions); kickoff for Wave A
+- Notes: three research agents verified editions and URLs on 2026-12-02; Orchestrator spot-checked six direct URLs (all 200, correct file types). Everything except the existing `life-expectancy-at-birth` is **identified**, not Ready.
+
+### Review — PE-G1-04 (2026-12-02)
+- **Shipped:** Coverage inventory for all nine areas. One series Ready (`life-expectancy-at-birth`: UK, age 0, 86 rows, release 113). Wave order A–E by the brief's priorities. Six source families, so one connector feeds many indicators (ONS life expectancy, ONS deaths, OHID Fingertips API, Census via Nomis bulk, England surveys and GP registers, devolved registrars).
+- **Blocked or thin (say so on the page):** UK disability-free life expectancy (ONS paused after 2020–22); no UK-wide annual mortality from ONS (discontinued; E&W only); no routine mortality rates by ethnicity or religion; OHID self-harm admissions paused; child mental health survey stale (2023); MBRRACE-UK perinatal and maternal mortality are © HQIP, not OGL.
+- **Time-sensitive:** ONS National life tables 2023–25 lands **10 Dec 2026**; pin Wave A only after checking whether that edition is out.
+- **Owner decisions (2026-12-02):** (1) first slice = Wave A **plus** `hle-by-deprivation-ew`; (2) UK mortality shown as **nations side by side**, never summed into a UK total; (3) MBRRACE-UK: owner is **seeking permission from HQIP** (copyright requests, `communications@hqip.org.uk`; route and costs in handover §7a), so it stays out of the build until a written reply is recorded; (4) Registry rows **wave by wave**.
+- **Registry (2026-12-02):** seven new Scoping rows (Wave A: [life expectancy by nation and age](https://app.notion.com/p/42a65471768581e09530d54b638dd4a5), [healthy life expectancy UK](https://app.notion.com/p/42a65471768581efa837fc946412ce65), [HLE by deprivation E&W](https://app.notion.com/p/42a6547176858106a715ee6bf84c1d2a); Wave B: [local-area life expectancy](https://app.notion.com/p/42a654717685810eb482dece3e677ff2), [deaths by cause E&W](https://app.notion.com/p/42a65471768581919276fcc81725524d), [deaths Scotland](https://app.notion.com/p/42a654717685812da571d3836bd05b8f), [deaths Northern Ireland](https://app.notion.com/p/42a65471768581b7aa54d7da1d6a6831)); existing [Deaths registered E&W](https://app.notion.com/p/41c65471768581c49890d9a82c7b74c3) row updated to the full Series DR source. All at Scoping, none Ready. The existing `life-expectancy-at-birth` row stays Ready.
+- **Health explorer built (2026-12-02, 21:00 UTC, Health UI builder [18530ddf](18530ddf-eb02-4f35-ab50-8567b9bebd21)):** five tabs (Life and health · Deaths · Map · Gaps · Data) in `web/src/brand/people/health-*.tsx|ts`, frame `ExplorerHead → FigureStrip → ControlRow → Stage`. Five series declared in `sector-pages.ts`, health keys in `terms.ts`, `citations.ts`, `reference/copy.ts`, `domain-sources.ts`. `node --test scripts/health-model.test.mjs` 9/9; `tsc` shows no errors in Health files (9 pre-existing errors in Population and Housing). Not browser-checked (owner: skip browser checks). **Shared-file note:** one `health-asmr` break and one format branch were added to `web/src/brand/housing/atlas/model.ts` (Housing-owned); additive, accepted; move to `health-model.ts` if Housing wants it clear. **Structural audit (2026-12-02, 21:08 UTC):** [report](../data/qa/people-04-health-structural-audit.md): 5 PASS, 3 WARN, 1 FAIL. The FAIL (Data-tab source line missing its period) and the WARNs (single-year labels on rolling windows, Cornwall and Isles of Scilly outlined only as E06000052, Map search and legend, glossary keys in `terms.ts`) went back to the Health UI builder for fixes. Re-audit before the close audit. **Fixes landed (21:15 UTC):** all five findings fixed by the Health UI builder; orchestrator re-checked: every `formatSource` call in `health-*.tsx` carries a period, `tsc` shows 0 errors in Health files (9 pre-existing in Population and Housing), `health-model.test.mjs` 9/9. **Shared component sign-off:** `housing/atlas/AreaMap.tsx` `selected` now takes one code or a list (outlines every part of Cornwall and Isles of Scilly); orchestrator reviewed it as backward compatible for single-code callers. Glossary note: `terms.yaml` has no quintile term (Wales uses quintiles); the `deprivation-decile` definition names it. Add one if the owner wants it.
+- **Causes ingest built (2026-12-02, 21:16 UTC, [Causes ingest](c7643f4d-c241-48ed-85db-94d6dca51dd9)):** `deaths-by-cause-ew`, Nomis NM_161_1, 2013–2025, 18,252 rows (10,998 counts, 7,254 ASMR; 559 genuine gaps), SHA-256 `7bdb8d40…2197`, 94 causes (20 ICD-10 chapters, 71 ONS leading-cause rows). Chapters sum to all causes in 195 of 195 combinations; 60 of 60 ASMR match Series DR to 0.05. **Orchestrator rulings** in `docs/handover-people-04-health.md` §8 item 7 (LC41 label, responsible presentation, no residents-only E&W rate, no blocks or age bands). Not Ready, nothing loaded. Validation launched ([Causes Validation](ceb3e6e8-fdf9-4a85-821a-7df6be1b326d)) to write `data/qa/people-04-health-causes.md`. Next: fix pass if needed, Registry row to Validation, owner approval to load, then a causes view on the Deaths tab.
+- **Causes Validation (2026-12-02, 21:32 UTC, [Causes Validation](ceb3e6e8-fdf9-4a85-821a-7df6be1b326d)):** `data/qa/people-04-health-causes.md`: 8 PASS, 1 FAIL, 1 WARN; numbers verified (195 of 195 chapter sums, 60 of 60 ASMR, live Nomis API and rendered web table match, LC41 has no method rows). Recommendation Not Ready until three metadata fixes: LC47 ICD-10 range (Nomis lists U07.1, U07.2, U10.9, U12.9; Series DR drops U12.9), a false "never published" note on cause 98 neonatal rates, and the connector blanking `notion_registry_url`. Orchestrator ruled: keep Nomis's LC47 with the corrected label and caveat; residents-only E&W rate stays out. Fix pass sent to [Causes ingest](c7643f4d-c241-48ed-85db-94d6dca51dd9); targeted re-check, then owner approval to load, then the causes view on Deaths.
+- **Causes view built (2026-12-03, [Health UI builder](18530ddf-eb02-4f35-ab50-8567b9bebd21)):** Deaths tab measure "Leading causes of death" (`health-causes.tsx`): Show rate or count, Sex, Place (England or Wales, never combined), Year; one-cause time series with England and Wales as separate lines. LC41 keeps its published title, Samaritans line, no method of death, ICD-10 range in the Notes foot. LC47 range U07.1, U07.2, U10.9, U12.9 with the Series DR caveat. Glossary-slug test and causes test added. Orchestrator re-check: `tsc` 9 pre-existing errors, none in Health; `health-model.test.mjs` 11/11; live API `store=postgres` returns England causes rows (7,293). **Open (minor):** the `healthBoundaries` citation still reads "December 2025" as a fixed string. Close audit running ([Close audit](5d75b4ca-05d9-4cc7-9aad-65fa779684c5)) to write `data/qa/people-04-health-close-audit.md`.
+- **Close audit H-1 fixed (2026-12-06):** close audit blocked on honesty (rates under 20 deaths / `flag_u` drawn solid). Owner chose withhold. Health UI builder started the fix then hit a usage limit; orchestrator finished it. 541 leading-cause ASMR rows in the curated file carry `flag_u` (all also under 20 deaths) and are now withheld, count stays visible. Data-tab LC41/LC47 notes added. Re-check appended to `data/qa/people-04-health-close-audit.md`: H-1 **PASS**, honesty cleared. `health-model.test.mjs` 12/12. **Owner can close Health**, subject to non-blocking leftovers below.
+- **Housekeeping (2026-12-06):** causes manifest entries 1–3 moved from `open_questions` to `decisions` (Validation R6); LC03/LC38 title note stays in `open_questions`. `healthBoundaries` citation now names the pack update date and id (`source updated 29 April 2026; regions.gb-boundaries-source`). Notion brief [04 · Health](https://app.notion.com/p/41c65471768581f5b4afceac411d742a) progress rewritten for 6 December 2026 (Ready series, area table, owner decisions, next).
+- **Health re-audit clean (2026-12-03, [re-audit](331113dd-4002-4b39-94fa-77f9294295ff)):** `data/qa/people-04-health-structural-audit-recheck.md`: all seven checks PASS after the fixes. Causes view on the Deaths tab and three low notes (hard-coded "December 2025" boundary label, life-table method note, glossary-slug test) sent to the Health UI builder ([Health UI builder](18530ddf-eb02-4f35-ab50-8567b9bebd21)). Close audit after that re-audit.
+- **Deaths by cause Ready (2026-12-03, owner approved load):** `deaths-by-cause-ew` loaded to Postgres (release 411, 18,252 observations) and served by the live API with `store=postgres`. Validation re-check: Ready with caveats (`data/qa/people-04-health-causes.md`). Registry row set to Ready. **Still open:** the causes view on the Deaths tab; a Health explorer re-audit after the fixes (running, `data/qa/people-04-health-structural-audit-recheck.md`); the `open_questions` entries 1–3 in the causes manifest are decisions and should move to a `decisions` key (Validation R6, not blocking).
+- **Owner decisions (2026-12-02, 21:05 UTC):** (1) add leading causes now, so a People agent is ingesting `deaths-by-cause-ew` (Nomis `NM_161_1`, ICD-10, Wave B) under the suicide definition and no-method rule; no cloud load until Validation passes and the owner approves; the Deaths tab gets a causes view after that. (2) Keep all four Gaps menus. **Open:** structural audit running (`data/qa/people-04-health-structural-audit.md`); close audit after the owner reviews.
+- **Wave A QA closeout and orchestrator decisions (2026-12-02, 20:50 UTC):** Validation closed the four open checks in `data/qa/people-04-health-wave-a-closeout.md` (rows appended to the checks CSV). **04A-12 PASS:** OSR register row 743 (National Life Tables, accredited 20 Apr 2011). **04B-13:** the ONS bulletin has no 65 to 69 figures, so the check is retired as worded; the dataset match stands as PASS (7,326 of 7,326 rows). **04D-14:** group population weights are not published, so the check is closed as "not reproducible from published data"; the published SII values are used as published and are not recalculated. **04D-15 PASS:** Fingertips 90825 carries no designation, and the LE sheets carry none. **Caveat correction:** OSR moved the APS-based health state life expectancies from "suspended" (9 Oct 2024) to "cancelled" (24 Aug 2026). Corrected in the two connectors and two manifests; live metadata pushed after owner approval. **Next checks:** re-read OSR row 743 and re-pin both life-table series on 10 Dec 2026.
+- **Wave A display rules and Registry links (2026-12-02, orchestrator, 19:50 UTC):** explorer display rules written as `docs/handover-people-04-health.md` §8 (deprivation index segments with a labelled gap at each boundary; Cornwall and Isles of Scilly shown only as the combined area; UK age 0 read from `life-expectancy-at-birth`). Each of the four manifests now names its own Registry row. Fixed a loader gap: `load_ready.py` `METADATA_FIELDS` omitted `notion_registry_url` and `agent_owner`, so `--metadata` never wrote them; the four rows now store their own links (verified read-only). The `hle-by-deprivation-ew` open question is closed as a decision. Still open: glossary rows in `terms.yaml`, citations and series declarations, the Health shell, unverified items 04A-12, 04B-13, 04D-14, 04D-15, and the 04C national death-count storage choice. Test failures in `tests/test_policy_events.py` and `tests/test_policy_records.py` belong to other work and were not touched.
+- **Wave A Ready (2026-12-02, 19:30 UTC, owner approved "load all"):** four series loaded to Postgres and served by the live API with `store=postgres`: `life-expectancy-nations-ages` (release 388, 43,344 obs), `healthy-life-expectancy-uk` (386, 146,520), `deaths-registered-ew` (385, 29,877), `hle-by-deprivation-ew` (387, 13,552). `life-expectancy-at-birth` unchanged (86). Registry rows set to Ready. **Still open before the Health shell (GLOSS and G3):** explorer wiring and break markers (04D index, 04C Cornwall code, 04A UK age 0 from the Ready series), per-manifest Registry links, the glossary seed, citations and series declarations, the 10 Dec re-pin.
+- **Wave A Validation (2026-12-02, 19:21 UTC):** report `data/qa/people-04-health-wave-a.md`. 04A, 04B, 04D recommended Ready with caveats; 04C Not Ready (QA 04C-11, Table 10 caveat and label). Orchestrator decision: UK age 0 is owned by `life-expectancy-at-birth`, so 04A drops K02000001 age 0 (86 rows). Fix pass `0fc3031f-b3da-4a35-84c6-7e6f55ff88bb` done (fixes A, B, C; hashes in `data/people/*/curated/observations.csv` verified by orchestrator). Targeted re-check `54dfb4a8-fe5f-4d60-b001-6de6a7f1da8a` passed (`data/qa/people-04-health-wave-a-recheck.md`): all three fixes hold, 04C cleared. Candidates for cloud load: 04A, 04B, 04C, 04D, each with caveats (04A UK age 0 from `life-expectancy-at-birth`; 04C compound Cornwall code; 04D index break). Still open before Ready: per-manifest Registry links, unverified items 04A-12, 04B-13, 04D-14, 04D-15, undecided national death-count storage (04C). Registry rows set to Validation. Cloud load **not** started; waits for owner approval after targeted re-check.
+- **Wave A built (2026-12-02, 18:49–19:01 UTC):** 04A–04D complete by People agent `9e68629a-e19f-4304-b307-0badd68c576c`. Not Ready, not loaded. Validation launched as `20ca5e2e-5caa-47ab-9972-40ebcec31803` (writes `data/qa/people-04-health-wave-a.md` only). Open orchestrator findings: (1) UK age-0 rows in `life-expectancy-nations-ages` duplicate the Ready `life-expectancy-at-birth` series; (2) England and Wales deprivation index vintage breaks at 2021–23 to 2022–24, needs UI caveat; (3) 2023–25 life tables status to confirm on 10 Dec; (4) Registry links for the four rows still to set.
+- **Wave A launched (2026-12-02, 18:43 UTC):** People agent subagent `9e68629a-e19f-4304-b307-0badd68c576c` running PE-G2-04A → 04D in sequence, with the Fingertips cross-check in 04D. Scope: `src/people/` and `data/people/` only; no cloud load, nothing Ready, no commit. Owner review and Validation follow its report.
+- **Wave A handed off (2026-12-02):** readiness check and a paste-ready People agent prompt are at the top of `docs/agent-kickoff-people-04-health.md`. Landing pages for 04A–D respond; direct workbook filenames are still to be confirmed at pin time.
+- **Owner, later 2026-12-02:** (5) **HQIP data request made**; MBRRACE-UK stays Blocked until a written reply is recorded. (6) **Fingertips accepted**: one thin F3 connector. Wave A stays on ONS workbooks; Fingertips SII (`92901`, `92031`) is a Validation cross-check in 04D and is first ingested in Wave C. Findings (API routes, single-year vs three-year life expectancy trap, SII vintage, DFLE candidate `93562` / `93523` unverified) are in handover §3.
+- **Still open:** none that block Wave A.
+- **Next:** PE-G2-04A–D (Wave A); People ingests, then Validation. Wave A should pin only after checking whether the 10 Dec 2026 edition is out.
+
+### PE-G2-04A — Life expectancy by nation and single age
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats** (2026-12-02; release 388) · Indicator: `life-expectancy-nations-ages`
+- Inputs: ONS period expectation of life by single year of age (2022–24, released 10 Dec 2025; 2023–25 due 10 Dec 2026)
+
+### PE-G2-04B — Healthy life expectancy (UK)
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats** (2026-12-02; release 386; OSR cancelled 24 Aug 2026, caveat corrected) · Indicator: `healthy-life-expectancy-uk`
+- Inputs: ONS health state life expectancies 2011–13 to 2022–24 (19 Feb 2026). Official statistics in development; derived poor-health years are computed in the UI and labelled Exchange-derived.
+
+### PE-G2-04C — Deaths registered, England and Wales
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats** (2026-12-02; release 385; national totals not stored, see handover §8) · Indicator: `deaths-registered-ew`
+- Inputs: ONS Series DR 2025 (25 Sep 2026). Registrations, not occurrences; ESP2013 rates; reuse People 01 for total deaths.
+
+### PE-G2-04D — Healthy life expectancy and life expectancy by deprivation (England and Wales)
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats** (2026-12-02; release 387; index breaks segmented in the UI, SII as published) · Indicator: `hle-by-deprivation-ew` (owner moved it into Wave A, 2026-12-02)
+- Inputs: ONS HLE by national area deprivation, England (IMD deciles) and Wales (WIMD quintiles), 2022–24 (15 Apr 2026). Two separate series; index vintages mixed within each; Official statistics in development.
+
+### Wave B opened (2026-12-09, owner)
+- **Scope left:** `life-expectancy-local-areas`, `deaths-scotland`, `deaths-northern-ireland` (nations side by side, never summed). **`deaths-by-cause-ew` already Ready** (release 411) — not re-ingested.
+- **Kickoff:** [agent-kickoff-people-04-health.md](agent-kickoff-people-04-health.md) › Wave B hand-off. People agent: PE-G2-04E → 04G in order. No cloud load, nothing Ready, no UI until Validation + owner approval.
+- **Landing pages checked 2026-12-09:** ONS local LE dataset (2001–03 to 2022–24 edition, released 10 Dec 2025); NRS ASDR ESP page (2025 tables published 3 Nov 2026); NISRA RGAR 2025 Deaths (19 Nov 2026, Excel tables). Direct filenames confirmed at pin time.
+- **Out of scope:** MBRRACE-UK; Wave C–E; re-pin of national life tables (calendar leftover, separate).
+
+### Review — Wave B ingest (2026-12-09, [People Wave B](52ff20c4-de58-4993-b0ad-f5554ac2936d))
+- **Shipped (not Ready):** three connectors + curated files under `data/people/`; each connector re-ran with identical curated SHA. Paths: `life_expectancy_local_areas` (398,560 obs), `deaths_scotland` (21,356; 100 suppressed rates), `deaths_northern_ireland` (2,335).
+- **Orchestrator rulings (before Validation):** (1) Keep `STORE_NATIONAL_TOTAL_COUNTS = False` for Scotland and NI (People 01 owns national death totals). (2) NI Trust ODS codes ZT001–ZT005 are organisation ids, not map geographies — rates may be stored; **UI must not choropleth-join Trusts** until a geography decision. (3) Clackmannanshire+Stirling compound area stays compound; never add to members. (4) Do not claim NRS 8-day rule in Notes until a published NRS citation is found. (5) Local LE curated ~148 MB — plan bulk load path at cloud step.
+- **Next:** Validation → `data/qa/people-04-health-wave-b.md`; Registry → Validation; owner load approval only after QA Pass (or Pass with caveats).
+
+### Review — Wave B Validation (2026-12-09, [Wave B Validation](6e8fca50-1da6-4329-8a12-57dfb0db9e75))
+- **Report:** [people-04-health-wave-b.md](../data/qa/people-04-health-wave-b.md) — 50 checks: 37 pass, 12 warn, **1 fail**.
+- **04E** `life-expectancy-local-areas`: **Not Ready** — 21 English county councils (`E10…`) labelled `geo_level=local_authority`; manifest claims lower-tier only. Values match ONS (398,560). Fix: People metadata/label only (`county` for E10 + manifest/README); then targeted re-check.
+- **04F** `deaths-scotland`: **Ready with caveats** (load pending).
+- **04G** `deaths-northern-ireland`: **Ready with caveats** (load pending).
+- **Next:** People fix pass on 04E → Validation re-check → owner approval to load 04E–04G (bulk path for 04E ~148 MB).
+
+### Review — 04E-13 People fix (2026-12-09, [People fix](a6110a3e-2fa2-4c50-b4e5-63e44cb5b42f))
+- **Shipped:** `geo_level=county` for 21 `E10` English counties; 294 lower-tier stay `local_authority`. Values unchanged (notes only on 18,480 rows). Curated SHA `c91dbf9a…3c77`. Manifest/README corrected; sheet-3 200/400 wording aligned.
+- **Next:** Validation targeted re-check of 04E-13 (append to `data/qa/people-04-health-wave-b.md`).
+
+### Review — 04E-13 re-check cleared (2026-12-09)
+- Hung [04E re-check](e51670d7-1c6a-40c2-b84f-0002650745d6) stopped (full workbook re-parse). Orchestrator lean pass: SHA `c91dbf9a…`; 21 `E10` = `county`; 294 LA; City/Scilly absent; docs corrected. Appended to [people-04-health-wave-b.md](../data/qa/people-04-health-wave-b.md).
+- **04E / 04F / 04G:** all **Ready with caveats**. **Blocked only on owner cloud-load approval** (no UI until then).
+
+### Review — Wave B cloud + UI (2026-12-09, owner approved load)
+- **Loaded:** `deaths-northern-ireland` release **412** (2,335); `deaths-scotland` **413** (21,356); `life-expectancy-local-areas` **414** (398,560). Registry → Ready.
+- **UI:** Deaths › Nations draws E&W + Scotland + NI (never summed). Map › Measure adds life expectancy at birth (UK local areas; counties excluded). Life + Gaps dual-sex charts use separate cool/warm tone families so females and males do not share a colour.
+- **Series / Data tab / citations:** three indicators added to `sector-pages.ts`, `HEALTH_DATASETS`, `PEOPLE_SOURCE`.
+
+
+
+
+
+### PE-G2-04E — Life expectancy for local areas (UK)
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats** (04E-13 cleared 2026-12-09; cloud load pending owner) · Indicator: `life-expectancy-local-areas`
+- Registry: [Life expectancy for local areas of the UK](https://app.notion.com/p/42a654717685810eb482dece3e677ff2)
+- Inputs: ONS *Life expectancy for local areas of the UK*, 2001–03 to 2022–24 (released 10 Dec 2025). Abridged tables; 95% intervals; LAs / ICBs / regions / nations as published; City of London and Isles of Scilly excluded by publisher. Never splice with complete national tables (~0.1 yr). Feeds Map depth / local gaps UI after Ready.
+- Entrypoint: `cd src && uv run python -m people.connectors.life_expectancy_local_areas` · raw `2788875e…cd08` · curated `8307e7ee…21f5`
+
+### PE-G2-04F — Deaths registered, Scotland (NRS)
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats** (QA 2026-12-09; cloud load pending owner) · Indicator: `deaths-scotland`
+- Registry: [Deaths registered, Scotland (NRS)](https://app.notion.com/p/42a654717685812da571d3836bd05b8f)
+- Inputs: NRS age-standardised death rates (ESP2013), 2025 edition (published 3 Nov 2026). Registration basis. Scotland, NHS boards, council areas as published. Shown beside E&W — never summed into a UK total. National total death counts not stored (People 01).
+- Entrypoint: `cd src && uv run python -m people.connectors.deaths_scotland` · raw `5ddc0762…78d0` · curated `dc63e07c…c3`
+
+### PE-G2-04G — Deaths registered, Northern Ireland (NISRA)
+- Owner: People → Validation → Orchestrator (cloud) · Status: **Ready with caveats** (QA 2026-12-09; cloud load pending owner) · Indicator: `deaths-northern-ireland`
+- Registry: [Deaths registered, Northern Ireland (NISRA)](https://app.notion.com/p/42a65471768581b7aa54d7da1d6a6831)
+- Inputs: NISRA Registrar General Annual Report 2025 — Deaths tables (19 Nov 2026). Registration basis; NI / LGDs; ESP2013 rates in Table 5.7b (NI + districts). Trust count geography uses ODS ZT001–ZT005 (not map-safe). Shown beside other nations — never summed. National total death counts not stored (People 01).
+- Entrypoint: `cd src && uv run python -m people.connectors.deaths_northern_ireland` · raw `5522b49e…b8ea` · curated `70eb6734…`
+
+### PE-G2-04-REPIN — National life tables 2023–25
+- Owner: Orchestrator (People agents stalled) · Status: **Ready** (2026-12-15) — Postgres releases **415** (at-birth, 88) and **416** (nations-ages, 44,352); QA `data/qa/people-04-health-life-tables-repin-2026-12-15.md`
+- Pins: `nltuk198020233.xlsx` + `timeseries3yearex19802023.xlsx`. UK age 0 2023–25: F 83.25 / M 79.35 (bulletin 83.3 / 79.4). OSR 743 still accredited. Citations updated.
+- Kickoff: [agent-kickoff-people-04-health.md](agent-kickoff-people-04-health.md) › life-table re-pin.
+
+### PE-G2-04H → 04K — Wave C (opened 2026-12-15)
+- Owner: People → Validation → Orchestrator · Status: **in_progress**
+- Scope this pass: `health-inequalities-sii-rii-england` ([Registry](https://app.notion.com/p/43765471768581419de9c86d632c9c9a)), `avoidable-mortality-by-deprivation-ew` ([Registry](https://app.notion.com/p/43765471768581eb9f8fd3839e7dc6d2)), `census-general-health-ew` ([Registry](https://app.notion.com/p/43765471768581f98a21f0899f421504)), `census-disability-ew` ([Registry](https://app.notion.com/p/4376547176858183b883f542273c164a)). Full IoD packs deferred. Waves D–E follow after C Ready.
+- Kickoff: [agent-kickoff-people-04-health.md](agent-kickoff-people-04-health.md) › Wave C.
+- **04J/04K Census Ready (2026-12-15):** ingest [Census](ff80875e-80e2-4709-8477-fbdd2937e832); Validation [Census Validation](33b1e94a-6667-4b41-922f-b31cacb184d4) **Ready with caveats** (`data/qa/people-04-health-wave-c-census.md`); Postgres **417** disability (3,670), **418** general health (4,037); Registry Ready. Caveats travel with UI: counts ≠ ASP %; no county+district double-count; no sum of limited-a-lot + limited-a-little for bulletin disabled %.
+- **04H/04I inequalities Ready (2026-12-15):** ingest [SII + avoidable](f12d3a54-ee5d-406d-9a1c-dfed9933f565); Validation [Inequalities Validation](3f29d76e-50cd-4389-a15f-e59c74e55d61) **Ready with caveats**; Postgres **419** avoidable-by-deprivation (19,460), **420** SII England (16,058); Registry Ready.
+- **Wave C UI (2026-12-15):** Data tab datasets for all four Wave C series (+ Wave B INFO/table rows that were missing); `sector-pages` health series list; citations; glossary (`avoidable-mortality`, `census-general-health`, `disability-equality-act`); Gaps measure **Avoidable mortality** (four menus kept — Age locks to 0–74). Fingertips SII stays Data-only (England). Census stays Data-only this pass.
+- **Blocked on permission:** MBRRACE-UK ([perinatal](https://app.notion.com/p/42a65471768581e0a221cb4a799e184a), [maternal](https://app.notion.com/p/42a654717685818ea9f3f4bf46dbed55)).
+- **Next:** Wave D opened below (illness / mental health). Spot-check Gaps › Avoidable and Data on deploy when convenient.
+
+### PE-G2-04L → 04N — Wave D (opened 2026-12-15)
+- Owner: People (orchestrator executing) → Validation → Orchestrator · Status: **Ready (cloud + Data UI)**
+- Ingested + Validated + loaded 2026-12-15 (no subagent — stuck Wave C UI agent cancelled):
+  - `qof-disease-prevalence-england` — **history extended 2026-12-15:** 2,836 obs; seven nat/reg pins covering **2018–19 to 2025–26** (later book wins on overlap); release 422 still the live cloud cut — **re-validate + reload before UI sees the new years**; [Registry](https://app.notion.com/p/43765471768581ba9d8cd9e954bbb619)
+  - `disability-prevalence-uk` — 138 obs; DWP FRS 2024–25 ch4 ODS; release 421; [Registry](https://app.notion.com/p/437654717685817d8a02f580522641b2)
+  - `suicides-uk` — 3,375 obs; ONS E&W Table_1 only (no methods); release 423; [Registry](https://app.notion.com/p/43765471768581d5b226fdcfb96de7a7)
+- QA: `data/qa/people-04-health-wave-d.md`
+- UI: Data tab datasets `qof` / `frs_disability` / `suicides`; series + citations + glossary (`qof-recorded-prevalence`, `frs-disability`, `ons-suicide`); Causes Notes point to Data › Suicides + Samaritans 116 123.
+- Honesty locks: diagnosed ≠ survey ≠ self-report; never sum conditions; suicide ≠ overall mental health; Samaritans 116 123; no NHS waits (Domain 05).
+- **Blocked on permission:** MBRRACE stays out (HQIP).
+
+### PE-G2-04O — Disability / Mental deepen (2026-12-15)
+- Owner: Health orchestrator · Status: **Ready (cloud + on-stage UI)**
+- FRS reload: tables 4.5a / 4.5b / 4.6 impairment shares → 238 obs; release **421**; QA `data/qa/people-04-health-disability-mental-deepen.md`
+- APMS: `apms-common-mental-disorders-england` — 168 obs; NHS Digital Chapter 1 Table 1.3; release **424**; [Registry](https://app.notion.com/p/4376547176858118b11ef12d8a17c865)
+- Disability tab measures: prevalence · age · region · impairment types · Census severity (E&W)
+- Mental tab measures: suicide rate · suicides registered · common mental conditions (APMS) · GP registers (QOF DEP/MH/DEM)
+- Contested: `sector-pages` + APMS series; citations `healthApms`; glossary `apms-cmhc`; Data dataset `apms_cmhc`; terms keys `disability-census` / `mental-cmhc` / `mental-qof` / `data-apms`
+- Honesty: FRS impairments overlap (never sum); APMS ≠ QOF ≠ suicides; Samaritans 116 123; no method of death
+- Devolved GP registers / cancer still deferred
+- **Next:** spot-check Disability and Mental on deploy; Wave E when scheduled
+
+### GLOSS-04-PEOPLE-HEALTH — Health terms and sources
+- Owner: Orchestrator
+- Status: **In place (2026-12-15)** — Health glossary rows live in `data/glossary/terms.yaml` (incl. HLE, years in poor health, FRS disability, APMS CMHC, QOF, suicide); `people/terms.ts` health keys wired; `REFERENCE_COPY.people.health` carries Terms + derived years-in-poor-health `sourcesNote` (What to know stays empty because each view owns its Notes). Deepen terms (`apms-cmhc`, `frs-disability`, …) added with PE-G2-04O.
+- Output: keep slugs unique; run `uv run python -m britain_exchange.glossary --check` after any contested edit; cite via `PEOPLE_SOURCE` and `sector-pages` `series`.
+- Notes: follow the checklist in the orchestrator skill (Glossary, definitions and sources). Do not invent causes; England ≠ UK unless a UK series exists.
+
+---
+
+## People – Domain 02 Migration by nationality · 2026-12-01
+
+**Design:** [design-people-migration-nationality.md](design-people-migration-nationality.md) (rev. 2, six tabs plus Data) — functional spec for the nationality slices. **Claude holds the design for the rest of Migration** (owner decision, 2026-12-01): numbered lab first at `/design-lab/migration`, owner picks before any port.
+**Kickoff:** [agent-kickoff-people-02-nationality.md](agent-kickoff-people-02-nationality.md)
+**Ownership:** People (`src/people/`, `data/people/`) for data; Orchestrator for UI (`web/src/brand/people/`) and the crosswalk table.
+
+### Review — nationality brief (2026-12-01)
+- **Shipped:** Design spec (Map, Three counts, Survey years lens); data kickoff with corrections
+- **Blocked:** nothing yet; UI waits on cloud Ready per slice
+- **Corrections to the People brief:** (1) Census item needs a **new** pin — release 360 is `TS004` broad groups with no named countries; named countries are in `TS012` (84 categories); (2) split Home Office into one indicator per unit (grants vs claims); (3) pre-compute year-ending and calendar periods; (4) survey intervals stored as lower/upper bounds
+- **Owner decisions:** six tabs plus Data — new `nationalities` (Board | Three counts) and `history` (label *Earlier records*); existing ids unchanged; grants by nationality becomes a By nationality breakdown on Visas and asylum; visas by nationality first, asylum claims by nationality a separate later indicator
+- **Next (updated 2026-12-02):** PE-G2-02O shipped 2026-12-01 (see its section below); 02P–02R, 02S and 02T are built — see the 2026-12-02 entries.
+
+### PE-G3-02C — Migration lab → Explorer port (Claude holds design)
+- Owner: Orchestrator (Claude) · Status: **slice 1 built** (2026-12-02); owner confirms each slice
+- Lab: `/design-lab/migration` (owner picks 2026-12-01: 3, 5, 6, 8, 9, 10, 11, 12, 13; 7 dropped; 1/2/4 replaced by 12/13)
+- Slice 1 International — **built:** `MigrationLedger` (lab 08: year ending June columns, Total | By nationality via `cols`, house timeline play, 90% interval hairlines) replaces the quarterly TimeChart; By age = `ToneGrid signed` (lab 09). Shared: `--bo-loss-0…6` tokens, `lossColor`, `ToneGrid signed`, `MapLegend ramp="loss"`, `TimeChart` band `label` (fixes "Spread of local authorities" on the interval). Identity › Grids › Signed grids exception recorded.
+- Slice 2 Within Britain — **built** (2026-12-02): Breakdown "From elsewhere" → **Between places** (id `od`): Places = Regions and nations | London boroughs (`TwoWayLedger`, lab 12, tile picker) | Local authorities (lab 03: `AreaMap` + `FlowTail` + RankBars, Show = Moves into/out of via `odir`); By age → lab 13 (`AreaMap` one age across places + `LabelledColumns` one place across ages + RankBars; keys `iarea`, `odir`, `iage`, `isex`). Totals unchanged. Fixes: `internal-migration-age-sex` now loads in 9 parts by category × demographic (was truncated at 10k of 56,088 rows); Barnsley/Sheffield old codes mapped to map codes (`mapCode`); Migration pack carries LA geometry.
+- Slice 3 Residents — **built** (2026-12-02): Measure adds **Birthplace that stands out** (lab 05, `BirthplaceSquares`; computed on the server in `birth-standout.ts` from TS012 read one country at a time + TS015 totals; withheld if any read fails; 2021-only districts mapped to region); **Year of arrival** → layers (lab 06, `ArrivalLayers`: E&W + regions + one added LA via `carea`). Birthplace and Passports unchanged. Citation `censusBirthDetailed` added.
+- Slice 4 Nationalities — **built** (2026-12-02): Show = **Top ten** | **Three counts** (`nshow`; lab 10): LTIM immigration (LabelledColumns, emigration line), Home Office visas granted by nationality (LabelledColumns + routes RankBars), Census 2021 born there (ReadoutCard); figure strip switches to the three counts. Server module `nationality-counts.ts` (visas all + 5 routes, TS012 E&W). **Board world map + arcs removed** (nationality ≠ origin; spec already said no map). Citations `visasNationality`, `censusBirthDetailed`.
+- Slice 5 Earlier records — **built** (2026-12-02): new view `history` ("Earlier records", before Data; keys `hflow`, `hgroup`): LTIM Table 2.02 as two TimeCharts (older groups 1991–2015, newer 2004–2019) on a shared 1991–2019 axis and scale, 95% interval band, post-2011-Census revised net as reference; never joined to admin LTIM. Citation `ltimHistorical`.
+- Open: phone-width check of the new instruments; browser check of the Data view series added 2026-12-02 (see the Data view entry below).
+
+### PE-G3-02D — Migration split (owner, 2026-12-02)
+- Decision: Migration splits into three People domains — **Migration** (to and from the UK), **Moving within Britain**, **Born abroad** (Census 2021) — one view per tab, at most 2 menus per tab where the data allows. Done in order; owner checks each step.
+- **Step 1 — built:** Migration tabs are Over time · Reasons · Ages · Nationalities · Visas · Asylum (+ Within Britain · Residents until steps 2–3) · Data. Breakdown menu → tabs; Mid-year change dropped (Population › Births, deaths and migration has it); Visas and asylum split (route menus filtered); Earlier records → Over time › Period "1991 to 2019 (survey)", never joined to the admin series; Three counts → panels under Nationalities when a nationality is clicked (Show menu gone). Old links (`lens=`, `view=routes`, `view=history`, `nshow=`) land on the new tab (`asTab`). `tsc` no new errors; eslint 0 errors; headless check of every tab and the legacy links.
+- **Step 2 — built:** **Moving within Britain** is People's eleventh domain (`domain=moving`, after Migration; owner approved the eleventh slot). Tabs Map · Between places · Ages · Data (Breakdown menu gone; Data offers the four internal-migration series only). Same canvas in `moving` mode (`MigrationCanvas domain="moving"`); `loadMoving` loads internal series + LA geometry, and Migration no longer loads them. Old links (`domain=migration&view=journeys[&jlens=]`, internal Data series) redirect server-side (`legacyPeopleRedirect`). Rail icon `i-ref-people-moving.png` from Geograph *Removal van in Christchurch Road* (Basher Eyre, CC BY-SA 2.0), registered in `data/icon-refs/people/`. Taxonomy doc amended. `tsc` no new errors; eslint 0 errors.
+- **Step 3 — built:** **Born abroad** is People's twelfth domain (`domain=born-abroad`, after Moving within Britain). Tabs Birthplace · Stands out · Passports · Year of arrival · Data (Measure and Nation menus gone). Birthplace: one `AreaMap` of local authorities across England, Wales and Northern Ireland (share of usual residents; residents for the total; bands `born-*-share` in `housing/atlas/model.ts` from the 2021 spread), a regions-and-nations list (E&W regions, Wales, Northern Ireland — each its own share, never summed), and the top-countries cards (region from the server pack, district on demand via `useBirthPlaceTop`). Census 2021 districts merged in April 2023 are summed into their councils on the map (`censusMapCode`); merged councils and NI districts do not open cards. EU-only / NI-only categories leave the other nation blank. `loadBornAbroad` loads the Census stocks + geometry; Migration keeps only the E&W total for Nationalities' share line. Old Residents and Census Data links redirect (`legacyPeopleRedirect`). Rail icon `i-ref-people-born-abroad.png` from *Brick Lane street signs* (James Cridland, CC BY 2.0). `tsc` no new errors; eslint 0 errors. Not browser-checked (owner: skip browser checks).
+- **Folded back (owner, 2026-12-02):** twelve People domains felt wrong, and internal moves and people born abroad are still migration. Moving within Britain and Born abroad are tabs in Migration again: Over time · Reasons · Ages · Nationalities · Visas · Asylum · **Within Britain** (View = Map | Between places | Ages) · **Born abroad** (View = Birthplace | Stands out | Passports | Year of arrival) · Data. Kept from steps 2–3: one view per sub-view, the E&W + NI Birthplace map, list and cards, the loader split (`loadMoving`, `loadBornAbroad` merged in `buildPeople`). Removed: the two rail entries, ids, pack keys and `domain` prop. `legacyPeopleRedirect` sends `domain=moving` / `domain=born-abroad` links to the matching Migration tab and View; old `jlens` / `rm` links work unchanged. Rail icons `i-ref-people-moving.png` / `i-ref-people-born-abroad.png` stay on disk and in `data/icon-refs/people/` but are not in the catalogue. `tsc` no new errors; eslint 0 errors. Owner may revisit the structure when the People sector is finished.
+- **Tab order (owner, 2026-12-02):** Over time · Nationalities · Ages · Reasons · Visas · Asylum · Within Britain · Born abroad · Data (how many → who → why and by which route → within Britain → born abroad).
+- **Over time redesigned (owner, 2026-12-02):** the year-ending-June `MigrationLedger` (lab 08) is replaced by two shared `TimeChart` panels — *Came and left* (immigration and emigration, year ending each quarter) and *Net migration* with the Table 2 revision-based 90% interval as a band. Columns menu (`cols`) removed; Period and Nationality stay. `MigrationLedger.tsx` is no longer imported (file kept).
+
+### PE-G2-02O — LTIM top nationalities (Tables 3a–3f)
+- Owner: People → Validation → Orchestrator (cloud)
+- Status: **done** (2026-12-01)
+- Inputs: pinned `nov2026publicationspreadsheetfinal.xlsx` (no new download)
+- Output:
+  - Indicator `ltim-migration-by-nationality` — **900** rows (25 nationalities; YE Jun 22 → YE Jun 26 P)
+  - Connector `people.connectors.ltim_migration_by_nationality`; names in `nationality_names.py`
+  - Handover [handover-people-02-nationality.md](handover-people-02-nationality.md)
+  - QA [qa_report_people_g2_02o_ltim_nationality_2026-12-01.md](../data/qa/qa_report_people_g2_02o_ltim_nationality_2026-12-01.md) — **13 pass / 1 warn / 0 fail**
+  - Postgres release **371**
+- Notes: ten chosen per table by YE Jun 2026 value, not re-ranked per year; **lists differ by flow** (rank is per group + flow); three groups separate; no net; Registry (Notion) row created Ready 2026-12-01
+
+### Review — PE-G2-02O (2026-12-01)
+- **Shipped:** Tables 3a–3f cloud Ready (release 371)
+- **Blocked:** none
+- **Warn (V7):** immigration and emigration top-ten lists differ as published — the board shows each table's own ten, and the foot says so
+- **Next:** PE-G2-02P → 02R shipped (see review below); PE-G3-02B slices 2–4 are UI, left to Claude
+
+### PE-G2-02P — Home Office visas by nationality
+- Owner: People → Validation → Orchestrator (cloud)
+- Status: **done** (2026-12-01) — [handover](handover-people-02p-visas-nationality.md)
+- Inputs: Immigration system statistics YE Sep 2026, `entry-clearance-visa-outcomes-datasets-sep-2026.xlsx`, `Data_Vis_D02` (pinned, SHA-256 `e43c6120…8004`)
+- Output: indicator `home-office-visas-by-nationality` (unit: visa grants), 25,638 rows, release **372**
+- QA: [qa_report_people_g2_02p_home_office_visas_nationality_2026-12-01.md](../data/qa/qa_report_people_g2_02p_home_office_visas_nationality_2026-12-01.md) — **16 pass / 0 warn / 0 fail**
+- Notes: full set kept; API serves one route at a time (`?category=`); UI must load on demand. Visitor = 76% of grants.
+
+### PE-G2-02Q — Census detailed birthplace + name crosswalk
+- Owner: People → Validation → Orchestrator (cloud; Orchestrator adds crosswalk table)
+- Status: **done** (2026-12-01) — [handover](handover-people-02q-census-birthplace.md)
+- Inputs: Census 2021 `TS012` via Nomis bulk (pinned, SHA-256 `8ab15357…296d`)
+- Output: indicator `census-country-of-birth-detailed`, 28,469 rows (83 columns × 343 places), release **373**; `data/people/reference/nationality_crosswalk.csv` (244 rows)
+- QA: [qa_report_people_g2_02q_census_birthplace_detailed_2026-12-01.md](../data/qa/qa_report_people_g2_02q_census_birthplace_detailed_2026-12-01.md) — **17 pass / 0 warn / 0 fail**
+- Notes: name match only; E&W 2021 only; parents and children overlap (`is_leaf=true`); TS004 and TS012 are different classifications and are never mixed. Crosswalk is in the cloud (see Review — three issues, below): `nationality_crosswalk`, `GET /reference/nationality-crosswalk`.
+
+### PE-G2-02R — LTIM historical by country of residence (Table 2.02)
+- Owner: People → Validation → Orchestrator (cloud)
+- Status: **done** (2026-12-01) — [handover](handover-people-02r-ltim-historical.md)
+- Inputs: ONS LTIM Table 2.02, two pinned editions (2020 edition, new groupings 2004–2019; 2016 edition, old groupings 1991–2015)
+- Output: indicator `ltim-historical-country-of-residence`, 9,775 rows in two series (`LTIM-2.02-new` 3,620; `LTIM-2.02-old` 6,155), release **374**
+- QA: [qa_report_people_g2_02r_ltim_historical_2026-12-01.md](../data/qa/qa_report_people_g2_02r_ltim_historical_2026-12-01.md) — **17 pass / 0 warn / 0 fail**
+- Notes: **two classifications, not one 1991–2019 series** (1991–2003 only under the old groups); discontinued, never joined to admin LTIM (differs by up to ~240k a year); 2011 Census revised UK net kept alongside the original (groups sum to the original); `ci95` kept as published ± half-width, not turned into bounds; load by `?series=`.
+
+### Review — PE-G2-02Q and 02R (2026-12-01)
+- **Shipped:** TS012 detailed birthplace + crosswalk (release 373); LTIM Table 2.02 history (release 374). All data tasks of the nationality package (O, P, Q, R) are cloud Ready.
+- **Blocked:** none.
+- **Findings for Claude:** (1) 02R is two series — filter by `series` first; (2) TS004 vs TS012 differ, never mix; (3) census-revised net ≠ sum of groups for 2001–2011.
+- **Orchestrator fix:** manifests recorded `connector_module: __main__` when run with `python -m`. `Connector.write_hand_off` now resolves the real module name; the four connectors of this package were regenerated. Five older People manifests (`internal-migration-age-sex`, `internal-migration-region-od`, `ltim-migration-by-age-sex`, `ltim-migration-by-reason`, `ltim-migration-uncertainty`) still say `__main__` until their next run.
+- **QA lesson:** the first 02R QA draft passed one check vacuously (read the wrong header row, compared 16 cells instead of 2,708). The check now requires the exact derived count.
+- **Registry:** four rows created Ready in the Notion registry (02O–02R) and linked from each manifest. No earlier nationality row existed.
+- **Next:** PE-G3-02B slices 2–4 (UI, Claude). Glossary terms for Population and Migration are done (GLOSS-03-PEOPLE, 2026-12-02); terms for the new nationality tables are in that list.
+
+### Review — three issues settled before slices 2–4 (2026-12-01)
+Owner raised three issues; each is closed.
+1. **Nationality is not a place — no map.** The spec and slice 1 shaded nationality on a world map, which reads as "people came from X" and contradicts the spec's own rule (nationality ≠ place of origin ≠ country of birth). **Decision: ranked bars** (no tile grid: it needs a new instrument and invites the same reading). Applied to slice 1 (built), the visas By nationality view and Three counts titles (spec). Labels use the publisher's nationality name ("Indian"); the country name appears only on the country-of-birth panel. Spec: [design-people-migration-nationality.md](design-people-migration-nationality.md) rev. 3.
+2. **Earlier records cannot be one 1991–2019 group line.** Table 2.02 is two classifications that overlap and do not share group names. **Decision:** a `Grouping` control — All countries 1991–2019 (default) · Current groups 2004–2019 · Earlier groups 1991–2015 — one classification per chart. Only the "All countries" total is continuous, because all 152 overlapping cells are identical across the two tables (re-checked on the curated file), with a seam mark at 2016. URL: `hflow`, `hgrouping`, `hgroup`.
+3. **Crosswalk now in the cloud.** Migration `012_nationality_crosswalk.sql` (RLS on, no policies, no `anon`/`authenticated` grants — checked live), loader `uv run python -m britain_exchange.nationality_crosswalk` (validates the People CSV, loads 244 rows), route `GET /reference/nationality-crosswalk[?source=ltim|home_office]` (25 + 219 rows; six null `iso3`, stored as NULL not ''). The People CSV stays the pin and People's file; Orchestrator owns the table, loader and route. **Slice 3 is no longer blocked on this.**
+
+### PE-G3-02B — Migration nationality UI
+- Owner: Orchestrator
+- Status: **slice 1 built** (2026-12-01); slices 2–4: **data ready, UI left to Claude** (owner direction: data first)
+- Slices: 1 Nationalities › Board — **done** · 2 Visas and asylum › By nationality (P ready) · 3 Nationalities › Three counts (Q ready) · 4 Earlier records (R ready)
+- Slice 1 shipped: tab `nationalities` (URL `nflow`, `ngroup`, `nreason`, `nperiod`, `country`); ranked bars (fixed YE Jun 2026 order, nationality names) + change rows (YE Jun 2022 → 2026 provisional); **no map** (revised 2026-12-01, see the review above); Data series "LTIM top ten nationalities"; one Notes foot. Reason control hidden for EU settled (total only); an unpublished reason falls back to the total.
+- Shared components: unchanged. The earlier `WorldChoropleth` `countNoun` prop was removed again, so Energy and Economy are untouched.
+- Checks: `tsc` clean for touched files (remaining errors are existing, in `PopulationCanvas` / `HousingExplorer`); `eslint` 0 errors; browser-checked on `/people?domain=migration&view=nationalities` after the map was removed.
+
+---
+
+## People – Domain 03 Households & Family Life · 2026-12-01
+
+**Notion:** [03 · Households & Family Life](https://app.notion.com/p/41c65471768581788408d50cf4aebd20) — depth pass closed for owner decision; Claude creative redesign **HOLD**.  
+**Kickoff:** [agent-kickoff-people-03-households.md](agent-kickoff-people-03-households.md)  
+**Ownership:** People (`src/people/`, `data/people/`) — Follow People 01 TFR / Housing concealed / Economy finances; no forks.
+
+### Households — later waves? No.
+
+**No Health-style B–E plan.** Domain 03 is one depth pass (**03A–I** plus the Scotland/NI and extended census loads). Owner (2026-12-15): the four items below are **close requirements**, not optional polish — still not a Wave C–E ladder.
+
+| Close requirement | Status | Owner | Kind |
+| --- | --- | --- | --- |
+| Marriages 2024–25 | **blocked** — ONS release still unpublished (provisional Dec 2026–Jan 2027) | People (watch → ingest when out) | Re-pin / extend `marriages-england-wales`; tracker `marriages-and-civil-partnerships` stays Blocked until then |
+| Scotland output-area page | **done** — Data › Scotland Census signed Storage download | Orchestrator (UI) | **UI only** — no new ingest |
+| NRS dash-as-zero confirmation | **waiting** — owner sent 2026-12-15 | Owner (reply) → Orchestrator (file in QA / Notes) | Method note; site still treats `-` as zero until NRS confirms |
+| P4 Follow links | **todo** — no People Follow edges yet | Orchestrator (UI) | Fertility → People 01; concealed → Housing; **not** new ingest |
+
+Do not open a Households Wave C/D/E. Close waits on these four (marriages may remain Blocked if ONS has not published).
+
+### PE-G1-03 — Households research audit
+- Owner: People (Orchestrator executing)
+- Status: **done** (2026-12-01)
+- Inputs: Notion Domain 03 brief; [people-g1-taxonomy-ownership.md](people-g1-taxonomy-ownership.md); cross-sector backlog
+- Output: [handover-people-03-households.md](handover-people-03-households.md); Registry Scoping rows; Notion Domain 03 status updated
+- Notes: LFS Families and households **2025** (17 Apr 2026) is first pin — 29.0m UK households; Census TS003 for Atlas; marriages E&W still unpublished
+
+### Review — PE-G1-03 (2026-12-01)
+- **Shipped:** Source inventory; interpretation boundary (household ≠ dwelling ≠ family); first-pin target + headlines
+- **Blocked:** Marriages/civil partnerships E&W 2024–2025 until Dec 2026–Jan 2027
+- **Next:** **PE-G2-03A** — pin `familiesandhouseholdsuk2025.xlsx`; Validation; then Households functional shell
+
+### PE-G2-03A — Families and households LFS 2025 (UK)
+- Owner: People → Validation → Orchestrator (cloud)
+- Status: **done** (2026-12-01)
+- Inputs: [handover-people-03-households.md](handover-people-03-households.md); ONS 2025 xlsx
+- Output:
+  - Indicator `families-and-households` — **680** rows (UK 1996–2025; household types, size, family types)
+  - Connector `people.connectors.families_and_households`
+  - Checksum `a89eaa3d7f519bfa949c7cfa12f531b8c7a86c704adcb70e81f49567ae724a91`
+  - QA [qa_report_people_g2_03a_families_households_2026-12-01.md](../data/qa/qa_report_people_g2_03a_families_households_2026-12-01.md) — **8 pass / 0 warn / 0 fail**
+  - Postgres release **361**
+  - Registry Ready: [Families and households (UK LFS)](https://app.notion.com/p/42965471768581e58196d2e26daed20f)
+- Notes: 2025 UK 29,003,000 households · 29.5% one-person · avg size 2.36; LFS survey ≠ census
+
+### Review — PE-G2-03A (2026-12-01)
+- **Shipped:** LFS families/households cloud Ready (361)
+- **Blocked:** Marriages still unpublished
+- **Next:** **PE-G3-03** Households Anatomy functional shell; then Census TS003 Atlas
+
+### PE-G3-03 — Households Anatomy functional shell
+- Owner: Orchestrator (UI)
+- Status: **done** (2026-12-01)
+- Inputs: release 361; [handover-people-03-households.md](handover-people-03-households.md); `exchange-domain-view` skill
+- Output:
+  - `/people?domain=households&view=anatomy` — LFS household/family/size TimeCharts
+  - Tab labels (plain words; ids stable): Households · Map · Families · Living arrangements · Data — not Notion experience titles
+  - Paths: `HouseholdsCanvas.tsx`, `households-model.ts`, `PeopleCanvas.tsx`, `load.ts`
+- Notes: Claude redesign HOLD; experience names ≠ tab contract
+
+### Review — PE-G3-03 (2026-12-01)
+- **Shipped:** Households domain Ready in rail; Anatomy + Data from cloud 361
+- **Blocked:** none for Anatomy
+- **Next:** **PE-G2-03B** Census TS003 household composition (Atlas)
+
+### PE-G2-03B — Census TS003 household composition (Atlas)
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: [handover-people-03-households.md](handover-people-03-households.md); Nomis `census2021-ts003.zip`
+- Output:
+  - Indicator `census-household-composition` — **2744** rows (E&W country/region/LTLA; composition kinds)
+  - Connector `people.connectors.census_household_composition`
+  - Checksum `86f1a4097a2e1cd69e162cd5d36f75ce2f23c05e5da70a81075e36fbde9c92f1`
+  - QA [qa_report_people_g2_03b_census_hh_comp_2026-12-01.md](../data/qa/qa_report_people_g2_03b_census_hh_comp_2026-12-01.md) — **8 pass / 0 warn / 0 fail**
+  - Postgres release **362**
+  - Map UI: `/people?domain=households&view=atlas` — one-person / single-family / lone-parent shares
+  - Registry Ready: [Census household composition (England and Wales)](https://app.notion.com/p/42965471768581479729f1b975cd847c)
+- Notes: E&W 24,783,199 households · 30.2% one-person · 63.0% single-family; stock ≠ LFS survey
+
+### Review — PE-G2-03B (2026-12-01)
+- **Shipped:** TS003 cloud Ready (362); Households Map choropleth + rank bars
+- **Blocked:** Marriages still unpublished; Formation / Living arrangements wait on next pins
+- **Next:** **PE-G2-03C/D** divorces / young adults (or marriages when published)
+
+### Review — Notion scope update (Orchestrator, 2026-12-02)
+- **Notion brief changed:** seven research areas are *coverage*, not tabs; each must end as Ready / Source identified / To validate / Blocked / Out of scope with indicator ids; priorities P1 living arrangements → P2 formation/dissolution → P3 geography/history → P4 cross-sector Follow; verify 361–362 and the 25.4% → 28.7% claim before publishing; **recheck the marriage release schedule — do not assume blocked.**
+- **Finding (corrects the 2026-12-01 handover):** marriages are **not** blocked. ONS published final *Marriages in England and Wales: 2023* on 18 Nov 2025 (series from 1837); only **2024–2025 are unpublished** (next release TBA). Divorces and dissolutions 2024+2025 (23 Sep 2026) and Marital status and living arrangements (31 Jul 2026) are also out. The 25.4% (2015) and 28.7% (2025) figures reproduce from the ONS counts (3,295k/12,961k; 3,783k/13,193k).
+- **Delegation (the Orchestrator does not do role work):** ingestion (People) → independent QA (Validation) → registry (Orchestrator clerk) → UI shell (Orchestrator/UI) → cloud load (after QA).
+
+### PE-G2-03C → 03I — Households depth ingest (2026-12-02)
+- Owner: People (connectors built; Orchestrator executed the first build before delegation was enforced) → **Validation** → Orchestrator (cloud + UI)
+- Status: **in_progress** — curated + manifests on disk, **not Ready, not in cloud**; Validation running
+- Shared helper: `src/people/connectors/_pinned.py` (pin + checksum, ONS symbol handling `[x] [z] [w] [u]`); no new dependency
+- Output (all pinned under `data/people/<id>/raw/2026-12-02/`, run with `cd src && uv run python -m people.connectors.<module>`):
+
+| Task | Indicator | Rows | Source | Checks done at build |
+| --- | --- | --- | --- | --- |
+| 03C | `young-adults-living-with-parents` | 3,960 | ONS `youngadults2025.xlsx` (17 Apr 2026), UK LFS, 1996–2025, ages 15–34, by sex | 20–34 share 25.4% (2015) / 28.7% (2025) from counts |
+| 03D | `living-alone-by-age-sex` | 630 | Families and households 2025 Table 6 (same pin as 361) | 2025 total 8.57m |
+| 03E | `families-dependent-children` | 1,080 | same workbook, Tables 3–4 | 8.512m families, 14.783m children, 1.946m lone-parent |
+| 03F | `marital-status-living-arrangements` | 9,726 | ONS E&W 2002–2025 (31 Jul 2026) | bulletin 49.1% / 10.8% / 2.2% of 18+ reproduce |
+| 03G | `divorces-and-dissolutions` | 2,101 | ONS 2024+2025 edition (23 Sep 2026), E&W 1858–2025 | 105,961 / 105,002 / 959 |
+| 03H | `marriages-england-wales` | 2,302 | ONS 2023 workbook (18 Nov 2025), E&W 1837–2023 | 224,402 / 216,901 / 7,501; rate 18.1; median age 34.8 / 33.0 |
+| 03I | `census-household-size` | 3,087 | Nomis TS017, E&W country/region/LTLA | 24,783,199 households; bands sum to total |
+
+- Notes: LFS = survey with CV/CI kept; divorces/marriages = administrative events (never divide divorces by same-year marriages — the published rate uses married population); marital status ≠ cohabitation; "not in a couple" ≠ living alone; marital/living age groups break in 2025.
+- Gates: Validation reports → Orchestrator reviews → cloud load → Registry Ready → UI loads from cloud.
+- **Registry (2026-12-02, all at Validation, none Ready):** [young adults](https://app.notion.com/p/429654717685813eaf9ef322daf50be3) · [living alone](https://app.notion.com/p/42a65471768581adad56d2b366e831a9) · [families with dependent children](https://app.notion.com/p/42a6547176858189af06ebbe5777fe5e) · [marital status and living arrangements](https://app.notion.com/p/42a6547176858123ae02e7ec9d33a1d3) · [divorces and dissolutions](https://app.notion.com/p/429654717685811caea7c48cb9ae99f2) · [marriages E&W](https://app.notion.com/p/42a6547176858176bcd4d88ee8178327) · [census household size](https://app.notion.com/p/42a65471768581c8a704ee5a8401dd04). Scoping rows: [civil partnership formations](https://app.notion.com/p/42a6547176858153894ee71816a1c4e9) · [TS003 extended](https://app.notion.com/p/42a654717685815eb20be5f185ba7a33) · [Scotland census households](https://app.notion.com/p/42a6547176858183a199feae42037f82) · [NI census households](https://app.notion.com/p/42a654717685812bbfe8e781a9d717a5).
+- **Open registry decisions (Orchestrator):** (1) the registry has no "Source identified" / "To validate" status — those rows sit at Scoping with the label in their caveats; (2) old row [`marriages-and-civil-partnerships`](https://app.notion.com/p/42965471768581288b3fc8065bebf9ab) is Blocked and is correct only for the unpublished 2024–2025 edition — keep it as the 2024–25 tracker, with `marriages-england-wales` as the Ready-to-2023 series; (3) manifests' `notion_registry_url` still point at the registry database — update to the row URLs after Validation (re-running a connector rewrites manifest timestamps, so not while QA reads them).
+
+### Review — PE-G2-03C → 03I Households depth (Registry clerk, 2026-12-02)
+- **Shipped:** seven indicators Validation-cleared and loaded to the cloud: `census-household-size` (376), `divorces-and-dissolutions` (377), `families-dependent-children` (378), `living-alone-by-age-sex` (379), `marital-status-living-arrangements` (380), `marriages-england-wales` (381), `young-adults-living-with-parents` (382). Census release dates corrected to 2022-12-13 for releases 360, 362, 368, 369. Validation post-load re-check: 78 pass / 6 warn / 0 fail (warnings do not block) — [summary](../data/qa/qa_summary_people_g2_03_2026-12-02.md), [re-check](../data/qa/qa_recheck_people_g2_03_post_load_2026-12-02.md). **Registry:** all seven rows set to **Ready** (Evidence / output = release id + connector path + QA path; Last checked 2026-12-02). This supersedes the "all at Validation, none Ready" line above. Old row `marriages-and-civil-partnerships` left Blocked as the 2024–25 tracker. Notion Domain 03 page: 1 December status replaced by a seven-area status table.
+- **Caveats recorded in Notion notes:** divorces — civil partnership dissolution rates exist for 2007–2019 only; census household size — totals do not add across geographies, one-person counts differ from TS003 at 49 codes.
+- **Blocked:** marriages 2024–2025 (unpublished, next release TBA). Civil partnership formations: source identified, not downloaded. Scotland and NI household sources: still to validate. Areas 5–7 statuses on the Notion page are carried from the status table below (written before Validation) and need an Orchestrator refresh.
+- **Next:** UI surfacing decision for the new indicators (PE-G3-03B); civil partnership formations dataset; TS003 extended columns; decide whether to show the marital `married_partnership` category (66 rows, not shown in the UI); update manifests' `notion_registry_url` to row URLs now QA is finished.
+
+### PE-G3-03B — Households functional shell, second pass (UI)
+- Owner: Orchestrator (UI) · Status: **in_progress** (delegated 2026-12-02)
+- Scope: extend `HouseholdsCanvas.tsx` by research question, not by research area. Proposed tabs: Households · Map · Families · Partnerships · Living arrangements · Data (ids `anatomy`, `atlas`, `formation`, **`partnerships` (new)**, `apart`, `data`; old links keep working). Claude creative redesign remains **HOLD**.
+
+### Households — seven research areas, status (Orchestrator, 2026-12-02)
+
+| # | Area | Status | Indicators / gap |
+| --- | --- | --- | --- |
+| 1 | Household composition | **Ready** (361, 362, 389) | `families-and-households`, `census-household-composition`; TS003 deeper columns (dependent-children splits, 66+, other types) **Ready** (389) |
+| 2 | Household size | **Ready** | `families-and-households` (Table 5), `census-household-size` (376); LFS regional households and families **Ready** (384) |
+| 3 | Families and children | **Ready** (census dependent children 390; Scotland 391 and NI 392) | `families-and-households` (Table 1), `families-dependent-children` (378), `households-with-dependent-children-census-2021` (390) |
+| 4 | Marriage, partnerships, separation | **Ready** (marriages to 2023 only) | `marriages-england-wales` (381), `divorces-and-dissolutions` (377), `marital-status-living-arrangements` (380); civil partnership formations **Ready** (383); marriages 2024–25 **Blocked** (unpublished) |
+| 5 | Living arrangements | **Ready** | `young-adults-living-with-parents` (382), `living-alone-by-age-sex` (379), `marital-status-living-arrangements` (380); multigenerational households in the census extended file **Ready** (389) |
+| 6 | Household geography | E&W LA **Ready**; Scotland **Ready** (391); NI **Ready** (392) | Scotland census households **Ready** (391); NI census households **Ready** (392); E&W map is not a UK map |
+| 7 | Household and family change | **Ready** (long runs loaded) | Long runs: marriages 1837–2023 (381), divorces 1858–2025 (377), civil partnership formations 2005–2023 (383), UK LFS 1996–2025 (361); no cohort/longitudinal claims |
+
+### Review — Households cloud load 383 to 392 (2026-12-02)
+- **Shipped:** Releases 383 to 392 loaded and read back with 0 mismatches. NI release 392 has 5,032 float-rounding differences on average_size (display only). Census household composition extended 389 is Ready. Households with dependent children 390 is Ready. Scotland 391 is Ready (35 derived totals; output-area file in Storage bx-data-archive, sha256 checked). NI 392 is Ready. LFS regional 384 is Ready.
+- **Open:** (1) Scotland NRS written confirmation of dash as zero is pending. (2) The output-area UI route is not built, so the page cannot yet read the Storage file. (3) The API caps limit at 10,000, so any page that needs all rows must filter or page. (4) ELSEWHERE IN NI must be excluded by code in the UI. (5) Three other manifests (energy gb-half-hourly, two internal-migration-la-od) are flagged missing required fields by the loader. They are not Households and are owned by other agents. (6) Households UI keyboard and Reference band browser checks have not yet been re-run after the new data.
+
+### Review — Households structural and close re-audit (2026-12-02 recheck; work continuing 2026-12-06)
+- **Verdict:** Structural and close re-audits: **pass with open items**; 0 P0, 0 P1; all first-round P1s S-01 to S-05 fixed.
+- **Reports:** [structural recheck](../data/qa/audit_structural_households_2026-12-02_recheck.md), [close recheck](../data/qa/audit_close_households_2026-12-02_recheck.md).
+- **Progress since first audit:** Map now uses 2021 LA boundaries (331/331); API has offset paging and default limit=10000; Scotland output-area signed route exists but no page; NRS dash confirmation draft unsent at `docs/drafts/nrs-dash-confirmation-query.md`.
+- **UI P2 polish (2026-12-06):** Middots → en dashes; stage-body figures and data-driven years already fixed; `households-model.test.mjs` added (4 pass). Browser check passed: 331 LAs, Find a council URL, Nations RankBars, civil partnerships **7.5k**, marital Notes, six Data datasets, Reference UK vs E&W / marriages end 2023.
+- **Remaining open (non-blocking):** the four leftovers in **Households — later waves? No.** above; Energy gb-half-hourly manifest outside Households.
+- **Close:** Owner closes the domain, not the audit. Ready for owner close decision. No further Households wave ladder.
+
+### Review — Households Map simplify (2026-12-09)
+- **Decision:** Map answers one question — where household-type shares concentrate by council (Census Day 2021, E&W). Flagship = LA choropleth; one supporting RankBars list; council search / readout kept.
+- **Shipped:** Removed the four-nations `RegionMap` + nations RankBars stack and their on-demand Scotland/NI size fetches from `HouseholdsCanvas`. Notes now say Scotland and NI sit on Data, not as a second map. Dead `isNationMeasure` / `nationShares` helpers removed from `households-model.ts` (`NATION` / `NI_NOT_A_PLACE` kept for Data filters). Measure menu cut from nine to five (one-person, single-family, lone-parent, four-or-more, with dependent children); family-type child splits and five-plus dropped. Highest readings hidden while a council is in focus.
+- **Blocked:** none.
+- **Next:** Owner visual pass / close decision; leftovers unchanged.
+
+### Review — Households close requirements opened (Orchestrator, 2026-12-15)
+- **Owner:** the four leftovers are **required for close**, not deferred polish.
+- **Checked today:** ONS *Marriages and civil partnerships in England and Wales: 2024 and 2025* is still **not published** (provisional window Dec 2026–Jan 2027; release calendar still provisional). Tracker row stays Blocked.
+- **Opened tasks below:** PE-G2-03J (marriages watch), PE-G3-03C (Scotland OA UI), PE-G1-03N (NRS letter), PE-G3-03D (P4 Follow).
+- **Also:** mark PE-G3-03B done (shell audited; Map simplify shipped).
+
+### PE-G3-03B — Households functional shell, second pass (UI) — clerk
+- Status: **done** (supersedes `in_progress` above) — Partnerships tab + depth indicators on page; Map simplify 2026-12-09; audits pass with open items.
+
+### PE-G2-03J — Marriages 2024–25 extend
+- Owner: People → Validation → Orchestrator (cloud + Partnerships UI)
+- Status: **blocked** (ONS unpublished as of 2026-12-15)
+- Inputs: [ONS release placeholder](https://www.ons.gov.uk/releases/marriagesandcivilpartnershipsinenglandandwales2024and2025); Ready series `marriages-england-wales` (381); Blocked tracker [`marriages-and-civil-partnerships`](https://app.notion.com/p/42965471768581288b3fc8065bebf9ab)
+- Output when unblocked: re-pin workbook; extend Ready series through 2024–25; QA; cloud reload; Partnerships Notes drop “ends 2023”; close tracker or set Ready
+- Notes: do not invent 2024–25 counts. Watch weekly until ONS publishes.
+
+### PE-G3-03C — Scotland Census output-area page
+- Owner: Orchestrator (UI)
+- Status: **done** (2026-12-15)
+- Inputs: `scotland-census-households` Ready (391); Storage OA gzip; `GET /storage/scotland-census-households/output-areas` (live sign checked: 200, sha256 `c417fbdd…eba0`, 8.5 MB gzip)
+- Output:
+  - `fetchOutputAreasLink` in `web/src/lib/api.ts`
+  - `ScotlandOutputAreasDownload` on Households › Data › Scotland Census — under the nation totals table; signed download for 1,622,705 OAs (not dumped into the browser table)
+  - Notes: derived-sum caveat + dash-as-zero pending NRS
+  - Download panel stays visible while the 35 derived rows load
+- Notes: no OA choropleth (no OA boundary tiles; file too large). Browser table load can stall if the local API pool is exhausted (`PoolTimeout`); the Storage sign route is independent and was verified live.
+
+### PE-G1-03N — NRS dash-as-zero confirmation
+- Owner: Owner (sent) → Orchestrator (file reply in QA / Notes)
+- Status: **waiting** — owner sent 2026-12-15; draft copy kept at [nrs-dash-confirmation-query.md](drafts/nrs-dash-confirmation-query.md)
+- Output when reply arrives: record under `data/qa/`; update Scotland Notes / manifest caveat if `-` is not always zero
+- Notes: site still treats `-` as zero under the 2 Dec 2026 owner decision until NRS confirms.
+
+### PE-G3-03D — P4 Follow links (fertility + concealed)
+- Owner: Orchestrator (UI)
+- Status: **todo**
+- Inputs: `docs/connections-contract.md`; Energy/Economy `*StageFollow` pattern; People 01 `total-fertility-rate-england-wales`; Housing `concealed-households`
+- Output: People sector edges + `PeopleStageFollow` (or shared Follow) on Households stages — Families / Partnerships → Population fertility; Living arrangements → Housing concealed / insecurity as contextual Follow. No new ingest; honesty: no causal claim.
+- Notes: `ConnectionOrigin.sector` today is energy|housing|economy only — extend to `people` carefully; contested People files by exact-string edit.
+
+### People domain readiness (Orchestrator, 2026-12-15 → updated same day)
+
+| Domain | Data ready? | Next |
+| --- | --- | --- |
+| 01 Population | **Complete** | Owner+Claude redesign / LAD25 external as assigned |
+| 02 Migration | Deepen staged done (Scot blocked) | Scotland when a pinable open file appears; owner+Claude redesign when ready |
+| 03 Households | Depth + cloud Ready; **close leftovers** | PE-G2-03J (blocked) · PE-G1-03N (waiting) · PE-G3-03D (todo); PE-G3-03C done |
+| 04 Health | Wave A–D Ready; deepen shipped | Wave E / MBRRACE HQIP-blocked; owner+Claude redesign after exit |
+| **05 Healthcare** | Seed `nhs-elective-waiting-list` only | **Parked — owner + Claude design** (Cursor G1 deferred) |
+| **06 Education** | Seed `gcse-grade-4-english-maths` (re-pin) | **PE-G1-06 done** → owner confirms Wave A |
+| 07–10 | Notion briefs complete | After 06 Wave A / owner assign |
+
+---
+
+## People – Domain 05 Healthcare & the NHS · 2026-12-15
+
+**Notion:** [05 · Healthcare & the NHS](https://app.notion.com/p/41c65471768581a6b446c1c51a7278c7) — Wave C research scope approved 2026-12-02.  
+**Status:** **Parked for Cursor** (owner redirect 2026-12-15). Owner is designing with Claude now. Kickoff draft remains at [agent-kickoff-people-05-healthcare.md](agent-kickoff-people-05-healthcare.md) for when design hands back. Seed: `nhs-elective-waiting-list`. Do not open PE-G1-05 / Wave A until the owner says so.
+
+### PE-G1-05 — Healthcare research audit
+- Owner: People (Orchestrator) · Status: **todo** (deferred; briefly opened then parked same day)
+- Notes: Resume after Claude design pass. Pathways ≠ patients; England ≠ UK; outcomes stay in 04; spending in Economy 07.
+
+---
+
+## People – Domain 06 Education & Skills · 2026-12-15
+
+**Notion:** [06 · Education & Skills](https://app.notion.com/p/41c65471768581daa658d12ffe13b14e) — Wave C research scope approved 2026-12-15; ten areas = coverage, **not ten tabs**.  
+**Kickoff:** [agent-kickoff-people-06-education.md](agent-kickoff-people-06-education.md) · **Handover:** [handover-people-06-education.md](handover-people-06-education.md)  
+**Ownership:** People (`src/people/`, `data/people/`) for data; Orchestrator for UI, glossary, sources and Registry. Earnings/spending Follow Economy; social mobility synthesis Follows into People 07.  
+**Design:** Functional G3 with brand kit; Claude creative **after** domain exit.  
+**Seed already in repo:** `gcse-grade-4-english-maths` — Registry Ready but local raw gone, Railway `/indicators` unreachable on audit day; **re-pin** before explorer use; do not fork.
+
+### PE-G1-06 — Education research audit
+- Owner: People (research auditor)
+- Status: **done** (2026-12-15)
+- Inputs: Notion Domain 06 brief; [people-g1-taxonomy-ownership.md](people-g1-taxonomy-ownership.md); seed GCSE connector/manifest; Registry; live DfE EES HTML + `api.education.gov.uk/statistics/v1`; devolved/UCAS/ONS landings
+- Output: [handover-people-06-education.md](handover-people-06-education.md) — ten-area coverage, seven source families, candidate inventory with wave tags, statistical contract, Wave A–D build order, owner decisions, paste-ready Wave A Registry Scoping drafts; six CSV spot-checks HTTP 200
+- Notes: P1 Wave A proposed = pupils/FSM, absence, KS2 RWM, KS4 grade 4+ / Attainment 8 re-pin, national KS4 sustained destinations. Progress 8 unsupported for 2024/25–2025/26. HESA access NOT VERIFIED (403). Cloud catalogue NOT VERIFIED (Railway app missing).
+
+### Review — PE-G1-06 (2026-12-15)
+- **Shipped:** Education G1 handover; Wave A indicator id list; Scoping drafts; seed GCSE re-pin diagnosis (manifest release date stale; live 2025/26 provisional engmath_94 = 64.8).
+- **Blocked:** owner Wave A confirm; Railway `/indicators` restore before any Ready/cloud claim; HESA licence path before HE ingest.
+- **Next:** Owner confirms Wave A → People ingest (prefer cloud agent for G2) → Validation → cloud load → functional Education shell.
+
+---
+
+## People – Domain 02 Migration & Mobility · Wave B · 2026-12-01
+
+**Notion:** [02 · Migration & Mobility](https://app.notion.com/p/41c654717685819d9a5edefd4ff31f8d) — Wave B scope approved; G1/G2 source audit in progress. Claude creative redesign **HOLD**.  
+**Kickoff:** [agent-kickoff-people-02-migration.md](agent-kickoff-people-02-migration.md)  
+**Ownership:** People (`src/people/`, `data/people/`) — reuse People 01 components/denominators; no Economy/Housing forks.
+
+### PE-G1-02 — Migration research audit
+- Owner: People (Orchestrator executing)
+- Status: **done** (2026-12-01)
+- Inputs: Notion Domain 02 brief; seed `long-term-international-net-migration`; [people-g1-taxonomy-ownership.md](people-g1-taxonomy-ownership.md)
+- Output: [handover-people-02-migration.md](handover-people-02-migration.md); five Registry Scoping rows; Notion Domain 02 status updated
+- Notes: Latest LTIM = YE June 2026 (26 Nov 2026); seed YE Dec 2025 is stale; stocks / flows / admin events locked apart
+
+### Review — PE-G1-02 (2026-12-01)
+- **Shipped:** Source inventory (18 candidates); interpretation boundary; LTIM re-pin target + headlines (imm 738k / emi 661k / net 77k YE Jun 26 P); Scoping rows for immigration, emigration, internal E&W, HO headlines, census birthplace
+- **Blocked:** none for research
+- **Next:** **PE-G2-02A** — download + pin `nov2026publicationspreadsheetfinal.xlsx`; immigration + emigration + net connectors; Validation; then Migration Ledger shell
+
+### PE-G2-02A — Re-pin LTIM ledger (net + gross flows)
+- Owner: People → Validation → Orchestrator (cloud)
+- Status: **done** (2026-12-01)
+- Inputs: [handover-people-02-migration.md](handover-people-02-migration.md); ONS YE Jun 2026 xlsx; [agent-kickoff-validation-people-02-ltim.md](agent-kickoff-validation-people-02-ltim.md)
+- Output:
+  - Shared parser `people.connectors.ltim_table1` + three pins — **228 rows each**
+  - Raw checksum `589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc`
+  - YE Jun 26 All nationalities: 738k / 661k / 77k
+  - QA [qa_report_people_g2_02a_ltim_2026-12-01.md](../data/qa/qa_report_people_g2_02a_ltim_2026-12-01.md) — **9 pass / 2 warn / 0 fail**
+  - Postgres releases: emigration **355** · immigration **356** · net **357** (`load_ready --via-rest`)
+  - Registry **Ready** (Notion URLs filled on imm/emi manifests)
+- Notes: Warns = expected ±1k rounded net gaps; Table 2 uncertainty deferred
+
+### Review — PE-G2-02A (2026-12-01)
+- **Shipped:** LTIM YE Jun 2026 imm/emi/net cloud Ready
+- **Blocked:** none
+- **Next:** **PE-G3-02** — Britain's Migration Ledger functional shell on `/people?domain=migration` (Claude redesign HOLD)
+
+### PE-G3-02 — Migration Ledger functional shell
+- Owner: Orchestrator (UI)
+- Status: **done** (2026-12-01) — subagent stopped; orchestrator shipped
+- Inputs: releases 355–357; [handover-people-02-migration.md](handover-people-02-migration.md); `exchange-domain-view` skill; Population shell as pattern
+- Output:
+  - `/people?domain=migration&view=ledger` — LTIM imm/emi/net TimeChart; nationality MenuControl
+  - Tab **labels** (plain public words; ids stable): International · Within Britain · Residents · Visas and asylum · Data — not Notion experience titles
+  - Paths: `MigrationCanvas.tsx`, `migration-model.ts`, `PeopleCanvas.tsx`, `load.ts`, `types.ts`
+- Notes: Provisional YE periods kept (dotted); Claude redesign HOLD; experience names ≠ tab contract
+
+### Review — PE-G3-02 (2026-12-01)
+- **Shipped:** Migration domain Ready in rail; Ledger + Data from cloud LTIM 355–357
+- **Blocked:** none for Ledger
+- **Next:** **PE-G2-02B** internal migration E&W (Journeys)
+
+### PE-G2-02B — Internal migration England & Wales (Journeys)
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done** (2026-12-01)
+- Inputs: ONS `internalmigration2025tables.xlsx` (YE Jun 2025, LAD23); [handover-people-02-migration.md](handover-people-02-migration.md)
+- Output:
+  - Indicator `internal-migration-england-wales` — **987 rows** (318 LA × 3 + 11 region/country × 3)
+  - Connector `people.connectors.internal_migration_england_wales`
+  - Checksum `f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698`
+  - QA [qa_report_people_g2_02b_internal_migration_2026-12-01.md](../data/qa/qa_report_people_g2_02b_internal_migration_2026-12-01.md) — **8 pass / 0 fail**
+  - Postgres release **358**
+  - UI: `/people?domain=migration&view=journeys` — RankBars; Data series option
+- Notes: E&W only; LAD23; OD matrix deferred; London net −131,961 YE Jun 2025
+
+### Review — PE-G2-02B (2026-12-01)
+- **Shipped:** Internal migration cloud Ready + Journeys RankBars
+- **Blocked:** none for region/LA ranks; map optional later
+- **Next:** **PE-G2-02C** Home Office admin series (Moving Population)
+
+### PE-G2-02C — Home Office immigration system headlines
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done** (2026-12-01)
+- Inputs: Immigration system statistics YE Sep 2026; [handover-people-02-migration.md](handover-people-02-migration.md)
+- Output:
+  - Indicator `home-office-immigration-system` — 76 rows (work / study / family grants, asylum claims, settlement; calendar + YE Sep)
+  - Connector `people.connectors.home_office_immigration_system`
+  - Checksums: visas `fec9385c…` · asylum `7dc6655d…` · settlement `e86bfb33…`
+  - QA [qa_report_people_g2_02c_home_office_2026-12-01.md](../data/qa/qa_report_people_g2_02c_home_office_2026-12-01.md) — **9 pass / 0 warn / 0 fail**
+  - Postgres release **359** (`load_ready --via-rest`)
+  - Registry Ready: [Home Office immigration system headlines](https://app.notion.com/p/42965471768581d2a651d2a789e6f455)
+  - UI: `/people?domain=migration&view=routes` — TimeChart; Data series option
+- Notes: Administrative events ≠ LTIM; YE Sep 2026 work 229,637 · study 338,019 · family 55,687 · asylum 73,589 · settlement 240,921
+
+### Review — PE-G2-02C (2026-12-01)
+- **Shipped:** HO admin cloud Ready + Moving Population Routes
+- **Blocked:** Census Residents still open (PE-G2-02D)
+- **Next:** **PE-G2-02D** Census stocks (Residents and Origins) or Wave C next domain
+
+### PE-G2-02D — Census stocks (Residents and Origins)
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done** (2026-12-01) — country of birth; passports / year-of-arrival deferred
+- Inputs: Census 2021 E&W TS004; [handover-people-02-migration.md](handover-people-02-migration.md)
+- Output:
+  - Indicator `census-country-of-birth` — **3,087** rows (3 countries + 9 regions + 331 LTLA × 9 kinds)
+  - Connector `people.connectors.census_country_of_birth`
+  - Checksum `03d7a27b31672a47827779ba5d35aa8727734fd24946fbc2e2d4eeb0e378b50f`
+  - QA [qa_report_people_g2_02d_census_birth_2026-12-01.md](../data/qa/qa_report_people_g2_02d_census_birth_2026-12-01.md) — **9 pass / 0 warn / 0 fail**
+  - Postgres release **360**
+  - Registry Ready: [Census country of birth](https://app.notion.com/p/42965471768581998a4fe4da8f540c6b)
+  - UI: `/people?domain=migration&view=residents` — RankBars; Data series option
+- Notes: E&W non-UK born 10,017,972 (16.8%); stocks ≠ LTIM; passports TS005 / year-of-arrival TS015 deferred
+
+### Review — PE-G2-02D (2026-12-01)
+- **Shipped:** Census birth cloud Ready + Residents RankBars; Domain 02 four experiences functional
+- **Blocked:** none for birthplace stocks; passports / YoA / Scotland-NI later
+- **Next:** Deepen research coverage chronologically — Table 2 uncertainty first
+
+### PE-G2-02E — LTIM Table 2 uncertainty intervals
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: same YE Jun 2026 workbook as PE-G2-02A; sheet ``2``
+- Output:
+  - Indicator `ltim-migration-uncertainty` — **612** rows (17 YE × 3 flows × 4 nationality × 3 bounds)
+  - Connector `people.connectors.ltim_migration_uncertainty`
+  - Checksum `589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc` (shared pin)
+  - QA [qa_report_people_g2_02e_ltim_uncertainty_2026-12-01.md](../data/qa/qa_report_people_g2_02e_ltim_uncertainty_2026-12-01.md) — **8 pass / 0 warn / 0 fail**
+  - Postgres release **363**
+  - UI: International TimeChart net band; Data series option
+  - Registry Ready: [LTIM migration uncertainty intervals](https://app.notion.com/p/4296547176858149a440db7981fe5811)
+- Notes: YE Jun 26 net All 77k inside 31k–128k; YE Jun 2022+ only
+
+### Review — PE-G2-02E (2026-12-01)
+- **Shipped:** Table 2 cloud Ready + International uncertainty band
+- **Blocked:** none for intervals
+- **Next:** **PE-G2-02F** LTIM reason (Tables 4a/4b) — Migration characteristics
+
+### PE-G2-02F — LTIM Tables 4a/4b migration by reason
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: same YE Jun 2026 workbook; sheets ``4a`` / ``4b``
+- Output:
+  - Indicator `ltim-migration-by-reason` — **1848** rows
+  - Connector `people.connectors.ltim_migration_by_reason`
+  - QA [qa_report_people_g2_02f_ltim_reason_2026-12-01.md](../data/qa/qa_report_people_g2_02f_ltim_reason_2026-12-01.md) — **8 pass / 0 warn / 0 fail**
+  - Postgres release **364**
+  - UI: International Breakdown → By reason; Data series option
+  - Registry Ready: [LTIM migration by reason](https://app.notion.com/p/4296547176858196bc2bc5850ec0bffa)
+- Notes: EU+ visa / non-EU+ only; YE Jun 26 non-EU+ immigration 550k (study 257k)
+
+### Review — PE-G2-02F (2026-12-01)
+- **Shipped:** Reason cloud Ready + International reason lens
+- **Blocked:** British / all-nationalities reason not published
+- **Next:** **PE-G2-02G** LTIM age/sex (Tables 7a–7d) or internal age/sex deepen
+
+### PE-G2-02G — LTIM Tables 7a–7d migration by age and sex
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: same YE Jun 2026 workbook; sheets ``7a``–``7d``
+- Output:
+  - Indicator `ltim-migration-by-age-sex` — **2304** rows
+  - Connector `people.connectors.ltim_migration_by_age_sex`
+  - QA [qa_report_people_g2_02g_ltim_age_sex_2026-12-01.md](../data/qa/qa_report_people_g2_02g_ltim_age_sex_2026-12-01.md) — **8 pass / 0 warn / 0 fail**
+  - Postgres release **365**
+  - UI: International Breakdown → By age; Data series option
+  - Registry Ready: [LTIM migration by age and sex](https://app.notion.com/p/4296547176858114a204fda8800e5ea9)
+- Notes: YE Dec 2022+; British / EU+ visa / EU settled / non-EU+
+
+### Review — PE-G2-02G (2026-12-01)
+- **Shipped:** Age/sex cloud Ready + International age lens
+- **Blocked:** none for published age/sex
+- **Next:** Internal deepen (age/sex or OD) or Residents passports / YoA
+
+### PE-G2-02H — Internal migration by age and sex (T3/T7)
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: same YE Jun 2025 workbook as PE-G2-02B
+- Output:
+  - Indicator `internal-migration-age-sex` — **56,088** rows
+  - Connector `people.connectors.internal_migration_age_sex`
+  - QA [qa_report_people_g2_02h_internal_age_sex_2026-12-01.md](../data/qa/qa_report_people_g2_02h_internal_age_sex_2026-12-01.md) — **8 pass / 0 warn / 0 fail**
+  - Postgres release **366**
+  - UI: Within Britain → By age
+  - Registry Ready: [Internal migration by age and sex](https://app.notion.com/p/4296547176858114b6a8c615808bcd22)
+- Notes: London 20–24 net +30,356; London 0–4 net −16,854
+
+### PE-G2-02I — Internal migration region OD (T6)
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Output:
+  - Indicator `internal-migration-region-od` — **132** rows
+  - Connector `people.connectors.internal_migration_region_od`
+  - QA [qa_report_people_g2_02i_internal_region_od_2026-12-01.md](../data/qa/qa_report_people_g2_02i_internal_region_od_2026-12-01.md) — **8 pass / 0 warn / 0 fail**
+  - Postgres release **367**
+  - UI: Within Britain → From elsewhere
+  - Registry Ready: [Internal migration region OD](https://app.notion.com/p/429654717685818a9ae4d55f23eb4945)
+- Notes: SE→London 88,491; LA×LA OD still deferred
+
+### Review — PE-G2-02H/I (2026-12-01)
+- **Shipped:** Internal age/sex + region OD cloud Ready; Journeys breakdowns
+- **Blocked:** LA×LA OD pack deferred
+- **Next:** Residents passports / year-of-arrival
+
+### PE-G2-02J — Census passports held (TS005)
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: Nomis `census2021-ts005.zip`
+- Output:
+  - Indicator `census-passports-held` — **4,459** rows
+  - Connector `people.connectors.census_passports_held`
+  - QA [qa_report_people_g2_02j_census_passports_2026-12-01.md](../data/qa/qa_report_people_g2_02j_census_passports_2026-12-01.md) — **9 pass / 0 warn / 0 fail**
+  - Postgres release **368**
+  - UI: Residents → Measure Passports
+  - Registry Ready: [Census passports held](https://app.notion.com/p/429654717685813e9f52c3b7793147b1)
+- Notes: E&W non-UK passport 5,889,413 (9.9%); no passport 8,019,680 (13.5%); Polish 760,146
+
+### PE-G2-02K — Census year of arrival (TS015)
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: Nomis `census2021-ts015.zip`
+- Output:
+  - Indicator `census-year-of-arrival` — **5,488** rows
+  - Connector `people.connectors.census_year_of_arrival`
+  - QA [qa_report_people_g2_02k_census_yoa_2026-12-01.md](../data/qa/qa_report_people_g2_02k_census_yoa_2026-12-01.md) — **9 pass / 0 warn / 0 fail**
+  - Postgres release **369**
+  - UI: Residents → Measure Year of arrival
+  - Registry Ready: [Census year of arrival](https://app.notion.com/p/4296547176858192bc92f57a5d1e7cda)
+- Notes: Arrived 2020–21 679,592; arrived 2017 onwards derived sum
+
+### Review — PE-G2-02J/K (2026-12-01)
+- **Shipped:** Residents passports + year-of-arrival cloud Ready; Measure control on Residents
+- **Blocked:** none for this research area
+- **Next:** Immigration system asylum decisions deepen, or Historical + Follow People 01
+
+### PE-G2-02L — Home Office asylum decisions deepen
+- Owner: People → Validation → Orchestrator (cloud + UI)
+- Status: **done** (2026-12-01)
+- Inputs: same YE Sep 2026 asylum ODS as PE-G2-02C (Asy_00a)
+- Output:
+  - Indicator `home-office-immigration-system` — **166** rows (was 90; + decisions / grants / refusals / awaiting / grant rate)
+  - QA [qa_report_people_g2_02l_home_office_asylum_2026-12-01.md](../data/qa/qa_report_people_g2_02l_home_office_asylum_2026-12-01.md) — **5 pass / 0 warn / 0 fail**
+  - Postgres release **359** reload
+  - UI: Visas and asylum route menu
+  - Registry Ready refreshed: [Home Office immigration system headlines](https://app.notion.com/p/42965471768581d2a651d2a789e6f455)
+- Notes: YE Sep 2026 grants 34,891; refusals 61,036; grant rate 37.8%
+
+### Review — PE-G2-02L (2026-12-01)
+- **Shipped:** Asylum decisions on Routes; Residents passports/YoA complete
+- **Blocked:** none for HO deepen
+- **Next:** Historical notes + Follow People 01 components
+
+### PE-G2-02M — Historical notes + Follow People 01 components
+- Owner: Orchestrator (UI only — no new ingest)
+- Status: **done** (2026-12-01)
+- Output:
+  - Ledger Breakdown **Mid-year change** Follows `population-components-of-change` (UK international in/out/net)
+  - Ledger Notes: LTIM revision continuity + MYEB5 ≠ LTIM method/period caveat
+  - Data series: Mid-year components (People 01)
+- Notes: No duplicate MYEB pipeline; Claude redesign still HOLD
+
+### Review — PE-G2-02M (2026-12-01)
+- **Shipped:** Migration research-coverage deepen complete for the seven areas (functional)
+- **Blocked:** Claude redesign HOLD; LA×LA OD deferred; Scotland/NI census deferred
+- **Next:** Staged deepen — LA×LA OD → Scotland census → NI census
+
+### PE-G2-02N — Staged deepen: LA×LA OD + Scotland/NI census
+- Owner: People → Validation → Orchestrator
+- Status: **done** (2026-12-01) — Stages 1, 3, 4 shipped; Stage 2 blocked
+- Stages:
+  1. **LA×LA OD** — **done** — IM2025-T2 Storage pack `people.internal-migration-la-od` (102,080 flows); QA 6 pass; Journeys From elsewhere → Local authorities
+  2. **Scotland Census 2022 birthplace** — **blocked** — UKDS UV204 CSV 403 then site-wide **502** (2026-12-01); Notion Registry Blocked + Cross-sector **BX-BACK-010**; leave off Residents Nation menu
+  3. **NI Census 2021 birthplace** — **done** — `ni-census-country-of-birth` (MS-A16); QA 6/6; release **370** (180 obs); Notion Ready
+  4. **Residents coverage** — **done** — Nation control (England and Wales / Northern Ireland) on Birthplace; passport + YoA stay E&W; honest Notes
+- Deferred still: 60 MB detailed age×sex LA×LA; Claude redesign HOLD; Scotland when downloadable
+
+### Review — PE-G2-02N Stage 1 (2026-12-01)
+- **Shipped:** LA×LA OD Storage pack + Journeys Places control
+- **Blocked:** none for Stage 1
+- **Next:** Stage 2 Scotland Census 2022 birthplace
+
+### Review — PE-G2-02N Stages 2–4 (2026-12-01)
+- **Shipped:** NI MS-A16 birthplace cloud Ready; Residents Nation + NI kind/place menus; Notes label nation gaps
+- **Blocked:** Scotland Census 2022 open table (UKDS 403 / no free bulk pin yet)
+- **Next:** Wave C / Domain 03, or Scotland when a pinable open file appears
+
+### Review — PE-G2-02N Nationality arcs (2026-12-02)
+- **Shipped:** Nationalities tab is map-first (`WorldChoropleth` size wide) with ink arcs from each top-ten non-EU+ nationality's country to the UK for **immigration** (width = published persons). Emigration shows tones only, no arcs (table gives nationality of leavers, not destination). Ranked list and change rows sit below the map. Notes explain both.
+- **Pin:** `ltim-migration-by-nationality` — release 371, 900 obs (cloud)
+- **Verified:** `tsc` — no new errors (9 pre-existing in Housing / PopulationCanvas); eslint 0 errors; rendered HTML shows 10 arc paths from India / China / etc. to GBR
+- **Owner visual check:** done (2026-12-02)
+- **Blocked:** none
+- **Next:** Domain 02 remaining — Scotland census (UKDS, BX-BACK-010); Claude redesign HOLD; G4 QA after redesign
+
+### Review — Birthplace top three by region (2026-12-02)
+- **Shipped:** Residents › Birthplace (England and Wales, by region): click a region row to see its three largest named countries of birth as specimen cards, built on the default Energy specimen grid (`generation.module.css`, unchanged). Country outline is the plate (solid ink), then name, share of all usual residents, bar, residents count. URL param `brg`.
+- **Data:** `census-country-of-birth-detailed` (TS012), region rows, named countries only (leaf + `named_country`). Loader `loadBirthRegions` in `birth-standout.ts`, server-side, in `MigrationPack.birthRegions`.
+- **Passports:** Polish passport removed from the menu (TS005 publishes Poland as its own line, but it sat beside broad groups). Data kept. Passports have no country breakdown, so no top three for passports.
+- **Verified:** cross-check of top three per region against the curated file; `tsc` — no new errors; eslint 0 errors.
+- **Decided (2026-12-02):** shares are of non-UK-born residents in the region (total − UK-born, TS012), the same derivation as the England and Wales non-UK born. Pack field `nonUkBorn`. London: India 9.0%, Romania 4.9%, Poland 4.2%.
+- **Update (2026-12-02):** the panel is `BirthplaceTopCountries`. With nothing chosen it shows **England and Wales, top six** (India, Poland, Pakistan, Romania, Ireland, Italy) instead of an empty prompt; a chosen region shows its three. **Local authorities** now work the same way: click one of the 25 bars and its three largest countries appear, read on demand (one call, about 80 rows) by `useBirthPlaceTop`, not preloaded. Ranking is one shared function, `birth-top.ts`, used by the server loader and the browser. Changing Places clears the pick (`brg`), since a region code is not an authority code. Limit: only the 25 authorities with the most non-UK-born are clickable. Not browser-checked.
+- **Next, in order (as written 2026-12-02, since done — see the 02S and 02T entries):**
+  1. **PE-G2-02S** — detailed internal migration age × sex LA × LA flows (~60 MB, IM2025 detailed release, not yet pinned). Download and pin with checksum, connector, QA, cloud Ready, then Journeys UI.
+  2. **Asylum claims by nationality** — later indicator (Home Office), not started.
+- **Still open from Domain 02:** Scotland census birthplace (blocked, BX-BACK-010); Data-view series for the new indicators; phone-width check; Claude redesign on hold.
+
+### PE-G2-02S — Internal migration LA × LA by sex and age (2026-12-02)
+- **Status:** data ready (Storage) and wired to Journeys › Within Britain › Between places › **By age**: under the age profile for the chosen authority, a ranked panel of the five places people aged X came from (or went to), by sex and age band. Owner chose this view (2026-12-02).
+- **Load:** the browser fetches the 14 MB pack once, only while By age is open (`useInternalAgeSexPack`); it is not in the server page props. Pure lookup in `internal-age-sex.ts`.
+- **Transfer:** `GET /packs/{id}` and `/packs/rel/…` now gzip the body when the browser accepts it (`_pack_response` in `api.py`). The age × sex pack goes from 14.7 MB to about 3.2 MB on the wire; compressed once per process (cached), about 0.07 s after the first request. Responses carry `Vary: Accept-Encoding`. Tests: `tests/test_runtime_packs.py` (13 pass with network access).
+- **Source:** ONS IM2025 detailed estimates on 2023 LAs (YE Jun 2025), `detailedestimates2025on2023las.xlsx`, 63,901,024 bytes, SHA-256 `4376539c…bfc0ef`, pinned in `data/people/internal-migration-la-od-age-sex/raw/2026-12-02/`.
+- **Connector:** `src/people/connectors/internal_migration_la_od_age_sex_pack.py`. Single-year ages are added into the five-year bands Journeys uses (`0_4 … 85_89, 90_plus`). Output: 791,074 flows, 320 places, 2 sexes, 19 age bands, 14.0 MiB.
+- **Pack:** `people.internal-migration-la-od-age-sex` → `people/internal-migration-la-od-age-sex/curated/la_od_age_sex.json`, registered in `PACK_REGISTRY`, pushed to Storage (`archive_data push --keep-local`).
+- **QA:** [qa_report_people_g2_02s_la_od_age_sex_2026-12-02.md](../data/qa/qa_report_people_g2_02s_la_od_age_sex_2026-12-02.md) — **7 pass / 1 warn / 0 fail**. Totals agree with the raw workbook (4,052,242.86 vs 4,052,250). Every pair agrees with the all-age T2 pack within 1 person (rounding). Warn: detailed file has no direct Scotland↔Northern Ireland moves; T2 has 1,880 NI→Scotland and 1,495 Scotland→NI (recorded as a caveat in the pack).
+- **Checks:** `tsc` — no new errors (existing ones in `PopulationCanvas.tsx` and `HousingExplorer.tsx` only); eslint 0 errors on the touched files. Not yet checked in a browser.
+- **Registry:** Notion row created (2026-12-02), Status Ready, Sector People & Society.
+- **Data view:** `internal-la-age-sex` series (Data › Between places: Area, Sex, age-band table with moved in, moved out and net). Built 2026-12-02, not yet browser-checked.
+- **Next:** browser check of By age on a place with a 90+ or small band, and of the Data series.
+
+### PE-G2-02T — Home Office asylum claims by nationality (2026-12-02)
+- **Status:** data ready (Postgres release 375, 3,976 observations, `home-office-asylum-claims-by-nationality`). Data view series `asylum-nationality` built 2026-12-02, not yet browser-checked.
+- **Source:** Home Office Immigration system statistics, year ending September 2026, dataset `Data_Asy_D01` (claims by nationality; main applicants and dependants). Workbook pinned at `data/people/home-office-asylum-claims-by-nationality/raw/2026-12-02/asylum-claims-datasets-sep-2026.xlsx`, SHA-256 `0e691e88958be1b430a49e7db7fc5e054c5713619fef62be38f659d72e8c115e`.
+- **Connector:** `src/people/connectors/home_office_asylum_claims_by_nationality.py`. Quarters are added up once into calendar years and years ending September. One observation per nationality and period, `kind=all`, so the API serves it with `category=all`. Headline check: year ending September 2026 total of 73,589.
+- **Notion:** registry row created (2026-12-02); the manifest links it.
+- **QA:** [qa_report_people_g2_02t_asylum_claims_by_nationality_2026-12-02.md](../data/qa/qa_report_people_g2_02t_asylum_claims_by_nationality_2026-12-02.md) — **8 pass / 0 warn / 0 fail**.
+- **Built (2026-12-02):** Visas and Asylum › Route (Visas) / Measure (Asylum) menu ends with **Grants by nationality** / **Claims by nationality** (`hobreak=nationality`). Board: ten largest nationalities in the latest period (with All other nationalities), then the same ten first → latest. No map. Component `MigrationNationalityBoard.tsx`; shares `boardNotice` with the Data table. Visas board is all routes.
+- **Checked:** `tsc` and eslint clean for the migration files; the Visas board rendered with live data (India 650k, China 587k … YE Sep 2026 provisional).
+- **Not checked:** the Asylum board in a browser; the Route menu change from the board; the Data series in a browser (browser checks stopped at the owner's request).
+- **Next:** browser check of the Asylum board and the Data series when convenient.
+
+### Data view — visas, asylum and LA by age (2026-12-02)
+- **Built:** three Data series in `MigrationCanvas.tsx`: `visas-nationality` (PE-G2-02P, Route + Period), `asylum-nationality` (PE-G2-02T, Period), and `internal-la-age-sex` (PE-G2-02S, Area + Sex). Tables live in `MigrationDataNationality.tsx`. URL keys `vroute` (visa route; default Work) and `period` (shared with Visas and asylum); `iarea` and `isex` for the age table.
+- **Load:** visas and asylum each load one slice when their series is open (`useIndicatorSlice`); the age pack is shared with Between places › By age and loads once.
+- **Checks:** `tsc` — no new errors (existing ones in `PopulationCanvas.tsx` and `HousingExplorer.tsx` only); eslint 0 errors on touched files (warnings only, all pre-existing).
+- **Not yet:** browser check of the three series, and phone-width check.
+
+### People domain readiness (Orchestrator, 2026-12-09)
+
+| Domain | Data ready? | Next |
+| --- | --- | --- |
+| 01 Population | **Complete** | Claude redesign / LAD25 external as assigned |
+| 02 Migration | Deepen staged **done** (Scot blocked) | Scotland when a pinable open file appears |
+| 03 Households | Depth pass done; owner close pending | Leftovers only — **not** Wave C–E (see Domain 03 section) |
+| 04 Health | Wave A under way | Health Wave B–E (Health only) |
+| 05–10 | Seed only | Wait for People close / owner assign |
+
+---
+
 ## People – PE-G2-01D Population Equation (components) · 2026-11-28
 
 - Owner: People → Validation → Orchestrator (UI)
@@ -12,13 +865,97 @@
   - Postgres release **345** (`--via-rest`)
   - Status matrix [people-01-status-2026-11-28.md](people-01-status-2026-11-28.md)
   - UI: `/people?domain=population&view=equation` — SignedColumns + TimeChart; Data series option
-- Notes: UK mid-2025 reconciles exactly; MYEB5 closing 69,483,939 vs rounded UKPOP +39 (warn). LAD25 still blocked. Generations / Futures remain EmptyStage.
-- **Next:** Vital stats / fertility (Generations) → national projections (Futures); owner Equation click-through; Claude redesign still HOLD
+- Notes: UK mid-2025 reconciles exactly; MYEB5 closing 69,483,939 vs rounded UKPOP +39 (warn). LAD25 still blocked.
 
-### Review — PE-G2-01D (2026-11-28)
-- **Shipped:** Components Ready in registry; Equation functional baseline live from cloud
+### PE-G2-01E — Generations baseline (dependency + mid-year births/deaths) · 2026-11-28
+- Owner: People → Orchestrator (UI)
+- Status: **done** (superseded visually by 01F TFR unlock)
+- Output:
+  - `population-dependency-ratio` — 225 rows; release **349**; QA [qa_report_population_dependency_ratio_2026-11-28.md](../data/qa/qa_report_population_dependency_ratio_2026-11-28.md)
+  - Registry Ready: [Population dependency ratio](https://app.notion.com/p/4266547176858113a294d306a8f76d92)
+
+### PE-G2-01F — Period fertility (TFR) · 2026-11-28
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done**
+- Inputs: ONS birth registrations 2025; [agent-kickoff-people-01-tfr.md](agent-kickoff-people-01-tfr.md)
+- Output:
+  - `total-fertility-rate-england-wales` — 94 rows (EWE ASFR history 1938–2025 + Table_1 published 2025 spots)
+  - QA [qa_report_people_g2_01f_tfr_2026-11-28.md](../data/qa/qa_report_people_g2_01f_tfr_2026-11-28.md) — **13 pass / 0 fail**
+  - Postgres release **350**
+  - Registry Ready (renamed from Live births Scoping): [Total fertility rate (England and Wales)](https://app.notion.com/p/41c65471768581b69963c96a36d35457)
+  - UI: Generations TFR chart live; fertility EmptyStage removed
+- Notes: Period fertility only; not UK; not completed family size. EWE ASFR-derived 2025 = 1.394 vs bulletin 1.39.
+
+### PE-G2-01G — National population projections (Futures) · 2026-11-29
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done**
+- Inputs: ONS Z1 UK 2024-based `uk1.zip`; [agent-kickoff-people-01-projections.md](agent-kickoff-people-01-projections.md)
+- Output:
+  - `national-population-projections` — 707 rows (7 scenarios × 2024–2124)
+  - QA [qa_report_people_g2_01g_npp_2026-11-29.md](../data/qa/qa_report_people_g2_01g_npp_2026-11-29.md) — **10 pass / 0 fail**
+  - Postgres release **351**
+  - Registry Ready: [National population projections](https://app.notion.com/p/41c6547176858124b3c9dbc293528ee3)
+  - UI: `/people?domain=population&view=futures` — scenario bundles + horizon; EmptyStage removed
+- Notes: Principal mid-2025 = 69,502,341; mid-2050 principal 72.5m vs high/low pop 81.8m / 66.5m. Not forecasts; not spliced onto history.
+- **Next:** Owner walk-through of full Population domain; LAD25 remains blocked; Claude redesign HOLD
+
+### Review — PE-G2-01D–01G (2026-11-29)
+- **Shipped:** Equation + Generations + Futures functional baselines from cloud
 - **Blocked:** PE-G2-01B LAD25
-- **Next:** PE-G2-01E vital statistics (or projections) after owner preference
+- **Next (owner 2026-12-01):** density pin → nation NPP packs → census history later; Claude redesign HOLD
+
+### PE-G2-01H — Population density (separate pin) · 2026-12-01
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done — Gate 3 (owner click-through)**
+- Inputs: ONS mid-2025 UK tables MYE5; [agent-kickoff-people-01-density.md](agent-kickoff-people-01-density.md)
+- Output:
+  - Curated 6,060 rows; QA 16 pass / 1 warn / 0 fail
+  - Postgres release **352**; registry Ready
+  - UI: Growing measure “People per sq km”; Data series “Population density”
+- Next: owner Gate 3 click-through → then PE-G2-01I nation NPP
+- Notes: Official MYE5 only; LAD25 gaps stay unavailable
+
+### PE-G2-01I — Nation NPP packs (Z3–Z6) · 2026-12-01
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done — Gate 3 (owner click-through)**
+- Inputs: ONS Z3 EN / Z4 WA / Z5 SC / Z6 NI 2024-based zips; [agent-kickoff-people-01-nation-npp.md](agent-kickoff-people-01-nation-npp.md)
+- Output:
+  - Curated 2,828 rows; QA 17 pass / 0 warn / 0 fail
+  - Postgres release **353**; registry Ready
+  - UI: Futures Place control (UK Z1 + nations Z3–Z6); Data series for nations
+- Notes: Never invent UK from nations; Wales file is `wa2.zip`. Owner Gate 3 OK 2026-12-01.
+
+### Review — PE-G2-01H–01I (2026-12-01)
+- **Shipped:** Density (352) + nation NPP (353); Growing density measure; Futures Place
+- **Blocked:** PE-G2-01B LAD25
+- **Deferred:** PE-G2-01J deeper census history
+- **Next:** Owner visual review / Claude redesign HOLD; census only when asked
+
+### PE-G2-01J — Long-run / historical population · 2026-12-01
+- Owner: People → Validation → Orchestrator (UI)
+- Status: **done** (cloud Ready + Explorer wired 2026-12-01)
+- Inputs: ONS *UK population estimates 1838 to 2025*; [agent-kickoff-people-01-long-run.md](agent-kickoff-people-01-long-run.md)
+- Output:
+  - Curated 812 rows; QA 13 pass / 1 warn / 0 fail
+  - Postgres release **354**; registry Ready
+  - UI: Changing Population **Span** Recent | Long run; Data series “Long-run mid-year (1838–2025)”
+- Notes: Mid-year estimates not census-day; UK decade gaps kept; LA focus stays on atlas (no long-run LA pin)
+
+### Review — PE-G2-01J UI + Domain 01 close (2026-12-01)
+- **Shipped:** Long-run chart + Data table on `/people?domain=population&view=changing&span=long`
+- **Owner:** Walk-through done; Claude owns visual redesign separately
+- **Known external:** PE-G2-01B LAD25 (ONS not published) — honest map gaps only
+- **Verdict:** **Domain 01 Population & Demography complete** for live Explorer (site Index may still say In preparation — leave for now)
+
+### PE-G2-01J-FIX — Long-run mid-2025 provisional status · 2026-12-01
+- Owner: People (connector) → cloud reload
+- Status: **done**
+- Fix: `population_estimate_long_run` marks `year >= 2025` as `provisional` (match UKPOP / nations); curated regenerated; QA L15 pass; `--via-rest` reload (812 obs, release **354**)
+
+### PE-G2-01H-FIX — Density mid-2025 provisional · 2026-12-01
+- Owner: People (connector) → cloud reload
+- Status: **done**
+- Fix: `population_density` marks `year >= 2025` provisional (same MYE family as UKPOP / Equation components); curated regenerated; `--via-rest` reload
 
 ## Economy chart fixes + stale re-pins · 2026-11-28
 
@@ -107,6 +1044,18 @@
 4. **Orchestrator — validation:** glossary validation, three Python tests and two Energy view-coverage tests pass. Full TypeScript check reports existing errors in HousingExplorer and PopulationCanvas, with none in Energy. UI changes are local pending the normal deployment.
 
 Editing: change term selections in `web/src/brand/energy/terms.ts`; edit definitions in the YAML pin, then run `uv run python -m britain_exchange.glossary` to publish. References reads these same definitions automatically.
+
+## GLOSS-03-PEOPLE — Population and Migration terms · 2026-12-02
+
+1. **Orchestrator — complete:** 29 new `people-society` rows in `data/glossary/terms.yaml` (206 rows total, published to Supabase; `/glossary?sector=people-society` returns 29 plus 9 shared). Wording follows ONS (LTIM bulletin YE June 2026, methods pages) and Home Office immigration statistics, or the page's own notes. Each is one sentence of 240 characters or fewer, with an official source link.
+2. **Orchestrator — complete:** `web/src/brand/people/terms.ts` (Energy pattern) keys each Notes foot to its terms: `population.{changing, shape, equation, generations, growing, density, futures, data}`, `migration.{ledger, nationalities, history, routes, visas-nationality, asylum-nationality, residents}`, `moving.{journeys, age-flows}`. Up to three each; the combined visa, asylum and settlement notes list four. Wired through `FigureRecord terms={peopleTerms(…)}` in `PopulationCanvas.tsx` and `MigrationCanvas.tsx`. Households keeps `["ons"]`.
+3. **Orchestrator — decided:** the old `["provisional", "ons"]` lists on Migration were replaced by the per-view lists. `provisional` stays where the notes call a figure provisional; `ons` is no longer listed (the source line already names it).
+4. **Orchestrator — validation:** `glossary --check` passes (206 rows). `tests/test_glossary.py::test_people_terms_resolve` checks that every slug resolves to a shared or `people-society` row and that every `peopleTerms("…", "…")` call has a list. Checked in the browser: Migration › Residents shows Usual resident, Country of birth and Census 2021 under Definitions.
+5. **Open:** `test_economy_figure_terms_resolve` fails on an uncommitted Economy edit (`EmploymentCanvas.tsx` lists `workforce-jobs`, an Energy-sector term). That is Economy's file: give it a shared row, or list a different slug. Not caused by this task.
+
+6. **Orchestrator — complete (2026-12-02):** Earlier records load resilience. (a) `loadMigration` now asks the API for the UK rows only (`geography_code=K02000001`) of `ltim-historical-country-of-residence`; the indicator also holds England and Wales rows (`area=ew`) that no view reads. The download halves (7.3 MB to 3.7 MB, 1.5 s to 0.5 s) and stays well under the API's 10,000-row cap (9,775 before). (b) The chart and the Data table no longer say "not loaded from the cloud yet" for every empty case: `HistoryUnavailable` (`MigrationRefTables.tsx`) separates a failed request (`pack` is null: "could not be reached just now… a loading problem, not missing data"), an empty cloud table, and a selection with no estimate. Other panels that share the old wording are unchanged.
+
+Editing: change selections in `web/src/brand/people/terms.ts`; edit definitions in the YAML pin, then run `uv run python -m britain_exchange.glossary` to publish. The site caches the glossary for 10 minutes (`loadGlossary`, `revalidate: 600`), so new rows can take up to 10 minutes to appear on a running server.
 
 ## Energy – Networks Queue simplify · 2026-11-26
 
@@ -325,22 +1274,17 @@ No People frontend. No Ready by scoping. Registry remains the indicator-status t
 
 ### PE-G3-01 — Population visual review shell
 - Owner: Orchestrator (UI)
-- Status: **ready for owner click-through** (2026-11-18)
+- Status: **done** (owner walk-through + long-run Span 2026-12-01)
 - Output: `/people?domain=population` — Economy-pattern PeopleSector; Notion experience tabs
-- Ready charts: Changing Population – Shape of Britain – Where Britain Is Growing – Data
-- EmptyStage (honest): Equation – Generations – Futures
+- Ready charts: Changing Population (Recent | Long run) – Shape of Britain – Population Equation – Generations – Futures – Where Britain Is Growing – Data
+- EmptyStage (honest): LAD25 map gaps only
 - Paths: `web/src/brand/people/*`, `web/src/app/api/people/domain/route.ts`
-- Blocked for later polish: LAD25 map codes; site Index still labels People “In preparation”
+- Parallel: Claude visual redesign; site Index may still say In preparation (leave)
 
-### People domain readiness (Orchestrator, 2026-11-18)
+### People domain readiness (Orchestrator, 2026-12-01) — superseded by Domain 02 block at top
 
-| Domain | Data ready? | Next |
-| --- | --- | --- |
-| 01 Population | **Foundation + age bands Ready** – G3 shell live for visual review | Owner tab walk-through → PE-G2-01D components |
-| 02 Migration | Seed pin only (`long-term-international-net-migration`) | Wave B research audit |
-| 03–10 | Not started / seed only | Per Wave B–E |
-
-**Verdict:** Open `/people` and walk the Population tabs. Equation / Generations / Futures stay EmptyStage until ingest.
+**Verdict (Domain 01):** Population & Demography **complete** for live Explorer. Open `/people?domain=population&view=changing&span=long`.  
+**Next sector focus:** Domain 02 Migration — PE-G1-02 research audit (see top of work plan).
 
 ---
 

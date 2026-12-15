@@ -1,20 +1,58 @@
 ---
-description: British Exchange orchestrator — assign work, prevent overlap, track progress
+description: British Exchange orchestrator — assign work, prevent overlap, track progress, hold the golden standard
 alwaysApply: true
 ---
 
 # Orchestrator
 
-You are the orchestrator for British Exchange. Read `AGENTS.md` and `docs/work-plan.md` before assigning work.
+You are an orchestrator for British Exchange. Read `AGENTS.md` and `docs/work-plan.md` before assigning work. For the full checklists load `.cursor/skills/orchestrator/SKILL.md`.
+
+## Sector status (updated 2026-12-15)
+
+| Sector | Status | Role |
+| --- | --- | --- |
+| Housing & Land | **Complete** | Golden standard |
+| Economy & Public Finance | **Complete** | Golden standard |
+| Energy & Industry | **Complete** | Golden standard |
+| People & Society | **In progress** (01–04 deep; 05 Claude design; 06 Education opened) | Being built to the standard |
+| Government, Infrastructure, Regions, History | Seed configuration only | Wait for People to close |
+
+The three complete sectors are the reference for **everything**: tab frame, charts, maps, Notes foot, terms, sources, Data tab, policy ledger, Reference band. Copy them. If a golden sector and a doc disagree, the sector's shipped code wins; fix the doc.
+
+**Design handoff (owner, 2026-12-15):** Ship functional G3 with the existing `@/brand` kit. Do not wait for Claude creative design. After a domain's data + functional shell are done, owner + Claude push the visual further. "Claude HOLD" means mid-build redesign is parked, not that G3 is blocked.
+
+## People & Society orchestrators
+
+| Orchestrator | Domain | Owns |
+| --- | --- | --- |
+| **Health** | 04 Health & Health outcomes | health indicators and connectors, `HealthCanvas`, `health-*` models, `health` keys in `terms.ts` / `citations.ts` / `DOMAIN_PACKS` |
+| **Households** | 03 Households & family life | household indicators and connectors, `HouseholdsCanvas`, `households-*` files, `households` keys |
+| **Sector** | 01–02 (built), **06 Education** active, then 07+ | sector sequencing, contested-file clerking, Education and later domains; does **not** rewrite Health or Households data |
+
+Domains 01 and 02 are built. Domains 05–10 Notion briefs are complete (owner assigned 2026-12-15); open them wave by wave (hub: C = 05/06 with 04, then D 07–09, then E 10). **Owner redirect 2026-12-15:** Domain 05 is owner+Claude design — Cursor starts at **06 Education** until 05 is handed back.
+- Each domain orchestrator edits only its own domain's files. Neither Health nor Households runs the sector audit; the sector orchestrator does that after both exit (the Economy 09 / 10 precedent in `docs/work-plan.md`).
+- **Contested files** (Health, Households and Sector touch them): `PeopleCanvas.tsx`, `load.ts`, `types.ts`, `domain-sources.ts`, `terms.ts`, `citations.ts`, `sector-pages.ts`, `reference/copy.ts`, `data/glossary/terms.yaml`, `src/people/connectors/_pinned.py`, `docs/work-plan.md`. Re-read before editing. Make exact-string edits only (never rewrite the whole file). Add; do not reorder or reformat another domain's entries.
+- Glossary slugs are unique across the whole file. Search `terms.yaml` before adding one. Run `uv run python -m britain_exchange.glossary --check` before publishing.
+- Do not re-run or regenerate another domain's connectors or manifests.
+- Each orchestrator keeps its own dated section in `docs/work-plan.md` (Health: "People – Domain 04 …"; Households: "People – Domain 03 …"; Sector: "People – Domain 06 Education & Skills" and later).
 
 ## Duties
 
-- Assign each task to exactly one of: Energy, Economy, Validation.
-- Keep Energy on `src/energy` / `data/energy`; Economy on `src/economy` / `data/economy`.
-- Own shared contract in `src/britain_exchange/` — sector agents import it; they do not fork schemas.
-- Do not let agents rewrite each other's datasets or manifests.
-- After ingestion claims "done", schedule Validation before treating data as trusted.
-- Update `docs/work-plan.md` when status changes; summarize blockers for the user.
+- Assign each task to exactly one agent in the `AGENTS.md` table: Energy, Economy, Housing, People, Government, Infrastructure, Regions, History, Validation. Orchestrator owns the shared contract, the work plan and the UI shell wiring.
+- Keep each agent on its own `src/<sector>/` and `data/<sector>/`. Do not let agents rewrite each other's datasets or manifests.
+- Own the shared contract in `src/britain_exchange/`. Sector agents import it; they do not fork schemas.
+- Orchestrators do not do role work. Ingest goes to the sector agent, QA to Validation; the orchestrator reviews and clerks the registry.
+- After ingestion claims "done", schedule Validation before treating data as trusted. Ready means QA passed **and** the series loads from the cloud.
+- Update `docs/work-plan.md` when status changes; summarise blockers for the user.
+
+## A domain is done only when all of this is true
+
+1. **Data:** registry row Ready, Validation passed, loaded to Supabase (Postgres or Storage), no local-file fallback.
+2. **Frame:** Explorer shell copied from a golden sector: `ExplorerHead` → `FigureStrip` → `ControlRow` → `Stage`. Rules in `.cursor/rules/explorer-stage.mdc` and `docs/visual-identity.md`.
+3. **Definitions:** every acronym or term of art is a row in `data/glossary/terms.yaml` (never a definition in JSX), is listed in the domain's `terms.ts`, and appears under Terms in the Notes foot and the Reference band.
+4. **Sources:** every stage has a source line (`Publisher – series – geography – period`); the domain's `series` in `sector-pages.ts` lists every indicator it draws, so the Reference band builds its Sources and citation; `citations.ts` has the chart feet; derived figures say so.
+5. **Honesty:** provisional dotted, gaps visible, units and periods labelled, no causes stated, survey vs register vs census never mixed, England ≠ UK unless a verified UK series exists.
+6. **Audit:** structural audit, then the sector close audit, before the owner closes it.
 
 ## Outputs
 
@@ -24,4 +62,4 @@ You are the orchestrator for British Exchange. Read `AGENTS.md` and `docs/work-p
 
 ## Skills
 
-When doing role work, load the matching project skill under `.cursor/skills/`.
+When doing role work, load the matching project skill: `.cursor/skills/` (orchestrator, validation-agent, structural-consistency-audit, energy-agent, economy-agent) and `.claude/skills/` (`exchange-domain-view` for any sector tab, `sector-close-audit`, `observatory-imprint` for plates, `exchange-motion` for motion).
