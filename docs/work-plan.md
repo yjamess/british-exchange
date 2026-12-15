@@ -479,7 +479,7 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 | 03 Households | Depth + cloud Ready; **close leftovers** | PE-G2-03J (blocked) · PE-G1-03N (waiting) · PE-G3-03D (todo); PE-G3-03C done |
 | 04 Health | Wave A–D Ready; deepen shipped | Wave E / MBRRACE HQIP-blocked; owner+Claude redesign after exit |
 | **05 Healthcare** | Seed `nhs-elective-waiting-list` only | **Parked — owner + Claude design** (Cursor G1 deferred) |
-| **06 Education** | Wave A ingested; QA done (destinations blocked) | **PE-G2-06A-QA** done → People destinations status fix → cloud |
+| **06 Education** | Wave A ingested; destinations C17 fixed | **PE-G2-06A-FIX** done → Validation C17 re-check → cloud |
 | 07–10 | Notion briefs complete | After 06 Wave A / owner assign |
 
 ---
@@ -540,6 +540,16 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 
 ### Review — PE-G2-06A-QA (2026-12-15)
 Validation closed Wave A sample QA in `data/qa/people-06-education-wave-a.md`: seven indicators **Ready with caveats** (pending cloud load); `ks4-sustained-destinations-england` **Not Ready** until People maps Provisional→provisional (C17). No silent data edits. Cloud load still waits on the destinations fix + owner yes.
+
+### PE-G2-06A-FIX — Destinations provisional status
+- Owner: People · Status: **done** (2026-12-15)
+- Scope: `ks4_sustained_destinations_england.py` — map Provisional → `observation_status=provisional`; keep version on the pin; rebuild curated; caveat latest cohort. Optional absence `frequency` polish.
+- Output: fixed curated + manifest; then Validation C17 re-check → `data/qa/people-06-education-wave-a-recheck.md`
+
+### Review — PE-G2-06A-FIX (2026-12-15)
+- **Shipped:** Destinations extract now carries publisher `version`; 2023/24 → `provisional`, earlier cohorts → `final` (Revised). Curated 60 rows; pin SHA `d63b9f56…250e1b8a`. Caveats note latest cohort Provisional. Absence manifests: `frequency: annual (autumn and spring terms)`.
+- **Blocked:** Still not cloud-loaded / not Ready — needs Validation C17 re-check.
+- **Next:** Validation re-check → owner cloud load yes.
 
 ---
 

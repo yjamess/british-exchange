@@ -56,7 +56,7 @@ class PupilAbsenceOverallEnglandConnector(Connector):
             source_url=SOURCE_LANDING,
             series_id="sess_overall_percent (autumn and spring, England)",
             geography="England (E92000001) — not UK",
-            frequency="annual",
+            frequency="annual (autumn and spring terms)",
             unit=UNIT,
             definition=(
                 "Overall absence rate for pupil enrolments in state-funded "

@@ -5,7 +5,7 @@ publisher: DfE
 source_url: https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england/2025-26-autumn-and-spring-term
 series_id: sess_overall_percent (autumn and spring, England)
 geography: England (E92000001) — not UK
-frequency: annual
+frequency: annual (autumn and spring terms)
 unit: '% of sessions'
 definition: 'Overall absence rate for pupil enrolments in state-funded primary, secondary
   and special schools in England: sessions missed as a percentage of possible sessions,
@@ -17,7 +17,7 @@ curated_path: curated/observations.csv
 update_cadence: termly accredited release; this pin is autumn and spring
 raw_evidence:
 - path: raw/2026-12-15/absence_autumn_spring_geographic.csv
-  retrieved_at: '2026-12-15T23:27:58.458857+00:00'
+  retrieved_at: '2026-12-15T23:37:17.540252+00:00'
   checksum_sha256: 41ac4dc6227db79c03ff71404b893e38d82195bf05dd25c55ecd4cd3c5af9680
   content_type: text/csv
   official_release_date: '2026-10-15'

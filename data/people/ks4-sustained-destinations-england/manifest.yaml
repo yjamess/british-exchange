@@ -18,25 +18,30 @@ curated_path: curated/observations.csv
 update_cadence: annual (autumn; cohort lags the KS4 year by one year)
 raw_evidence:
 - path: raw/2026-12-15/ks4_destinations_national.csv
-  retrieved_at: '2026-12-15T23:27:58.989894+00:00'
-  checksum_sha256: 1ac2731ef7447f1b3eb04b51ce7eb96f1d678f88183e8bcef47a89f010630e4a
+  retrieved_at: '2026-12-15T23:37:17.282300+00:00'
+  checksum_sha256: d63b9f56dc1cd8a949d87fc1b9657dbbab56269fcb676447b59d7e3b250e1b8a
   content_type: text/csv
   official_release_date: '2026-10-15'
   http_status: null
   source_url: https://api.education.gov.uk/statistics/v1/data-sets/019d4f41-22d1-71b2-a1a7-f3b91026815b/query?dataSetVersion=2.0
 transformations: Statistics API query, dataset 019d4f41-22d1-71b2-a1a7-f3b91026815b
   version 2.0, England, state-funded mainstream, characteristic totals. Four headline
-  destinations. National extract CSV is the pinned raw file.
-revision_notes: Release published 2026-10-15 covers pupils who finished key stage
+  destinations. Publisher version/edition joined from the full open-data CSV onto
+  the national extract. Provisional → observation_status provisional; Revised/Final
+  → final.
+revision_notes: 'Release published 2026-10-15 covers pupils who finished key stage
   4 in 2023/24 and their destinations in 2024/25. Headline sustained education, employment
-  and apprenticeships is 91.3%.
+  and apprenticeships is 91.3% (Provisional). PE-G2-06A-FIX: edition mapped from publisher
+  version column.'
 caveats: Linked official cohort only. Do not build pathways by matching separate KS4,
   college and university headcounts. A destination percentage is not an Attainment
   8 score. State-funded mainstream schools, not special schools or alternative provision,
   and not the UK. The period is the KS4 leaver year; activity is the following year.
-  School and local-authority rows are not in this pin.
-status_note: Ingested for PE-G2-06A. Not Ready — awaiting Validation. Not loaded to
-  cloud.
+  The latest cohort (2023/24 leavers, followed in 2024/25) is Provisional in the publisher
+  file and stored as provisional. School and local-authority rows are not in this
+  pin.
+status_note: Ingested for PE-G2-06A; C17 status fix applied. Not Ready — awaiting
+  Validation re-check. Not loaded to cloud.
 related_indicator_ids:
 - gcse-grade-4-english-maths
 - ks4-attainment-8-england
@@ -46,5 +51,6 @@ decisions:
 - State-funded mainstream, matching the release headline.
 - Store the headline combined rate and the three published components as separate
   series.
+- Provisional editions are provisional; Revised and Final are final.
 notion_registry_url: ''
 schema_version: '1.0'

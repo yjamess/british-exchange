@@ -57,7 +57,7 @@ class PupilPersistentAbsenceEnglandConnector(Connector):
             source_url=SOURCE_LANDING,
             series_id="enrolments_pa_10_exact_percent (autumn and spring, England)",
             geography="England (E92000001) — not UK",
-            frequency="annual",
+            frequency="annual (autumn and spring terms)",
             unit=UNIT,
             definition=(
                 "Percentage of pupil enrolments in state-funded primary, "
