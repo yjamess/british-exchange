@@ -479,7 +479,7 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 | 03 Households | Depth + cloud Ready; **close leftovers** | PE-G2-03J (blocked) · PE-G1-03N (waiting) · PE-G3-03D (todo); PE-G3-03C done |
 | 04 Health | Wave A–D Ready; deepen shipped | Wave E / MBRRACE HQIP-blocked; owner+Claude redesign after exit |
 | **05 Healthcare** | Seed `nhs-elective-waiting-list` only | **Parked — owner + Claude design** (Cursor G1 deferred) |
-| **06 Education** | Wave A ingested; destinations C17 fixed | **PE-G2-06A-FIX** done → Validation C17 re-check → cloud |
+| **06 Education** | Wave A C17 pass; destinations Ready w/ caveats | Cloud load (owner yes) → Notion Ready after cloud serve |
 | 07–10 | Notion briefs complete | After 06 Wave A / owner assign |
 
 ---
@@ -550,6 +550,17 @@ Validation closed Wave A sample QA in `data/qa/people-06-education-wave-a.md`: s
 - **Shipped:** Destinations extract now carries publisher `version`; 2023/24 → `provisional`, earlier cohorts → `final` (Revised). Curated 60 rows; pin SHA `d63b9f56…250e1b8a`. Caveats note latest cohort Provisional. Absence manifests: `frequency: annual (autumn and spring terms)`.
 - **Blocked:** Still not cloud-loaded / not Ready — needs Validation C17 re-check.
 - **Next:** Validation re-check → owner cloud load yes.
+
+### PE-G2-06A-QA-RECHECK — Destinations C17 only
+- Owner: Validation · Status: **done** (2026-12-15)
+- Scope: `ks4-sustained-destinations-england` (+ optional absence frequency polish); no re-audit of the other seven Wave A indicators; no People data edits
+- Output: [people-06-education-wave-a-recheck.md](../data/qa/people-06-education-wave-a-recheck.md)
+
+### Review — PE-G2-06A-QA-RECHECK (2026-12-15)
+- **C17:** **pass** (was fail). Pin SHA matches manifest `d63b9f56…250e1b8a`; pin has `version`; 2023/24 all four series `provisional` / `edition=Provisional`; earlier Revised cohorts `final`; headline **91.3%**; 60 rows. Absence `frequency` polish **pass**.
+- **Destinations Ready recommendation:** **Ready with caveats** (after cloud load).
+- **Blocked:** Cloud load + owner yes only — C17 data blocker cleared.
+- **Next:** Orchestrator cloud-load Wave A eight after owner yes; Notion Ready only once cloud-served.
 
 ---
 
