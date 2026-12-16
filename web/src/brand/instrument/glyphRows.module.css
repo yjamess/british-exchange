@@ -1,12 +1,33 @@
 /* Isotype counting rows — plate glyphs printed in the one ink; rows ruled in hairline (RankBars rhythm). */
 .figure { margin: 0; display: grid; gap: var(--bo-s4); min-width: 0; }
 .rows { display: grid; gap: 0; }
+/* Fold wrapper (focusId) — same 1fr → 0fr motion as RankBars / ChangeRows. */
+.item {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--bo-med) var(--bo-ease);
+}
+.item[data-folded="true"] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--bo-med) var(--bo-ease),
+    visibility 0s linear var(--bo-med);
+}
+.clip { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .item, .item[data-folded="true"] { transition: none; }
+}
 .row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: end; gap: var(--bo-s3); padding: var(--bo-s2) 0; border-bottom: var(--bo-hair, 1px solid var(--bo-ink-20)); outline: none; }
 .row[data-labels="name"] { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--bo-s4); align-items: center; }
 .row[data-value] { grid-template-columns: 4.5rem minmax(0, 1fr) max-content; }
 .row[data-labels="name"][data-value] { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) max-content; }
 .row[data-on] { border-bottom-color: var(--bo-ink); }
 .row:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 2px; }
+/* Selectable rows (onSelect): the chosen row takes the RankBars active marks — ink rule, ink label at 500. */
+.row[data-select] { cursor: pointer; }
+.row[data-selected] { border-bottom-color: var(--bo-ink); }
+.row[data-labels="name"][data-selected] .label { color: var(--bo-ink); font-weight: 500; }
 .label { font-family: var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); font-weight: 300; font-size: var(--bo-t-fig); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
 .row[data-labels="name"] .label { font: var(--bo-t-ui) var(--bo-f-body); color: var(--bo-text); }
 .run { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 var(--bo-s1); min-width: 0; }

@@ -4,10 +4,11 @@
  */
 
 import { RankBars, TimeChart, type ChartSeries } from "../instrument/TimeChart";
+import { LabelledColumns } from "../instrument/LabelledColumns";
+import { RegionMap, UK_REGION_SHAPES } from "../map";
 import { FigureRecord, explorerClasses as t, formatSource } from "../template";
 import { Term } from "../term";
 import s from "../energy/generation.module.css";
-import { PEOPLE_SOURCE, peopleSource } from "./citations";
 import {
   censusDisabilityAspRanks,
   fmtAxis,
@@ -15,6 +16,8 @@ import {
   frsImpairmentRanks,
   frsPrevalenceSeries,
   frsRegionRanks,
+  fyLabel,
+  fySpan,
   latestOf,
   type DeathSex,
   type DisabilityMeasure,
@@ -23,6 +26,8 @@ import { NothingToDraw, gateRows, noPoints, type LoadedRows, type StageParts } f
 import { peopleTerms } from "./terms";
 
 const fmtPct = (v: number) => `${v.toFixed(1)}%`;
+/** The survey publishes whole percentages; keep a decimal only when one is published. */
+const fmtWhole = (v: number) => (Number.isInteger(v) ? `${v}%` : fmtPct(v));
 
 export function disabilityStage({
   measure,
@@ -53,25 +58,16 @@ function prevalenceStage({ sex, data }: { sex: DeathSex; data: LoadedRows }): St
           ...frsPrevalenceSeries(data.rows, "male"),
         ]
       : frsPrevalenceSeries(data.rows, sex);
-  const headline = frsPrevalenceSeries(data.rows, sex === "all" ? "all" : sex)[0];
-  const latest = latestOf(headline);
+  const everyone = latestOf(frsPrevalenceSeries(data.rows, "all")[0]);
   const female = latestOf(frsPrevalenceSeries(data.rows, "female")[0]);
   const male = latestOf(frsPrevalenceSeries(data.rows, "male")[0]);
   const years = series.flatMap((x) => x.points.map((p) => p.t));
-  const span = years.length
-    ? Math.min(...years) === Math.max(...years)
-      ? String(years[0])
-      : `${Math.min(...years)} to ${Math.max(...years)}`
-    : "";
+  const span = fySpan(years);
 
   const figures = [
-    {
-      label: sex === "all" ? "All people" : sex === "female" ? "Females" : "Males",
-      value: latest ? fmtPct(latest.v) : "—",
-      note: latest ? String(latest.t) : "United Kingdom",
-    },
-    { label: "Females", value: female ? fmtPct(female.v) : "—", note: female ? String(female.t) : "" },
-    { label: "Males", value: male ? fmtPct(male.v) : "—", note: male ? String(male.t) : "" },
+    { label: "All people", value: everyone ? fmtWhole(everyone.v) : "—", note: everyone ? fyLabel(everyone.t) : "" },
+    { label: "Females", value: female ? fmtWhole(female.v) : "—", note: female ? fyLabel(female.t) : "" },
+    { label: "Males", value: male ? fmtWhole(male.v) : "—", note: male ? fyLabel(male.t) : "" },
   ];
 
   const foot = frsFoot(span, [
@@ -95,7 +91,8 @@ function prevalenceStage({ sex, data }: { sex: DeathSex; data: LoadedRows }): St
             key={`frs-prev-${sex}`}
             series={series}
             cadence="annual"
-            format={fmtPct}
+            format={fmtWhole}
+            periodLabel={fyLabel}
             axisFormat={fmtAxis}
             marks
             label="Disability prevalence, Family Resources Survey, United Kingdom"
@@ -111,13 +108,13 @@ function ageStage(data: LoadedRows): StageParts {
   const series = frsAgeSeries(data.rows);
   const latest = series.map((x) => ({ label: x.label, p: latestOf(x) }));
   const years = series.flatMap((x) => x.points.map((p) => p.t));
-  const span = years.length ? `${Math.min(...years)} to ${Math.max(...years)}` : "";
+  const span = fySpan(years);
   const figures = latest.slice(0, 3).map((x) => ({
     label: x.label,
-    value: x.p ? fmtPct(x.p.v) : "—",
-    note: x.p ? String(x.p.t) : "",
+    value: x.p ? fmtWhole(x.p.v) : "—",
+    note: x.p ? fyLabel(x.p.t) : "",
   }));
-  const foot = frsFoot(span, ["Prevalence by age group as published in FRS table 4.1. Not age-standardised."]);
+  const foot = frsFoot(span, ["Share of people in each age group who are disabled. Not age-standardised."]);
   const gate = gateRows(data, "Disability by age");
   if (gate) return { figures, foot, body: gate };
   return {
@@ -134,7 +131,8 @@ function ageStage(data: LoadedRows): StageParts {
               key="frs-age"
               series={series}
               cadence="annual"
-              format={fmtPct}
+              format={fmtWhole}
+              periodLabel={fyLabel}
               axisFormat={fmtAxis}
               marks
               label="Disability prevalence by age group, Family Resources Survey"
@@ -147,18 +145,22 @@ function ageStage(data: LoadedRows): StageParts {
   };
 }
 
+const MAP_CODES = new Set(UK_REGION_SHAPES.map((sh) => sh.code));
+
 function regionStage(data: LoadedRows): StageParts {
   const ranks = frsRegionRanks(data.rows);
+  // The map shows the twelve regions and nations; the UK total is a figure card, not a shape.
+  const places = (ranks?.rows ?? []).filter((r) => MAP_CODES.has(r.id));
+  const uk = ranks?.rows.find((r) => r.id === "K02000001");
+  const top = places[0];
+  const bottom = places.at(-1);
+  const year = ranks ? fyLabel(ranks.year) : "";
   const figures = [
-    { label: "Highest", value: ranks?.rows[0] ? fmtPct(ranks.rows[0].v) : "—", note: ranks?.rows[0]?.label ?? "" },
-    {
-      label: "Lowest",
-      value: ranks?.rows.length ? fmtPct(ranks.rows[ranks.rows.length - 1]!.v) : "—",
-      note: ranks?.rows.length ? ranks.rows[ranks.rows.length - 1]!.label : "",
-    },
-    { label: "Places", value: ranks ? String(ranks.rows.length) : "—", note: ranks ? String(ranks.year) : "" },
+    { label: "United Kingdom", value: uk ? fmtWhole(uk.v) : "—", note: year },
+    { label: "Highest", value: top ? fmtWhole(top.v) : "—", note: top?.label ?? "" },
+    { label: "Lowest", value: bottom ? fmtWhole(bottom.v) : "—", note: bottom?.label ?? "" },
   ];
-  const foot = frsFoot(ranks ? String(ranks.year) : "", [
+  const foot = frsFoot(year, [
     "Nation and region rates are a single survey year, not a time series. Not age-standardised.",
   ]);
   const gate = gateRows(data, "Disability by region");
@@ -168,20 +170,28 @@ function regionStage(data: LoadedRows): StageParts {
     foot,
     body: (
       <div className={s.stack}>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            Disability prevalence – nations and regions – {ranks ? String(ranks.year) : "latest"} – percent
-          </h3>
-          {ranks?.rows.length ? (
-            <RankBars
-              label={`Disability prevalence by nation and region, Family Resources Survey, ${ranks.year}`}
-              rows={ranks.rows}
-              format={fmtPct}
-            />
-          ) : (
-            <NothingToDraw>No regional values are available.</NothingToDraw>
-          )}
-        </section>
+        <div className={`${s.atlasLayout} ${s.atlasLayoutMapOnly}`}>
+          <div className={s.atlasMap}>
+            <h3 className={t.stageTitle}>Disability prevalence – {year || "latest"} – %</h3>
+            {places.length ? (
+              <RegionMap
+                size="wide"
+                shapes={UK_REGION_SHAPES}
+                data={places.map((r) => ({ code: r.id, value: r.v, display: fmtWhole(r.v) }))}
+                selected={null}
+                onSelect={() => {}}
+                label={`Disability prevalence by UK region and nation, ${year}`}
+                legendFormat={(v) => `${Math.round(v)}%`}
+                labelSide={{ E12000008: "right" }}
+                legendUnit="Disabled people – %"
+                values
+                still
+              />
+            ) : (
+              <NothingToDraw>No regional values are available.</NothingToDraw>
+            )}
+          </div>
+        </div>
       </div>
     ),
   };
@@ -190,16 +200,16 @@ function regionStage(data: LoadedRows): StageParts {
 function impairmentStage(data: LoadedRows): StageParts {
   const ranks = frsImpairmentRanks(data.rows);
   const figures = [
-    { label: "Most reported", value: ranks?.rows[0] ? fmtPct(ranks.rows[0].v) : "—", note: ranks?.rows[0]?.label ?? "" },
+    { label: "Most reported", value: ranks?.rows[0] ? fmtWhole(ranks.rows[0].v) : "—", note: ranks?.rows[0]?.label ?? "" },
     {
       label: "Second",
-      value: ranks?.rows[1] ? fmtPct(ranks.rows[1].v) : "—",
+      value: ranks?.rows[1] ? fmtWhole(ranks.rows[1].v) : "—",
       note: ranks?.rows[1]?.label ?? "",
     },
     { label: "Types shown", value: ranks ? String(ranks.rows.length) : "—", note: "Among disabled people" },
   ];
-  const foot = frsFoot(ranks ? String(ranks.year) : "", [
-    "Share of disabled people reporting each impairment type (FRS tables 4.5b). Types overlap — people can report more than one, so the bars must not be added up.",
+  const foot = frsFoot(ranks ? fyLabel(ranks.year) : "", [
+    "Share of disabled people reporting each impairment type. People can report more than one, so the bars are never added up.",
   ]);
   const gate = gateRows(data, "Impairment types");
   if (gate) return { figures, foot, body: gate };
@@ -210,13 +220,13 @@ function impairmentStage(data: LoadedRows): StageParts {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Impairment types among disabled people – {ranks ? String(ranks.year) : "latest"} – percent
+            Impairment types among disabled people – {ranks ? fyLabel(ranks.year) : "latest"} – percent
           </h3>
           {ranks?.rows.length ? (
             <RankBars
-              label={`Impairment types among disabled people, Family Resources Survey, ${ranks.year} (overlapping)`}
+              label={`Impairment types among disabled people, Family Resources Survey, ${fyLabel(ranks.year)} (overlapping)`}
               rows={ranks.rows}
-              format={fmtPct}
+              format={fmtWhole}
             />
           ) : (
             <NothingToDraw>No impairment-type values are available.</NothingToDraw>
@@ -241,15 +251,17 @@ function censusSeverityStage({
     value: fmtPct(r.v),
     note: "Census Day 2021",
   }));
-  while (figures.length < 3) figures.push({ label: "—", value: "—", note: "" });
+  // Distinct placeholder labels: the strip keys its cards by label.
+  for (const label of ["Limited a lot", "Limited a little", "Not disabled"].slice(figures.length)) {
+    figures.push({ label, value: "—", note: "" });
+  }
 
   const foot = (
     <FigureRecord
-      source={formatSource("ONS", "Census 2021 disability (TS038ASP)", placeLabel, "2021")}
+      source={formatSource("ONS", "Census 2021 disability, age-standardised", placeLabel, "2021")}
       definition="Age-standardised share of usual residents by Equality Act disability category on Census Day 2021."
       method={[
-        "England and Wales only. Not the Family Resources Survey — do not plot Census rates against FRS rates.",
-        peopleSource(PEOPLE_SOURCE.healthCensusDisability),
+        "England and Wales only. A different measure from the Family Resources Survey, so the two are never compared on one chart.",
       ]}
       terms={peopleTerms("health", "disability-census")}
       dataHref="/data#people-society"
@@ -264,16 +276,18 @@ function censusSeverityStage({
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            <Term slug="disability-equality-act">Census disability</Term> – {placeLabel} – age-standardised percent
+            <Term slug="disability-equality-act">Census disability</Term> – age-standardised percent
           </h3>
           {ranks?.rows.length ? (
-            <RankBars
-              label={`Census 2021 disability severity, ${placeLabel} (age-standardised %)`}
-              rows={ranks.rows}
+            <LabelledColumns
+              columns={ranks.rows.map((r) => ({ id: r.id, label: r.label, v: r.v, head: r.label }))}
               format={fmtPct}
+              label={`Census 2021 disability severity, ${placeLabel} (age-standardised %)`}
+              readoutLabel="Age-standardised share"
+              height={200}
             />
           ) : (
-            <NothingToDraw>No Census age-standardised percentages are available for this place.</NothingToDraw>
+            <NothingToDraw>No figures for this place.</NothingToDraw>
           )}
         </section>
       </div>
@@ -286,7 +300,7 @@ function frsFoot(span: string, method: string[]) {
     <FigureRecord
       source={formatSource("DWP", "Family Resources Survey disability chapter", "United Kingdom", span)}
       definition={method[0]!}
-      method={[...method.slice(1), peopleSource(PEOPLE_SOURCE.healthFrsDisability)]}
+      method={method.slice(1)}
       terms={peopleTerms("health", "disability")}
       dataHref="/data#people-society"
     />

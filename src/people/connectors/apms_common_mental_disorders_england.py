@@ -165,7 +165,7 @@ class ApmsCommonMentalDisordersEnglandConnector(HealthPinConnector):
     def build_manifest(self, evidence: Sequence[RawEvidence]) -> Manifest:
         return Manifest(
             indicator_id=self.indicator_id,
-            title="APMS common mental health conditions (England)",
+            title="Common mental health conditions (England)",
             sector="people-society",
             publisher="NHS England",
             source_url=SOURCE_LANDING,

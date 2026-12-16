@@ -10,15 +10,16 @@ import { RankBars, TimeChart, type InspectRow } from "../instrument/TimeChart";
 import { FigureRecord, explorerClasses as t, formatSource } from "../template";
 import { Term } from "../term";
 import s from "../energy/generation.module.css";
-import { PEOPLE_SOURCE, peopleSource } from "./citations";
 import {
   CAUSE_SUPPORT,
   apmsCmhcRanks,
   fmtAxis,
   fmtCount,
-  fmtRate,
+  fyLabel,
+  fySpan,
   latestOf,
   qofConditionLabel,
+  qofLatestAll,
   qofEnglandSeries,
   SUICIDE_PLACE_OPTIONS,
   suicideCountSeries,
@@ -31,6 +32,8 @@ import { NothingToDraw, gateRows, noPoints, type LoadedRows, type StageParts } f
 import { peopleTerms } from "./terms";
 
 const fmtPct = (v: number) => `${v.toFixed(1)}%`;
+/** Suicide rates are published to one decimal (England 11.1); whole numbers would hide real differences. */
+const fmtRate1 = (v: number) => `${v.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} per 100,000`;
 
 export function mentalStage({
   measure,
@@ -67,7 +70,7 @@ function suicideRateStage({
   const placeLabel = SUICIDE_PLACE_OPTIONS.find((o) => o.value === place)?.label ?? place;
   const series = suicideRateSeries(data.rows, place, sex);
   const limits = suicideLimits(data.rows, place, sex);
-  const latest = latestOf(series[0]);
+  const everyone = latestOf(suicideRateSeries(data.rows, place, "all")[0]);
   const female = latestOf(suicideRateSeries(data.rows, place, "female")[0]);
   const male = latestOf(suicideRateSeries(data.rows, place, "male")[0]);
   const years = series.flatMap((x) => x.points.map((p) => p.t));
@@ -78,13 +81,9 @@ function suicideRateStage({
     : "";
 
   const figures = [
-    {
-      label: sex === "all" ? "All people" : sex === "female" ? "Females" : "Males",
-      value: latest ? fmtRate(latest.v) : "—",
-      note: latest ? String(latest.t) : placeLabel,
-    },
-    { label: "Females", value: female ? fmtRate(female.v) : "—", note: female ? String(female.t) : "" },
-    { label: "Males", value: male ? fmtRate(male.v) : "—", note: male ? String(male.t) : "" },
+    { label: "All people", value: everyone ? fmtRate1(everyone.v) : "—", note: everyone ? String(everyone.t) : "" },
+    { label: "Females", value: female ? fmtRate1(female.v) : "—", note: female ? String(female.t) : "" },
+    { label: "Males", value: male ? fmtRate1(male.v) : "—", note: male ? String(male.t) : "" },
   ];
 
   const inspect = (tt: number): InspectRow[] => {
@@ -107,13 +106,13 @@ function suicideRateStage({
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            <Term slug="ons-suicide">Suicide rate</Term> – {placeLabel} – per 100,000
+            <Term slug="ons-suicide">Suicide rate</Term> – per 100,000
           </h3>
           <TimeChart
             key={`suicide-rate-${place}-${sex}`}
             series={series}
             cadence="annual"
-            format={fmtRate}
+            format={fmtRate1}
             axisFormat={fmtAxis}
             inspect={inspect}
             marks
@@ -137,7 +136,7 @@ function suicideCountStage({
 }): StageParts {
   const placeLabel = SUICIDE_PLACE_OPTIONS.find((o) => o.value === place)?.label ?? place;
   const series = suicideCountSeries(data.rows, place, sex);
-  const latest = latestOf(series[0]);
+  const everyone = latestOf(suicideCountSeries(data.rows, place, "all")[0]);
   const female = latestOf(suicideCountSeries(data.rows, place, "female")[0]);
   const male = latestOf(suicideCountSeries(data.rows, place, "male")[0]);
   const years = series.flatMap((x) => x.points.map((p) => p.t));
@@ -148,11 +147,7 @@ function suicideCountStage({
     : "";
 
   const figures = [
-    {
-      label: sex === "all" ? "All people" : sex === "female" ? "Females" : "Males",
-      value: latest ? fmtCount(latest.v) : "—",
-      note: latest ? String(latest.t) : placeLabel,
-    },
+    { label: "All people", value: everyone ? fmtCount(everyone.v) : "—", note: everyone ? String(everyone.t) : "" },
     { label: "Females", value: female ? fmtCount(female.v) : "—", note: female ? String(female.t) : "" },
     { label: "Males", value: male ? fmtCount(male.v) : "—", note: male ? String(male.t) : "" },
   ];
@@ -169,7 +164,7 @@ function suicideCountStage({
     body: (
       <div className={s.stack}>
         <section className={s.panel}>
-          <h3 className={t.stageTitle}>Suicides registered – {placeLabel} – deaths</h3>
+          <h3 className={t.stageTitle}>Suicides registered – deaths</h3>
           <TimeChart
             key={`suicide-count-${place}-${sex}`}
             series={series}
@@ -192,8 +187,8 @@ function cmhcStage({ sex, data }: { sex: DeathSex; data: LoadedRows }): StagePar
   const gad = ranks?.rows.find((r) => r.id === "gad");
   const dep = ranks?.rows.find((r) => r.id === "depression");
   const figures = [
-    { label: "Any CMHC", value: any ? fmtPct(any.v) : "—", note: "Past week – England" },
-    { label: "GAD", value: gad ? fmtPct(gad.v) : "—", note: "Past week" },
+    { label: "Any common condition", value: any ? fmtPct(any.v) : "—", note: "Past week – England" },
+    { label: "Generalised anxiety", value: gad ? fmtPct(gad.v) : "—", note: "Past week" },
     { label: "Depressive episode", value: dep ? fmtPct(dep.v) : "—", note: "Past week" },
   ];
 
@@ -201,15 +196,14 @@ function cmhcStage({ sex, data }: { sex: DeathSex; data: LoadedRows }): StagePar
     <FigureRecord
       source={formatSource(
         "NHS England",
-        "Adult Psychiatric Morbidity Survey 2023/4 common mental health conditions",
+        "Adult Psychiatric Morbidity Survey",
         "England",
         "2023/4",
       )}
-      definition="Past-week prevalence of common mental health conditions among adults in England, assessed with the Clinical Interview Schedule – Revised (CIS-R)."
+      definition="Past-week prevalence of common mental health conditions among adults in England, assessed in a structured interview."
       method={[
-        "Named conditions can co-occur — never add GAD, depression and the others into a total. Use Any CMHC for overall prevalence.",
-        "Survey assessment for England adults — not QOF GP registers and not suicide registrations.",
-        peopleSource(PEOPLE_SOURCE.healthApms),
+        "One person can have more than one condition, so the named conditions are never added up. Any common condition gives the overall share.",
+        "A survey of adults in England, not GP records.",
       ]}
       terms={peopleTerms("health", "mental-cmhc")}
       dataHref="/data#people-society"
@@ -228,12 +222,12 @@ function cmhcStage({ sex, data }: { sex: DeathSex; data: LoadedRows }): StagePar
           </h3>
           {ranks?.rows.length ? (
             <RankBars
-              label={`Common mental health conditions (CIS-R), England, APMS 2023/4 (${sex === "all" ? "all adults" : sex})`}
+              label={`Common mental health conditions, England, 2023/4 (${sex === "all" ? "all adults" : sex})`}
               rows={ranks.rows}
               format={fmtPct}
             />
           ) : (
-            <NothingToDraw>No APMS condition values are available for this selection.</NothingToDraw>
+            <NothingToDraw>No figures for this selection.</NothingToDraw>
           )}
         </section>
       </div>
@@ -245,31 +239,30 @@ function qofMentalStage({ condition, data }: { condition: string; data: LoadedRo
   const label = qofConditionLabel(condition);
   const series = qofEnglandSeries(data.rows, condition);
   const latest = latestOf(series[0]);
+  const first = series[0]?.points[0];
   const years = series.flatMap((x) => x.points.map((p) => p.t));
-  const span = years.length
-    ? Math.min(...years) === Math.max(...years)
-      ? String(years[0])
-      : `${Math.min(...years)} to ${Math.max(...years)}`
-    : "";
+  const span = fySpan(years);
+  // Each register counts patients of its own age group (depression: 18+); the title names it.
+  const group = qofLatestAll(data.rows).find((r) => r.id === condition)?.group;
   const figures = [
-    { label: "England", value: latest ? `${latest.v.toFixed(2)}%` : "—", note: latest ? String(latest.t) : "Recorded prevalence" },
-    { label: "Condition", value: label, note: "QOF register" },
-    { label: "Basis", value: "Recorded", note: "Not survey prevalence" },
+    { label: "England", value: latest ? `${latest.v.toFixed(2)}%` : "—", note: latest ? fyLabel(latest.t) : "Recorded prevalence" },
+    { label: "Earliest", value: first ? `${first.v.toFixed(2)}%` : "—", note: first ? fyLabel(first.t) : "" },
+    { label: "Years", value: String(new Set(years).size), note: "Reporting years" },
   ];
 
   const foot = (
     <FigureRecord
       source={formatSource("NHS England", "Quality and Outcomes Framework disease prevalence", "England", span)}
-      definition="Share of a GP practice list on the published clinical register for this condition. Recorded prevalence in participating English practices, not APMS survey prevalence."
+      definition="Share of a GP practice list on the published clinical register for this condition. Recorded in participating English practices; not a survey estimate."
       method={[
-        "Not a substitute for APMS common mental conditions. Never sum QOF registers.",
-        peopleSource(PEOPLE_SOURCE.healthQof),
+        "Counts people with a diagnosis on a GP register, so it differs from survey estimates of common mental conditions.",
+        "Each register is shown on its own; registers are never added together.",
       ]}
       terms={peopleTerms("health", "mental-qof")}
       dataHref="/data#people-society"
     />
   );
-  const gate = gateRows(data, "QOF mental registers");
+  const gate = gateRows(data, "GP registers");
   if (gate) return { figures, foot, body: gate };
   return {
     figures,
@@ -278,15 +271,16 @@ function qofMentalStage({ condition, data }: { condition: string; data: LoadedRo
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            <Term slug="qof-recorded-prevalence">{label}</Term> – England – recorded prevalence
+            <Term slug="qof-recorded-prevalence">{label}</Term> – {group === "all ages" || !group ? "patients of all ages" : `patients aged ${group}`} – %
           </h3>
           {noPoints(series) ? (
-            <NothingToDraw>No England QOF series is available for this condition.</NothingToDraw>
+            <NothingToDraw>No figures for this condition.</NothingToDraw>
           ) : (
             <TimeChart
               key={`qof-mental-${condition}`}
               series={series}
               cadence="annual"
+              periodLabel={fyLabel}
               format={(v) => `${v.toFixed(2)}%`}
               axisFormat={fmtAxis}
               marks
@@ -306,15 +300,13 @@ function suicideFoot(placeLabel: string, span: string, kind: "rate" | "count") {
       source={formatSource("ONS", "Suicides in England and Wales (registrations)", placeLabel, span)}
       definition={
         kind === "rate"
-          ? "Deaths registered as suicide under the ONS National Statistics definition, as an age-standardised rate per 100,000 (ESP 2013)."
+          ? "Deaths registered as suicide under the ONS definition, as an age-standardised rate per 100,000."
           : "Number of deaths registered as suicide under the ONS National Statistics definition."
       }
       method={[
-        "Not a UK series: Scotland and Northern Ireland are not in this workbook.",
-        "Suicide is not a proxy for overall mental health. No method of death is shown.",
-        "For survey conditions see Common mental conditions (APMS); for GP registers see GP registers (QOF).",
+        "England and Wales only; Scotland and Northern Ireland publish their own figures.",
+        "Suicide is not a measure of overall mental health. No method of death is shown.",
         CAUSE_SUPPORT,
-        peopleSource(PEOPLE_SOURCE.healthSuicides),
       ]}
       terms={peopleTerms("health", "mental")}
       dataHref="/data#people-society"

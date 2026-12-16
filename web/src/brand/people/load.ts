@@ -19,7 +19,6 @@ import { loadNationalityCounts } from "./nationality-counts";
 import { loadBirthDetailed, loadNameMatches } from "./data-tables";
 import { LIFE_PLACES } from "./health-model";
 import type {
-  EducationPack,
   HealthPack,
   HouseholdsPack,
   InternalLaOdPack,
@@ -168,7 +167,6 @@ export type PeopleData = {
   migration: MigrationPack;
   households: HouseholdsPack;
   health: HealthPack;
-  education: EducationPack;
 };
 
 const EMPTY_POPULATION: PopulationPack = {
@@ -184,6 +182,49 @@ const EMPTY_POPULATION: PopulationPack = {
   longRun: null,
   atlas: null,
   figures: null,
+  geometry: null,
+};
+
+const EMPTY_MIGRATION: MigrationPack = {
+  immigration: null,
+  emigration: null,
+  net: null,
+  uncertainty: null,
+  reason: null,
+  ageSex: null,
+  nationality: null,
+  internal: null,
+  internalAgeSex: null,
+  internalOd: null,
+  internalLaOd: null,
+  homeOffice: null,
+  censusBirth: null,
+  censusBirthNi: null,
+  censusPassports: null,
+  censusArrival: null,
+  components: null,
+  geometry: null,
+  birthStandout: null,
+  birthRegions: null,
+  birthLinks: null,
+  nationalityCounts: null,
+  censusTotalEw: null,
+  historical: null,
+  birthDetailed: null,
+  nameMatches: null,
+};
+
+const EMPTY_HOUSEHOLDS: HouseholdsPack = {
+  families: null,
+  composition: null,
+  geometry: null,
+  places: null,
+};
+
+const EMPTY_HEALTH: HealthPack = {
+  lifeAtBirth: null,
+  nations: null,
+  hle: null,
   geometry: null,
 };
 
@@ -246,7 +287,6 @@ const EMPTY: PeopleData = {
   migration: EMPTY_MIGRATION,
   households: EMPTY_HOUSEHOLDS,
   health: EMPTY_HEALTH,
-  education: EMPTY_EDUCATION,
 };
 
 export async function loadMigration(): Promise<MigrationPack> {
@@ -397,11 +437,12 @@ export async function loadHouseholds(): Promise<HouseholdsPack> {
 }
 
 /**
- * Health: the life-expectancy series that arrive with the page, and LA geometry for the Map.
- * The deaths and deprivation series are large, so those tabs read their own rows in the browser.
+ * Health: the life-expectancy series that arrive with the page.
+ * Larger series (deaths, avoidable, QOF, …) load in the browser per tab.
+ * LA geometry is no longer packed here (Rich and poor Map removed 2026-12-16).
  */
 export async function loadHealth(): Promise<HealthPack> {
-  const [lifeAtBirth, nations, hle, geometry] = await Promise.all([
+  const [lifeAtBirth, nations, hle] = await Promise.all([
     loadSeriesPack("life-expectancy-at-birth"),
     // Each part is one age, so every request stays under the API's 10,000-row cap.
     loadSeriesParts(
@@ -415,36 +456,8 @@ export async function loadHealth(): Promise<HealthPack> {
         ["<1", "65 to 69"].map((category) => ({ geography_code: place.code, category })),
       ),
     ),
-    loadGeometry()
-      .then((g) => ({
-        shapes: g.shapes.map((sh) => ({ code: sh.code, name: sh.name, path: "", bounds: sh.bounds })),
-        source: g.source,
-      }))
-      .catch((err: unknown) => {
-        console.error("people loadHealth geometry failed", err);
-        return null;
-      }),
   ]);
-  return { lifeAtBirth, nations, hle, geometry };
-}
-
-/**
- * Education Wave A: eight England national series (under 400 rows together). Loaded with the
- * page; tabs can also refetch via `useEducationRows` if a pack field is empty.
- */
-export async function loadEducation(): Promise<EducationPack> {
-  const [pupils, fsm, absence, persistentAbsence, ks2, gcse, attainment8, destinations] =
-    await Promise.all([
-      loadSeriesPack("school-pupils-headcount-england"),
-      loadSeriesPack("school-fsm-eligibility-england"),
-      loadSeriesPack("pupil-absence-overall-england"),
-      loadSeriesPack("pupil-persistent-absence-england"),
-      loadSeriesPack("ks2-expected-standard-rwm-england"),
-      loadSeriesPack("gcse-grade-4-english-maths"),
-      loadSeriesPack("ks4-attainment-8-england"),
-      loadSeriesPack("ks4-sustained-destinations-england"),
-    ]);
-  return { pupils, fsm, absence, persistentAbsence, ks2, gcse, attainment8, destinations };
+  return { lifeAtBirth, nations, hle, geometry: null };
 }
 
 /**
@@ -517,19 +530,6 @@ export const peopleDomainCache = createDomainCache<PeopleDomainId, PeopleData>(a
       if (key === "health") {
         return Boolean(data.health.lifeAtBirth || data.health.nations || data.health.hle);
       }
-      if (key === "education") {
-        const e = data.education;
-        return Boolean(
-          e.pupils ||
-            e.fsm ||
-            e.absence ||
-            e.persistentAbsence ||
-            e.ks2 ||
-            e.gcse ||
-            e.attainment8 ||
-            e.destinations,
-        );
-      }
       return false;
     });
   return { data, complete };
@@ -566,7 +566,6 @@ async function buildPeople(domain: PeopleDomainId): Promise<PeopleData> {
   }
   if (needed.has("households")) return { ...EMPTY, households: await loadHouseholds() };
   if (needed.has("health")) return { ...EMPTY, health: await loadHealth() };
-  if (needed.has("education")) return { ...EMPTY, education: await loadEducation() };
   return EMPTY;
 }
 

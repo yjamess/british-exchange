@@ -1,6 +1,9 @@
 "use client";
 
 import { usePublishStageNotes, useStageRecordTarget } from "../reference/StageRecord";
+import { shortPublisher } from "./publisher";
+
+export { shortPublisher };
 import {
   createContext,
   useContext,
@@ -919,17 +922,6 @@ export function EmptyStage({ label, children }: { label: string; children: React
   );
 }
 
-const PUBLISHER_SHORT: Record<string, string> = {
-  "Office for National Statistics": "ONS",
-  "Ministry of Housing, Communities and Local Government": "MHCLG",
-  "Ministry of Housing, Communities & Local Government": "MHCLG",
-  "HM Land Registry": "HM Land Registry",
-};
-
-/** A long official name, shortened the same way on every foot. */
-export function shortPublisher(publisher: string): string {
-  return PUBLISHER_SHORT[publisher] ?? publisher;
-}
 
 /**
  * Notes source row grammar (every sector).

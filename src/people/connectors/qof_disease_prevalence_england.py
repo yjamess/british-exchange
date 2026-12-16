@@ -386,7 +386,7 @@ class QofDiseasePrevalenceEnglandConnector(HealthPinConnector):
     def build_manifest(self, evidence: Sequence[RawEvidence]) -> Manifest:
         return Manifest(
             indicator_id=self.indicator_id,
-            title="QOF disease prevalence (England)",
+            title="GP-recorded disease prevalence (England)",
             sector="people-society",
             publisher="NHS England",
             source_url=SOURCE_LANDING,

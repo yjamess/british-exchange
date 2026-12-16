@@ -17,6 +17,8 @@ crowd still reads at ~40px:
   other        plain standing figure facing out, arms at the sides (the neutral baseline)
   resident     standing person in a coat, round head (Changing Population map; owner asked for a
                rounder, more human figure — the one glyph exempt from square heads)
+  patient      standing person in a coat, round head like resident, turned a little, a folded-top
+               pharmacy bag held out at the side (Health › Long-term conditions, GP list counts)
 
 Figures are built from boxes, rounded boxes and capsules — square heads, no circles — and share
 one camera, light, scale and ground line, isolated on paper with a short contact shadow, so a row
@@ -257,6 +259,34 @@ def resident():
     ]
 
 
+def patient():
+    """Health › Long-term conditions ("one patient in 100 on a GP list"): an ordinary adult standing,
+    round head like `resident`, turned a little, holding a folded-top pharmacy bag out at the side on
+    a slightly bent arm, so the bag sits clear of the legs. No gown, no cross, no symbols."""
+    sphere = lambda c, r: (lambda p: P.sd_sphere(p, np.array(c, float), r))
+    parts = [
+        (limb([(-0.16, 1.05, 0), (-0.17, 0.14, -0.06)], 0.125), DARK),
+        (limb([(0.16, 1.05, 0), (0.18, 0.14, 0.08)], 0.125), DARK),
+        (rbox((-0.18, 0.07, -0.16), (0.12, 0.07, 0.22), 0.05), DARK),
+        (rbox((0.19, 0.07, 0.0), (0.12, 0.07, 0.22), 0.05), DARK),
+        (rbox((0, 1.72, 0), (0.37, 0.72, 0.21), 0.19), BODY),
+        (limb([(-0.36, 2.3, 0), (0.36, 2.3, 0)], 0.16), BODY),
+        (limb([(0, 2.38, 0), (0, 2.52, 0)], 0.12), BODY),
+        (sphere((0, 2.8, 0), 0.3), DARK),
+        (limb([(-0.47, 2.27, 0.0), (-0.55, 1.82, 0.02), (-0.53, 1.38, 0.0)], 0.1), BODY),
+        # bag arm: elbow out, hand held away from the hip
+        (limb([(0.47, 2.27, 0.0), (0.7, 1.88, 0.0), (0.92, 1.55, -0.05)], 0.1), BODY),
+    ]
+    hand = (0.94, 1.5, -0.05)
+    bag = [
+        (rbox((0.96, 0.92, -0.05), (0.2, 0.42, 0.12), 0.03), PROP),  # tall paper bag, wide face out
+        (rbox((0.96, 1.42, -0.05), (0.17, 0.08, 0.05), 0.02), PROP),  # folded-over top, gripped
+        (rbox((0.96, 1.2, -0.09), (0.21, 0.022, 0.11), 0.01), LIGHTP),  # fold line
+        (limb([hand, (0.96, 1.44, -0.05)], 0.06), BODY),
+    ]
+    return [(moved(f, yaw=math.radians(-25)), a) for f, a in parts + bag]
+
+
 def work():
     """Upright and striding, hard hat, toolbox swung out ahead at arm's length."""
     body = walker(1.15)
@@ -445,11 +475,12 @@ GLYPHS = {
     "discouraged": discouraged,
     "other": other,
     "resident": resident,
+    "patient": patient,
     **{f"resident-walk-{k}": (lambda k=k: resident_walk(k / 8)) for k in range(8)},
 }
 
 # Contact-shadow footprint (world half-extents in x, z) for the wider glyphs.
-FOOTPRINT = {**{f"resident-walk-{k}": (1.3, 1.5) for k in range(8)}, "family": (2.0, 1.0), "longsick": (1.4, 1.0), "retired": (1.4, 1.0), "work": (1.5, 1.0), "tempsick": (1.5, 1.2)}
+FOOTPRINT = {**{f"resident-walk-{k}": (1.3, 1.5) for k in range(8)}, "family": (2.0, 1.0), "longsick": (1.4, 1.0), "retired": (1.4, 1.0), "work": (1.5, 1.0), "tempsick": (1.5, 1.2), "patient": (1.5, 1.2)}
 
 
 def render(name, size):

@@ -110,22 +110,18 @@ export function deathsStage({
   }
 
   // ---- notes foot ----
-  const span = spanOf(series);
+  // The age view draws a grid, not series: its period comes from the grid's years.
+  const ageYears = measure === "age" ? ageRateGrid(data.rows, "all").years : [];
+  const span = ageYears.length ? `${ageYears[0]} to ${ageYears.at(-1)}` : spanOf(series);
   const ukNations = measure === "rate" && places === "nations";
   const geography = measure === "age" ? "England and Wales" : places === "regions" ? "English regions" : ukNations ? "England and Wales, Scotland and Northern Ireland" : "England and Wales";
-  const tableNote =
-    measure === "rate" && places === "nations"
-      ? "Table 1"
-      : measure === "age"
-        ? "Table 10"
-        : "Table 2";
   const source = formatSource(
     ukNations ? "ONS, NRS and NISRA" : "ONS",
     measure === "rate"
       ? ukNations
-        ? "Age-standardised death rates (ESP2013), nations side by side"
-        : `Deaths registered in England and Wales (${tableNote}), age-standardised rate`
-      : "Deaths registered in England and Wales (Table 10), age-specific rate",
+        ? "Age-standardised death rates"
+        : "Deaths registered in England and Wales, age-standardised rate"
+      : "Deaths registered in England and Wales, rate by age group",
     geography,
     span,
   );
@@ -159,7 +155,7 @@ export function deathsStage({
   const gate = gateRows(data, "Deaths registered");
   if (gate) return { figures, foot, body: gate };
   if (measure === "rate" && noPoints(series)) {
-    return { figures, foot, body: <NothingToDraw>There are no observations for this selection. Gaps stay visible; the Exchange does not estimate.</NothingToDraw> };
+    return { figures, foot, body: <NothingToDraw>There are no observations for this selection.</NothingToDraw> };
   }
 
   // The published 95% limits, for the lines that have a handful of series (countries and age groups).
@@ -198,7 +194,8 @@ export function deathsStage({
     const f = gridFirst != null ? grid!.rate[b]?.[gridFirst] : undefined;
     return f ? (v / f) * 100 : null;
   };
-  const gridFormat = ageReading === "rate" ? (v: number) => (v < 1 ? v.toFixed(2) : v.toFixed(1)) : (v: number) => `${Math.round(v)}%`;
+  // The source publishes rates per 1,000 to one decimal.
+  const gridFormat = ageReading === "rate" ? (v: number) => v.toFixed(1) : (v: number) => `${Math.round(v)}%`;
 
   return {
     figures,

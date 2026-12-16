@@ -182,12 +182,19 @@ export function lifeStage({
         ];
       })();
 
+  // Life expectancy also draws the healthy/poor split bars, and years in poor health is worked out from
+  // both ONS series, so those sources name both publications.
   const source =
-    measure === "life"
-      ? formatSource("ONS", "National life tables and period expectation of life", where, span)
-      : measure === "healthy"
-        ? formatSource("ONS", "Healthy life expectancy, UK", where, span)
-        : formatSource("British Exchange", "Life expectancy minus healthy life expectancy (derived)", where, span);
+    measure === "healthy"
+      ? formatSource("ONS", "Healthy life expectancy, UK", where, span)
+      : formatSource(
+          "ONS",
+          measure === "life"
+            ? "National life tables; Healthy life expectancy, UK"
+            : "National life tables; Healthy life expectancy, UK; years in poor health worked out by British Exchange",
+          where,
+          span,
+        );
 
   const overlap = "Each point covers three years, so neighbouring points overlap by two.";
   const hleCaution =

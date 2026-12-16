@@ -29,7 +29,21 @@ import st from "./stepRows.module.css";
  *   Inspection snaps to the observation (no glide); readout values change at once. Reduced motion: final state.
  */
 
-export type ChartSeries = { id: string; label: string; points: Pt[]; role?: "reference" };
+export type ChartSeries = {
+  id: string;
+  label: string;
+  points: Pt[];
+  /**
+   * `reference`: a slate dashed comparison line. `context`: a hairline that gives shape inside a band
+   * (the groups between its edges) — no legend entry, no readout row, no marks.
+   */
+  role?: "reference" | "context";
+  /**
+   * Pieces of one line that must not be joined (a method or index change): series sharing a key
+   * share one tone, one legend entry (the last piece's latest value) and one readout row.
+   */
+  key?: string;
+};
 export type Cadence = "monthly" | "quarterly" | "annual";
 
 const STEP: Record<Cadence, number> = { monthly: 1 / 12, quarterly: 0.25, annual: 1 };
@@ -188,7 +202,18 @@ export function TimeChart({
    * printed as a lavender dot screen between matching observations; edges are named
    * in the margin. `lo` and `hi` share their periods.
    */
-  band?: { lo: Pt[]; hi: Pt[]; loLabel: string; hiLabel: string; /** Legend name (default "Spread of local authorities"). */ label?: string };
+  band?: {
+    lo: Pt[];
+    hi: Pt[];
+    loLabel: string;
+    hiLabel: string;
+    /** Legend name (default "Spread of local authorities"). */
+    label?: string;
+    /** Periods where the band starts again rather than joining the period before (a method or index change). */
+    breaks?: number[];
+    /** False when the edges are already drawn as keyed lines, so the readout and legend do not repeat them. */
+    readout?: boolean;
+  };
   kind?: "line" | "bars" | "stack";
   cadence: Cadence;
   format: (v: number) => string;
@@ -232,9 +257,17 @@ export function TimeChart({
   const slots = useRef(new Map<string, number>());
   const tones = seriesTones?.length ? seriesTones : SERIES_TONES;
   const layers = seriesTones?.length ? seriesTones : LAYERS;
-  slots.current = assignSeriesSlots(slots.current, inputSeries.filter(sr => sr.role !== "reference").map(sr => sr.id), tones.length);
-  const toneFor = (id: string) => inputSeries.find(sr => sr.id === id)?.role === "reference"
-    ? "var(--bo-chart-reference)" : tones[(slots.current.get(id) ?? 0) % tones.length];
+  const slotOf = (sr: ChartSeries) => sr.key ?? sr.id;
+  slots.current = assignSeriesSlots(
+    slots.current,
+    [...new Set(inputSeries.filter((sr) => !sr.role).map(slotOf))],
+    tones.length,
+  );
+  const toneFor = (id: string) => {
+    const sr = inputSeries.find((x) => x.id === id);
+    if (sr?.role === "context") return "var(--bo-ink-40)";
+    return sr?.role === "reference" ? "var(--bo-chart-reference)" : tones[(slots.current.get(sr ? slotOf(sr) : id) ?? 0) % tones.length];
+  };
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(760);
   const [mode, setMode] = useState<"chart" | "table">("chart");
@@ -258,7 +291,9 @@ export function TimeChart({
   const period = (t: number) => periodLabel?.(t) ?? fmtT(t, cadence);
   const narrow = width < 560;
   const multi = series.length > 1;
-  const manySeries = kind === "line" && series.length > MAX_END_LEADERS;
+  // Keyed pieces count as one line.
+  const lineCount = new Set(series.filter((sr) => sr.role !== "context").map(slotOf)).size;
+  const manySeries = kind === "line" && lineCount > MAX_END_LEADERS;
   // Default off: SeriesLegend keys the lines and the plot fills the stage. Opt in with leaders={true}.
   const useLeaders = leaders === true;
   const showEndLeaders = useLeaders && kind === "line" && !narrow;
@@ -389,7 +424,11 @@ export function TimeChart({
      list top→bottom so swatch order matches the colours you see on the chart. */
   const readout =
     tc !== undefined
-      ? series.map((sr, i) => ({ id: sr.id, label: sr.label, p: lookup[i]!.get(tc), i }))
+      ? series
+          .map((sr, i) => ({ id: sr.id, key: sr.key, label: sr.label, p: lookup[i]!.get(tc), i }))
+          // A keyed line reads once: the piece that holds this period.
+          .filter((r) => series[r.i]!.role !== "context")
+          .filter((r, j, all) => !r.key || (r.p != null && all.findIndex((o) => o.key === r.key && o.p != null) === j))
       : [];
   const readoutRows = kind === "stack" ? [...readout].reverse() : readout;
 
@@ -556,6 +595,7 @@ export function TimeChart({
                 <g key={sr.id}>
                   {i === 0 && band && (() => {
                     const high = new Map(band.hi.map(p => [p.t, p.v]));
+                    const restart = new Set(band.breaks ?? []);
                     const runs: { t: number; lo: number; hi: number }[][] = [];
                     let run: { t: number; lo: number; hi: number }[] = [];
                     for (const p of [...band.lo].sort((a, b) => a.t - b.t)) {
@@ -565,7 +605,7 @@ export function TimeChart({
                         run = [];
                         continue;
                       }
-                      if (run.length && p.t - run.at(-1)!.t > step * 1.6) { runs.push(run); run = []; }
+                      if (run.length && (p.t - run.at(-1)!.t > step * 1.6 || restart.has(p.t))) { runs.push(run); run = []; }
                       run.push({ t: p.t, lo: p.v, hi });
                     }
                     if (run.length) runs.push(run);
@@ -573,10 +613,11 @@ export function TimeChart({
                       d={`M${run.map(p => `${x(p.t)},${y(p.hi)}`).join("L")}L${[...run].reverse().map(p => `${x(p.t)},${y(p.lo)}`).join("L")}Z`}
                       fill={`url(#range-${uid})`} />)}</g>;
                   })()}
-                  <path d={solid} fill="none" stroke={tone} strokeWidth={2} strokeDasharray={sr.role === "reference" ? "5 5" : undefined} strokeLinejoin="round" />
+                  <path d={solid} fill="none" stroke={tone} strokeWidth={sr.role === "context" ? 1 : 2} strokeDasharray={sr.role === "reference" ? "5 5" : undefined} strokeLinejoin="round" />
                   <path d={dotted} fill="none" stroke={tone} strokeWidth={2} strokeDasharray="1.5 3.5" strokeLinecap="round" />
                   <path d={dashed} fill="none" stroke={tone} strokeWidth={1} strokeDasharray="5 5" />
                   {(marks || sr.points.length === 1) &&
+                    sr.role !== "context" &&
                     sr.points.length <= MAX_MARKS &&
                     sr.points.map((p) => (
                       <Mark key={p.t} cx={x(p.t)} cy={y(p.v)} r={2} fill="var(--bo-paper)" stroke={tone} strokeWidth={1.25} />
@@ -743,7 +784,7 @@ export function TimeChart({
               <line x1={x(tc)} x2={x(tc)} y1={M.t} y2={M.t + H} className={s.cursor} />
               {kind === "line" &&
                 series.map((sr, i) => {
-                  const p = lookup[i]!.get(tc);
+                  const p = sr.role === "context" ? undefined : lookup[i]!.get(tc);
                   return p ? (
                     <Mark key={sr.id} cx={x(tc)} cy={y(p.v)} r={3} fill="var(--bo-paper)" stroke={toneFor(sr.id)} strokeWidth={2} />
                   ) : null;
@@ -770,7 +811,7 @@ export function TimeChart({
                     : undefined,
                 value: `${!r.p ? "Not available" : kind === "stack" ? `${format(r.p.v)} – ${((r.p.v / (stackTotals[idx!] || 1)) * 100).toFixed(1)}%` : format(r.p.v)}${!inspect && r.p?.provisional ? " – provisional" : ""}`,
               })),
-              ...(band
+              ...(band && band.readout !== false
                 ? (() => {
                     const lo = band.lo.find((p) => p.t === tc);
                     const hi = band.hi.find((p) => p.t === tc);
@@ -798,9 +839,15 @@ export function TimeChart({
 
       {showLegend && (
         <SeriesLegend
-          dense={manySeries || series.length > 4 || Boolean(band)}
+          dense={manySeries || lineCount > 4 || Boolean(band)}
           items={[
-            ...(kind === "stack" ? [...series].map((sr, i) => ({ sr, i })).reverse() : series.map((sr, i) => ({ sr, i }))).map(
+            ...(kind === "stack"
+              ? [...series].map((sr, i) => ({ sr, i })).reverse()
+              : series
+                  .map((sr, i) => ({ sr, i }))
+                  // One entry per keyed line: its last piece, which holds the latest value.
+                  .filter(({ sr, i }) => sr.role !== "context" && (!sr.key || !series.slice(i + 1).some((o) => o.key === sr.key)))
+            ).map(
               ({ sr, i }) => {
                 const last = sr.points.at(-1);
                 const tone = kind === "stack" ? layers[i % layers.length]! : toneFor(sr.id);
@@ -819,11 +866,24 @@ export function TimeChart({
                     label: band.label ?? "Spread of local authorities",
                     tone: "var(--bo-chart-band, var(--bo-lavender))",
                     mark: "band" as const,
-                    value: (() => {
-                      const lo = band.lo.at(-1);
-                      const hi = band.hi.at(-1);
-                      return lo && hi ? `${format(lo.v)}–${format(hi.v)}` : undefined;
-                    })(),
+                    value:
+                      band.readout === false
+                        ? undefined
+                        : (() => {
+                            const lo = band.lo.at(-1);
+                            const hi = band.hi.at(-1);
+                            return lo && hi ? `${format(lo.v)}–${format(hi.v)}` : undefined;
+                          })(),
+                  },
+                ]
+              : []),
+            ...(showGapLegend && gapLegend
+              ? [
+                  {
+                    id: "gap",
+                    label: gapLegend,
+                    tone: "var(--bo-ink)",
+                    mark: "dashed" as const,
                   },
                 ]
               : []),
@@ -856,6 +916,7 @@ export function RankBars({
   format,
   label,
   onSelect,
+  focusId,
   motion = true,
 }: {
   /** `part` (optional, 0 ≤ part ≤ v): the leading share of the bar printed solid; the rest is printed
@@ -870,12 +931,16 @@ export function RankBars({
   label: string;
   /** When set, each row is a toggle button (e.g. linked to a region map). */
   onSelect?: (id: string) => void;
+  /** Row to keep. Every other row slides shut; the scale does not change, so the kept bar stays
+   *  where it was. Ignored when no row has this id (never folds the chart to nothing). Same rule as ChangeRows. */
+  focusId?: string | null;
 }) {
   const values = [...rows.map((r) => r.v), ...(reference ? [reference.v] : [])];
   const signed = values.some((v) => v < 0);
   const span = Math.max(...values.map((v) => Math.abs(v)), 1e-9);
   const ref = useRef<HTMLElement>(null);
   const k = useDrawOn(ref, { enabled: motion, ms: 1100, replayKey: rows.map((r) => `${r.id}:${r.v}`).join("|") });
+  const focused = focusId != null && rows.some((r) => r.id === focusId);
   const barStyle = (v: number, j: number): CSSProperties => {
     const drawn = setOf(k, j, rows.length);
     if (!signed) {
@@ -915,9 +980,8 @@ export function RankBars({
             <b className="bo-fig">{format(r.v)}</b>
           </>
         );
-        return onSelect ? (
+        const row = onSelect ? (
           <button
-            key={r.id}
             type="button"
             className={`${s.rankRow} ${s.rankButton} ${r.active ? s.rankActive : ""}`}
             aria-pressed={r.active === true}
@@ -926,8 +990,11 @@ export function RankBars({
             {body}
           </button>
         ) : (
-          <div key={r.id} className={`${s.rankRow} ${r.active ? s.rankActive : ""}`}>
-            {body}
+          <div className={`${s.rankRow} ${r.active ? s.rankActive : ""}`}>{body}</div>
+        );
+        return (
+          <div key={r.id} className={s.rankItem} data-folded={focused && r.id !== focusId ? "true" : undefined}>
+            <div className={s.rankClip}>{row}</div>
           </div>
         );
       })}

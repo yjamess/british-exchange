@@ -7,7 +7,7 @@
  * fixed list of evenly spread spots (`people.population-figures`) and a year shows the first n,
  * n = round(population ÷ 10,000) from the Ready LA estimates. Spots are illustrative, not where
  * people live. Areas with no estimate on the boundary vintage print the "missing" hatch.
- * Parts reused: InkMap + station-map tools/key, Prices map timeline, ReadoutCard.
+ * Parts reused: InkMap + station-map tools/key, ReadoutCard. Year comes from the Explorer menu.
  */
 
 import type * as MapLibre from "maplibre-gl";
@@ -19,7 +19,6 @@ import { BEFORE_DATA, placeNames, type Ink } from "../map/ink";
 import { PLACES, placeBounds } from "../map/places";
 import { loadDeck, type Deck } from "../map/sites";
 import m from "../charts/station-map.module.css";
-import tl from "../housing/canvas/pricesMap.module.css";
 import g from "../instrument/glyphRows.module.css";
 import { explorerClasses as t } from "../template";
 import type { PopulationAtlasPack, PopulationFiguresPack } from "./types";
@@ -35,7 +34,6 @@ const MAPPING = { person: { x: BOX.x, y: BOX.y, width: BOX.w, height: BOX.h, anc
 const FIGURE_M = 2400;
 const MIN_PX = 4;
 const MAX_PX = 34;
-const PLAY_STEP_MS = 600;
 
 const one = (code: string): MapLibre.FilterSpecification =>
   ["==", ["get", "code"], code] as unknown as MapLibre.FilterSpecification;
@@ -67,7 +65,6 @@ export function PopulationFigureMap({
   figures,
   atlas,
   year,
-  onYear,
   label,
   selected = "",
   onSelect,
@@ -75,7 +72,6 @@ export function PopulationFigureMap({
   figures: PopulationFiguresPack;
   atlas: PopulationAtlasPack;
   year: number;
-  onYear: (year: number) => void;
   label: string;
   /** LAD code from Find a place / table — map zooms and outlines it (RegionMap grammar). */
   selected?: string;
@@ -92,38 +88,17 @@ export function PopulationFigureMap({
   const [ready, setReady] = useState(false);
   const [hover, setHover] = useState<{ code: string; x: number; y: number } | null>(null);
 
-  const years = atlas.years;
-  const [shown, setShown] = useState(year);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    if (!playing) setShown(year);
-  }, [year, playing]);
-
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => {
-      const next = years[years.indexOf(shown) + 1];
-      if (next == null) {
-        setPlaying(false);
-        onYear(shown);
-      } else {
-        setShown(next);
-      }
-    }, PLAY_STEP_MS);
-    return () => window.clearTimeout(timer);
-  }, [playing, shown, years, onYear]);
-
   const places = useMemo(() => new Map(atlas.places.map((p) => [p.code, p])), [atlas]);
   const noData = useMemo(() => figures.no_data.map((s) => s.split(" ")[0]!), [figures]);
 
   const data = useMemo(() => {
     const out: Spot[] = [];
     for (const [code, spots] of Object.entries(figures.areas)) {
-      const n = figuresFor(places.get(code)?.population[String(shown)], figures.per_figure, spots.length);
+      const n = figuresFor(places.get(code)?.population[String(year)], figures.per_figure, spots.length);
       for (let k = 0; k < n; k += 1) out.push({ p: spots[k]! });
     }
     return out;
-  }, [figures, places, shown]);
+  }, [figures, places, year]);
 
   const onLoad = (map: MapLibre.Map, ink: Ink) => {
     inkRef.current = ink;
@@ -208,9 +183,8 @@ export function PopulationFigureMap({
   }, [ready, selected]);
 
   const focus = hover ? places.get(hover.code) : undefined;
-  const focusPop = focus?.population[String(shown)];
+  const focusPop = focus?.population[String(year)];
   const focusName = focus?.label ?? (hover && noData.includes(hover.code) ? "No estimate for this boundary" : "");
-  const i = years.indexOf(shown);
   const canFind = Boolean(selected && PLACES[selected]);
 
   return (
@@ -253,55 +227,12 @@ export function PopulationFigureMap({
               style={cardAt(handle.current?.map()?.getContainer() ?? null, hover.x, hover.y)}
               rows={
                 focus && focusPop != null
-                  ? [{ label: `People – ${shown}`, value: Math.round(focusPop).toLocaleString("en-GB") }]
+                  ? [{ label: `People – ${year}`, value: Math.round(focusPop).toLocaleString("en-GB") }]
                   : [{ label: "People", value: "Not published" }]
               }
             />
           ) : null}
         </InkMap>
-      </div>
-
-      <div className={tl.timeline} role="group" aria-label="Year">
-        <div className={tl.timelineControls}>
-          <button
-            type="button"
-            aria-label={playing ? "Pause" : "Play through the years"}
-            onClick={() => {
-              if (playing) {
-                setPlaying(false);
-                onYear(shown);
-                return;
-              }
-              if (i >= years.length - 1) setShown(years[0]!);
-              setPlaying(true);
-            }}
-          >
-            {playing ? "Ⅱ" : "▷"}
-          </button>
-          <button type="button" disabled={i <= 0} onClick={() => onYear(years[i - 1]!)} aria-label="Previous year">
-            ←
-          </button>
-          <output>{shown}</output>
-          <button type="button" disabled={i >= years.length - 1} onClick={() => onYear(years[i + 1]!)} aria-label="Next year">
-            →
-          </button>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={years.length - 1}
-          value={Math.max(0, i)}
-          aria-label="Year"
-          aria-valuetext={String(shown)}
-          onChange={(e) => {
-            setPlaying(false);
-            onYear(years[Number(e.target.value)]!);
-          }}
-        />
-        <div className={tl.timeEnds}>
-          <span>{years[0]}</span>
-          <span>{years[years.length - 1]}</span>
-        </div>
       </div>
 
       <div className={m.keyRow}>

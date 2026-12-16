@@ -367,7 +367,7 @@ class DeathsScotlandConnector(HealthPinConnector):
     def build_manifest(self, evidence: Sequence[RawEvidence]) -> Manifest:
         return Manifest(
             indicator_id=self.indicator_id,
-            title="Deaths, Scotland: age-standardised death rates (NRS, ESP2013)",
+            title="Deaths, Scotland: age-standardised death rates",
             sector="people-society",
             publisher="National Records of Scotland (NRS)",
             source_url=SOURCE_LANDING,

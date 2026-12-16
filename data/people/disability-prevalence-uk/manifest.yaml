@@ -25,8 +25,9 @@ raw_evidence:
   http_status: null
   source_url: https://assets.publishing.service.gov.uk/media/69b976d8a564b64fbe35ab74/ch4_disability.ods
 transformations: Read ODS tables 4.1, 4.2a, 4.2b, 4.4, 4.5a, 4.5b and 4.6. Store published
-  percentages, million-person counts and overlapping impairment-type shares. No age-standardisation.
-  Benefit-unit tables are not stored.
+  percentages, million-person counts and overlapping impairment-type shares. DWP 'East'
+  is stored as East of England (E12000006). No age-standardisation. Benefit-unit tables
+  are not stored.
 revision_notes: Pinned ODS from GOV.UK assets, released 2026-03-26. Extended 2026-12-15
   to store impairment types 4.5a/4.5b/4.6.
 caveats: Not age-standardised. Not Census TS038 (England and Wales, two-stage Equality

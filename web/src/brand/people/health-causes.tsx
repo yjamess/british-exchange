@@ -70,7 +70,7 @@ export function causesStage({
 }): StageParts {
   const place = CAUSE_NATIONS.find((n) => n.value === nation)!.label;
   const format = unit === "rate" ? fmtCauseRate : fmtCount;
-  const formatWithUnit = unit === "rate" ? fmtCauseRateUnit : fmtCount;
+  const formatWithUnit = unit === "rate" ? fmtCauseRateUnit : (v: number) => `${fmtCount(v)} deaths`;
   const info = causeInfo(data.rows, cause);
   const lines = causeLines(data.rows, cause, sex, unit);
   const { bars, withheld } = causeBars(data.rows, nation, sex, unit, year);
@@ -88,7 +88,7 @@ export function causesStage({
     ...CAUSE_NATIONS.map((n) => fig(n.label, causeCell(data.rows, n.code, cause, sex, unit, year), String(year))),
     cause === CAUSE_ALL
       ? {
-          label: `Largest cause – ${place}`,
+          label: "Largest cause",
           value: largest ? formatWithUnit(largest.v) : dash,
           note: largest ? largest.label : "",
         }
@@ -110,7 +110,7 @@ export function causesStage({
 
   const years = data.rows.map((r) => Number(r.period_end.slice(0, 4))).filter(Number.isFinite);
   const span = years.length ? `${Math.min(...years)} to ${Math.max(...years)}` : "";
-  const source = formatSource("ONS", "Deaths by cause, England and Wales (Nomis NM_161_1)", "England / Wales", span);
+  const source = formatSource("ONS", "Deaths by cause", "England and Wales, separately", span);
 
   const foot = (
     <FigureRecord
@@ -122,7 +122,7 @@ export function causesStage({
       }
       method={[
         "Each death is counted once, under the main cause on the death certificate. The causes overlap in meaning, so they are not added up. Coding rules changed in 2020 and 2022, so some changes between years come from coding.",
-        `Where fewer than 20 deaths stand behind a rate, or the publisher marks it unreliable, the rate is ${RATE_WITHHELD.toLowerCase()} and the number of deaths is shown instead.`,
+        "Where fewer than 20 deaths stand behind a rate, or the publisher marks it unreliable, no rate is drawn; the cause is listed under the bars with its number of deaths.",
         "Cancer is one cause here, covering every type. The ONS ranking splits cancers by type, which is why dementia comes first there.",
         `${causeInfo(data.rows, CAUSE_LC41)?.label ?? "Suicide and injury/poisoning of undetermined intent"} is shown under its published title and is not the ONS measure of suicide. Official ONS suicide rates are on Data › Suicides registered, England and Wales. ${CAUSE_SUPPORT}`,
       ]}
@@ -156,15 +156,7 @@ export function causesStage({
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {unit === "rate" ? (
-              <>
-                Leading causes of death – {place} – per 100,000
-              </>
-            ) : (
-              <>
-                Leading causes of death – {place} – deaths
-              </>
-            )}
+            {unit === "rate" ? "Leading causes of death – per 100,000" : "Leading causes of death – deaths"}
           </h3>
           {bars.length > 0 ? (
             <RankBars
@@ -172,21 +164,32 @@ export function causesStage({
               rows={shown.map((b) => ({ ...b, active: b.id === cause }))}
               format={format}
               onSelect={(id) => onCause(id === cause ? CAUSE_ALL : id)}
+              focusId={cause === CAUSE_ALL ? null : cause}
             />
           ) : (
             <NothingToDraw>No leading-cause figures are published for {place} in {year}.</NothingToDraw>
           )}
+          {unit === "rate" && withheld.length > 0 ? (
+            <p className={t.tableNote}>
+              Too few deaths for a rate:{" "}
+              {withheld.map((w) => `${w.label} (${w.deaths == null ? "count not published" : `${fmtCount(w.deaths)} deaths`})`).join("; ")}.
+            </p>
+          ) : null}
           {!showAll && bars.length > shown.length ? (
             <button type="button" className={t.textButton} onClick={onShowAll}>
               Show all {bars.length} causes
             </button>
           ) : null}
-          <p className={t.tableNote}>Select a cause to see it over time.</p>
+          {cause !== CAUSE_ALL ? (
+            <button type="button" className={t.textButton} onClick={() => onCause(CAUSE_ALL)}>
+              Show every cause
+            </button>
+          ) : null}
         </section>
         {thenNow.length ? (
           <section className={s.panel}>
             <h3 className={t.stageTitle}>
-              Then and now – {place} – {thenYear} and {year} – per 100,000
+              Then and now – {thenYear} and {year} – per 100,000
             </h3>
             {/* A picked cause keeps its own row; the rest slide shut (ChangeRows focusId). */}
             <ChangeRows
@@ -224,7 +227,6 @@ export function causesStage({
             <p className={t.tableNote}>
               {RATE_WITHHELD}, so these years have no point:{" "}
               {withheldYears.map((w) => `${w.place} ${w.year} (${w.deaths == null ? "count not published" : `${fmtCount(w.deaths)} deaths`})`).join("; ")}.
-              Choose Deaths registered to see the counts.
             </p>
           ) : null}
           {cause !== CAUSE_ALL ? (

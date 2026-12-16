@@ -55,7 +55,6 @@ export const REFERENCE_COPY: Record<string, Record<string, ReferenceCopy>> = {
         "esp-2013",
         "deaths-registered",
         "icd-10",
-        "deprivation-decile",
         "imd",
         "wimd",
         "slope-index-of-inequality",
@@ -72,25 +71,6 @@ export const REFERENCE_COPY: Record<string, Record<string, ReferenceCopy>> = {
       ],
       sourcesNote:
         "Years in poor health is derived by British Exchange: life expectancy from the ONS national life tables minus healthy life expectancy from the ONS healthy life expectancy release, matched on place, sex, age and three-year window. The ONS does not publish it.",
-    },
-    education: {
-      know: [
-        "These figures are for England only. They are not United Kingdom totals, and the nations are not added together here.",
-        "Pupil headcount, free school meal eligibility, absence and attainment are different measures and different universes: the headcount Total includes independent schools; free school meal eligibility does not.",
-        "Absence rates cover the autumn and spring terms combined, not the full academic year. Persistent absence is a share of enrolments, not of pupils.",
-        "Progress 8 is not shown: the Department for Education cannot calculate it for recent years. Destinations use the official linked cohort only.",
-      ],
-      terms: [
-        "fsm",
-        "persistent-absence",
-        "key-stage-2",
-        "key-stage-4",
-        "attainment-8",
-        "sustained-destination",
-        "provisional",
-      ],
-      sourcesNote:
-        "No derived totals are invented on these pages. Phase lines are not added into the published Total.",
     },
   },
 };

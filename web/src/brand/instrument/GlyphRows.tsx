@@ -91,7 +91,7 @@ export function GlyphRun({ glyph, count, size = 34 }: { glyph: GlyphKey; count: 
   );
 }
 
-export function GlyphRows({ label, rows, glyphs, unit, size = 34, labels = "period" }: {
+export function GlyphRows({ label, rows, glyphs, unit, size = 34, labels = "period", selected, onSelect, focusId }: {
   label: string;
   rows: GlyphRow[];
   glyphs: GlyphKey[];
@@ -100,36 +100,64 @@ export function GlyphRows({ label, rows, glyphs, unit, size = 34, labels = "peri
   size?: number;
   /** `period` prints row labels as figures (years); `name` as row names (technologies, places). */
   labels?: "period" | "name";
+  /** Row held selected (ink label, ink rule), e.g. the condition a linked panel shows. */
+  selected?: string | null;
+  /** When set, each row is a toggle (click, Enter or Space), as RankBars rows with `onSelect`. */
+  onSelect?: (key: string) => void;
+  /** Row to keep. Every other row slides shut (same rule as RankBars / ChangeRows). Ignored when
+   *  no row has this key. Prefer this over an inline readout when a click opens another panel. */
+  focusId?: string | null;
 }) {
   const [on, setOn] = useState<string | null>(null);
   const used = glyphs.filter((g) => rows.some((r) => (r.counts[g.id] ?? 0) > 0));
   const active = rows.find((r) => r.key === on);
   const hasValue = rows.some((r) => r.value);
+  const focused = focusId != null && rows.some((r) => r.key === focusId);
+  // Linked selection drives other panels — no hover readout under the list.
+  const showReadout = !onSelect && active?.detail;
   return (
     <figure className={s.figure} aria-label={label}>
       <div className={s.rows}>
         {rows.map((r) => (
-          <div
-            key={r.key}
-            className={s.row}
-            data-labels={labels}
-            data-value={hasValue || undefined}
-            data-on={on === r.key || undefined}
-            tabIndex={r.detail ? 0 : undefined}
-            onPointerEnter={() => setOn(r.key)}
-            onPointerLeave={() => setOn(null)}
-            onFocus={() => setOn(r.key)}
-            onBlur={() => setOn(null)}
-            aria-label={`${r.label}: ${r.value ?? glyphs.filter((g) => r.counts[g.id]).map((g) => `${r.counts[g.id]} ${g.label}`).join(", ")}`}
-          >
-            <span className={s.label}>{r.label}</span>
-            <span className={s.run}>
-              <Run glyphs={glyphs} counts={r.counts} size={size} />
-            </span>
-            {hasValue && <b className={`bo-fig ${s.value}`}>{r.value ?? ""}</b>}
+          <div key={r.key} className={s.item} data-folded={focused && r.key !== focusId ? "true" : undefined}>
+            <div className={s.clip}>
+              <div
+                className={s.row}
+                data-labels={labels}
+                data-value={hasValue || undefined}
+                data-on={!onSelect && on === r.key ? "" : undefined}
+                data-selected={selected === r.key || undefined}
+                data-select={onSelect ? "" : undefined}
+                role={onSelect ? "button" : undefined}
+                aria-pressed={onSelect ? selected === r.key : undefined}
+                onClick={onSelect ? () => onSelect(r.key) : undefined}
+                onKeyDown={
+                  onSelect
+                    ? (e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onSelect(r.key);
+                        }
+                      }
+                    : undefined
+                }
+                tabIndex={(!onSelect && r.detail) || onSelect ? 0 : undefined}
+                onPointerEnter={!onSelect ? () => setOn(r.key) : undefined}
+                onPointerLeave={!onSelect ? () => setOn(null) : undefined}
+                onFocus={!onSelect ? () => setOn(r.key) : undefined}
+                onBlur={!onSelect ? () => setOn(null) : undefined}
+                aria-label={`${r.label}: ${r.value ?? glyphs.filter((g) => r.counts[g.id]).map((g) => `${r.counts[g.id]} ${g.label}`).join(", ")}`}
+              >
+                <span className={s.label}>{r.label}</span>
+                <span className={s.run}>
+                  <Run glyphs={glyphs} counts={r.counts} size={size} />
+                </span>
+                {hasValue && <b className={`bo-fig ${s.value}`}>{r.value ?? ""}</b>}
+              </div>
+            </div>
           </div>
         ))}
-        {active?.detail && <ReadoutCard placement="inline" head={active.label} rows={active.detail} />}
+        {showReadout ? <ReadoutCard placement="inline" head={active!.label} rows={active!.detail!} /> : null}
       </div>
       <figcaption className={s.key}>
         <span className={s.unit}>{unit}</span>

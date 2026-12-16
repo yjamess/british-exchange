@@ -11,6 +11,16 @@ import type * as MapLibre from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { InkMap, type InkMapHandle } from "./InkMap";
 import { BEFORE_DATA, ENGLAND_BOUNDS, UK_BOUNDS, areaNames, toneMatch, type Ink } from "./ink";
+
+/** Great Britain and Northern Ireland up to Orkney: a still UK map's home view, with Shetland inset. */
+const UK_MAINLAND_BOUNDS: [[number, number], [number, number]] = [
+  [-8.2, 49.85],
+  [1.9, 59.4],
+];
+const SHETLAND_BOUNDS: [[number, number], [number, number]] = [
+  [-1.8, 59.84],
+  [-0.72, 60.87],
+];
 import { MapLegend } from "./MapLegend";
 import { band, equalBreaks } from "./model";
 import { PLACES } from "./places";
@@ -31,6 +41,11 @@ export type RegionDatum = { code: string; value: number | null; display: string 
 export const REGION_SHAPES = display.shapes as RegionShape[];
 /** Four UK nations (ONS Countries December 2025 BUC) for Trade UK-nation lens. */
 export const UK_NATION_SHAPES = ukNationsDisplay.shapes as RegionShape[];
+/** The twelve UK regions as surveys publish them: nine English regions, then Wales, Scotland, Northern Ireland. */
+export const UK_REGION_SHAPES: RegionShape[] = [
+  ...REGION_SHAPES,
+  ...UK_NATION_SHAPES.filter((sh) => sh.code !== "E92000001"),
+];
 
 const ENGLISH_LABEL_LINES: Record<string, string[]> = {
   E12000001: ["North East"],
@@ -65,6 +80,8 @@ export function RegionMap({
   labelLines,
   labelSide,
   emptyCaption = "Select a region",
+  values = false,
+  still = false,
 }: {
   data: RegionDatum[];
   selected: string | null;
@@ -91,19 +108,43 @@ export function RegionMap({
   /** @deprecated SVG-era label offsets; names now sit on the ONS internal point. */
   labelAt?: Record<string, [number, number]>;
   emptyCaption?: string;
+  /**
+   * Print each place's figure (`display`) on its name tab, under the name. For a map read at a
+   * glance, with no ranked list beside it. Places without a figure get the no-figure key.
+   */
+  values?: boolean;
+  /**
+   * A read-only picture: taller, no zoom buttons, no pan, zoom, hover or selection, no caption.
+   * Use with `values` when the map is the whole answer.
+   */
+  still?: boolean;
 }) {
   const handle = useRef<InkMapHandle>(null);
   const inkRef = useRef<Ink | null>(null);
   const [ready, setReady] = useState(false);
+  const insetRef = useRef<InkMapHandle>(null);
+  const [insetReady, setInsetReady] = useState(false);
   const [hover, setHover] = useState("");
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
   const nations = shapes.some((sh) => /^[ESWN]92/.test(sh.code));
-  const sourceLayer = nations ? "ctry" : "rgn";
-  const home = nations ? UK_BOUNDS : ENGLAND_BOUNDS;
-  const lines = labelLines ?? (nations ? UK_NATION_LABEL_LINES : ENGLISH_LABEL_LINES);
+  const regions = shapes.some((sh) => /^E12/.test(sh.code));
+  // English regions sit in the tiles' "rgn" layer, nations in "ctry"; a UK-regions map draws from both.
+  const sourceLayers = [...(regions || !nations ? ["rgn"] : []), ...(nations ? ["ctry"] : [])];
+  // A still UK map stops above Orkney and shows Shetland in an inset, as ONS maps do: the open sea
+  // between them would otherwise set the height of the whole picture.
+  const shetlandInset = still && nations;
+  const home = shetlandInset ? UK_MAINLAND_BOUNDS : nations ? UK_BOUNDS : ENGLAND_BOUNDS;
+  const lines =
+    labelLines ??
+    (nations && regions
+      ? { ...ENGLISH_LABEL_LINES, ...UK_NATION_LABEL_LINES }
+      : nations
+        ? UK_NATION_LABEL_LINES
+        : ENGLISH_LABEL_LINES);
   const codes = useMemo(() => shapes.map((sh) => sh.code), [shapes]);
+  const ids = (base: string) => sourceLayers.map((sl) => `${base}-${sl}`);
 
   const byCode = useMemo(() => new Map(data.map((d) => [d.code, d])), [data]);
   const thresholds = useMemo(
@@ -116,32 +157,54 @@ export function RegionMap({
     return out;
   }, [codes, byCode, thresholds]);
 
-  const onLoad = (map: MapLibre.Map, ink: Ink) => {
-    inkRef.current = ink;
-    const layer = { source: "areas", "source-layer": sourceLayer } as const;
+  const labelData = (): GeoJSON.FeatureCollection => ({
+    type: "FeatureCollection",
+    features: shapes
+      .filter((sh) => PLACES[sh.code])
+      .map((sh) => {
+        const name = lines[sh.code] ?? [sh.name];
+        const d = byCode.get(sh.code);
+        const figure = values ? [d?.value != null && Number.isFinite(d.value) ? d.display : "No figure"] : [];
+        return {
+          type: "Feature" as const,
+          properties: { code: sh.code, label: [...name, ...figure].join("\n") },
+          geometry: { type: "Point" as const, coordinates: PLACES[sh.code]!.label },
+        };
+      }),
+  });
+
+  /** Shetland inset: the same fills and borders as the main map, no names (Scotland's tab carries the figure). */
+  const onInsetLoad = (map: MapLibre.Map, ink: Ink) => {
     const inSet = ["in", ["get", "code"], ["literal", codes]] as unknown as MapLibre.FilterSpecification;
-    map.addLayer({ id: "region-fill", type: "fill", ...layer, filter: inSet, paint: { "fill-color": ink.paper } }, BEFORE_DATA);
-    map.addLayer({ id: "region-missing", type: "fill", ...layer, filter: one(""), paint: { "fill-pattern": "missing" } }, BEFORE_DATA);
+    const layer = { source: "areas", "source-layer": "ctry" } as const;
+    map.addLayer({ id: "region-fill-ctry", type: "fill", ...layer, filter: inSet, paint: { "fill-color": ink.paper } }, BEFORE_DATA);
+    map.addLayer({ id: "region-missing-ctry", type: "fill", ...layer, filter: one(""), paint: { "fill-pattern": "missing" } }, BEFORE_DATA);
     map.addLayer(
-      { id: "region-line", type: "line", ...layer, filter: inSet, paint: { "line-color": ink.paper, "line-width": 1.2 } },
+      { id: "region-line-ctry", type: "line", ...layer, filter: inSet, paint: { "line-color": ink.paper, "line-width": 1.2 } },
       BEFORE_DATA,
     );
-    map.addLayer({ id: "region-hover", type: "line", ...layer, filter: one(""), paint: { "line-color": ink.ink, "line-width": 1.5 } });
-    map.addLayer({ id: "region-select-halo", type: "line", ...layer, filter: one(""), paint: { "line-color": ink.paper, "line-width": 4 } });
-    map.addLayer({ id: "region-select", type: "line", ...layer, filter: one(""), paint: { "line-color": ink.ink, "line-width": 2 } });
-    map.addSource("region-labels", {
-      type: "geojson",
-      data: {
-        type: "FeatureCollection",
-        features: shapes
-          .filter((sh) => PLACES[sh.code])
-          .map((sh) => ({
-            type: "Feature" as const,
-            properties: { code: sh.code, label: (lines[sh.code] ?? [sh.name]).join("\n") },
-            geometry: { type: "Point" as const, coordinates: PLACES[sh.code]!.label },
-          })),
-      },
-    });
+    setInsetReady(true);
+  };
+
+  const onLoad = (map: MapLibre.Map, ink: Ink) => {
+    inkRef.current = ink;
+    const inSet = ["in", ["get", "code"], ["literal", codes]] as unknown as MapLibre.FilterSpecification;
+    for (const sl of sourceLayers) {
+      const layer = { source: "areas", "source-layer": sl } as const;
+      map.addLayer({ id: `region-fill-${sl}`, type: "fill", ...layer, filter: inSet, paint: { "fill-color": ink.paper } }, BEFORE_DATA);
+      map.addLayer({ id: `region-missing-${sl}`, type: "fill", ...layer, filter: one(""), paint: { "fill-pattern": "missing" } }, BEFORE_DATA);
+      map.addLayer(
+        { id: `region-line-${sl}`, type: "line", ...layer, filter: inSet, paint: { "line-color": ink.paper, "line-width": 1.2 } },
+        BEFORE_DATA,
+      );
+    }
+    for (const sl of sourceLayers) {
+      const layer = { source: "areas", "source-layer": sl } as const;
+      map.addLayer({ id: `region-hover-${sl}`, type: "line", ...layer, filter: one(""), paint: { "line-color": ink.ink, "line-width": 1.5 } });
+      map.addLayer({ id: `region-select-halo-${sl}`, type: "line", ...layer, filter: one(""), paint: { "line-color": ink.paper, "line-width": 4 } });
+      map.addLayer({ id: `region-select-${sl}`, type: "line", ...layer, filter: one(""), paint: { "line-color": ink.ink, "line-width": 2 } });
+    }
+    map.addSource("region-labels", { type: "geojson", data: labelData() });
     map.addLayer(areaNames(ink, "region-labels"));
     if (labelSide && Object.keys(labelSide).length > 0) {
       // Text anchor "right" puts the tab to the left of the point, "left" to the right. The extra offset
@@ -160,19 +223,21 @@ export function RegionMap({
       map.setLayoutProperty("region-labels-names", "text-anchor", anchorExpr);
       map.setLayoutProperty("region-labels-names", "text-offset", offsetExpr);
     }
-    map.on("mousemove", "region-fill", (e) => {
-      const code = String(e.features?.[0]?.properties?.code ?? "");
-      map.getCanvas().style.cursor = code ? "pointer" : "";
-      setHover(code);
-    });
-    map.on("mouseleave", "region-fill", () => {
-      map.getCanvas().style.cursor = "";
-      setHover("");
-    });
-    map.on("click", "region-fill", (e) => {
-      const code = String(e.features?.[0]?.properties?.code ?? "");
-      if (code) onSelectRef.current(code);
-    });
+    for (const fill of ids("region-fill")) {
+      map.on("mousemove", fill, (e) => {
+        const code = String(e.features?.[0]?.properties?.code ?? "");
+        map.getCanvas().style.cursor = code && !still ? "pointer" : "";
+        setHover(code);
+      });
+      map.on("mouseleave", fill, () => {
+        map.getCanvas().style.cursor = "";
+        setHover("");
+      });
+      map.on("click", fill, (e) => {
+        const code = String(e.features?.[0]?.properties?.code ?? "");
+        if (code && !still) onSelectRef.current(code);
+      });
+    }
     setReady(true);
   };
 
@@ -180,19 +245,32 @@ export function RegionMap({
     const map = handle.current?.map();
     const ink = inkRef.current;
     if (!ready || !map || !ink) return;
-    map.setPaintProperty("region-fill", "fill-color", toneMatch(bands, ink));
     const missing = Object.entries(bands)
       .filter(([, b]) => b == null)
       .map(([c]) => c);
-    map.setFilter("region-missing", ["in", ["get", "code"], ["literal", missing]] as unknown as MapLibre.FilterSpecification);
-  }, [ready, bands]);
+    for (const sl of sourceLayers) {
+      map.setPaintProperty(`region-fill-${sl}`, "fill-color", toneMatch(bands, ink));
+      map.setFilter(`region-missing-${sl}`, ["in", ["get", "code"], ["literal", missing]] as unknown as MapLibre.FilterSpecification);
+    }
+    // Figures on the tabs follow the data, which can arrive after the map loads.
+    (map.getSource("region-labels") as MapLibre.GeoJSONSource | undefined)?.setData(labelData());
+    const inset = insetRef.current?.map();
+    if (insetReady && inset) {
+      inset.setPaintProperty("region-fill-ctry", "fill-color", toneMatch(bands, ink));
+      inset.setFilter("region-missing-ctry", ["in", ["get", "code"], ["literal", missing]] as unknown as MapLibre.FilterSpecification);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, insetReady, bands, byCode, values]);
 
   useEffect(() => {
     const map = handle.current?.map();
     if (!ready || !map) return;
-    map.setFilter("region-hover", one(hover && hover !== selected ? hover : ""));
-    map.setFilter("region-select-halo", one(selected ?? ""));
-    map.setFilter("region-select", one(selected ?? ""));
+    for (const sl of sourceLayers) {
+      map.setFilter(`region-hover-${sl}`, one(hover && hover !== selected ? hover : ""));
+      map.setFilter(`region-select-halo-${sl}`, one(selected ?? ""));
+      map.setFilter(`region-select-${sl}`, one(selected ?? ""));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, hover, selected]);
 
   /** Zoom to the selected region / nation; back home when cleared. */
@@ -209,8 +287,10 @@ export function RegionMap({
 
   return (
     <div
-      className={`${s.mapSurfaceRegion} ${size === "stage" ? s.mapSurfaceStage : ""} ${size === "wide" ? s.mapSurfaceWide : ""}`}
+      className={`${s.mapSurfaceRegion} ${size === "stage" ? s.mapSurfaceStage : ""} ${size === "wide" ? s.mapSurfaceWide : ""} ${still ? s.mapSurfaceStill : ""}`}
     >
+      {/* A still map has no hover (MapLibre attaches no listeners), and its tabs already carry the figures. */}
+      {still ? null : (
       <div className={s.mapCaption}>
         <span>
           {hoverShape
@@ -220,7 +300,9 @@ export function RegionMap({
               : emptyCaption}
         </span>
       </div>
+      )}
 
+      {still ? null : (
       <div className={s.mapTools} role="group" aria-label="Map controls">
         <button type="button" className={s.toolBtn} onClick={() => handle.current?.zoomBy(1.4)} aria-label="Zoom in">
           +
@@ -232,10 +314,28 @@ export function RegionMap({
           ⌂
         </button>
       </div>
+      )}
 
-      <InkMap ref={handle} label={label} className={s.mapSvg} bounds={home} onLoad={onLoad} />
+      <InkMap ref={handle} label={label} className={s.mapSvg} bounds={home} onLoad={onLoad} still={still}>
+        {shetlandInset ? (
+          <InkMap
+            ref={insetRef}
+            label="Shetland"
+            className={s.mapInset}
+            bounds={SHETLAND_BOUNDS}
+            onLoad={onInsetLoad}
+            still
+            credit={false}
+          />
+        ) : null}
+      </InkMap>
 
-      <MapLegend title={legendUnit} thresholds={thresholds} format={legendFormat} />
+      <MapLegend
+        title={legendUnit}
+        thresholds={thresholds}
+        format={legendFormat}
+        extras={values && Object.values(bands).some((b) => b == null) ? [{ mark: "missing", label: "No figure" }] : []}
+      />
     </div>
   );
 }

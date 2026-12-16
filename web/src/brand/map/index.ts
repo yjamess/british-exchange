@@ -8,6 +8,7 @@ export {
   RegionMap,
   REGION_SHAPES,
   UK_NATION_SHAPES,
+  UK_REGION_SHAPES,
   type RegionDatum,
   type RegionShape,
 } from "./RegionMap";

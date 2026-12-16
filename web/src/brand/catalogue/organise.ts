@@ -2,6 +2,7 @@ import type { IndicatorListItem } from "@/lib/api";
 import { DOMAIN_SOURCES } from "../housing/domain-sources";
 import { SECTOR_PAGES } from "../sector-pages";
 import { SECTORS } from "../sectors";
+import { shortPublisher } from "../template/publisher";
 
 /**
  * Catalogue organisation and plain words.
@@ -61,6 +62,12 @@ export const sectorNumber = (sectorId: string) => {
 
 const PUBLISHER_NAMES: Record<string, string> = {
   ONS: "Office for National Statistics",
+  DWP: "Department for Work and Pensions",
+  NRS: "National Records of Scotland",
+  NISRA: "Northern Ireland Statistics and Research Agency",
+  OHID: "Office for Health Improvement and Disparities",
+  HMRC: "HM Revenue and Customs",
+  DMO: "UK Debt Management Office",
   "Office for National Statistics": "Office for National Statistics",
   MHCLG: "Ministry of Housing, Communities and Local Government",
   DESNZ: "Department for Energy Security and Net Zero",
@@ -76,7 +83,7 @@ const PUBLISHER_NAMES: Record<string, string> = {
 
 /** The body that publishes it: the part before any " – " collection name. */
 export function publisherKey(p: string): string {
-  return p.split(" – ")[0]!.trim();
+  return shortPublisher(p.split(" – ")[0]!.trim());
 }
 
 /** "ONS via Nomis" → "Office for National Statistics via Nomis"; "MHCLG / Planning Data" → "… and Planning Data". */

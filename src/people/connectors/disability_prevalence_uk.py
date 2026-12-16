@@ -73,6 +73,8 @@ GEO_CODES = {
     "Yorkshire and the Humber": ("E12000003", "Yorkshire and The Humber", "region"),
     "East Midlands": ("E12000004", "East Midlands", "region"),
     "West Midlands": ("E12000005", "West Midlands", "region"),
+    # DWP table 4.4 uses "East"; store the ONS region name.
+    "East": ("E12000006", "East of England", "region"),
     "East of England": ("E12000006", "East of England", "region"),
     "London": ("E12000007", "London", "region"),
     "South East": ("E12000008", "South East", "region"),
@@ -453,8 +455,9 @@ class DisabilityPrevalenceUkConnector(HealthPinConnector):
             transformations=(
                 "Read ODS tables 4.1, 4.2a, 4.2b, 4.4, 4.5a, 4.5b and 4.6. Store "
                 "published percentages, million-person counts and overlapping "
-                "impairment-type shares. No age-standardisation. Benefit-unit "
-                "tables are not stored."
+                "impairment-type shares. DWP 'East' is stored as East of England "
+                "(E12000006). No age-standardisation. Benefit-unit tables are not "
+                "stored."
             ),
             caveats=(
                 "Not age-standardised. Not Census TS038 (England and Wales, "
@@ -466,7 +469,8 @@ class DisabilityPrevalenceUkConnector(HealthPinConnector):
             ),
             revision_notes=(
                 f"Pinned ODS from GOV.UK assets, released {OFFICIAL_RELEASE}. "
-                "Extended 2026-12-15 to store impairment types 4.5a/4.5b/4.6."
+                "Extended 2026-12-15 to store impairment types 4.5a/4.5b/4.6. "
+                "2026-12-16: map DWP 'East' to East of England (was dropped)."
             ),
             related_indicator_ids=["census-disability-ew"],
             decisions=[

@@ -12,6 +12,7 @@ import { useId, useState } from "react";
 import { ReadoutCard } from "./ReadoutCard";
 import { useWidth } from "@/brand/useWidth";
 import k from "./labelledColumns.module.css";
+import st from "./stepRows.module.css";
 
 export type Column = {
   id: string;
@@ -21,6 +22,11 @@ export type Column = {
   provisional?: boolean;
   /** Readout heading (long period name). */
   head?: string;
+  /**
+   * A published part of the column, drawn solid from the baseline; the rest of the column is
+   * hatched above it (the StepRows solid/hatch pair). Needs `partKey` to name the two marks.
+   */
+  part?: number;
 };
 
 export function LabelledColumns({
@@ -32,6 +38,9 @@ export function LabelledColumns({
   onSelect,
   readoutLabel,
   minPitch = 12,
+  partKey,
+  partMark = true,
+  readoutAlways = false,
 }: {
   columns: Column[];
   /** Value printed above a column and in the readout. */
@@ -42,6 +51,12 @@ export function LabelledColumns({
   onSelect?: (id: string) => void;
   readoutLabel: string;
   minPitch?: number;
+  /** Words for the solid part and the hatched rest, printed as a key under the columns. */
+  partKey?: { part: string; rest: string };
+  /** Draw the solid/hatch split when `part` is set (default on). Off = solid columns, part only for readout. */
+  partMark?: boolean;
+  /** Show the readout on hover even when every value already prints above the columns. */
+  readoutAlways?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const [hi, setHi] = useState<string | null>(null);
@@ -93,25 +108,36 @@ export function LabelledColumns({
               onKeyDown={onSelect ? (e) => (e.key === "Enter" || e.key === " ") && onSelect(c.id) : undefined}
             >
               <rect x={i * pitch} y={0} width={pitch} height={base + 22} className={k.hit} />
-              <rect
-                x={x}
-                y={base - h}
-                width={colW}
-                height={h}
-                fill={c.provisional ? `url(#${uid}-h)` : undefined}
-                className={c.provisional ? k.prov : k.solid}
-              />
+              {c.part != null && partMark && !c.provisional ? (
+                <>
+                  <rect x={x} y={base - h} width={colW} height={h} fill={`url(#${uid}-h)`} className={k.prov} />
+                  <rect x={x} y={base - sy(Math.min(c.part, c.v))} width={colW} height={sy(Math.min(c.part, c.v))} className={k.solid} />
+                </>
+              ) : (
+                <rect
+                  x={x}
+                  y={base - h}
+                  width={colW}
+                  height={h}
+                  fill={c.provisional ? `url(#${uid}-h)` : undefined}
+                  className={c.provisional ? k.prov : k.solid}
+                />
+              )}
               {showValue ? (
                 <text x={x + colW / 2} y={base - h - 5} textAnchor="middle" className={isSel ? k.figOn : k.fig}>
                   {format(c.v)}
                 </text>
               ) : null}
               {i % labelEvery === 0 || isLast || isSel ? (() => {
-                // Keep edge labels inside the plot: anchor to the column's outer edge at either end.
-                const anchor = i === 0 && n > 1 ? "start" : isLast && n > 1 ? "end" : "middle";
-                const lx = anchor === "start" ? x : anchor === "end" ? x + colW : x + colW / 2;
+                // Centre under the column when the label fits; only pull to the plot edge when
+                // a middle anchor would clip (dense year strips). Wide category columns stay centred.
                 const tw = c.label.length * 6.6 + 8;
-                const bx = anchor === "start" ? lx - 4 : anchor === "end" ? lx - tw + 4 : lx - tw / 2;
+                const fits = tw <= pitch - 4;
+                const atStart = !fits && i === 0 && n > 1;
+                const atEnd = !fits && isLast && n > 1;
+                const anchor = atStart ? "start" : atEnd ? "end" : "middle";
+                const lx = atStart ? x : atEnd ? x + colW : x + colW / 2;
+                const bx = atStart ? lx - 4 : atEnd ? lx - tw + 4 : lx - tw / 2;
                 return (
                   <g>
                     {isSel ? <rect x={bx} y={base + 4} width={tw} height={15} className={k.solid} /> : null}
@@ -125,10 +151,30 @@ export function LabelledColumns({
           );
         })}
       </svg>
-      {on && !allValues ? (
+      {partKey && partMark ? (
+        <p className={st.key}>
+          <span>
+            <i aria-hidden="true" />
+            {partKey.part}
+          </span>
+          <span>
+            <i aria-hidden="true" data-step="" />
+            {partKey.rest}
+          </span>
+        </p>
+      ) : null}
+      {on && (readoutAlways || !allValues || (partKey && on.part != null)) ? (
         <ReadoutCard
           head={on.head ?? on.label}
-          rows={[{ label: readoutLabel, value: `${format(on.v)}${on.provisional ? " – provisional" : ""}` }]}
+          rows={[
+            { label: readoutLabel, value: `${format(on.v)}${on.provisional ? " – provisional" : ""}` },
+            ...(partKey && on.part != null
+              ? [
+                  { label: partKey.part, value: format(on.part) },
+                  { label: partKey.rest, value: format(Math.max(0, on.v - on.part)) },
+                ]
+              : []),
+          ]}
           style={{ position: "absolute", top: 0, left: `min(${((onIndex + 1) / n) * 100}%, calc(100% - 14rem))` }}
         />
       ) : null}

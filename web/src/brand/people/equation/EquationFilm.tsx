@@ -101,8 +101,6 @@ export function EquationFilm({
   place,
   label,
   per = 10_000,
-  onYear,
-  years,
 }: {
   flows: EquationFlows;
   /** Every year for this place — fixes the size of the opening block so years compare. */
@@ -110,36 +108,24 @@ export function EquationFilm({
   place: string;
   label: string;
   per?: number;
-  /** Play every year: called with the next year when one finishes. */
-  onYear: (year: number) => void;
-  years: number[];
 }) {
   const host = useRef<HTMLDivElement>(null);
   const sets = useTokenSprites(host, TOKENS);
   const uk = place === "K02000001";
 
-  // Clock. A chosen year opens as a still (the finished year); Play runs it.
+  // Clock. A chosen year opens as a still (the finished year); Play runs it. Year itself is the Explorer menu.
   const clock = useRef<{ start: number; pausedAt: number | null }>({ start: -STILL, pausedAt: 0 });
   const getT = useCallback(() => {
     const k = clock.current;
     return (k.pausedAt ?? performance.now()) - k.start;
   }, []);
   const [playing, setPlaying] = useState(false);
-  const [through, setThrough] = useState(false);
   /** Clock time for the HTML copy, refreshed on each play tick (canvases read the clock directly). */
   const [tNow, setTNow] = useState(STILL);
-  const throughRef = useRef(through);
-  throughRef.current = through;
   useEffect(() => {
     const now = performance.now();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (throughRef.current && !reduced) {
-      clock.current = { start: now, pausedAt: null };
-      setPlaying(true);
-    } else {
-      clock.current = { start: now - STILL, pausedAt: now };
-      setPlaying(false);
-    }
+    clock.current = { start: now - STILL, pausedAt: now };
+    setPlaying(false);
     setTNow(getT());
   }, [flows.year, place, getT]);
   useEffect(() => {
@@ -148,18 +134,13 @@ export function EquationFilm({
       const now = getT();
       setTNow(now);
       if (now < YEAR_MS + 500) return;
-      const next = years[years.indexOf(flows.year) + 1];
-      if (throughRef.current && next != null) onYear(next);
-      else {
-        const end = performance.now();
-        clock.current = { start: end - STILL, pausedAt: end };
-        setTNow(STILL);
-        setPlaying(false);
-        setThrough(false);
-      }
+      const end = performance.now();
+      clock.current = { start: end - STILL, pausedAt: end };
+      setTNow(STILL);
+      setPlaying(false);
     }, 100);
     return () => window.clearInterval(id);
-  }, [playing, years, flows.year, onYear, getT]);
+  }, [playing, getT]);
 
   const cast = useMemo(() => {
     const n = (v: number) => Math.round(v / per);
@@ -337,7 +318,6 @@ export function EquationFilm({
   const t = tNow;
   const net = netAt(t);
   const settledNow = t >= at("settle", 1) - 150;
-  const i = years.indexOf(flows.year);
 
   return (
     <div ref={host} className={f.film}>
@@ -412,7 +392,7 @@ export function EquationFilm({
           </div>
         </div>
       </div>
-      <div className={tl.timeline} role="group" aria-label="Play the year">
+      <div className={tl.timeline} role="group" aria-label="Play this year">
         <div className={tl.timelineControls}>
           <button
             type="button"
@@ -435,25 +415,6 @@ export function EquationFilm({
             }}
           >
             {playing ? "Ⅱ" : "▷"}
-          </button>
-          <button
-            type="button"
-            aria-pressed={through}
-            onClick={() => {
-              if (through) {
-                setThrough(false);
-                return;
-              }
-              setThrough(true);
-              if (i >= years.length - 1) onYear(years[0]!);
-              else {
-                clock.current = { start: performance.now(), pausedAt: null };
-                setTNow(0);
-                setPlaying(true);
-              }
-            }}
-          >
-            Play every year
           </button>
           <output>Year to mid-{flows.year}</output>
         </div>

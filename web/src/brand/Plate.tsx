@@ -308,6 +308,7 @@ export const PEOPLE_GLYPH_PLATES = {
   discouraged: person("discouraged", "Gave up looking for work: a person sitting on the ground with their head on their knees"),
   other: person("other", "Other: a person standing"),
   resident: person("resident", "A person standing in a coat, round head (population map)"),
+  patient: person("patient", "A patient: a person standing in a coat holding a pharmacy bag"),
 } as const satisfies Record<string, { src: string; alt: string }>;
 export type PeopleGlyphId = keyof typeof PEOPLE_GLYPH_PLATES;
 

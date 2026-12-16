@@ -2,7 +2,7 @@
 
 /**
  * People & Society explorer — shared SectorPage + Explorer shell.
- * Rail: ten domains (01–10). Ready canvases: Population, Migration, Households, Health, Education.
+ * Rail: ten domains (01–10). Ready canvases: Population, Migration, Households, Health.
  */
 
 import type { ReferenceBandProps } from "../reference/ReferenceBand";
@@ -16,7 +16,6 @@ import { SectorPage } from "../template/SectorPage";
 import { useDomainData } from "../template/useDomainData";
 import { unpackTree, type Wire } from "@/lib/wire";
 import { useHeroSize } from "../template/useHeroSize";
-import { EducationCanvas } from "./EducationCanvas";
 import { HealthCanvas } from "./HealthCanvas";
 import { HouseholdsCanvas } from "./HouseholdsCanvas";
 import { MigrationCanvas } from "./MigrationCanvas";
@@ -25,7 +24,6 @@ import {
   PEOPLE_DOMAIN_IDS,
   PEOPLE_READY_DOMAINS,
   PEOPLE_STAGE_EMPTY,
-  type EducationPack,
   type HealthPack,
   type HouseholdsPack,
   type MigrationPack,
@@ -38,7 +36,6 @@ type PeoplePacks = {
   migration: MigrationPack;
   households: HouseholdsPack;
   health: HealthPack;
-  education: EducationPack;
 };
 
 function resolveActive(raw: string | null): PeopleDomainId {
@@ -82,7 +79,6 @@ export function PeopleView({
         migration={hop.data.migration}
         households={hop.data.households}
         health={hop.data.health}
-        education={hop.data.education}
         hop={hop}
       />
     </SectorPage>
@@ -95,7 +91,6 @@ function PeopleCanvas({
   migration,
   households,
   health,
-  education,
   hop,
 }: {
   config: SectorConfig;
@@ -104,7 +99,6 @@ function PeopleCanvas({
   migration: MigrationPack;
   households: HouseholdsPack;
   health: HealthPack;
-  education: EducationPack;
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
@@ -141,8 +135,6 @@ function PeopleCanvas({
     canvas = <HouseholdsCanvas pack={households} />;
   } else if (active === "health") {
     canvas = <HealthCanvas pack={health} />;
-  } else if (active === "education") {
-    canvas = <EducationCanvas pack={education} />;
   }
 
   return (

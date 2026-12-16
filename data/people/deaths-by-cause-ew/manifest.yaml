@@ -1,5 +1,5 @@
 indicator_id: deaths-by-cause-ew
-title: Deaths by underlying cause (ICD-10), England and Wales
+title: Deaths by cause, England and Wales
 sector: people-society
 publisher: Office for National Statistics (ONS), published through Nomis
 source_url: https://www.nomisweb.co.uk/datasets/mortality

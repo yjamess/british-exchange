@@ -326,7 +326,7 @@ class DeathsNorthernIrelandConnector(HealthPinConnector):
     def build_manifest(self, evidence: Sequence[RawEvidence]) -> Manifest:
         return Manifest(
             indicator_id=self.indicator_id,
-            title="Deaths, Northern Ireland (NISRA: counts, crude and age-standardised rates)",
+            title="Deaths, Northern Ireland: counts and death rates",
             sector="people-society",
             publisher="Northern Ireland Statistics and Research Agency (NISRA)",
             source_url=SOURCE_LANDING,

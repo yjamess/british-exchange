@@ -1,5 +1,5 @@
 indicator_id: qof-disease-prevalence-england
-title: QOF disease prevalence (England)
+title: GP-recorded disease prevalence (England)
 sector: people-society
 publisher: NHS England
 source_url: https://digital.nhs.uk/data-and-information/publications/statistical/quality-and-outcomes-framework-achievement-prevalence-and-exceptions-data

@@ -494,7 +494,7 @@ class DeathsByCauseEwConnector(HealthPinConnector):
     def build_manifest(self, evidence: Sequence[RawEvidence]) -> Manifest:
         return Manifest(
             indicator_id=self.indicator_id,
-            title="Deaths by underlying cause (ICD-10), England and Wales",
+            title="Deaths by cause, England and Wales",
             sector="people-society",
             publisher="Office for National Statistics (ONS), published through Nomis",
             source_url=DATASET_PAGE,

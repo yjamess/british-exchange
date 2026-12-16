@@ -46,9 +46,16 @@ export const InkMap = forwardRef<
     roads?: Roads;
     /** Add sources/layers/handlers. Runs once, after the style and images are ready. */
     onLoad: (map: MapLibre.Map, ink: Ink, lib: typeof MapLibre) => void;
+    /** A picture, not a tool: no pan or zoom, and the home view refits whenever the surface resizes. */
+    still?: boolean;
+    /** Leave out the OpenStreetMap credit — only for an inset drawn inside a map that already credits it. */
+    credit?: boolean;
     children?: ReactNode;
   }
->(function InkMap({ label, className, style, bounds = UK_BOUNDS, roads = "knockout", onLoad, children }, ref) {
+>(function InkMap(
+  { label, className, style, bounds = UK_BOUNDS, roads = "knockout", onLoad, still = false, credit = true, children },
+  ref,
+) {
   const host = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibre.Map | null>(null);
   const homeRef = useRef(bounds);
@@ -89,6 +96,9 @@ export const InkMap = forwardRef<
       pitchWithRotate: false,
       touchPitch: false,
       attributionControl: false,
+      interactive: !still,
+      // A still map is a picture: tabs appear at full strength, with no fade waiting on later frames.
+      ...(still ? { fadeDuration: 0 } : {}),
       // Page scroll and one-finger swipes stay with the page; Ctrl/⌘ + scroll or two fingers move the map.
       cooperativeGestures: true,
       locale: {
@@ -125,6 +135,7 @@ export const InkMap = forwardRef<
     // Without this, MapLibre never requests tiles and the surface stays blank paper.
     ro = new ResizeObserver(() => {
       map?.resize();
+      if (still) map?.fitBounds(homeRef.current, { padding: 16, duration: 0 });
     });
     ro.observe(el);
     mapRef.current = map;
@@ -141,7 +152,7 @@ export const InkMap = forwardRef<
     // touch-action / cursor reset: owners' sizing classes were written for SVG pan surfaces.
     <div className={`${s.inkWell} ${className ?? ""}`} style={{ touchAction: "auto", cursor: "auto", ...style }}>
       <div ref={host} className={s.inkCanvas} role="region" aria-label={label} />
-      <MapCredit />
+      {credit ? <MapCredit /> : null}
       {children}
     </div>
   );

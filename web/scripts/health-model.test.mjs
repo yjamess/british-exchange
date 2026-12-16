@@ -204,8 +204,7 @@ test("every Health notes key lists at most four terms, and every key a view asks
     const text = await readFile(new URL(f, dir), "utf8");
     for (const hit of text.matchAll(/peopleTerms\("health",\s*"([^"]+)"\)/g)) asked.add(hit[1]);
   }
-  // Keys built from a menu in a stage file are written out here so the test checks them too.
-  for (const measure of ["", "-life"]) for (const place of ["", "-wales"]) asked.add(`gaps${measure}${place}`);
+  // Data-tab keys live only in INFO / PEOPLE_TERMS, not as peopleTerms("…") string literals.
   for (const [dataKey] of Object.entries(health).filter(([k]) => k.startsWith("data-"))) asked.add(dataKey);
   for (const key of asked) assert.ok(key in health, `no terms list for health "${key}"`);
 });
@@ -274,4 +273,53 @@ test("causes: a flagged rate is withheld and the count stays visible", () => {
   const list = m.causeBars(rows, "wales", "all", "rate", 2025);
   assert.deepEqual(list.bars, []);
   assert.equal(list.withheld[0].deaths, 9);
+});
+
+test("avoidable split: preventable sits inside the avoidable bar for the same index and year", () => {
+  const base = { period_start: "2025-01-01", period_end: "2025-12-31", unit: "per 100,000 (ESP2013)" };
+  const n = (series, decile, index = "IMD 2025") =>
+    `series=${series}; sex=female; group_kind=decile; deprivation_index=${index}; imd_decile=${decile}`;
+  const rows = [
+    row({ ...base, value: 327.5, notes: n("avoidable mortality", 1) }),
+    row({ ...base, value: 95.2, notes: n("avoidable mortality", 10) }),
+    row({ ...base, value: 209.6, notes: n("preventable mortality", 1) }),
+    row({ ...base, value: 99, notes: n("preventable mortality", 10, "IMD 2019") }),
+  ];
+  const split = m.avoidableSplit(rows, { place: "england", sex: "female" }, "IMD 2025", 2025);
+  assert.deepEqual(split, [
+    { group: 1, avoidable: 327.5, preventable: 209.6 },
+    { group: 10, avoidable: 95.2, preventable: null },
+  ]);
+});
+
+test("avoidable causes: Wales reads fifths, sorted by the gap, plain names", () => {
+  const base = { period_start: "2025-01-01", period_end: "2025-12-31", unit: "per 100,000 (ESP2013)", geography_code: "W92000004" };
+  const n = (cause, q) =>
+    `series=avoidable mortality by cause; cause=${cause}; sex=male; group_kind=quintile; deprivation_index=WIMD 2025; wimd_quintile=${q}`;
+  const rows = [
+    row({ ...base, value: 100, notes: n("Neoplasms", 1) }),
+    row({ ...base, value: 60, notes: n("Neoplasms", 5) }),
+    row({ ...base, value: 80, notes: n("Diseases of the circulatory system", 1) }),
+    row({ ...base, value: 20, notes: n("Diseases of the circulatory system", 5) }),
+    row({ ...base, value: 9, notes: n("Injuries", 3) }),
+  ];
+  const out = m.avoidableCauses(rows, { place: "wales", sex: "male" });
+  assert.equal(out.groupWord, "fifth");
+  assert.equal(out.year, 2025);
+  assert.deepEqual(
+    out.rows.map((r) => [r.label, r.least, r.most]),
+    [
+      ["Heart disease and stroke", 20, 80],
+      ["Cancer", 60, 100],
+    ],
+  );
+});
+
+test("avoidable counts: ten tenths add up within a year; a year missing a tenth is left out", () => {
+  const n = (decile) => `series=avoidable mortality; sex=female; group_kind=decile; deprivation_index=IMD 2025; imd_decile=${decile}`;
+  const rows = [];
+  for (let d = 1; d <= 10; d++) rows.push(row({ period_start: "2025-01-01", period_end: "2025-12-31", unit: "deaths", value: d === 1 ? 700 : 100, notes: n(d) }));
+  for (let d = 1; d <= 9; d++) rows.push(row({ period_start: "2024-01-01", period_end: "2024-12-31", unit: "deaths", value: 50, notes: n(d) }));
+  rows.push(row({ period_start: "2025-01-01", period_end: "2025-12-31", unit: "per 100,000 (ESP2013)", value: 327, notes: n(1) }));
+  assert.deepEqual(m.avoidableCounts(rows, { place: "england", sex: "female" }), [{ year: 2025, total: 1600, most: 700 }]);
 });

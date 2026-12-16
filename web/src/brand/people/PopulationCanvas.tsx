@@ -245,7 +245,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
         u.set("geo", g);
         if (v === "equation" && yr) u.set("year", yr);
         else u.delete("year");
-        u.delete("sex");
+        if (v !== "shape") u.delete("sex");
       } else {
         u.delete("geo");
         u.delete("sex");
@@ -945,15 +945,14 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
             }}
           />
         )}
-        {/* One Year scrubber only (table snapshot). Map keeps its own year timeline. */}
-        {figRead === "table" && atlasYears.length > 0 && (
-          <YearSliderControl
+        {atlasYears.length > 0 ? (
+          <MenuControl
             label="Year"
-            years={atlasYears}
-            value={tableYear}
-            onChange={(y) => sync({ year: String(y) })}
+            value={String(tableYear)}
+            options={atlasYears.map((y) => ({ value: String(y), label: String(y) }))}
+            onChange={(v) => sync({ year: v })}
           />
-        )}
+        ) : null}
         <ResetButton
           onClick={() => {
             setPlaceSearch("");
@@ -967,14 +966,14 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
       <ControlRow>
         <MenuControl label="Place" value={geo} options={GEO_OPTIONS} onChange={(v) => sync({ geo: v })} />
         <MenuControl label="Sex" value={sex} options={SEX_OPTIONS} onChange={(v) => sync({ sex: v })} />
-        {scrubYears.length > 0 && (
-          <YearSliderControl
+        {scrubYears.length > 0 ? (
+          <MenuControl
             label="Year"
-            years={scrubYears}
-            value={scrubYear}
-            onChange={(y) => sync({ year: String(y) })}
+            value={String(scrubYear)}
+            options={scrubYears.map((y) => ({ value: String(y), label: String(y) }))}
+            onChange={(v) => sync({ year: v })}
           />
-        )}
+        ) : null}
         <ResetButton onClick={() => sync({ view: "shape", geo: "K02000001", sex: "all", year: "" })} />
       </ControlRow>
     );
@@ -986,14 +985,14 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
           value={figRead === "table" ? "table" : "chart"}
           onChange={(v) => sync({ read: v === "table" ? "table" : "map" })}
         />
-        {figRead !== "table" && scrubYears.length > 0 && (
-          <YearSliderControl
+        {figRead !== "table" && scrubYears.length > 0 ? (
+          <MenuControl
             label="Year"
-            years={scrubYears}
-            value={scrubYear}
-            onChange={(y) => sync({ year: String(y) })}
+            value={String(scrubYear)}
+            options={scrubYears.map((y) => ({ value: String(y), label: String(y) }))}
+            onChange={(v) => sync({ year: v })}
           />
-        )}
+        ) : null}
         <ResetButton
           onClick={() => sync({ view: "equation", geo: "K02000001", year: "", read: "map" })}
         />
@@ -1043,14 +1042,14 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
           options={GROWING_MEASURE_OPTIONS}
           onChange={(v) => sync({ measure: v as GrowingMeasure })}
         />
-        {scrubYears.length > 0 && (
-          <YearSliderControl
+        {scrubYears.length > 0 ? (
+          <MenuControl
             label="Year"
-            years={scrubYears}
-            value={scrubYear}
-            onChange={(y) => sync({ year: String(y) })}
+            value={String(scrubYear)}
+            options={scrubYears.map((y) => ({ value: String(y), label: String(y) }))}
+            onChange={(v) => sync({ year: v })}
           />
-        )}
+        ) : null}
         <ResetButton onClick={() => sync({ view: "growing", measure: "yoy", year: "", area: "" })} />
       </ControlRow>
     );
@@ -1168,7 +1167,6 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 figures={pack.figures}
                 atlas={pack.atlas}
                 year={figYear}
-                onYear={(y) => sync({ year: String(y) })}
                 selected={area}
                 onSelect={(code) => sync({ area: code ?? "" })}
                 label={`Where people live – local authorities – mid-${figYear}`}
@@ -1185,7 +1183,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
               cadence="annual"
               format={fmtPeopleCompact}
               showTable={false}
-              label={`${chartTitle} over time`}
+              ariaLabel={`${chartTitle} over time`}
             />
           ) : (
             <EmptyStage label="Not available">
@@ -1310,14 +1308,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 <h3 className={t.stageTitle}>
                   The population equation – {geoLabel} – year to mid-{equationYear}{prov(eqProv)}
                 </h3>
-                <EquationFilm
-                  flows={film}
-                  all={equationFilm}
-                  place={geo}
-                  label={geoLabel}
-                  years={equationFilm.map((x) => x.year)}
-                  onYear={(y) => sync({ year: String(y) })}
-                />
+                <EquationFilm flows={film} all={equationFilm} place={geo} label={geoLabel} />
               </section>
             ) : null;
           })()}
@@ -1344,7 +1335,6 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
               format={fmtPeopleCompact}
               showTable={false}
               zero
-              label={`Natural change and net international migration – ${geoLabel}`}
             />
           </section>
         </div>
@@ -1384,7 +1374,6 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 cadence="annual"
                 format={(v) => v.toFixed(2)}
                 showTable={false}
-                label="Period fertility rate – England and Wales"
               />
             </section>
           ) : null}
@@ -1398,7 +1387,6 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 cadence="annual"
                 format={(v) => v.toFixed(2)}
                 showTable={false}
-                label={`Age dependency – ${geoLabel}`}
               />
             </section>
           ) : null}
@@ -1412,7 +1400,6 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 cadence="annual"
                 format={fmtPeopleCompact}
                 showTable={false}
-                label={`Births and deaths – ${geoLabel}`}
               />
             </section>
           ) : null}
@@ -1485,7 +1472,6 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
               cadence="annual"
               format={fmtPeopleCompact}
               showTable={false}
-              label={`Projected population – ${futuresGeoLabel}`}
             />
           </section>
         </div>

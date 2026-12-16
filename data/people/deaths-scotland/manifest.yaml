@@ -1,5 +1,5 @@
 indicator_id: deaths-scotland
-title: 'Deaths, Scotland: age-standardised death rates (NRS, ESP2013)'
+title: 'Deaths, Scotland: age-standardised death rates'
 sector: people-society
 publisher: National Records of Scotland (NRS)
 source_url: https://nrscotland.gov.uk/publications/age-standardised-death-rates-calculated-using-the-european-standard-population/

@@ -47,6 +47,19 @@ export function periodText(row: Observation): string {
   return to - from >= 1 ? `${from}–${String(to).slice(-2)}` : String(to);
 }
 
+/** A financial or reporting year that ends in year `t` (2025 → "2024–25"): FRS survey years, QOF years. */
+export function fyLabel(t: number): string {
+  return `${t - 1}–${String(t).slice(-2)}`;
+}
+
+/** "2015–16 to 2024–25" for a run of financial or reporting years ending in these years. */
+export function fySpan(years: number[]): string {
+  if (!years.length) return "";
+  const lo = Math.min(...years);
+  const hi = Math.max(...years);
+  return lo === hi ? fyLabel(hi) : `${fyLabel(lo)} to ${fyLabel(hi)}`;
+}
+
 /** Axis label for a three-year window that ends in year `t` (2024 → "2022–24"). */
 export function windowLabel(t: number): string {
   return `${t - 2}–${String(t).slice(-2)}`;
@@ -66,7 +79,8 @@ export const fmtYears = (v: number) => `${v.toFixed(1)} years`;
 export const fmtAxis = (v: number) => String(round1(v));
 export const fmtRate = (v: number) => `${Math.round(v).toLocaleString("en-GB")} per 100,000`;
 export const fmtPlain = (v: number) => Math.round(v).toLocaleString("en-GB");
-export const fmtPer1000 = (v: number) => `${v < 10 ? v.toFixed(2) : v.toFixed(1)} per 1,000`;
+/** Rates per 1,000 as published: one decimal (Under 1: 4.2). */
+export const fmtPer1000 = (v: number) => `${v.toFixed(1)} per 1,000`;
 export const fmtCount = (v: number) => Math.round(v).toLocaleString("en-GB");
 
 // ---------------------------------------------------------------------------------------------
@@ -891,25 +905,12 @@ export const GAP_PLACE_OPTIONS: { value: GapPlace; label: string }[] = [
   { value: "england", label: "England" },
   { value: "wales", label: "Wales" },
 ];
-export const GAP_MEASURE_OPTIONS: { value: GapLifeMeasure; label: string }[] = [
-  { value: "healthy", label: "Healthy life expectancy" },
-  { value: "life", label: "Life expectancy" },
-];
-
-/** Rich and poor areas: deprivation charts or the authority Map. */
-export type IneqSurface = "chart" | "map";
-export const INEQ_SURFACE_OPTIONS: { value: IneqSurface; label: string }[] = [
-  { value: "chart", label: "Deprivation" },
-  { value: "map", label: "Map" },
-];
-
 /** Ages for avoidable mortality are fixed at 0–74 in the published tables. */
 export const GAP_AVOIDABLE_AGE_OPTIONS: { value: LifeAge; label: string }[] = [
   { value: "0", label: "Ages 0–74" },
 ];
 
 export const AVOIDABLE_INDICATOR = "avoidable-mortality-by-deprivation-ew";
-export const SII_ENGLAND_INDICATOR = "health-inequalities-sii-rii-england";
 export const CENSUS_GENERAL_HEALTH = "census-general-health-ew";
 export const CENSUS_DISABILITY = "census-disability-ew";
 export const QOF_PREVALENCE = "qof-disease-prevalence-england";
@@ -924,7 +925,7 @@ export const DISABILITY_MEASURE_OPTIONS: { value: DisabilityMeasure; label: stri
   { value: "age", label: "By age group" },
   { value: "region", label: "By nation and region" },
   { value: "impairment", label: "Impairment types" },
-  { value: "census", label: "Census severity (E&W)" },
+  { value: "census", label: "Census, England and Wales" },
 ];
 
 /** Mental health tab surfaces. */
@@ -932,8 +933,8 @@ export type MentalMeasure = "suicide_rate" | "suicide_count" | "cmhc" | "qof";
 export const MENTAL_MEASURE_OPTIONS: { value: MentalMeasure; label: string }[] = [
   { value: "suicide_rate", label: "Suicide rate" },
   { value: "suicide_count", label: "Suicides registered" },
-  { value: "cmhc", label: "Common mental conditions (APMS)" },
-  { value: "qof", label: "GP registers (QOF)" },
+  { value: "cmhc", label: "Common mental conditions" },
+  { value: "qof", label: "GP registers" },
 ];
 
 export const QOF_MENTAL_OPTIONS: { value: string; label: string }[] = [
@@ -997,7 +998,8 @@ function qofEngland(rows: Observation[]) {
       r.geography_code === "E92000001" && noteField(r.notes, "measure") === "prevalence" && hasValue(r),
   );
 }
-const qofYear = (r: Observation) => noteField(r.notes, "reporting_year") || String(endYear(r));
+/** The published reporting year, with the house en dash ("2025-26" → "2025–26"). */
+const qofYear = (r: Observation) => (noteField(r.notes, "reporting_year") || fyLabel(endYear(r))).replace("-", "–");
 
 /** Newest England figure for every condition, with the patient age group the register counts. Largest first. */
 export function qofLatestAll(rows: Observation[]): { id: string; label: string; v: number; group: string; year: string }[] {
@@ -1221,6 +1223,12 @@ export function censusDisabilityAspRanks(
   return ranked.length ? { rows: ranked } : null;
 }
 
+/** Plain names where the published label is an acronym. */
+const CMHC_LABELS: Record<string, string> = {
+  any_cmhc: "Any common mental condition",
+  cmhc_nos: "Mixed anxiety and depression",
+};
+
 export function apmsCmhcRanks(
   rows: Observation[],
   sex: DeathSex,
@@ -1241,7 +1249,7 @@ export function apmsCmhcRanks(
     return [
       {
         id: code,
-        label: noteField(r.notes, "condition_label") || code,
+        label: CMHC_LABELS[code] ?? (noteField(r.notes, "condition_label") || code),
         v: r.value as number,
       },
     ];
@@ -1376,6 +1384,129 @@ export function avoidableGroupName(group: number): string {
   return `${th} tenth`;
 }
 
+/**
+ * The latest year's avoidable rate in each tenth, split into its two published parts. ONS assigns
+ * each cause (or a 50/50 share of it) to preventable or treatable, so the two rates add up to the
+ * avoidable rate; `preventable` is null where it is not published, and the bar is then drawn whole.
+ */
+export function avoidableSplit(
+  rows: Observation[],
+  q: AvoidableQuery,
+  index: string,
+  t: number,
+): { group: number; avoidable: number; preventable: number | null }[] {
+  const key = avoidableGroupNote(q.place);
+  const prevent = new Map<number, number>();
+  for (const r of rows) {
+    if (
+      r.geography_code === GAP_PLACES[q.place].code &&
+      r.unit === AVOIDABLE_RATE_UNIT &&
+      noteField(r.notes, "series") === "preventable mortality" &&
+      noteField(r.notes, "group_kind") === "decile" &&
+      noteField(r.notes, "sex") === q.sex &&
+      noteField(r.notes, "deprivation_index") === index &&
+      endYear(r) === t &&
+      hasValue(r)
+    ) {
+      const g = Number(noteField(r.notes, key));
+      if (Number.isFinite(g) && g > 0) prevent.set(g, r.value!);
+    }
+  }
+  return avoidableGroupValues(rows, q, index, t).map((g) => ({
+    group: g.group,
+    avoidable: g.value,
+    preventable: prevent.get(g.group) ?? null,
+  }));
+}
+
+/**
+ * Avoidable deaths counted each year: the ten tenths' published counts added within a year (counts
+ * add up; rates do not), and the most deprived tenth's count. Totals do not depend on how areas are
+ * ranked, so they run across index changes. Only years with all ten tenths published are kept.
+ */
+export function avoidableCounts(rows: Observation[], q: AvoidableQuery): { year: number; total: number; most: number }[] {
+  const key = avoidableGroupNote(q.place);
+  const byYear = new Map<number, Map<number, number>>();
+  for (const r of rows) {
+    if (
+      r.geography_code !== GAP_PLACES[q.place].code ||
+      r.unit !== "deaths" ||
+      noteField(r.notes, "series") !== "avoidable mortality" ||
+      noteField(r.notes, "group_kind") !== "decile" ||
+      noteField(r.notes, "sex") !== q.sex ||
+      !hasValue(r)
+    )
+      continue;
+    const g = Number(noteField(r.notes, key));
+    if (!Number.isFinite(g) || g < 1 || g > AVOIDABLE_GROUPS) continue;
+    const y = endYear(r);
+    const groups = byYear.get(y) ?? new Map<number, number>();
+    groups.set(g, r.value!);
+    byYear.set(y, groups);
+  }
+  return [...byYear.entries()]
+    .filter(([, groups]) => groups.size === AVOIDABLE_GROUPS)
+    .map(([year, groups]) => ({
+      year,
+      total: [...groups.values()].reduce((a, b) => a + b, 0),
+      most: groups.get(1)!,
+    }))
+    .sort((a, b) => a.year - b.year);
+}
+
+/** Plain names for the ONS avoidable-mortality cause groups. */
+const AVOIDABLE_CAUSE_NAMES: Record<string, string> = {
+  Neoplasms: "Cancer",
+  "Diseases of the circulatory system": "Heart disease and stroke",
+  "Diseases of the respiratory system": "Lung diseases",
+  "Alcohol-related and drug-related": "Alcohol and drugs",
+  Injuries: "Injuries",
+  "Infectious diseases": "Infections",
+  Other: "Other causes",
+  "Provisional assignment of new diseases": "New diseases (provisional)",
+};
+
+/**
+ * Avoidable deaths by cause in the most and least deprived group, latest year. England publishes
+ * causes by tenth, Wales by fifth: the group word comes from the rows, never assumed.
+ */
+export function avoidableCauses(
+  rows: Observation[],
+  q: AvoidableQuery,
+): { year: number; groupWord: "tenth" | "fifth"; rows: { id: string; label: string; least: number; most: number }[] } | null {
+  const prefix = q.place === "england" ? "imd" : "wimd";
+  const cause = rows.filter(
+    (r) =>
+      r.geography_code === GAP_PLACES[q.place].code &&
+      r.unit === AVOIDABLE_RATE_UNIT &&
+      noteField(r.notes, "series") === "avoidable mortality by cause" &&
+      noteField(r.notes, "sex") === q.sex &&
+      hasValue(r),
+  );
+  if (!cause.length) return null;
+  const year = Math.max(...cause.map(endYear));
+  const latest = cause.filter((r) => endYear(r) === year);
+  const kind = latest.some((r) => noteField(r.notes, "group_kind") === "decile") ? "decile" : "quintile";
+  const key = `${prefix}_${kind}`;
+  const last = kind === "decile" ? 10 : 5;
+  const by = new Map<string, { least?: number; most?: number }>();
+  for (const r of latest) {
+    if (noteField(r.notes, "group_kind") !== kind) continue;
+    const g = Number(noteField(r.notes, key));
+    if (g !== 1 && g !== last) continue;
+    const name = noteField(r.notes, "cause");
+    const e = by.get(name) ?? {};
+    if (g === 1) e.most = r.value!;
+    else e.least = r.value!;
+    by.set(name, e);
+  }
+  const out = [...by.entries()]
+    .filter((e): e is [string, { least: number; most: number }] => e[1].least != null && e[1].most != null)
+    .map(([name, e]) => ({ id: name, label: AVOIDABLE_CAUSE_NAMES[name] ?? name, least: e.least, most: e.most }))
+    .sort((a, b) => b.most - b.least - (a.most - a.least));
+  return out.length ? { year, groupWord: kind === "decile" ? "tenth" : "fifth", rows: out } : null;
+}
+
 /** Axis ticks for rate charts (no unit suffix). */
 export const fmtRateAxis = (v: number) => String(Math.round(v));
 
@@ -1500,10 +1631,7 @@ export type HealthDatasetId =
   | "deaths_cause"
   | "deaths_scotland"
   | "deaths_ni"
-  | "dep_england"
-  | "dep_wales"
   | "avoidable"
-  | "sii_england"
   | "census_health"
   | "census_disability"
   | "qof"
@@ -1534,7 +1662,7 @@ export const HEALTH_DATASETS: HealthDataset[] = [
     basis: "Period life tables",
     source: "pack",
     parts: [],
-    heads: ["Period", "Place", "Sex", "Age", "Years", "Status"],
+    heads: ["Period", "Place", "Sex", "Age", "Years"],
   },
   {
     id: "life_nations",
@@ -1544,7 +1672,7 @@ export const HEALTH_DATASETS: HealthDataset[] = [
     basis: "Period life tables",
     source: "pack",
     parts: [],
-    heads: ["Period", "Place", "Sex", "Age", "Years", "Status"],
+    heads: ["Period", "Place", "Sex", "Age", "Years"],
   },
   {
     id: "hle",
@@ -1554,7 +1682,7 @@ export const HEALTH_DATASETS: HealthDataset[] = [
     basis: "Survey-based, official statistics in development",
     source: "pack",
     parts: [],
-    heads: ["Period", "Place", "Sex", "Age", "Years", "95% lower", "95% upper", "Status"],
+    heads: ["Period", "Place", "Sex", "Age", "Years", "95% lower", "95% upper"],
   },
   {
     id: "life_local",
@@ -1575,7 +1703,7 @@ export const HEALTH_DATASETS: HealthDataset[] = [
     label: "Deaths registered, age-standardised rates",
     indicator: "deaths-registered-ew",
     geography: "England and Wales, regions and local authorities",
-    basis: "Registrations, ESP2013 age-standardised",
+    basis: "Registrations, age-standardised",
     source: "slice",
     parts: THREE_SEXES.map((demographic) => ({ series: ASMR, demographic })),
     heads: ["Year", "Area", "Sex", "Per 100,000", "95% lower", "95% upper", "Flag"],
@@ -1605,58 +1733,38 @@ export const HEALTH_DATASETS: HealthDataset[] = [
     label: "Deaths by cause, England and Wales",
     indicator: CAUSE_INDICATOR,
     geography: "England, Wales and England and Wales (counts only)",
-    basis: "Registrations, underlying cause, ICD-10",
+    basis: "Registrations, underlying cause",
     source: "slice",
     // One request per place keeps each under the 10,000-row cap (England and Wales 7,293 rows each, combined 3,666).
     parts: [{ geography_code: "E92000001" }, { geography_code: "W92000004" }, { geography_code: "K04000001" }],
-    heads: ["Year", "Area", "Sex", "Cause", "ICD-10", "Measure", "Value", "Status"],
+    heads: ["Year", "Area", "Sex", "Cause", "ICD-10", "Measure", "Value", "Flag"],
   },
   {
     id: "deaths_scotland",
     label: "Deaths, Scotland (age-standardised)",
     indicator: SCOTLAND_DEATHS,
     geography: "Scotland, NHS boards and council areas",
-    basis: "Registrations, ESP2013",
+    basis: "Registrations, age-standardised",
     source: "slice",
     parts: THREE_SEXES.map((demographic) => ({ series: SCOTLAND_ASDR, demographic })),
-    heads: ["Year", "Area", "Sex", "Age scope", "Cause", "Per 100,000", "Status"],
+    heads: ["Year", "Area", "Sex", "Age scope", "Cause", "Per 100,000"],
   },
   {
     id: "deaths_ni",
     label: "Deaths, Northern Ireland",
     indicator: NI_DEATHS,
     geography: "Northern Ireland and local government districts",
-    basis: "Registrations; ESP2013 rates where published",
+    basis: "Registrations; age-standardised rates where published",
     source: "slice",
     parts: THREE_SEXES.map((demographic) => ({ demographic })),
-    heads: ["Year", "Area", "Sex", "Measure", "Value", "Status"],
-  },
-  {
-    id: "dep_england",
-    label: "Life and healthy life expectancy by deprivation, England",
-    indicator: "hle-by-deprivation-ew",
-    geography: "England",
-    basis: "Period life tables and survey, by deprivation tenth",
-    source: "slice",
-    parts: [{ geography_code: "E92000001" }],
-    heads: ["Period", "Index", "Measure", "Group", "Sex", "Age", "Years", "95% lower", "95% upper"],
-  },
-  {
-    id: "dep_wales",
-    label: "Life and healthy life expectancy by deprivation, Wales",
-    indicator: "hle-by-deprivation-ew",
-    geography: "Wales",
-    basis: "Period life tables and survey, by deprivation fifth",
-    source: "slice",
-    parts: [{ geography_code: "W92000004" }],
-    heads: ["Period", "Index", "Measure", "Group", "Sex", "Age", "Years", "95% lower", "95% upper"],
+    heads: ["Year", "Area", "Sex", "Measure", "Value"],
   },
   {
     id: "avoidable",
     label: "Avoidable mortality by deprivation, England and Wales",
     indicator: AVOIDABLE_INDICATOR,
     geography: "England and Wales (separate)",
-    basis: "Registrations, ages 0–74, ESP2013",
+    basis: "Registrations, ages 0–74, age-standardised",
     source: "slice",
     // One geography × series stays under the 10,000-row API cap (England by-cause is ~7,040).
     parts: ["E92000001", "W92000004"].flatMap((geography_code) =>
@@ -1669,20 +1777,6 @@ export const HEALTH_DATASETS: HealthDataset[] = [
       ].map((series) => ({ geography_code, series })),
     ),
     heads: ["Year", "Place", "Measure", "Group", "Sex", "Unit", "Value", "95% lower", "95% upper", "Flag"],
-  },
-  {
-    id: "sii_england",
-    label: "Slope index of inequality, England (Fingertips)",
-    indicator: SII_ENGLAND_INDICATOR,
-    geography: "England (regions and local areas as published)",
-    basis: "OHID Fingertips SII; years of expectancy",
-    source: "slice",
-    parts: [
-      { series: "slope index of inequality, life expectancy at birth" },
-      { series: "slope index of inequality, life expectancy at 65" },
-      { series: "slope index of inequality, healthy life expectancy at birth" },
-    ],
-    heads: ["Period", "Place", "Measure", "Sex", "Age", "Method", "Index", "Years", "95% lower", "95% upper", "Status"],
   },
   {
     id: "census_health",
@@ -1706,13 +1800,13 @@ export const HEALTH_DATASETS: HealthDataset[] = [
   },
   {
     id: "qof",
-    label: "QOF recorded disease prevalence, England",
+    label: "GP-recorded disease prevalence, England",
     indicator: QOF_PREVALENCE,
     geography: "England and NHS commissioning regions",
     basis: "GP clinical registers; recorded prevalence, not true prevalence",
     source: "slice",
     parts: [{ series: "qof recorded prevalence" }],
-    heads: ["Year", "Place", "Condition", "Measure", "Value", "Age denominator", "Status"],
+    heads: ["Year", "Place", "Condition", "Measure", "Value", "Age denominator"],
   },
   {
     id: "frs_disability",
@@ -1722,27 +1816,27 @@ export const HEALTH_DATASETS: HealthDataset[] = [
     basis: "Equality Act survey definition; not age-standardised",
     source: "slice",
     parts: [{}],
-    heads: ["Year", "Place", "Series", "Sex", "Band / type", "Value", "Unit", "Status"],
+    heads: ["Year", "Place", "Series", "Sex", "Band / type", "Value", "Unit"],
   },
   {
     id: "suicides",
     label: "Suicides registered, England and Wales",
     indicator: SUICIDES_EW,
     geography: "England and Wales (not the UK)",
-    basis: "ONS National Statistics suicide definition; registrations",
+    basis: "ONS suicide definition; registrations",
     source: "slice",
     parts: [{ series: "age-standardised suicide rate" }, { series: "suicides registered" }],
-    heads: ["Year", "Place", "Sex", "Measure", "Value", "95% lower", "95% upper", "Status"],
+    heads: ["Year", "Place", "Sex", "Measure", "Value", "95% lower", "95% upper"],
   },
   {
     id: "apms_cmhc",
-    label: "APMS common mental health conditions, England",
+    label: "Common mental health conditions, England",
     indicator: APMS_CMHC,
     geography: "England",
-    basis: "CIS-R past-week survey assessment; adults",
+    basis: "Past-week survey assessment; adults",
     source: "slice",
     parts: [{}],
-    heads: ["Year", "Place", "Condition", "Sex", "Age band", "Percent", "Status"],
+    heads: ["Year", "Place", "Condition", "Sex", "Age band", "Percent"],
   },
 ];
 
@@ -1757,11 +1851,25 @@ const num = (v: number | null | undefined, digits = 1) => (v == null ? dash : v.
 const sexWord = (s: string) => (s === "all" ? "All people" : s === "female" ? "Females" : s === "male" ? "Males" : s || dash);
 const ageWord = (age: string) => (age === "0" || age === "<1" ? "At birth" : age === "65" || age === "65 to 69" ? "At 65" : age || dash);
 
-function statusWord(r: Observation): string {
-  return r.observation_status === "provisional" ? "Provisional" : r.observation_status === "final" ? "Final" : r.observation_status || dash;
+/** Rows as published, newest first. A missing value prints a dash, never zero. */
+/** Published snake_case codes as plain words: "limited_a_lot" → "Limited a lot". */
+function codeWord(code: string): string {
+  if (!code) return dash;
+  const w = code.replace(/_/g, " ").replace("long term", "long-term");
+  return w.charAt(0).toUpperCase() + w.slice(1);
 }
 
-/** Rows as published, newest first. A missing value prints a dash, never zero. */
+const LEVEL_WORDS: Record<string, string> = {
+  country: "Nation",
+  region: "Region",
+  utla: "County or unitary authority",
+  la: "Local authority",
+  parent: "Total",
+  category: "Category",
+  total: "Total",
+};
+const levelWord = (code: string) => (code ? (LEVEL_WORDS[code] ?? codeWord(code)) : dash);
+
 export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine[] {
   const sorted = [...rows].sort(
     (a, b) =>
@@ -1778,7 +1886,7 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
       case "life_nations":
         return {
           key,
-          cells: [periodText(r), r.geography_label, sexWord(noteField(r.notes, "sex")), ageWord(noteField(r.notes, "age")), num(v, 2), statusWord(r)],
+          cells: [periodText(r), r.geography_label, sexWord(noteField(r.notes, "sex")), ageWord(noteField(r.notes, "age")), num(v, 2)],
         };
       case "hle":
         return {
@@ -1791,7 +1899,6 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             num(v),
             num(lim?.[0]),
             num(lim?.[1]),
-            statusWord(r),
           ],
         };
       case "deaths_rate":
@@ -1804,7 +1911,7 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             v == null ? dash : fmtPlain(v),
             lim ? fmtPlain(lim[0]) : dash,
             lim ? fmtPlain(lim[1]) : dash,
-            noteField(r.notes, "flag_u") ? "Low reliability (u)" : "",
+            noteField(r.notes, "flag_u") ? "Low reliability" : "",
           ],
         };
       case "deaths_count":
@@ -1843,8 +1950,7 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             noteField(r.notes, "icd10") || dash,
             isRate ? "Rate per 100,000" : "Deaths registered",
             v == null ? dash : isRate ? num(v, 2) : fmtCount(v),
-            // The publisher's unreliable marker travels with the rate it describes.
-            noteField(r.notes, "flag_u") ? `${statusWord(r)}; rate flagged unreliable (u)` : statusWord(r),
+            noteField(r.notes, "flag_u") ? "Low reliability" : "",
           ],
         };
       }
@@ -1856,7 +1962,7 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             r.geography_label,
             sexWord(noteField(r.notes, "sex")),
             noteField(r.notes, "age_from") || dash,
-            noteField(r.notes, "geo_level") || dash,
+            levelWord(noteField(r.notes, "geo_level")),
             num(v, 2),
             num(lim?.[0], 2),
             num(lim?.[1], 2),
@@ -1872,7 +1978,6 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             noteField(r.notes, "age_scope") || dash,
             noteField(r.notes, "cause") || dash,
             v == null ? dash : noteField(r.notes, "series") === SCOTLAND_ASDR ? num(v, 1) : fmtCount(v),
-            statusWord(r),
           ],
         };
       case "deaths_ni": {
@@ -1886,7 +1991,6 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             sexWord(noteField(r.notes, "sex")),
             series || dash,
             v == null ? dash : isRate ? num(v, 1) : fmtCount(v),
-            statusWord(r),
           ],
         };
       }
@@ -1899,17 +2003,18 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
           noteField(r.notes, "imd_quintile") ||
           noteField(r.notes, "wimd_quintile");
         const cause = noteField(r.notes, "cause");
+        const measureWord = (m: string) => (m ? `${m.charAt(0).toUpperCase()}${m.slice(1).replace("mortality", "deaths")}` : dash);
         const measure =
           series === "slope index of inequality"
-            ? `Slope index – ${noteField(r.notes, "measure") || "avoidable"}`
+            ? `Slope index – ${measureWord(noteField(r.notes, "measure") || "avoidable mortality").toLowerCase()}`
             : cause
-              ? `${series} – ${cause}`
-              : series || dash;
+              ? `Avoidable deaths – ${AVOIDABLE_CAUSE_NAMES[cause] ?? cause}`
+              : measureWord(series);
         const group =
           series === "slope index of inequality"
             ? "Across tenths"
             : groupKey
-              ? `${groupKind || "group"} ${groupKey}`
+              ? `${groupKind === "decile" ? "Tenth" : groupKind === "quintile" ? "Fifth" : "Group"} ${groupKey}${groupKey === "1" ? " (most deprived)" : ""}`
               : dash;
         const flag = noteField(r.notes, "reliability") || noteField(r.notes, "flag_u");
         return {
@@ -1920,31 +2025,14 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             measure,
             group,
             sexWord(noteField(r.notes, "sex")),
-            r.unit || dash,
+            r.unit ? r.unit.replace(/\s*\(ESP ?2013\)/i, ", age-standardised") : dash,
             v == null ? dash : r.unit.startsWith("deaths") ? fmtCount(v) : num(v, 1),
             num(lim?.[0], 1),
             num(lim?.[1], 1),
-            flag ? `Low reliability (${flag})` : "",
+            flag ? "Low reliability" : "",
           ],
         };
       }
-      case "sii_england":
-        return {
-          key,
-          cells: [
-            periodText(r),
-            r.geography_label,
-            noteField(r.notes, "series") || dash,
-            sexWord(noteField(r.notes, "sex")),
-            noteField(r.notes, "band") || dash,
-            noteField(r.notes, "method") || dash,
-            noteField(r.notes, "deprivation_index") || dash,
-            num(v, 2),
-            num(lim?.[0], 2),
-            num(lim?.[1], 2),
-            statusWord(r),
-          ],
-        };
       case "census_health":
       case "census_disability": {
         const series = noteField(r.notes, "series");
@@ -1952,11 +2040,11 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
         return {
           key,
           cells: [
-            noteField(r.notes, "census_day") || periodText(r),
+            noteField(r.notes, "census_day") === "2021-03-21" ? "21 March 2021" : noteField(r.notes, "census_day") || periodText(r),
             r.geography_label,
-            noteField(r.notes, "geo_level") || dash,
-            noteField(r.notes, "kind") || dash,
-            ...(set.id === "census_disability" ? [noteField(r.notes, "role") || dash] : []),
+            levelWord(noteField(r.notes, "geo_level")),
+            codeWord(noteField(r.notes, "kind")),
+            ...(set.id === "census_disability" ? [levelWord(noteField(r.notes, "role"))] : []),
             isAsp ? "Age-standardised %" : "Usual residents",
             v == null ? dash : isAsp ? num(v, 1) : fmtCount(v),
           ],
@@ -1973,7 +2061,6 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             isPrev ? "Recorded prevalence %" : "Patients on register",
             v == null ? dash : isPrev ? num(v, 2) : fmtCount(v),
             noteField(r.notes, "age_denominator") || dash,
-            statusWord(r),
           ],
         };
       }
@@ -1994,7 +2081,6 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             bandOrType,
             v == null ? dash : isPct ? num(v, 1) : num(v, 1),
             r.unit || dash,
-            statusWord(r),
           ],
         };
       }
@@ -2006,11 +2092,10 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             periodText(r),
             r.geography_label,
             sexWord(noteField(r.notes, "sex")),
-            isRate ? "Rate per 100,000 (ESP 2013)" : "Deaths registered",
+            isRate ? "Age-standardised rate per 100,000" : "Deaths registered",
             v == null ? dash : isRate ? num(v, 1) : fmtCount(v),
             lim ? num(lim[0], 1) : dash,
             lim ? num(lim[1], 1) : dash,
-            statusWord(r),
           ],
         };
       }
@@ -2024,39 +2109,13 @@ export function datasetLines(set: HealthDataset, rows: Observation[]): TableLine
             sexWord(noteField(r.notes, "sex")),
             noteField(r.notes, "band_label") || noteField(r.notes, "band") || dash,
             v == null ? dash : num(v, 1),
-            statusWord(r),
           ],
         };
-      default: {
-        const place = set.id === "dep_england" ? "england" : "wales";
-        const series = noteField(r.notes, "series");
-        const group = noteField(r.notes, GAP_PLACES[place].groupNote);
-        const measure = series.startsWith("slope")
-          ? series.includes("healthy")
-            ? "Slope index, healthy life expectancy"
-            : "Slope index, life expectancy"
-          : series.startsWith("range")
-            ? series.includes("healthy")
-              ? "Range, healthy life expectancy"
-              : "Range, life expectancy"
-            : series.startsWith("healthy")
-              ? "Healthy life expectancy"
-              : "Life expectancy";
+      default:
         return {
           key,
-          cells: [
-            periodText(r),
-            noteField(r.notes, "deprivation_index") || dash,
-            measure,
-            group ? groupName(place, Number(group)) : dash,
-            sexWord(noteField(r.notes, "sex")),
-            ageWord(noteField(r.notes, "band")),
-            num(v),
-            num(lim?.[0]),
-            num(lim?.[1]),
-          ],
+          cells: [periodText(r), r.geography_label, v == null ? dash : String(v)],
         };
-      }
     }
   });
 }
