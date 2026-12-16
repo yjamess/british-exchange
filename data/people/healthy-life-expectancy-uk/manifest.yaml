@@ -1,0 +1,84 @@
+indicator_id: healthy-life-expectancy-uk
+title: Healthy life expectancy (UK, nations, regions and local areas)
+sector: people-society
+publisher: Office for National Statistics (ONS)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/healthstatelifeexpectancyallagesuk
+series_id: 'Healthy life expectancy, UK: between 2011 to 2013 and 2022 to 2024, sheet
+  1'
+geography: United Kingdom (K02000001), the four countries, English regions, upper-tier
+  local authorities (England), unitary authorities (Wales), council areas (Scotland),
+  local government districts (Northern Ireland, from 2014-16), combined authorities,
+  integrated care boards, Scottish and Welsh health boards. Boundaries as at August
+  2025 for every period (ONS note 2). City of London and Isles of Scilly are excluded.
+frequency: annual
+unit: years (healthy life expectancy)
+definition: 'Healthy life expectancy (HLE): the average number of years a person at
+  the start of an age band would live in ''good'' general health if the mortality
+  rates and ''good'' health prevalence of the three-year window applied for the rest
+  of their life. ''Good'' health = self-reported ''very good'' or ''good'' general
+  health. Age bands as published: ''<1'' is HLE at birth, ''65 to 69'' is HLE at age
+  65, up to ''90+''. Males and females, 95% lower and upper confidence limits as published.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.healthy_life_expectancy_uk
+curated_path: curated/observations.csv
+update_cadence: annual; next release to be announced (ONS 2026-12-02)
+raw_evidence:
+- path: raw/2026-12-02/healthylifeexpectancyuk.xlsx
+  retrieved_at: '2026-12-02T18:46:47+00:00'
+  checksum_sha256: 63f87d2889802e2f178fc3a0115a0aa2c3cd309ec4597bf9d5afb8eb86b7d5eb
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-02-19'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/healthstatelifeexpectancyallagesuk/current/healthylifeexpectancyuk.xlsx
+transformations: 'Sheet ''1'' only: each row (period x area x sex x age band) -> one
+  observation. value = HLE (years). The published lower and upper 95% confidence limits
+  are kept unchanged in notes as ci95_lower / ci95_upper. period ''YYYY to YYYY''
+  -> first day of first year / last day of last year. No rounding or derivation; 146,520
+  observations (12 periods). NOT STORED (derived by the Exchange, the UI computes
+  and labels them): years in poor health = life expectancy - HLE (same area, sex,
+  age band and period, from one consistent life-expectancy source); share of life
+  in good health = HLE / life expectancy. Never subtract or divide the intervals;
+  this file does not publish life expectancy. Sheets ''2'' (pivot of sheet 1) and
+  ''3'' (ONS-calculated change in HLE) and the rounded ''Proportion (%)'' column are
+  not ingested; they stay in the raw file.'
+revision_notes: Pinned the 19 Feb 2026 release (2011-13 to 2022-24). The December
+  2024 method change revised the whole series. Retrieved 2026-12-02; no newer edition
+  on the ONS release page.
+caveats: 'OFFICIAL STATISTICS IN DEVELOPMENT (ONS designation, because Annual Population
+  Survey sample sizes are falling). INTERIM METHOD: the estimates use logistic regression,
+  not the survey''s observed prevalence, to estimate age-specific ''good'' health
+  prevalence by local authority (December 2024 method change). The whole series was
+  revised, so it is NOT comparable with releases published before then, and NOT comparable
+  with the Northern Ireland Department of Health HLE series (different methods and
+  data; ONS note 7). ONS says the accredited status of APS-based outputs has been
+  cancelled by OSR on 24 Aug 2026 (it was suspended on 9 Oct 2024; OSR cancelled and suspended list, updated 19 Oct 2026). Three-year windows overlap (2021-23
+  shares years with 2022-24): no change or significance claims between overlapping
+  windows; ONS compares non-overlapping windows (2019-21 vs 2022-24). Northern Ireland
+  local government district estimates start in 2014-16 (note 5). City of London and
+  Isles of Scilly are excluded for small populations (note 6). Figures exclude deaths
+  of non-residents (note 3). Boundaries are as at August 2025 for all periods (note
+  2). Local areas are upper-tier local authorities in England, districts in Northern
+  Ireland, council areas in Scotland and unitary authorities in Wales (note 4); the
+  file also repeats the same people in overlapping groupings (regions, combined authorities,
+  integrated care boards, health boards), so never add areas together or across area
+  types. Intervals for small areas (for example Orkney, Shetland) are very wide. HLE
+  is self-reported ''good'' health from a survey, so it measures how people rate their
+  health, not clinical health. Age band ''x to y'' is the expectancy at the start
+  of the band. All rows are ''final''; ONS marks none provisional. HLE is built with
+  a Sullivan life table, which extends the ABRIDGED life table (ONS bulletin, section
+  6). This workbook publishes no life expectancy. life-expectancy-nations-ages uses
+  COMPLETE life tables and differs by about 0.1 year, so a years-in-poor-health subtraction
+  must use one consistent, like-for-like life-expectancy source and be labelled Exchange-derived
+  (the abridged local-areas release is the like-for-like pair).'
+status_note: ''
+related_indicator_ids:
+- life-expectancy-nations-ages
+- hle-by-deprivation-ew
+- life-expectancy-at-birth
+open_questions:
+- Which life-expectancy source pairs with HLE for the derived years in poor health?
+  Local-area life expectancy (Wave B, abridged) is the like-for-like pair for local
+  areas; 04A (complete life tables) differs by about 0.1 year.
+notion_registry_url: https://app.notion.com/p/42a65471768581efa837fc946412ce65
+schema_version: '1.0'

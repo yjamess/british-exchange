@@ -8,6 +8,7 @@ import type { Observation } from "@/lib/api";
 import { finalPts, toT, type Pt } from "../data";
 import type { ChartSeries } from "../instrument/TimeChart";
 import { sicLabel } from "./wages-model";
+import { num, pct } from "./format";
 
 /** Drop provisional / missing — Economy charts never plot provisional points. */
 export function finalObs(rows: Observation[]): Observation[] {
@@ -44,21 +45,21 @@ export const WORKFORCE_PARTS = [
 
 /** LMS levels are thousands of people. */
 export function fmtPeopleThousands(v: number): string {
-  if (Math.abs(v) >= 1000) return `${(v / 1000).toFixed(1)} million`;
-  return `${Math.round(v).toLocaleString("en-GB")} thousand`;
+  if (Math.abs(v) >= 1000) return `${num(v / 1000, 1)} million`;
+  return `${num(v, 0)} thousand`;
 }
 
 export function fmtPeopleShort(v: number): string {
-  if (Math.abs(v) >= 1000) return `${(v / 1000).toFixed(1)}m`;
-  return `${Math.round(v).toLocaleString("en-GB")}k`;
+  if (Math.abs(v) >= 1000) return `${num(v / 1000, 1)}m`;
+  return `${num(v, 0)}k`;
 }
 
 export function fmtRate(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 export function fmtSharePct(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 export type WorkforceSlice = {
@@ -161,7 +162,7 @@ export function rateSeries(
     },
     {
       id: "unemployment-rate",
-      label: "Unemployment rate – share of people looking for work",
+      label: "Unemployment rate – share of economically active people",
       points: monthlyPoints(unemploymentRate),
       role: "reference",
     },

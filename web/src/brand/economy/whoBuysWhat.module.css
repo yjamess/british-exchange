@@ -1,0 +1,18 @@
+/* Who buys what — product specimen key over the shared ToneGrid. Tokens only. */
+.wrap { display: grid; gap: var(--bo-s4); width: 100%; min-width: 0; }
+.key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--bo-s3); }
+.key li { display: grid; gap: var(--bo-s1); justify-items: center; text-align: center; }
+.plate {
+  display: block;
+  width: 100%;
+  height: 3.5rem;
+  background: var(--bo-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+}
+.name { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+.trail { font: 300 var(--bo-t-fig-s) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }

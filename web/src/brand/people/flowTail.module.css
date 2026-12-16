@@ -1,0 +1,9 @@
+/* Within Britain › every place, largest first (FlowTail). One ink, tokens only. */
+.root { position: relative; width: 100%; min-width: 0; }
+.root svg { display: block; overflow: visible; }
+.hit { fill: transparent; }
+.top { fill: var(--bo-ink); }
+.rest { fill: var(--bo-ink-40); }
+.top[data-on], .rest[data-on] { fill: var(--bo-ink-deep); }
+.axis { stroke: var(--bo-ink); stroke-width: 1; }
+.tick { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-text); }

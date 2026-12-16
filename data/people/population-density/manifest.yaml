@@ -1,0 +1,40 @@
+indicator_id: population-density
+title: Population density
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland
+series_id: MYE5
+geography: UK nations, regions, local authorities (GSS)
+frequency: annual
+unit: people per sq km
+definition: Mid-year usually resident population divided by land area (Standard Area
+  Measurements, excluding inland water), as published by ONS in MYE5. Value is people
+  per square kilometre.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.population_density
+curated_path: curated/observations.csv
+update_cadence: annual (mid-year estimates)
+raw_evidence:
+- path: raw/2026-12-01/mye25tablesuk.xlsx
+  retrieved_at: '2026-12-01T20:14:31.209328+00:00'
+  checksum_sha256: 8ae244e3341257ecccaee55f4973fe12f46afe6656ead6c1a9ed3f4f8585e40f
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-10-01'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/mid2025/mye25tablesuk.xlsx
+transformations: Read MYE5 density columns only; keep ONS rounded people/sq km; store
+  unrounded Area (sq km) in notes as area_sq_km=.
+revision_notes: Pinned mid-2025 UK tables released 2026-10-01.
+caveats: 'Density is official MYE5, not derived from Exchange map polygons. ONS rounds
+  density and displayed area to integers in the sheet presentation; density columns
+  are used as published. Land area SAM vintage: January 2025 for England, Wales and
+  Scotland (NI uses NISRA/OSNI estimate). Subnational boundaries as of April 2024;
+  Barnsley/Sheffield still E08000016/E08000019 — LAD25 codes E08000038/E08000039 unavailable
+  until ONS re-pins. Do not invent LAD25 density.'
+status_note: ''
+related_indicator_ids:
+- subnational-population-estimate
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42965471768581f4a19bd01e8f6f51cf
+schema_version: '1.0'

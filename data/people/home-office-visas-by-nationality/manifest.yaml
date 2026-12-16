@@ -1,0 +1,54 @@
+indicator_id: home-office-visas-by-nationality
+title: Home Office entry clearance visas granted by nationality
+sector: people-society
+publisher: Home Office
+source_url: https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables#entry-clearance-visas
+series_id: ISS Vis_D02 / Data_Vis_D02 (YE Sep 2026)
+geography: United Kingdom (administrative)
+frequency: annual (+ YE September)
+unit: visa grants
+definition: Entry clearance visas granted (outcome 'Issued') by nationality of the
+  applicant and visa type group (work, study, family, visitor, other), as calendar
+  years 2014-2025 and years ending September 2015-2026. Administrative events, not
+  long-term international migration estimates.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.home_office_visas_by_nationality
+curated_path: curated/observations.csv
+update_cadence: quarterly (Immigration system statistics)
+raw_evidence:
+- path: raw/2026-12-01/entry-clearance-visa-outcomes-datasets-sep-2026.xlsx
+  retrieved_at: '2026-12-01T22:47:23.970535+00:00'
+  checksum_sha256: e43c612005bca999558b8f0b9eca069e7f9c316c77b50816b79171a81bd28004
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-11-26'
+  http_status: null
+  source_url: https://assets.publishing.service.gov.uk/media/6afd7db5df17de35d3a44e5f/entry-clearance-visa-outcomes-datasets-sep-2026.xlsx
+transformations: Read Data_Vis_D02 by header text. Keep Case outcome = Issued only
+  (grants). Sum Decisions over applicant type (main applicant, dependant, all) by
+  nationality, visa type group and quarter. Add quarters into calendar years 2014-2025
+  and years ending September 2015-2026 (October to September). Route 'all' is the
+  sum of the five published groups. Match each published nationality name to a country
+  and map code by hand (home_office_nationality_names.py). notes carry nationality,
+  country, iso3, region, kind (the route), period_type and period_label.
+revision_notes: Pinned YE September 2026 detailed dataset released 2026-11-26. Data
+  from 2026 Q1 onwards are provisional.
+caveats: 'Unit is visa grants, not people and not arrivals; one person can hold more
+  than one grant and a grant is not an arrival. Nationality is the applicant''s nationality,
+  not country of birth. Grants include dependants where the route records them (work
+  and study). Issued is the only outcome kept; refused, withdrawn and lapsed are not
+  included. A nationality with no row for a route and period is absent, not zero.
+  Visitor visas are about three quarters of all grants and are a separate route. Periods
+  including 2026 Q1 or later are provisional. ''Hong Kong'' includes some British
+  Nationals (Overseas) (publisher note 13). ''Other and unknown'', ''Stateless'',
+  ''Refugee'', ''British overseas citizens'', ''Former Yugoslavia'' and ''Serbia and
+  Montenegro'' are not countries on today''s map: they are kept in tables and totals
+  and never drawn. Do not compare with ONS LTIM nationality counts: different unit,
+  different event, different definition of who is counted.'
+status_note: 'Release page: https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026'
+related_indicator_ids:
+- home-office-immigration-system
+- ltim-migration-by-nationality
+open_questions: []
+notion_registry_url: https://app.notion.com/429654717685816687ddcec9740e1882
+schema_version: '1.0'

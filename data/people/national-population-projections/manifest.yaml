@@ -1,0 +1,40 @@
+indicator_id: national-population-projections
+title: National population projections
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z1zippedpopulationprojectionsdatafilesuk
+series_id: NPP 2024-based (Z1 UK)
+geography: United Kingdom (K02000001)
+frequency: annual
+unit: persons (projected mid-year)
+definition: '2024-based national population projections for the UK usually resident
+  population: principal and selected variant totals (fertility, migration, population)
+  from ONS Z1 machine-readable files. Conditional scenarios — not forecasts.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.national_population_projections
+curated_path: curated/observations.csv
+update_cadence: every ~2 years (NPP cycle)
+raw_evidence:
+- path: raw/2026-11-29/uk1.zip
+  retrieved_at: '2026-11-29T00:31:52.390863+00:00'
+  checksum_sha256: 35f413a59eb6836b81fa0129ba49c916eb1c00ea49eab7f3c8483df9be008d69
+  content_type: application/zip
+  official_release_date: '2026-04-28'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z1zippedpopulationprojectionsdatafilesuk/2024based/uk1.zip
+transformations: 'For each variant workbook: Population_in_age_groups Persons rows
+  summed across age bands → one UK total per mid-year 2024–2124.'
+revision_notes: Pinned Z1 UK 2024-based release 2026-04-28.
+caveats: Projections are not forecasts and do not predict policy change. Uncertainty
+  grows with the horizon. Never plot as continuous observed history on Changing Population.
+  UK only in this pin — nation Z2–Z6 files are separate. Base year mid-2024; later
+  MYE revisions are not auto-applied.
+status_note: ''
+related_indicator_ids:
+- uk-population-estimate
+- population-by-uk-nation
+- total-fertility-rate-england-wales
+open_questions: []
+notion_registry_url: https://app.notion.com/41c6547176858124b3c9dbc293528ee3
+schema_version: '1.0'

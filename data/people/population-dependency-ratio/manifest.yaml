@@ -1,0 +1,38 @@
+indicator_id: population-dependency-ratio
+title: Population dependency ratio
+sector: people-society
+publisher: ONS (derived by British Exchange)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland
+series_id: derived from MYEB1 age bands
+geography: United Kingdom and constituent countries
+frequency: annual
+unit: ratio (dependants per working-age person)
+definition: 'Conventional age-dependency ratios: young (0–15), old (65+) and total
+  dependants per person aged 16–64, derived from Ready population-age-structure band
+  totals (sex=all).'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.population_dependency_ratio
+curated_path: curated/observations.csv
+update_cadence: with population-age-structure re-pins
+raw_evidence:
+- path: raw/2026-11-28/population-age-structure-observations.csv
+  retrieved_at: '2026-11-28T23:09:43.380681+00:00'
+  checksum_sha256: 5c4e0bea9aff7bf2e132c925a037c8fee848fd4c2c9c9f52de4b16a2755368a2
+  content_type: text/csv
+  official_release_date: '2026-10-01'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland
+transformations: 'From curated age-structure CSV: for sex=all, young=(0-15)/(16-64);
+  old=(65+)/(16-64); total=(0-15+65+)/(16-64).'
+revision_notes: Derived 2026-11-28 from age-structure release pin.
+caveats: Derived Exchange series — not a separate ONS publication. Uses broad bands,
+  not single year of age. Working-age band is 16–64 (ONS MYEB convention here), not
+  15–64. Period fertility (TFR) is a separate indicator.
+status_note: ''
+related_indicator_ids:
+- population-age-structure
+- population-components-of-change
+open_questions: []
+notion_registry_url: https://app.notion.com/4266547176858113a294d306a8f76d92
+schema_version: '1.0'

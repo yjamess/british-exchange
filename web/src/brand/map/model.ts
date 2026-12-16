@@ -43,5 +43,10 @@ export function toneColor(bandIndex: number): string {
   return `var(--bo-tone-${Math.max(0, Math.min(TONE_STEPS.length - 1, bandIndex))})`;
 }
 
+/** Loss ramp for signed two-way grids (`--bo-loss-0…6`). Never for maps or anything unsigned. */
+export function lossColor(bandIndex: number): string {
+  return `var(--bo-loss-${Math.max(0, Math.min(TONE_STEPS.length - 1, bandIndex))})`;
+}
+
 /** Band index at which a label on the fill should print in paper. */
 export const TONE_DARK_FROM = 4;

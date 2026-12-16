@@ -1,0 +1,23 @@
+/* Study 08 only — house tiles in the Housing dwelling-specimen grammar. Tokens only; marks come from Plate + GlyphRun. */
+.homes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  border-top: var(--bo-rule);
+  border-left: var(--bo-hair);
+  min-width: 0;
+}
+.home {
+  display: grid;
+  gap: var(--bo-s2);
+  align-content: start;
+  padding: var(--bo-s3) var(--bo-s3) var(--bo-s4);
+  border-right: var(--bo-hair);
+  border-bottom: var(--bo-hair);
+  min-width: 0;
+}
+.house { width: 100%; aspect-ratio: 1; display: block; }
+.name { color: var(--bo-text); }
+.fig { font-size: var(--bo-t-stat); line-height: 1; color: var(--bo-ink); }

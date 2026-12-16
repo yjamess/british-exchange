@@ -3,31 +3,48 @@ title: Long-term international net migration
 sector: people-society
 publisher: ONS
 source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional
-series_id: LTIM Table 1 Net migration (All Nationalities)
+series_id: LTIM Table 1 Net migration
 geography: United Kingdom (K02000001)
 frequency: quarterly
 unit: persons (net migration, YE)
-definition: UK long-term international net migration (immigration minus emigration)
-  for year-ending periods, admin-based LTIM estimates (official statistics in development).
+definition: Long-term international net migration for the United Kingdom (immigration
+  minus emigration) for rolling year-ending periods. ONS calculates net on unrounded
+  estimates, then rounds. Admin-based LTIM (official statistics in development).
 licence: Open Government Licence v3.0
 agent_owner: people
 connector_module: people.connectors.long_term_net_migration
 curated_path: curated/observations.csv
 update_cadence: twice yearly (May / November provisional)
 raw_evidence:
-- path: raw/2026-11-03/ltim_ye_dec_2025.xlsx
-  retrieved_at: '2026-11-03T17:52:56.446426+00:00'
-  checksum_sha256: 254a57a0d1e30c40c42843290c6dcc8ccb935ad26ac9148ad2665846ff7e9147
+- path: raw/2026-12-01/nov2026publicationspreadsheetfinal.xlsx
+  retrieved_at: '2026-12-01T17:15:03.774201+00:00'
+  checksum_sha256: 589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc
   content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-  official_release_date: '2026-05-21'
-  http_status: null
-  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional/yearendingdecember2025/may2026publicationspreadsheet.xlsx
-transformations: Sheet 1 Net migration rows; All Nationalities column; YE period →
-  ISO bounds; P flag → provisional.
-revision_notes: Pinned May 2026 publication (YE December 2025).
-caveats: Official statistics in development; regularly revised (R flags). Not comparable
-  with pre-2012 IPS-only historical series.
-related_indicator_ids: []
+  official_release_date: '2026-11-26'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional/yearendingjune2026/nov2026publicationspreadsheetfinal.xlsx
+transformations: Read sheet 1 (Table 1) only. Emit one observation per period and
+  nationality column (All Nationalities, British, EU+, Non-EU+). Map YE Mon YY to
+  ISO year-ending bounds. If the period is marked P, observation_status is provisional;
+  otherwise final. R is stored in notes as revision= and does not create a second
+  row.
+revision_notes: Pinned to nov2026publicationspreadsheetfinal.xlsx (LTIM provisional,
+  year ending June 2026), released 2026-11-26. Replaces the May 2026 year-ending December
+  2025 pin. Next ONS release is scheduled for 2027-05-27.
+caveats: 'Official statistics in development. Estimates are rounded to the nearest
+  thousand, so rounded immigration minus rounded emigration can differ from published
+  rounded net by about 1,000 (ONS nets unrounded values; workbook note 2). British,
+  EU+ and Non-EU+ are rounded separately and may not sum to All Nationalities. Comparisons
+  across the June 2021 method change, and British estimates before June 2021, need
+  care (workbook notes 16 and 17). This pin is Table 1 only: not visa grants, asylum
+  decisions, census stocks, or internal migration. Table 2 uncertainty intervals are
+  not included.'
+status_note: Provisional year-ending estimates published 26 November 2026. The next
+  release is 27 May 2027.
+related_indicator_ids:
+- long-term-international-immigration
+- long-term-international-emigration
+- population-components-of-change
 open_questions: []
 notion_registry_url: https://app.notion.com/40d654717685810cacfaf24d3cf55862
 schema_version: '1.0'

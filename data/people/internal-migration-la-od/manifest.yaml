@@ -1,0 +1,38 @@
+pack_id: people.internal-migration-la-od
+title: Internal migration LA origin–destination (YE Jun 2025)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales
+series_id: IM2025-T2 LA OD
+geography: England and Wales local authorities (LAD23); Scotland and Northern Ireland
+  as whole-country rows only
+frequency: annual
+unit: persons (internal migration YE)
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.internal_migration_la_od_pack
+curated_path: curated/la_od.json
+update_cadence: annual
+definition: Directed moves between local authorities in England and Wales (plus Scotland
+  and Northern Ireland as whole countries) in the year ending June 2025. Storage pack
+  for Journeys › From elsewhere.
+transformations: Parse IM2025-T2 square matrix; skip diagonal blanks; store destination→origin
+  lists sorted by value descending.
+caveats: All-age LA×LA from the summary workbook — not the detailed age×sex×LA file.;
+  Diagonal cells are blank in the source (within-LA moves excluded).; Scotland (S92000003)
+  and Northern Ireland (N92000002) appear as single places, not their local authorities.;
+  Internal migration ≠ LTIM international migration.
+revision_notes: Same pin as internal-migration-england-wales (raw/2026-12-01/internalmigration2025tables.xlsx),
+  released 2026-07-29.
+related_indicator_ids:
+- internal-migration-england-wales
+- internal-migration-region-od
+raw_evidence:
+- path: raw/2026-12-01/internalmigration2025tables.xlsx
+  retrieved_at: '2026-12-01T17:43:24.035621+00:00'
+  checksum_sha256: f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-07-29'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx
+status_note: Pack people.internal-migration-la-od; 102080 flows; 320 destinations.

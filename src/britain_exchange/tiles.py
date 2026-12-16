@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 TILESETS: dict[str, str] = {
     "boundaries": "regions/map-tiles/curated/boundaries.pmtiles",
     "gb-basemap": "regions/map-tiles/curated/gb-basemap.pmtiles",
+    # Census 2021 councils (England and Wales, layer ``lad``) — People Households Map.
+    "boundaries-2021": "regions/census-2021-la-boundaries/curated/boundaries-2021.pmtiles",
 }
 
 _RANGE = re.compile(r"^bytes=(\d+)-(\d*)$")

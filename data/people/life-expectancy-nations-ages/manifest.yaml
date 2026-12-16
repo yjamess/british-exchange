@@ -1,0 +1,63 @@
+indicator_id: life-expectancy-nations-ages
+title: Life expectancy by nation and single year of age
+sector: people-society
+publisher: Office for National Statistics (ONS)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies/datasets/periodexpectationoflifeexbysingleyearofage
+series_id: Period expectation of life (ex), by single year of age, UK and countries
+geography: United Kingdom (K02000001), England (E92000001), Wales (W92000004), Scotland
+  (S92000003), Northern Ireland (N92000002). Each is ONS's own table; nations are
+  not summed. The 2023-2025 workbook also has Great Britain and England & Wales sheets;
+  those are not stored here.
+frequency: annual
+unit: years (period life expectancy at exact age x)
+definition: 'Period life expectancy (ex): the average number of years a person at
+  exact age x would live if the mortality rates of the three-year window (for example
+  2023-2025) applied for the rest of their life. Single year of age 0 to 100, males
+  and females, three-year windows 1980-1982 to 2023-2025.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.life_expectancy_nations_ages
+curated_path: curated/observations.csv
+update_cadence: annual (National life tables, December)
+raw_evidence:
+- path: raw/2026-12-15/timeseries3yearex19802023.xlsx
+  retrieved_at: '2026-12-15T18:05:32.582970+00:00'
+  checksum_sha256: caca321ece1b26e164d74cb502721a885514197cd7ec17ba1d1a72e5021102f2
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-12-10'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies/datasets/periodexpectationoflifeexbysingleyearofage/current/timeseries3yearex19802023.xlsx
+transformations: 'Ten sheets stored (UK, England, Wales, Scotland, Northern Ireland
+  x males, females). Each age x period cell -> one observation: notes carry sex=,
+  age= (single year 0-100), series=, basis=. period_start / period_end = first day
+  of the first year / last day of the last year of the window. No derivation, rounding,
+  summing or interpolation. 10 x 101 x 44 = 44,440 cells in the stored sheets; the
+  88 UK (K02000001) age-0 cells (44 windows x 2 sexes) are not stored here (see caveats),
+  so 44,352 observations are written.'
+revision_notes: Re-pinned 15 December 2026 to the 10 December 2026 edition (2023-2025).
+  Previous pin was 10 December 2025 (2022-2024). UK age-0 exclusion rule unchanged
+  (88 rows dropped; 44,440 -> 44,352 curated).
+caveats: 'Re-pinned 2026-12-15 to the 10 Dec 2026 (2023-2025) edition. Accredited
+  official statistics (OSR register row 743, accredited 20 Apr 2011; still on the
+  accredited list as of Dec 2026, not on the cancelled/suspended list). PERIOD not
+  cohort life expectancy: do not join with the cohort tables. COMPLETE life tables
+  (single year of age): the subnational Life expectancy for local areas release uses
+  an abridged method and differs by about 0.1 year, so never splice them. Three-year
+  windows overlap: no change or significance claims between overlapping windows. ONS
+  publishes no confidence intervals for these tables and none are stored or invented.
+  Deaths are by date of REGISTRATION in all four countries. England includes deaths
+  of non-residents that occurred in England and Wales; Wales excludes them; Scotland
+  and Northern Ireland include non-residents who died there. Nations are separate
+  series and are never summed into a UK figure here. UK AGE-0 ROWS ARE NOT STORED
+  HERE: UK (K02000001) life expectancy at birth (age 0, both sexes, 44 windows = 88
+  rows) is held in life-expectancy-at-birth. England, Wales, Scotland and Northern
+  Ireland age 0 are stored here, and UK ages 1 to 100 are stored here.'
+status_note: ''
+related_indicator_ids:
+- life-expectancy-at-birth
+- healthy-life-expectancy-uk
+- hle-by-deprivation-ew
+open_questions: []
+decisions: []
+notion_registry_url: https://app.notion.com/p/42a65471768581e09530d54b638dd4a5
+schema_version: '1.0'

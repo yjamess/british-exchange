@@ -1,6 +1,6 @@
 {
   "bucket": "bx-data-archive",
-  "updated_at": "2026-11-28T21:35:50.719662+00:00",
+  "updated_at": "2026-12-02T20:47:37.839415+00:00",
   "entries": [
     {
       "path": "data/_archive_smoke/hello.txt",
@@ -2142,7 +2142,7 @@
       "checksum_sha256": "dc86843d31ed745a880ab31fbec57f62fb350d46f129ffeb64403ad76b4f90d8",
       "storage_key": "housing/policy-events/events.json",
       "uploaded_at": "2026-11-26T00:25:54.640711+00:00",
-      "local_deleted": true,
+      "local_deleted": false,
       "compression": null,
       "stored_size": 132216,
       "stored_checksum_sha256": "dc86843d31ed745a880ab31fbec57f62fb350d46f129ffeb64403ad76b4f90d8"
@@ -2522,6 +2522,50 @@
       "stored_checksum_sha256": "bc2fb3d7020bbd1a641be6e09eebee00b7b0ae24385a6db4681d6613a37d68e9"
     },
     {
+      "path": "data/people/internal-migration-la-od-age-sex/curated/la_od_age_sex.json",
+      "size": 14691545,
+      "checksum_sha256": "491d23b98cd680c168c601e976d0f6e9680417c1f73153656b069e2ef251bcf5",
+      "storage_key": "people/internal-migration-la-od-age-sex/curated/la_od_age_sex.json",
+      "uploaded_at": "2026-12-02T15:34:25.442066+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 14691545,
+      "stored_checksum_sha256": "491d23b98cd680c168c601e976d0f6e9680417c1f73153656b069e2ef251bcf5"
+    },
+    {
+      "path": "data/people/internal-migration-la-od/curated/la_od.json",
+      "size": 1906118,
+      "checksum_sha256": "0a3e91de5e9dce963c7393db7ecc0677753a271913b960fbb53d33718dd25577",
+      "storage_key": "people/internal-migration-la-od/curated/la_od.json",
+      "uploaded_at": "2026-12-01T20:53:59.967434+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 1906118,
+      "stored_checksum_sha256": "0a3e91de5e9dce963c7393db7ecc0677753a271913b960fbb53d33718dd25577"
+    },
+    {
+      "path": "data/people/population-figures/curated/figures.json",
+      "size": 127386,
+      "checksum_sha256": "cd0f34af9751e8fb706fb9e63a81041bf926030c6cea21d7d92d7bfa8d44c8a5",
+      "storage_key": "people/population-figures/curated/figures.json",
+      "uploaded_at": "2026-12-01T15:59:57.013038+00:00",
+      "local_deleted": true,
+      "compression": null,
+      "stored_size": 127386,
+      "stored_checksum_sha256": "cd0f34af9751e8fb706fb9e63a81041bf926030c6cea21d7d92d7bfa8d44c8a5"
+    },
+    {
+      "path": "data/people/scotland-census-households/curated/output_areas.csv",
+      "size": 469634108,
+      "checksum_sha256": "ce69a05c63a72ea6c52e438dc6c37055619e1a9d1ab0e05a4306367fbcf7cbaf",
+      "storage_key": "people/scotland-census-households/curated/output_areas.csv.gz",
+      "uploaded_at": "2026-12-02T19:30:52.888754+00:00",
+      "local_deleted": false,
+      "compression": "gzip",
+      "stored_size": 8510267,
+      "stored_checksum_sha256": "c417fbdd517daae3e1d8d6299f5d0f9e7cd30445b38281f3d0984807e639eba0"
+    },
+    {
       "path": "data/people/subnational-population-estimate/curated/population.json",
       "size": 198742,
       "checksum_sha256": "0cd1945acec0b96c49e992438983d0957b3700780bbfd3b83c90b7c78641589f",
@@ -2542,6 +2586,50 @@
       "compression": "gzip",
       "stored_size": 47877603,
       "stored_checksum_sha256": "8f99f1dfbf06c95a552ac085f276ef4427f531b2f26c96d8fddb35930be8e6de"
+    },
+    {
+      "path": "data/regions/census-2021-la-boundaries/curated/boundaries-2021-display.json",
+      "size": 4281826,
+      "checksum_sha256": "2af77a462a964fb728f6e8aaa152cd34f17dee9100730f880c4c482cd9c629c5",
+      "storage_key": "regions/census-2021-la-boundaries/curated/boundaries-2021-display.json",
+      "uploaded_at": "2026-12-02T20:47:32.431097+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 4281826,
+      "stored_checksum_sha256": "2af77a462a964fb728f6e8aaa152cd34f17dee9100730f880c4c482cd9c629c5"
+    },
+    {
+      "path": "data/regions/census-2021-la-boundaries/curated/boundaries-2021.pmtiles",
+      "size": 4352729,
+      "checksum_sha256": "23859405cbe5ed7947a1f12a532c4d362dc0e6c65d6ccbfb5e94ae896640552a",
+      "storage_key": "regions/census-2021-la-boundaries/curated/boundaries-2021.pmtiles",
+      "uploaded_at": "2026-12-02T20:47:37.839313+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 4352729,
+      "stored_checksum_sha256": "23859405cbe5ed7947a1f12a532c4d362dc0e6c65d6ccbfb5e94ae896640552a"
+    },
+    {
+      "path": "data/regions/census-2021-la-boundaries/curated/places-2021.json",
+      "size": 41310,
+      "checksum_sha256": "a737a5e9967c10f54141ae4c3167c7b7c08b510f6b8bccc63a9271a7ea36167b",
+      "storage_key": "regions/census-2021-la-boundaries/curated/places-2021.json",
+      "uploaded_at": "2026-12-02T20:47:33.287009+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 41310,
+      "stored_checksum_sha256": "a737a5e9967c10f54141ae4c3167c7b7c08b510f6b8bccc63a9271a7ea36167b"
+    },
+    {
+      "path": "data/regions/census-2021-la-boundaries/raw/2026-12-02/lad-dec-2021-gb-bgc.geojson",
+      "size": 18633753,
+      "checksum_sha256": "3b6c74496a9c9d5f2fa8bc83df1579a67dbd0fac47594c536344f4b9323e91e8",
+      "storage_key": "regions/census-2021-la-boundaries/raw/2026-12-02/lad-dec-2021-gb-bgc.geojson",
+      "uploaded_at": "2026-12-02T20:45:30.435149+00:00",
+      "local_deleted": false,
+      "compression": null,
+      "stored_size": 18633753,
+      "stored_checksum_sha256": "3b6c74496a9c9d5f2fa8bc83df1579a67dbd0fac47594c536344f4b9323e91e8"
     },
     {
       "path": "data/regions/gva-by-uk-nation-and-region/raw/2026-11-03/regional_gva_balanced.xlsx",

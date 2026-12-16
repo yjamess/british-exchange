@@ -69,6 +69,10 @@ const VIEWS: ExplorerView[] = [
   { id: "data", label: "Data" },
 ];
 
+/** Terms each stage actually uses: pledges speak of the OBR, CPI inflation, debt and GDP; the timeline of fiscal and monetary decisions. */
+const PROMISE_TERMS = ["obr", "fiscal-policy", "cpi", "inflation", "mpc", "gdp", "outturn"];
+const TIMELINE_TERMS = ["fiscal-policy", "obr", "bank-rate", "mpc", "inflation", "cpi", "gdp"];
+
 type View = "ledger" | "promise" | "data";
 type DataSet = "records" | "pledges" | "changes";
 
@@ -261,11 +265,12 @@ export function PolicyCanvas({ pack }: { pack: PolicyPack }) {
     stageMeta = "Open a pledge to read the words, and any official figures set beside them";
     foot = (
       <FigureRecord
-        terms={["bank-rate", "mpc", "qe", "fiscal-policy", "obr"]}
+        terms={PROMISE_TERMS}
         source={economySource(ECONOMY_SOURCE.policyPledges, "United Kingdom", "Register")}
         definition={[
           "Promises quoted from government and party documents.",
           "Where official figures count the same thing, for the same place and period, they sit beside the promise. Otherwise you see the words alone.",
+          ...promiseFoot.map((row) => row.text),
         ]}
         method={[
           "Figures that rise or fall with a promise do not prove the promise caused the change.",
@@ -274,7 +279,6 @@ export function PolicyCanvas({ pack }: { pack: PolicyPack }) {
             ? [openPledge.target.period_note]
             : []),
         ]}
-        rows={promiseFoot}
       />
     );
     body =
@@ -305,7 +309,7 @@ export function PolicyCanvas({ pack }: { pack: PolicyPack }) {
           : "Data – economic policy records";
     foot = (
       <FigureRecord
-        terms={["bank-rate", "mpc", "qe", "fiscal-policy", "obr"]}
+        terms={dataSet === "pledges" ? PROMISE_TERMS : TIMELINE_TERMS}
         source={economySource(
           dataSet === "pledges" ? ECONOMY_SOURCE.policyPledges : ECONOMY_SOURCE.policy,
           "United Kingdom",
@@ -341,7 +345,7 @@ export function PolicyCanvas({ pack }: { pack: PolicyPack }) {
     stageMeta = "Open a record to read its catalogue card";
     foot = (
       <FigureRecord
-        terms={["bank-rate", "mpc", "qe", "fiscal-policy", "obr"]}
+        terms={TIMELINE_TERMS}
         source={economySource(ECONOMY_SOURCE.policy, "United Kingdom", "Register")}
         definition="A chronological list of checked economic decisions: Acts, programmes and institutions."
         method={[

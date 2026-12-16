@@ -23,6 +23,14 @@ export type WorldCountryShape = {
 
 export type WorldCountryDatum = { id: string; value: number | null; display: string };
 
+/**
+ * One arc runs from `id` (an ISO3 country) to the United Kingdom.
+ * Only draw arcs where the published series is a flow from that country to the UK.
+ */
+export type WorldArc = { id: string; value: number };
+
+const UK_ID = "GBR";
+
 export const WORLD_COUNTRY_SHAPES = display.shapes as WorldCountryShape[];
 
 const VB_W = (display.viewBox as number[])[2] ?? 960;
@@ -234,6 +242,7 @@ export function WorldChoropleth({
   legendUnit,
   size = "wide",
   emptyCaption = "Select a country",
+  arcs,
 }: {
   data: WorldCountryDatum[];
   selected: string | null;
@@ -244,6 +253,8 @@ export function WorldChoropleth({
   /** `wide` for explorer stages; `panel` / `stage` keep a shorter frame. */
   size?: "panel" | "stage" | "wide";
   emptyCaption?: string;
+  /** Optional flows from each country to the United Kingdom, drawn as ink arcs. */
+  arcs?: WorldArc[];
 }) {
   const uid = useId().replace(/:/g, "");
   const svg = useRef<SVGSVGElement>(null);
@@ -333,6 +344,33 @@ export function WorldChoropleth({
     if (selected) return;
     setView(dataHomeRef.current);
   }, [partnerExtentKey, selected]);
+
+  /** Arc geometry in viewBox units. Widths are set in screen pixels (non-scaling stroke). */
+  const arcGeom = useMemo(() => {
+    if (!arcs || arcs.length === 0) return [];
+    const uk = WORLD_COUNTRY_SHAPES.find((sh) => sh.id === UK_ID);
+    if (!uk) return [];
+    const max = Math.max(...arcs.map((a) => a.value), 1);
+    const [ux, uy] = uk.label;
+    return arcs.flatMap((arc) => {
+      const origin = WORLD_COUNTRY_SHAPES.find((sh) => sh.id === arc.id);
+      if (!origin || arc.value <= 0) return [];
+      const [x1, y1] = origin.label;
+      const mx = (x1 + ux) / 2;
+      const my = (y1 + uy) / 2;
+      // Lift the control point above the chord so the arc reads as a flow, not a straight line.
+      const lift = Math.hypot(ux - x1, uy - y1) * 0.3;
+      return [
+        {
+          id: arc.id,
+          x1,
+          y1,
+          d: `M${x1} ${y1} Q${mx} ${my - lift} ${ux} ${uy}`,
+          width: 1.5 + 5 * Math.sqrt(arc.value / max),
+        },
+      ];
+    });
+  }, [arcs]);
 
   const hoverShape = hover ? WORLD_COUNTRY_SHAPES.find((sh) => sh.id === hover) : undefined;
   const selectShape = selected ? WORLD_COUNTRY_SHAPES.find((sh) => sh.id === selected) : undefined;
@@ -512,6 +550,32 @@ export function WorldChoropleth({
                   strokeWidth="2"
                   vectorEffect="non-scaling-stroke"
                 />
+              </g>
+            )}
+
+            {arcGeom.length > 0 && (
+              <g pointerEvents="none" aria-hidden="true">
+                {arcGeom.map((arc) => (
+                  <g key={`arc-${arc.id}`}>
+                    <path
+                      d={arc.d}
+                      fill="none"
+                      stroke="var(--bo-paper)"
+                      strokeWidth={arc.width + 2.5}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <path
+                      d={arc.d}
+                      fill="none"
+                      stroke="var(--bo-ink)"
+                      strokeWidth={arc.width}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <circle cx={arc.x1} cy={arc.y1} r={2.4 / view.z} fill="var(--bo-ink)" />
+                  </g>
+                ))}
               </g>
             )}
 

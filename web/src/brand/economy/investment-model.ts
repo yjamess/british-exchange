@@ -6,6 +6,7 @@
 
 import type { Observation } from "@/lib/api";
 import { toT } from "../data";
+import { gbp, num, prov } from "./format";
 
 /** ISO 3166-1 alpha-2 → Natural Earth ADM0_A3 for choropleth. */
 const ISO2_TO_A3: Record<string, string> = {
@@ -232,11 +233,31 @@ export function filterNotes(
   return rows.filter((r) => pred(r.notes ?? ""));
 }
 
-export function pointsFrom(rows: Observation[]): { t: number; v: number }[] {
+/** Chart points; provisional observations carry the flag so TimeChart draws them dotted. */
+export function pointsFrom(rows: Observation[]): { t: number; v: number; provisional?: boolean }[] {
   return rows
     .filter((r) => r.value != null && Number.isFinite(r.value))
-    .map((r) => ({ t: toT(r.period_start), v: r.value as number }))
+    .map((r) => ({
+      t: toT(r.period_start),
+      v: r.value as number,
+      ...(r.observation_status === "provisional" ? { provisional: true } : {}),
+    }))
     .sort((a, b) => a.t - b.t);
+}
+
+/** Latest finite observation (period + status for strip notes). */
+export function latestRow(rows: Observation[]): Observation | null {
+  let best: Observation | null = null;
+  for (const r of rows) {
+    if (r.value == null || !Number.isFinite(r.value)) continue;
+    if (!best || r.period_start > best.period_start) best = r;
+  }
+  return best;
+}
+
+/** " – provisional" when the observation is not final. */
+export function provSuffix(row: Observation | null | undefined): string {
+  return prov(row);
 }
 
 export function quarterlyPoints(rows: Observation[]): { t: number; v: number }[] {
@@ -253,13 +274,12 @@ export function latestValue(rows: Observation[]): number | null {
 }
 
 export function fmtGbpM(v: number): string {
-  const abs = Math.abs(v);
-  if (abs >= 1000) return `${(v / 1000).toFixed(1)}bn`;
-  return `${Math.round(v).toLocaleString("en-GB")}m`;
+  if (Math.abs(v) >= 1000) return gbp(v / 1000, 1, "bn");
+  return gbp(v, 0, "m");
 }
 
 export function fmtCount(v: number): string {
-  return Math.round(v).toLocaleString("en-GB");
+  return num(v, 0);
 }
 
 export function periodYears(rows: Observation[]): string[] {

@@ -100,6 +100,11 @@ labelled `rows` (`label`, `value`, optional `tone` or `pattern`) and placement `
 Even one figure keeps its label. `TimeChart` already supplies this card; do not fork
 its markup or CSS for a sector. The owning instrument keeps hover/keyboard state.
 
+**Say it once.** Titles, legends, readout rows, figure notes and What to know never repeat what
+the controls already show (place, sex, age, period, measure). Title = measure – unit; legend =
+only what tells the lines apart; What to know ≤ 4 bullets for the open view, no citations, no
+notes about other views. Full rule: `docs/visual-identity.md` › Composition › Say it once.
+
 ## 2b. Data tab and policy bodies
 
 **Data tab** (when Ready series exist):

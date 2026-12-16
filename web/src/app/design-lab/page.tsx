@@ -70,6 +70,9 @@ export default function DesignLabPage() {
             at /design-lab/home. Follow / connections chrome: /design-lab/follow.
           </p>
 
+          <Link href="/design-lab/kit" className={styles.back}>
+            Component kit: shared charts, maps, instruments →
+          </Link>
           <Link href="/design-lab/home" className={styles.back}>
             v1 homepage mock →
           </Link>
@@ -102,6 +105,18 @@ export default function DesignLabPage() {
           </Link>
           <Link href="/design-lab/economy-counted" className={styles.back}>
             Visual lab · Economy, counted not stretched →
+          </Link>
+          <Link href="/design-lab/economy-anatomy" className={styles.back}>
+            Visual lab · Economy, the anatomy of an economy →
+          </Link>
+          <Link href="/design-lab/migration" className={styles.back}>
+            Visual lab · People, migration →
+          </Link>
+          <Link href="/design-lab/households" className={styles.back}>
+            Visual lab · People, households and family life →
+          </Link>
+          <Link href="/design-lab/health" className={styles.back}>
+            Visual lab · People, health and health outcomes →
           </Link>
         </div>
       </main>

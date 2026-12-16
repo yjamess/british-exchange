@@ -1,0 +1,53 @@
+indicator_id: census-country-of-birth-detailed
+title: Census 2021 country of birth (detailed)
+sector: people-society
+publisher: ONS (Census 2021)
+source_url: https://www.ons.gov.uk/datasets/TS012
+series_id: Census 2021 TS012
+geography: 'England and Wales: country, English regions, lower-tier local authorities'
+frequency: decennial (Census Day 21 March 2021)
+unit: persons (usual residents)
+definition: 'Usual residents of England and Wales by country of birth, in the 83 categories
+  ONS publishes: 34 single countries and the regional and ''Other ...'' groups around
+  them, at country, region and lower-tier local authority level, with the ONS hierarchy
+  kept.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_country_of_birth_detailed
+curated_path: curated/observations.csv
+update_cadence: decennial (next Census 2031)
+raw_evidence:
+- path: raw/2026-12-01/census2021-ts012.zip
+  retrieved_at: '2026-12-02T18:30:27.456715+00:00'
+  checksum_sha256: 8ab153570ede88607c4c34f2834f57b3ed23737a07cddb670c8575575649296d
+  content_type: application/zip
+  official_release_date: '2022-12-13'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts012.zip
+transformations: 'Read ctry, rgn and ltla CSVs from census2021-ts012.zip. Keep all
+  83 value columns. Each observation carries kind (unique slug), birthplace, level,
+  parent and is_leaf from the ONS hierarchy; the 34 single-country columns also carry
+  country and iso3. Checked: leaves sum to the total in every place.'
+revision_notes: Pinned Nomis bulk, ONS release 2022-12-13.
+caveats: 'England and Wales only; Scotland and Northern Ireland are not in TS012.
+  Country of birth is not nationality, passport held or year of arrival. Only 34 countries
+  are named; the rest are inside ''Other ...'' groups and cannot be separated. Parents
+  and children overlap: use is_leaf=true to avoid double counting. A census stock
+  on 21 March 2021 is not an annual flow. TS004 (release 360) is the same people in
+  a different 12-category classification and is perturbed separately: totals differ
+  by up to 13 per local authority and Africa by 2,383 nationally (TS004 has a separate
+  British Overseas group). Never mix the two in one comparison. Version: this file
+  is pinned to ONS version 1 (release date 2022-12-13). A later version exists; the
+  latest is version 2 (release date 2023-03-28). Checked on 2 Dec 2026 against the
+  ONS version 2 CSV (local authority level only): all 331 local authority totals and
+  all 19,529 local authority cells that map to a version 1 column are identical (0
+  cells differ; England, Wales and England-and-Wales sums of local authority totals
+  are also identical). ONS lists no alerts or changes.'
+status_note: 'Name crosswalk: data/people/reference/nationality_crosswalk.csv'
+related_indicator_ids:
+- census-country-of-birth
+- ltim-migration-by-nationality
+- home-office-visas-by-nationality
+open_questions: []
+notion_registry_url: https://app.notion.com/42965471768581cbb2b9e4432961d92e
+schema_version: '1.0'

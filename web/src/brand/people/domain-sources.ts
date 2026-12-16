@@ -8,7 +8,7 @@ import { PEOPLE_DOMAIN_IDS, type PeopleDomainId } from "./types";
 export type { PeopleDomainId };
 
 /** Named server loaders in `load.ts` that feed PeopleSector props. */
-export type PeoplePackKey = "population";
+export type PeoplePackKey = "population" | "migration" | "households" | "health";
 
 /**
  * Packs required to render each domain canvas.
@@ -16,9 +16,9 @@ export type PeoplePackKey = "population";
  */
 export const DOMAIN_PACKS = {
   population: ["population"],
-  migration: [],
-  households: [],
-  health: [],
+  migration: ["migration"],
+  households: ["households"],
+  health: ["health"],
   nhs: [],
   education: [],
   inequality: [],
@@ -40,8 +40,42 @@ export function resolvePeopleDomain(raw: string | string[] | undefined): PeopleD
 }
 
 export function packsFor(scope: PeopleScope): readonly PeoplePackKey[] {
-  if (scope === "all") return ["population"];
+  if (scope === "all") return ["population", "migration", "households", "health"];
   return DOMAIN_PACKS[scope];
+}
+
+const MOVING_VIEW: Record<string, string | null> = { map: null, between: "od", ages: "age" };
+const BORN_VIEW: Record<string, string | null> = { birthplace: null, standout: "standout", passports: "passport", arrival: "arrival" };
+
+/**
+ * Moving within Britain and Born abroad were their own People domains for an afternoon
+ * (2026-12-02) before folding back into Migration as the Within Britain and Born abroad tabs.
+ * Links from that afternoon land on the same view: `domain=moving&view=between` →
+ * `domain=migration&view=journeys&jlens=od`, `domain=born-abroad&view=passports` →
+ * `view=residents&rm=passport`, and their Data tabs → Migration's Data.
+ * Returns the new query string, or null when the link is current.
+ */
+export function legacyPeopleRedirect(query: Record<string, string | string[] | undefined>): string | null {
+  const one = (k: string) => {
+    const v = query[k];
+    return Array.isArray(v) ? v[0] : v;
+  };
+  const domain = one("domain");
+  if (domain !== "moving" && domain !== "born-abroad") return null;
+  const u = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) {
+    const val = Array.isArray(v) ? v[0] : v;
+    if (val != null) u.set(k, val);
+  }
+  u.set("domain", "migration");
+  const view = one("view") ?? (domain === "moving" ? "map" : "birthplace");
+  if (view === "data") return u.toString();
+  const sub = domain === "moving" ? MOVING_VIEW[view] : BORN_VIEW[view];
+  u.set("view", domain === "moving" ? "journeys" : "residents");
+  const key = domain === "moving" ? "jlens" : "rm";
+  if (sub) u.set(key, sub);
+  else u.delete(key);
+  return u.toString();
 }
 
 export function packAllowed(domain: PeopleDomainId, pack: PeoplePackKey): boolean {

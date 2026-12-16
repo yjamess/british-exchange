@@ -1,0 +1,74 @@
+indicator_id: ltim-historical-country-of-residence
+title: LTIM migration by country of last or next residence, 1991-2019 (discontinued)
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalmigrationcountryoflastornextresidencetable202
+series_id: LTIM Table 2.02 / 2.02a (old and new country groupings)
+geography: United Kingdom (K02000001) and England and Wales (K04000001)
+frequency: annual
+unit: persons
+definition: Long-term international immigration, emigration and net migration by country
+  of last or next residence group, calendar years 1991-2015 (old Commonwealth-based
+  groups) and 2004-2019 (new geographic groups), with the published 95% interval.
+  The discontinued International Passenger Survey based series.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.ltim_historical_country_of_residence
+curated_path: curated/observations.csv
+update_cadence: discontinued (last edition 26 November 2020)
+raw_evidence:
+- path: raw/2026-12-01/2.02ltimcountryoflastornextresidence2004to2019.xls
+  retrieved_at: '2026-12-01T22:47:36.672629+00:00'
+  checksum_sha256: 0ad65efb37d4c8db9ba5b6f1b7bda0be672856e73fc3079706a19cd61cac6fc0
+  content_type: application/vnd.ms-excel
+  official_release_date: '2020-11-26'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalmigrationcountryoflastornextresidencetable202/current/2.02ltimcountryoflastornextresidence2004to2019.xls
+- path: raw/2026-12-01/2.02ltimcountryoflastornextresidence1991to2015.xls
+  retrieved_at: '2026-12-01T22:47:36.674647+00:00'
+  checksum_sha256: 6d39a103741f58ef64fa4128b535c07039b637a98bb7b64266b41abbbb727f32
+  content_type: application/vnd.ms-excel
+  official_release_date: '2016-12-01'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalmigrationcountryoflastornextresidencetable202/current/previous/v3/2.02ltimcountryoflastornextresidence1991to2015.xls
+transformations: 'Read ONS Table 2.02 (new groupings, Nov 2020 edition, 2004-2019)
+  and Table 2.02a (old groupings, Dec 2016 edition, 1991-2015). For each area (UK,
+  England and Wales), flow (Inflow, Outflow, Balance), group and calendar year, emit
+  the published estimate (bound=central) and the published +/-CI (bound=ci95). Thousands
+  are multiplied by 1,000 to give persons. Outflows are published negative and are
+  stored positive. Cells marked z or : are left absent. The UK All-countries net for
+  the census-revised years is emitted twice: the revised figure (revision=census_2011_revised,
+  no interval published) and the original (revision=original, with its interval).'
+revision_notes: 'New-grouping series: ONS edition of 26 November 2020 (2004-2019).
+  Old-grouping series: edition of 1 December 2016 (1991-2015), the last edition to
+  carry the old groupings. The 2011 Census revision of UK net migration (2001-2011)
+  is carried in both editions.'
+caveats: 'Discontinued after 2019: ONS no longer publishes this survey-based series,
+  and it must not be joined to the administrative-data LTIM series (year ending June
+  2012 onward) -- they use different methods. Two classifications: old groupings (EU,
+  Commonwealth, Other Foreign; 1991-2015) and new groupings (EU, Other Europe, Asia,
+  Rest of the World; 2004-2019). They overlap in 2004-2015 but are different sets
+  of countries (for example Gibraltar, the Vatican, Armenia, Azerbaijan, Georgia,
+  Malta and Cyprus move between groups), so group figures must not be compared or
+  merged across them. ''Country of last or next residence'' is where the migrant came
+  from or went to; it is not nationality or country of birth. EU membership is as
+  at the time of migration (EU15, then EU25 from 2004, EU27 from 2007, EU28 from July
+  2013), so ''EU'' is not one fixed set of countries; 1991-1994 use the EU15 grouping
+  for comparison only. The 2011 Census revised the UK net figure for 2001-2011; the
+  groups were not revised, so groups do not sum to the revised net for those years
+  (they do sum to the original). The revised figure has no published interval. Estimates
+  come from the International Passenger Survey with adjustments; the +/-CI is the
+  published 95% interval for the survey component and is not a full uncertainty bound.
+  Rounded to the nearest thousand, so small groups read as 0 or 1,000 and parts may
+  not sum exactly. Old-grouping 2001-2007 estimates were revised by ONS in November
+  2009.'
+status_note: Series is closed. The 1991-2003 years exist only under the old groupings;
+  the new groupings begin in 2004.
+related_indicator_ids:
+- long-term-international-immigration
+- long-term-international-emigration
+- long-term-international-net-migration
+- ltim-migration-by-nationality
+open_questions: []
+notion_registry_url: https://app.notion.com/42965471768581ee9023dec5cffb5827
+schema_version: '1.0'

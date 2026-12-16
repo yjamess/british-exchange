@@ -2,11 +2,11 @@
 
 /**
  * People & Society explorer — shared SectorPage + Explorer shell.
- * Rail: ten domains (01–10). Ready canvas: Population; prep domains use EmptyStage.
+ * Rail: ten domains (01–10). Ready canvases: Population, Migration, Households, Health.
  */
 
 import type { ReferenceBandProps } from "../reference/ReferenceBand";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrivalFrom, readArrival } from "../connections";
 import { REF_ICON_PLATES } from "../Plate";
@@ -16,17 +16,26 @@ import { SectorPage } from "../template/SectorPage";
 import { useDomainData } from "../template/useDomainData";
 import { unpackTree, type Wire } from "@/lib/wire";
 import { useHeroSize } from "../template/useHeroSize";
+import { HealthCanvas } from "./HealthCanvas";
+import { HouseholdsCanvas } from "./HouseholdsCanvas";
+import { MigrationCanvas } from "./MigrationCanvas";
 import { PopulationCanvas } from "./PopulationCanvas";
 import {
   PEOPLE_DOMAIN_IDS,
   PEOPLE_READY_DOMAINS,
   PEOPLE_STAGE_EMPTY,
+  type HealthPack,
+  type HouseholdsPack,
+  type MigrationPack,
   type PeopleDomainId,
   type PopulationPack,
 } from "./types";
 
 type PeoplePacks = {
   population: PopulationPack;
+  migration: MigrationPack;
+  households: HouseholdsPack;
+  health: HealthPack;
 };
 
 function resolveActive(raw: string | null): PeopleDomainId {
@@ -64,7 +73,14 @@ export function PeopleView({
       plate={{ ...config.plate, treatment: "print" }}
       reference={references?.[urlDomain]}
     >
-      <PeopleCanvas config={config} population={hop.data.population} hop={hop} />
+      <PeopleCanvas
+        config={config}
+        population={hop.data.population}
+        migration={hop.data.migration}
+        households={hop.data.households}
+        health={hop.data.health}
+        hop={hop}
+      />
     </SectorPage>
   );
 }
@@ -72,11 +88,17 @@ export function PeopleView({
 function PeopleCanvas({
   config,
   population,
+  migration,
+  households,
+  health,
   hop,
 }: {
   config: SectorConfig;
   hop: { pending: PeopleDomainId | null; go: (next: PeopleDomainId, href: string) => void };
   population: PopulationPack;
+  migration: MigrationPack;
+  households: HouseholdsPack;
+  health: HealthPack;
 }) {
   const pathname = usePathname();
   const params = useSearchParams();
@@ -104,6 +126,17 @@ function PeopleCanvas({
   const domain = config.domains.find((d) => d.id === active) ?? config.domains[0]!;
   const arrival = readArrival(params);
 
+  let canvas: ReactNode = null;
+  if (active === "population") {
+    canvas = <PopulationCanvas pack={population} />;
+  } else if (active === "migration") {
+    canvas = <MigrationCanvas pack={migration} />;
+  } else if (active === "households") {
+    canvas = <HouseholdsCanvas pack={households} />;
+  } else if (active === "health") {
+    canvas = <HealthCanvas pack={health} />;
+  }
+
   return (
     <Explorer
       sector={config.label}
@@ -114,7 +147,7 @@ function PeopleCanvas({
       busy={hop.pending ? (config.domains.find((d) => d.id === hop.pending)?.title ?? hop.pending) : null}
     >
       {arrival ? <ArrivalFrom from={arrival.from} returnHref={arrival.returnHref} /> : null}
-      {!PEOPLE_READY_DOMAINS.has(active) ? (
+      {!PEOPLE_READY_DOMAINS.has(active) || !canvas ? (
         <>
           <ExplorerHead />
           <Stage
@@ -140,7 +173,7 @@ function PeopleCanvas({
           </Stage>
         </>
       ) : (
-        <PopulationCanvas pack={population} />
+        canvas
       )}
     </Explorer>
   );

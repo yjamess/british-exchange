@@ -68,6 +68,10 @@ uv run .claude/skills/observatory-imprint/scripts/manufacturing-types.py $OUT --
 # Work-section specimens (Economy › Employment › What Britain Does for Work): one per SIC section A–T,
 # same camera and floor as the manufacturing set; ~20 s each
 uv run .claude/skills/observatory-imprint/scripts/work-sections.py $OUT --size 1000x1000   # w-farming … w-household
+
+# Country-of-birth specimens (People › Residents › Birthplace): each country as a relief model, the
+# UK relief hero's treatment, from the site's world map; one box for all, so size is never area
+uv run .claude/skills/observatory-imprint/scripts/birth-countries.py $OUT [--only IND,POL]   # c-birth-<iso3>
 ```
 
 | Flag | Meaning |

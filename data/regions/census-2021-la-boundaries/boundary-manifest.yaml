@@ -1,0 +1,105 @@
+{
+  "layer_id": "census-2021-la-boundaries",
+  "status": "Validation",
+  "publisher": "Office for National Statistics",
+  "source_url": "https://open-geography-portalx-ons.hub.arcgis.com/datasets/ad08c4b9a5dd4aeda689f0bc3e8c2300_0",
+  "source_service": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_December_2021_GB_BGC_2022/FeatureServer/0",
+  "version": "LAD_DEC_2021_GB_BGC",
+  "geography": "England and Wales local authority districts (Census 2021 / LAD21)",
+  "boundary_year": 2021,
+  "boundary_date": "2021-12-31",
+  "coordinate_reference_system": "EPSG:4326 (longitude, latitude)",
+  "licence": "Open Government Licence v3.0",
+  "licence_url": "https://www.ons.gov.uk/methodology/geography/licences",
+  "attribution": "Source: Office for National Statistics licensed under the Open Government Licence v.3.0. Contains OS data © Crown copyright and database right 2021.",
+  "connector_module": "regions.connectors.census_2021_la_boundaries",
+  "retrieved_at": "2026-12-02T20:43:43.850252+00:00",
+  "raw": {
+    "path": "raw/2026-12-02/lad-dec-2021-gb-bgc.geojson",
+    "sha256": "3b6c74496a9c9d5f2fa8bc83df1579a67dbd0fac47594c536344f4b9323e91e8",
+    "bytes": 18633753,
+    "publisher_feature_count": 363,
+    "internal_points": {
+      "path": "raw/2026-12-02/internal-points.json",
+      "sha256": "a7175bf68f530f5aae495389743f250e0b4ca72038777e423d712047e60993f1",
+      "bytes": 21088
+    }
+  },
+  "outputs": {
+    "boundaries-2021.geojson": {
+      "path": "curated/boundaries-2021.geojson",
+      "sha256": "14a7c2ae7cf8424179c1aa5d59ae7fa347f54456012d83ecb8636c879fd2d98e",
+      "bytes": 6590966
+    },
+    "boundaries-2021-display.json": {
+      "path": "curated/boundaries-2021-display.json",
+      "sha256": "2af77a462a964fb728f6e8aaa152cd34f17dee9100730f880c4c482cd9c629c5",
+      "bytes": 4281826,
+      "storage_key": "regions/census-2021-la-boundaries/curated/boundaries-2021-display.json",
+      "storage_verified": "2026-12-02 (download-back checksum matched)"
+    },
+    "places-2021.json": {
+      "path": "curated/places-2021.json",
+      "sha256": "a737a5e9967c10f54141ae4c3167c7b7c08b510f6b8bccc63a9271a7ea36167b",
+      "bytes": 41310,
+      "entries": 331,
+      "keys": [
+        "bounds",
+        "label",
+        "level",
+        "name"
+      ],
+      "label_method": "ONS internal point (LONG/LAT, Dec 2021 service); bounds centre if missing",
+      "storage_key": "regions/census-2021-la-boundaries/curated/places-2021.json",
+      "storage_verified": "2026-12-02 (download-back checksum matched)"
+    },
+    "boundaries-2021.pmtiles": {
+      "path": "curated/boundaries-2021.pmtiles",
+      "sha256": "23859405cbe5ed7947a1f12a532c4d362dc0e6c65d6ccbfb5e94ae896640552a",
+      "bytes": 4352729,
+      "layer": "lad",
+      "features": 331,
+      "properties": [
+        "code",
+        "name"
+      ],
+      "tool": "tippecanoe v2.79.0",
+      "tool_options": "-Z3 -z12 --detect-shared-borders --coalesce-densest-as-needed --no-tile-size-limit",
+      "builder": "regions.connectors.census_2021_tiles",
+      "tiles_api": "/tiles/boundaries-2021.pmtiles",
+      "storage_key": "regions/census-2021-la-boundaries/curated/boundaries-2021.pmtiles",
+      "storage_verified": "2026-12-02 (download-back checksum matched)"
+    }
+  },
+  "transformations": "Keep LAD21CD starting E06/E07/E08/E09/W06; rename to code/name; add level=local; round coordinates to 6 decimals; sort by code; project to SVG paths for the display pack.",
+  "checks": {
+    "features": 331,
+    "england": 309,
+    "wales": 22,
+    "unique_codes": 331,
+    "counts_as_expected": true,
+    "geometry_types": [
+      "MultiPolygon",
+      "Polygon"
+    ],
+    "rings": 1679,
+    "vertices": 303731,
+    "empty_geometries": [],
+    "invalid_geometries": {}
+  },
+  "join_against_census": {
+    "census_source": "data/people/census-household-composition/curated/observations.csv",
+    "shape_count": 331,
+    "census_la_count": 331,
+    "matched": 331,
+    "census_codes_without_shape": {},
+    "shape_codes_without_census": {}
+  },
+  "caveats": [
+    "Fixed December 2021 local-authority boundaries (the set Census 2021 uses); not today's councils.",
+    "ONS generalised (20 m), coastline-clipped geometry. Suitable for overview maps, not boundary determination.",
+    "England and Wales only: 309 English and 22 Welsh local authorities. Scotland is dropped.",
+    "331 of 331 census local-authority codes match a shape exactly.",
+    "Tiles and places-2021.json are built from the 2021 shapes with the same method as regions/map-tiles (tippecanoe, layer lad); label points are the ONS Dec 2021 internal points."
+  ]
+}

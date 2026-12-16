@@ -1,0 +1,50 @@
+indicator_id: marriages-england-wales
+title: Marriages (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/datasets/marriagesinenglandandwales2013
+series_id: 'Marriages in England and Wales: 2023'
+geography: England and Wales
+frequency: annual
+unit: marriages / per 1,000 / years
+definition: Marriages registered in England and Wales each year since 1837 (all, opposite-sex,
+  same-sex), marriage rates per 1,000 (1862 onwards), and median age at marriage by
+  sex and previous legal status (1846 onwards opposite-sex; 2014 onwards same-sex).
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.marriages_england_wales
+curated_path: curated/observations.csv
+update_cadence: annual; 2024 and 2025 not yet published (release date TBA)
+raw_evidence:
+- path: raw/2026-12-02/marriagesworkbook2023.xlsx
+  retrieved_at: '2026-12-02T17:23:56.670854+00:00'
+  checksum_sha256: 47eebc1473327a0880684cf296d896efccfdc6f861b1a4f8a8655b1bc7fa55eb
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2025-11-18'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/datasets/marriagesinenglandandwales2013/2023/marriagesworkbook2023.xlsx
+transformations: Parse Tables 1a, 1c, 10a, 10b, 6a, 6b. kind=marriages|marriage_rate|median_age_at_marriage.
+  1837–1841 stored with real (part-)year dates. [x]/[z] skipped.
+revision_notes: Pinned 18 Nov 2025 release (corrected figure labels); 2021–22 had
+  a correction in 2025.
+caveats: 'Data end at 2023 — marriages 2024–2025 are not published. Counts are registrations
+  in E&W (include non-residents). Excludes civil partnership formations (separate
+  dataset) and conversions. Rates (Table 10a, opposite-sex): all-marriage rates (3
+  series) exist for every year 1862–2023; first-marriage and remarriage rates (men
+  and women) are published only from 1991 ([x] for 1862–1990, skipped, not zero).
+  Table 10b (same-sex) has every rate for 2014–2023. Counts: ONS note 1 says only
+  selected years are available before 1962, so 41 of the 47 years 1915–1961 are [x]
+  in Table 1a (skipped; only 1919, 1924, 1929, 1934, 1952 and 1957 have counts) —
+  show gaps, never zero-fill or join the line. Overlapping early periods: 1837 (1
+  Jul–31 Dec), the years ending 30 June 1838–1841, and calendar 1841 overlap in the
+  source, so 1841 appears twice (calendar year and year ending 30 June 1841): never
+  key by calendar year alone and never sum those six rows. Minimum marriage age rose
+  to 18 (Feb 2023). Tables 1b, 2–5, 7–9, 11–15 (ceremony, previous status, age groups,
+  area, cohabitation before marriage, cohort measures) not ingested.'
+status_note: 'Ready. Loaded to Postgres as release 381 after Validation (2026-12-02). Civil partnership formations are a separate ONS dataset, indicator civil-partnership-formations (release 383).'
+related_indicator_ids:
+- divorces-and-dissolutions
+- marital-status-living-arrangements
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a6547176858176bcd4d88ee8178327
+schema_version: '1.0'

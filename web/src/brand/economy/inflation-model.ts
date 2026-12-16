@@ -1,5 +1,6 @@
 import type { Observation } from "@/lib/api";
 import { finalPts, toT, type Pt } from "../data";
+import { signed, pct, num, gbp } from "./format";
 
 export type InflationMeasure = "cpi" | "cpih";
 
@@ -43,10 +44,7 @@ export function asCategoryLens(raw: string | null): CategoryLens {
 }
 
 export function fmtPp(v: number): string {
-  const abs = Math.abs(v).toFixed(2);
-  if (v > 0) return `+${abs}`;
-  if (v < 0) return `−${abs}`;
-  return abs;
+  return `${signed(v, 2)} pp`;
 }
 
 /** Everyday basket items (locked in economy.connectors.everyday_basket). */
@@ -91,15 +89,15 @@ export function monthlyPoints(rows: Observation[]): Pt[] {
 }
 
 export function fmtRate(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 export function fmtIndex(v: number): string {
-  return v.toFixed(1);
+  return num(v, 1);
 }
 
 export function fmtPrice(v: number): string {
-  return v >= 1 ? `£${v.toFixed(2)}` : `${Math.round(v * 100)}p`;
+  return v >= 1 ? gbp(v, 2) : `${Math.round(v * 100)}p`;
 }
 
 /** Year-over-year change in annual rate (percentage points), latest vs 12 months earlier. */
@@ -157,7 +155,7 @@ export function poundWorth(rows: Observation[], year: number): PoundWorth | null
 }
 
 export function fmtPounds(v: number): string {
-  return `£${v.toFixed(2)}`;
+  return gbp(v, 2);
 }
 
 export function fmtPence(v: number): string {

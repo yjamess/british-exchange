@@ -1,0 +1,52 @@
+indicator_id: census-household-size
+title: Census household size (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/datasets/TS017
+series_id: TS017 Census 2021
+geography: England and Wales (country, region, LTLA)
+frequency: census
+unit: households
+definition: Households on Census Day 2021 by number of usual residents (1 to 8 or
+  more). Stocks of households — not LFS survey estimates, not dwelling size or bedrooms.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_household_size
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-02/census2021-ts017.zip
+  retrieved_at: '2026-12-02T18:30:28.158199+00:00'
+  checksum_sha256: 1896c2585265ac22991d71065dd1b4382b6605726466681f59042b0d288c033b
+  content_type: application/zip
+  official_release_date: '2022-12-13'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts017.zip
+transformations: Parse Nomis TS017 country, region and LTLA CSVs. kind=total|size_1…size_8_plus;
+  boundary_version=census2021; measure_type=stock.
+revision_notes: Pinned Nomis bulk zip (dataset version 1, released by ONS 13 Dec 2022;
+  the Nomis files are dated 3 Nov 2022).
+caveats: 'England and Wales only (Scotland 2022 and Northern Ireland 2021 need separate
+  source validation). Open top band (8+) means no exact mean. Household size ≠ overcrowding/occupancy
+  (Housing). Census 2021 LA boundaries differ from later vintages. Totals do not add
+  up across geographies (disclosure control): the 309 English local authorities sum
+  to 24 more than England, the 22 Welsh ones to 4 fewer than Wales, and England plus
+  Wales to 5 more than England and Wales. Use each geography''s own total; do not
+  sum or subtract across geographies or tables. One-person household counts differ
+  from TS003 at 49 of 343 geography codes (by up to 3). Version: this file is pinned
+  to ONS version 1 (release date 2022-12-13). Later versions exist; the latest is
+  version 3 (release date 2023-03-28). Checked on 2 Dec 2026 against the ONS version
+  3 CSV (local authority level only): all 331 local authority totals and all 2,979
+  local authority cells that map to a version 1 column are identical (0 cells differ;
+  England, Wales and England-and-Wales sums of local authority totals are also identical).
+  ONS lists no alerts or changes.'
+status_note: 'TS017 and TS003 agree at England and Wales level (24,783,199 households)
+  but not everywhere: 254 of 343 geography codes differ by up to 7 households (ONS
+  disclosure control), e.g. England 23,436,090 in TS017 vs 23,436,086 in TS003. Never
+  subtract one table from the other; use each table''s own total.'
+related_indicator_ids:
+- census-household-composition
+- families-and-households
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a65471768581c8a704ee5a8401dd04
+schema_version: '1.0'

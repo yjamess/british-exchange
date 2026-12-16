@@ -1,0 +1,43 @@
+indicator_id: population-components-of-change
+title: Population components of change
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland
+series_id: MYEB5 components
+geography: United Kingdom and constituent countries
+frequency: annual
+unit: persons (mid-year component)
+definition: Official mid-year components of population change (births, deaths, natural
+  change, internal and international migration, other change) plus opening and closing
+  usually resident population, from ONS MYEB5 for the UK and four nations.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.population_components_of_change
+curated_path: curated/observations.csv
+update_cadence: annual (mid-year estimates)
+raw_evidence:
+- path: raw/2026-11-28/myebtablesuk20112025.xlsx
+  retrieved_at: '2026-11-28T23:01:15.120001+00:00'
+  checksum_sha256: d9ff4766d114ace7a40c351ba697f4a875e9e80270d9f58185319a26791f2c53
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-10-01'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/mid2011tomid2025/myebtablesuk20112025.xlsx
+transformations: MYEB5 rows for UK + EN/WA/SC/NI; one observation per published component
+  stem per change year; skip NO DATA; kind= notes dim.
+revision_notes: Pinned MYEB release 2026-10-01.
+caveats: Components are for the year to mid-Y (not calendar-year vital statistics).
+  UK internal in/out are often NO DATA — only net is emitted. Unrounded MYEB5 UK totals
+  can differ from rounded UKPOP / bulletin Table 1 by tens of people. other_change
+  is published (armed forces etc.); do not invent a residual. Long-term international
+  migration (LTIM) is People 02 — a related flow series, not this stock bridge. LAD
+  / LA components are on MYEB3 and out of scope for this pin.
+status_note: ''
+related_indicator_ids:
+- uk-population-estimate
+- population-by-uk-nation
+- population-age-structure
+- long-term-international-net-migration
+open_questions: []
+notion_registry_url: https://app.notion.com/41c654717685813da486e5d63455ac90
+schema_version: '1.0'

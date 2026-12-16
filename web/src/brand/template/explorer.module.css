@@ -452,10 +452,14 @@
   align-items: baseline;
   gap: var(--bo-s2) var(--bo-s5);
 }
-.search input {
-  appearance: none;
+.searchField {
+  position: relative;
   flex: 1 1 28ch;
   min-width: min(100%, 28ch);
+}
+.search input {
+  appearance: none;
+  width: 100%;
   padding: 6px 0;
   border: 0;
   border-bottom: var(--bo-rule);
@@ -470,15 +474,68 @@
   width: 100%;
   min-width: 0;
 }
-.searchWide input {
+.searchWide .searchField {
   flex: 1 1 auto;
   width: 100%;
   min-width: 36ch;
+}
+.searchWide input {
   field-sizing: content;
 }
 .search input:focus-visible {
   outline: 2px solid var(--bo-signal);
   outline-offset: 2px;
+}
+/* Branded typeahead — same paper / ink grammar as PrintSelect (never native datalist). */
+.searchSuggest {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  min-width: 100%;
+  max-width: min(22rem, 90vw);
+  max-height: min(20rem, 50vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: var(--bo-rule);
+  background: var(--bo-paper);
+}
+.searchSuggestItem {
+  appearance: none;
+  display: block;
+  width: calc(100% - 14px);
+  min-height: 2.25rem;
+  margin: 0 7px;
+  padding: 0 var(--bo-s3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bo-ink);
+  font-family: var(--bo-f-body);
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.searchSuggest li:first-child .searchSuggestItem {
+  margin-top: 7px;
+}
+.searchSuggest li:last-child .searchSuggestItem {
+  margin-bottom: 7px;
+}
+.searchSuggest li + li .searchSuggestItem {
+  box-shadow: 0 -1px 0 var(--bo-ink-20);
+}
+.searchSuggestItem[data-active="true"],
+.searchSuggestItem:hover {
+  background: var(--bo-ink);
+  color: var(--bo-paper);
+  box-shadow: none;
 }
 .searchNote {
   flex: 1 1 32ch;
@@ -494,6 +551,37 @@
 }
 .period select {
   min-width: 5.5rem;
+}
+
+/* Year scrubber — full-width row in ControlRow (Housing geography timeline grammar). */
+.yearSlider {
+  display: grid;
+  gap: 4px;
+  min-width: min(100%, 22rem);
+  max-width: 36rem;
+}
+.yearSliderControls {
+  display: flex;
+  align-items: center;
+  gap: var(--bo-s2);
+}
+.yearSliderOut {
+  font: var(--bo-t-small) / 1.2 var(--bo-f-data);
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5rem;
+  text-align: center;
+  color: var(--bo-ink);
+}
+.yearSlider input[type="range"] {
+  width: 100%;
+  margin: 6px 0 2px;
+  cursor: ew-resize;
+}
+.yearSliderEnds {
+  display: flex;
+  justify-content: space-between;
+  font: 10px / 1.2 var(--bo-f-data);
+  color: var(--bo-text);
 }
 
 /* History place layers — multi-select toggles (not Map area). Full-width row

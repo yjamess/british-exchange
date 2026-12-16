@@ -63,7 +63,7 @@ export const ECONOMY_SOURCE = {
   earnings: "ONS – Average weekly earnings",
   payVsPrices: "ONS – Average weekly earnings and CPIH",
   asheNational: "ONS – Annual Survey of Hours and Earnings",
-  asheRegional: "ONS – Annual Survey of Hours and Earnings place of work",
+  asheRegional: "ONS – Annual Survey of Hours and Earnings by place of work",
 
   realGdp: "ONS – Gross domestic product chained volume",
   gdpPerHead: "ONS – Gross domestic product per head",
@@ -97,9 +97,9 @@ export const ECONOMY_SOURCE = {
 
   taxReceipts: "ONS – Public sector taxes and National Insurance contributions",
   /** Anatomy total identity — Appendix D heads compose AHHY (pin gated). */
-  taxReceiptsComposition: "ONS – Public sector current receipts (Appendix D)",
+  taxReceiptsComposition: "ONS – Public sector current receipts",
   /** Anatomy CG drill under MF6P — NMBY + NMCU + LIQR. */
-  taxReceiptsCgComposition: "ONS – Public sector current receipts (Appendix D – CG taxes)",
+  taxReceiptsCgComposition: "ONS – Public sector current receipts, central government taxes",
   /** Tax Machine statute tables. */
   taxMachineRules: "GOV.UK – Income Tax rates and allowances",
   /** Who Bears the Tax Burden? — ONS Effects of taxes and benefits. */
@@ -112,21 +112,21 @@ export const ECONOMY_SOURCE = {
   taxGap: "HMRC – Measuring tax gaps",
   totalManagedExpenditure: "ONS – Public sector total managed expenditure",
   /** Where spending goes — HMT PSS / PESA TES by COFOG. */
-  tesByFunction: "HM Treasury – Public Spending Statistics Table 5.4",
+  tesByFunction: "HM Treasury – Public Spending Statistics, spending on services by function",
   /** DEL vs AME — HMT PSS Table 1.1 control totals. */
-  tmeDelAme: "HM Treasury – Public Spending Statistics Table 1.1",
+  tmeDelAme: "HM Treasury – Public Spending Statistics, budgets and demand-led spending",
   /** Real DEL/AME — HMT PSS Table 1.2, 2025-26 prices. */
-  tmeDelAmeReal: "HM Treasury – Public Spending Statistics Table 1.2",
+  tmeDelAmeReal: "HM Treasury – Public Spending Statistics, budgets and demand-led spending in 2025–26 prices",
   /** Real TES/COFOG — HMT PSS Table 4.3, 2025-26 prices. */
-  tesByFunctionReal: "HM Treasury – Public Spending Statistics Table 4.3",
+  tesByFunctionReal: "HM Treasury – Public Spending Statistics, spending by function in 2025–26 prices",
   /** Long-run TES/COFOG — HMT PSS Table 4.2, £ billion. */
-  tesByFunctionLongRun: "HM Treasury – Public Spending Statistics Table 4.2",
+  tesByFunctionLongRun: "HM Treasury – Public Spending Statistics, spending by function since 2003–04",
   /** ESA Table 11 — general government COFOG (calendar year). */
-  esaGgByFunction: "ONS – ESA Table 11 general government expenditure",
+  esaGgByFunction: "ONS – General government expenditure by function",
 
   /** Economic policy register — legislation.gov.uk, Hansard, GOV.UK, OBR, Bank of England. */
-  policy: "UK legislation – Hansard – HM Treasury – OBR",
-  policyPledges: "HM Treasury Charter for Budget Responsibility – Bank of England",
+  policy: "UK legislation, Hansard, HM Treasury and OBR – Acts, Budgets and fiscal statements",
+  policyPledges: "HM Treasury and Bank of England – Charter for Budget Responsibility and inflation remit",
 
   /** Domain 09 — Trade, Investment & Business. */
   tradeMret: "ONS – Monthly Review of External Trade (balance of payments)",

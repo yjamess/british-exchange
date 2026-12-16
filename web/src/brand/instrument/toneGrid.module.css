@@ -97,20 +97,23 @@
 
 .cell { color: var(--bo-text); }
 .cell[data-dark="true"] { color: var(--bo-paper); }
+/* Loss ramp: paper type fails contrast on Tangerine — losses always print in Union. */
+.cell[data-loss="true"] { color: var(--bo-text); }
 
-/* Provisional: 45° pen hatch, the column grammar. */
-.provisional,
-.key_provisional {
+/* Provisional: 45° pen hatch, the column grammar. Legend swatch lives in MapLegend. */
+.provisional {
   background: repeating-linear-gradient(45deg, var(--bo-ink) 0 1px, var(--bo-paper) 1px 4px);
   color: var(--bo-ink);
 }
 .onHatch { background: var(--bo-paper); padding: 0 var(--bo-s1); }
 
 /* No figure: paper with a hairline slash, the map grammar. */
-.missing,
-.key_missing {
+.missing {
   background: repeating-linear-gradient(45deg, var(--bo-paper) 0 5px, var(--bo-ink-40) 5px 6px);
 }
+
+/* Outside coverage: plain paper, no mark (unpublished months in a calendar). */
+.missing.outside { background: none; cursor: default; }
 
 .trailHead {
   font-weight: 500;
@@ -126,26 +129,6 @@
 .root[data-weight="stage"] .trail {
   min-width: 11rem;
 }
-
-.keyExtra {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--bo-s2) var(--bo-s4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--bo-f-data);
-  font-size: var(--bo-t-micro);
-  color: var(--bo-text);
-}
-.keyExtra li { display: inline-flex; align-items: center; gap: var(--bo-s2); }
-.keyExtra i {
-  display: block;
-  width: 2.25rem;
-  height: 0.875rem;
-  border: var(--bo-hair);
-}
-.keyExtra i.key_square { background: var(--bo-ink); width: 0.875rem; }
 
 .vh {
   position: absolute;

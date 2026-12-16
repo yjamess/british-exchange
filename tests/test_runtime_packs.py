@@ -47,6 +47,23 @@ def test_packs_index_lists_energy_and_housing() -> None:
     assert "housing.planning-authorities" in ids
 
 
+PACK_ID_LARGE = "people.internal-migration-la-od-age-sex"
+
+
+def test_large_pack_is_gzipped_when_client_accepts_it() -> None:
+    rel = packs.PACK_REGISTRY[PACK_ID_LARGE]
+    if not (packs.DATA_ROOT / rel).is_file():
+        pytest.skip(f"{PACK_ID_LARGE} curated file not on disk")
+    plain = client.get(f"/packs/{PACK_ID_LARGE}", headers={"Accept-Encoding": "identity"})
+    zipped = client.get(f"/packs/{PACK_ID_LARGE}", headers={"Accept-Encoding": "gzip"})
+    assert plain.status_code == zipped.status_code == 200
+    assert plain.headers.get("content-encoding") is None
+    assert zipped.headers.get("content-encoding") == "gzip"
+    assert "Accept-Encoding" in zipped.headers["vary"]
+    # httpx undoes the gzip for us, so both bodies must be the same JSON.
+    assert plain.content == zipped.content
+
+
 def test_pack_gb_half_hourly_serves_json_when_on_disk() -> None:
     rel = packs.PACK_REGISTRY["energy.gb-half-hourly"]
     if not (packs.DATA_ROOT / rel).is_file():

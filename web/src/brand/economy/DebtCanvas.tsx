@@ -19,6 +19,8 @@ import { EconomyStageFollow } from "../connections";
 import { ChangeRows, RankBars, TimeChart } from "../instrument/TimeChart";
 import { CalendarSquares } from "../instrument/CalendarSquares";
 import { TileBridge } from "../instrument/TileBridge";
+import { LabelledColumns } from "../instrument/LabelledColumns";
+import { GiltHolderWall } from "./GiltHolderWall";
 import { fmtT } from "../data";
 import type { PrintOption } from "../PrintSelect";
 import {
@@ -76,6 +78,7 @@ import {
   type PortfolioBasis,
 } from "./debt-instruments-model";
 import { coerceFromYear, fromYearOptions, pointsFrom } from "./series-window";
+import { pct } from "./format";
 import type { DebtPack } from "./types";
 
 const VIEWS: ExplorerView[] = [
@@ -98,8 +101,34 @@ const OWNER_SHOW_OPTIONS: PrintOption<OwnerShow>[] = [
 ];
 const BASIS_OPTIONS: PrintOption<PortfolioBasis>[] = PORTFOLIO_BASIS_OPTIONS;
 
-const PSF_NOTE =
-  "ONS Public Sector Finances – released 20 Oct 2026 – next 20 Nov 2026.";
+/** Data tab: the source line follows the table chosen in the Series menu. */
+const DATA_SOURCE: Record<string, string> = {
+  "public-sector-net-debt": ECONOMY_SOURCE.netDebt,
+  "public-sector-net-debt-percent-gdp": ECONOMY_SOURCE.debtPercentGdp,
+  "public-sector-net-borrowing": ECONOMY_SOURCE.netBorrowing,
+  "public-sector-debt-interest": ECONOMY_SOURCE.debtInterest,
+  "dmo-debt-portfolio-composition": ECONOMY_SOURCE.debtPortfolio,
+  "dmo-gilts-in-issue": ECONOMY_SOURCE.giltsInIssue,
+  "gilt-holdings-by-sector": ECONOMY_SOURCE.giltOwnership,
+  "dmo-gilt-future-redemptions": ECONOMY_SOURCE.giltRedemptions,
+  "dmo-government-holdings": ECONOMY_SOURCE.governmentHoldings,
+  "cg-cash-debt-reconciliation": ECONOMY_SOURCE.cashBridge,
+};
+
+/** Latest release date carried in the observations' source_version (e.g. "PUSF/HF6W 2026-10-20"). */
+function psfReleaseIso(rows: { source_version?: string | null }[]): string | null {
+  let best: string | null = null;
+  for (const r of rows) {
+    const m = r.source_version?.match(/\d{4}-\d{2}-\d{2}/);
+    if (m && (!best || m[0] > best)) best = m[0];
+  }
+  return best;
+}
+
+function fmtReleaseDate(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
 
 function asView(raw: string | null): string {
   return VIEWS.some((v) => v.id === raw) ? (raw as string) : "dial";
@@ -200,6 +229,19 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
     ],
   );
 
+  const psfRelease = useMemo(
+    () =>
+      psfReleaseIso([
+        ...(pack.debt?.observations ?? []),
+        ...(pack.borrowing?.observations ?? []),
+        ...(pack.interest?.observations ?? []),
+        ...(pack.percentGdp?.observations ?? []),
+      ]),
+    [pack.debt, pack.borrowing, pack.interest, pack.percentGdp],
+  );
+  const PSF_NOTE = psfRelease
+    ? `ONS Public Sector Finances – released ${fmtReleaseDate(psfRelease)}.`
+    : "ONS Public Sector Finances.";
   const latestDebt = useMemo(() => {
     const f = finalObs(pack.debt?.observations ?? []);
     return f[f.length - 1] ?? null;
@@ -321,11 +363,34 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
       ],
     };
   }, [ownerSliceRaw]);
+  const ownerQuarters = useMemo(
+    () =>
+      ownerPeriods.map((p) => ({
+        period: p.period,
+        provisional: p.provisional,
+        byId: Object.fromEntries(ownershipSlice(ownerRows, p.period).sectors.map((x) => [x.id, x.value])),
+      })),
+    [ownerRows, ownerPeriods],
+  );
   const ownerFirst = ownerPeriods[0]?.period ?? "";
   const ownerChange = useMemo(() => {
     if (!(ownerFirst && ownerPeriod && ownerFirst < ownerPeriod)) return [];
     const keep = new Set(ownerSlice.sectors.map((x) => x.id));
-    return ownershipShareChange(ownerRows, ownerFirst, ownerPeriod).filter((r) => keep.has(r.id));
+    const rows = ownershipShareChange(ownerRows, ownerFirst, ownerPeriod);
+    if (!keep.has("other-holders")) return rows.filter((r) => keep.has(r.id));
+    // Same grouping as the bars: holders under half a percent in the shown quarter become "Other holders".
+    const small = rows.filter((r) => !keep.has(r.id));
+    return [
+      ...rows.filter((r) => keep.has(r.id)),
+      ...(small.length
+        ? [{
+            id: "other-holders",
+            label: "Other holders",
+            from: small.reduce((a, r) => a + r.from, 0),
+            to: small.reduce((a, r) => a + r.to, 0),
+          }]
+        : []),
+    ];
   }, [ownerRows, ownerFirst, ownerPeriod, ownerSlice]);
 
   /* Repayment calendar — D8B financial years. */
@@ -437,12 +502,12 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         {
           label: "12-month sum",
           value: roll != null ? fmtFlowBn(roll.v) : "—",
-          note: "Trailing year",
+          note: roll ? `12 months to ${fmtT(roll.t)}` : "Not loaded",
         },
         {
           label: "A year earlier",
           value: borRoll.length > 12 ? fmtFlowBn(borRoll[borRoll.length - 13]!.v) : "—",
-          note: "12-month sum",
+          note: borRoll.length > 12 ? `12 months to ${fmtT(borRoll[borRoll.length - 13]!.t)}` : "Not loaded",
         },
       ];
     }
@@ -479,12 +544,12 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         {
           label: "12-month sum",
           value: roll != null ? fmtFlowBn(roll.v) : "—",
-          note: "Trailing year",
+          note: roll ? `12 months to ${fmtT(roll.t)}` : "Not loaded",
         },
         {
           label: "A year earlier",
           value: intRoll.length > 12 ? fmtFlowBn(intRoll[intRoll.length - 13]!.v) : "—",
-          note: "12-month sum",
+          note: intRoll.length > 12 ? `12 months to ${fmtT(intRoll[intRoll.length - 13]!.t)}` : "Not loaded",
         },
       ];
     }
@@ -506,8 +571,8 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         },
         {
           label: "Released",
-          value: "20 Oct 2026",
-          note: "Next 20 Nov 2026",
+          value: psfRelease ? fmtReleaseDate(psfRelease) : "—",
+          note: "Public sector finances",
         },
       ];
     }
@@ -524,13 +589,21 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         value: latestPct?.value != null ? fmtPctGdp(latestPct.value) : "—",
         note: latestPct ? labelMonth(latestPct.period_start) : "Not loaded",
       },
-      {
-        label: "Net borrowing",
-        value: latestBor?.value != null ? fmtFlowBn(latestBor.value) : "—",
-        note: latestBor ? `${labelMonth(latestBor.period_start)} – month` : "Not loaded",
-      },
+      measure === "interest"
+        ? {
+            label: "Debt interest",
+            value: latestInt?.value != null ? fmtFlowBn(latestInt.value) : "—",
+            note: latestInt ? `${labelMonth(latestInt.period_start)} – month – central government` : "Not loaded",
+          }
+        : {
+            label: "Net borrowing",
+            value: latestBor?.value != null ? fmtFlowBn(latestBor.value) : "—",
+            note: latestBor ? `${labelMonth(latestBor.period_start)} – month` : "Not loaded",
+          },
     ];
   }, [
+    measure,
+    psfRelease,
     view,
     pack,
     bridge,
@@ -555,21 +628,18 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
   let body: React.ReactNode;
 
   if (view === "data") {
+    const dataSource = DATA_SOURCE[activeDataSeries] ?? `${ECONOMY_SOURCE.publicFinances}; DMO – gilt market data`;
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
-        source={economySource(
-          ECONOMY_SOURCE.publicFinances,
-          "United Kingdom",
-          economyPeriod("monthly"),
-        )}
-        definition="Observation tables for Ready public-finance and gilt-market series on this domain."
+      <FigureRecord terms={["psnb", "psnd", "gdp", "gilt", "index-linked-gilt", "debt-interest"]}
+        source={dataSource}
+        definition="Observation tables for the public-finance and gilt-market series on this domain."
         method={[
           "Net debt is a £ billion stock. Borrowing and interest are £ million flows (shown as £bn). Debt % of GDP is the official ONS ratio.",
-          "Interest is central government only. Never rebuild debt as a share of GDP from real GDP.",
+          "Interest is central government only. Debt as a share of GDP is the ratio the ONS publishes.",
           "Public-finance tables show final months only — the latest month in the release is provisional.",
           "Gilt tables are from the Debt Management Office; the sector holdings are ONS estimates published in the DMO Quarterly Review. Portfolio, ownership, redemptions and public sector net debt are four different measures and do not add up to one another.",
           "Gilts held by government bodies are official holdings of the government's own gilts. They are not a table of who owns the debt.",
-          "The Series menu shows one Ready table in full. Charts on the other tabs use final months only.",
+          "Charts on the other tabs use final months only.",
         ]}
       />
     );
@@ -586,7 +656,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
           })
         : [];
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
+      <FigureRecord terms={["gilt", "index-linked-gilt", "psnd"]}
         source={economySource(
           ECONOMY_SOURCE.debtPortfolio,
           "United Kingdom",
@@ -655,7 +725,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
     const qTag = `${q}${ownerProvisional ? " – provisional" : ""}`;
     const showValue = ownerShow === "value";
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
+      <FigureRecord terms={["gilt", "psnd", "provisional"]}
         source={economySource(
           ECONOMY_SOURCE.giltOwnership,
           "United Kingdom",
@@ -668,7 +738,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         method={[
           "Figures are Office for National Statistics estimates, published through the Debt Management Office's Quarterly Review, at market value in £ million — not face value. Market and face value can differ widely when gilt prices move.",
           "This is not public sector net debt, and an overseas share is not a share of that debt. The government's own holdings of its gilts are a separate measure, shown on the Data tab.",
-          "Holders with under half a percent are grouped as other holders. The ONS can revise these figures after publication. A quarter marked provisional is the newest and the most likely to change. Banks here leave out the Bank of England, which appears through its Asset Purchase Facility.",
+          "Each holder's columns show its holdings in every published quarter; the pictures stand for each kind of holder and do not measure anything. In the change rows, holders with under half a percent are grouped as other holders. The ONS can revise these figures after publication. A quarter marked provisional is the newest and the most likely to change. Banks here leave out the Bank of England, which appears through its Asset Purchase Facility.",
         ]}
       />
     );
@@ -680,17 +750,17 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Holders of gilts – {qTag} – {showValue ? "£bn, market value" : "% of the total, market value"}
+            Who holds the gilts – {qTag} – {showValue ? "£bn, market value" : "£ of every £100, market value"}
           </h3>
-          <RankBars
+          <GiltHolderWall
             key={`debt-owners-${ownerPeriod}-${ownerShow}`}
             label={`Holders of gilts by sector, ${qTag}`}
-            rows={ownerSlice.sectors.map((x) => ({
-              id: x.id,
-              label: x.label,
-              v: showValue ? x.value / 1000 : x.sharePct,
-            }))}
-            format={showValue ? fmtBn : fmtSharePct}
+            holders={ownerSliceRaw.sectors}
+            quarters={ownerQuarters}
+            period={ownerPeriod}
+            showValue={showValue}
+            quarterLabel={labelQuarterIso}
+            onPeriod={(id) => sync({ ownerPeriod: id })}
           />
         </section>
         {ownerChange.length && ownerFirst ? (
@@ -712,8 +782,20 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
     );
   } else if (view === "repayment") {
     const lastFy = redTotal.length ? fyLabel(redTotal[redTotal.length - 1]!.t) : null;
+    // The year the calendar was published in (from the release date in the data) is partly gone.
+    const redFirstYear = redTotal.length ? Math.floor(redTotal[0]!.t + 1e-6) : null;
+    const redRelease = psfReleaseIso(redRows);
+    const redReleaseFy = redRelease
+      ? Number(redRelease.slice(0, 4)) - (Number(redRelease.slice(5, 7)) < 4 ? 1 : 0)
+      : null;
+    const redStart =
+      redFirstYear == null
+        ? ""
+        : redReleaseFy != null && redFirstYear > redReleaseFy
+          ? ` It starts with ${fyLabel(redFirstYear)} and leaves out the rest of ${fyLabel(redReleaseFy)}.`
+          : ` It starts with ${fyLabel(redFirstYear)}.`;
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
+      <FigureRecord terms={["gilt", "index-linked-gilt", "financial-year", "psnd"]}
         source={economySource(
           ECONOMY_SOURCE.giltRedemptions,
           "United Kingdom",
@@ -724,7 +806,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
           "Amounts are £ million, shown as £bn. A gilt is repaid on its redemption date; the calendar adds those up by year and counts each year out in £10bn squares, the last one cut to the exact amount.",
         ]}
         method={[
-          "Gilts the government holds itself are left out, so this is the amount due to the market. It starts with 2027–28 and leaves out the rest of 2026–27.",
+          `Gilts the government holds itself are left out, so this is the amount due to the market.${redStart}`,
           "Index-linked amounts include only part of the inflation top-up. The rest is paid in the year of repayment and counted in borrowing then. The total will not match the portfolio on the What the debt is made of tab.",
           "The calendar changes with every new gilt sale, so every year is provisional. It is not a forecast of future gilt sales and is not public sector net debt.",
         ]}
@@ -755,9 +837,10 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
                 id: String(p.t),
                 label: fyLabel(p.t),
                 head: `Financial year ${fyLabel(p.t)}`,
+                // A missing part is left undrawn (a gap), not drawn as zero; the readout shows "—".
                 parts: [
-                  { id: "conventional", v: conv ?? 0, print: "solid" as const },
-                  { id: "index_linked", v: il ?? 0, print: "hatch" as const },
+                  ...(conv != null ? [{ id: "conventional", v: conv, print: "solid" as const }] : []),
+                  ...(il != null ? [{ id: "index_linked", v: il, print: "hatch" as const }] : []),
                 ],
                 readout: [
                   { label: "Conventional", value: conv != null ? fmtMillionAsBn(conv) : "—", pattern: "solid" as const },
@@ -772,7 +855,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
     );
   } else if (view === "borrowing") {
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
+      <FigureRecord terms={["psnb"]}
         source={economySource(
           ECONOMY_SOURCE.netBorrowing,
           "United Kingdom",
@@ -834,7 +917,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
     );
   } else if (view === "machine") {
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
+      <FigureRecord terms={[]}
         source={economySource(
           ECONOMY_SOURCE.cashBridge,
           "United Kingdom – central government",
@@ -860,14 +943,12 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Cash borrowed to change in debt – {bridgePeriod.label} – £bn
+            Cash borrowed to change in debt – {bridgePeriod.label.replace(/^Last /, "last ")} – £bn
           </h3>
           <TileBridge
             key={`debt-bridge-${bridgePeriod.value}`}
             label={`Central government cash borrowed and the adjustments that bring it to the change in debt, ${bridgePeriod.label}`}
             head={bridgePeriod.label}
-            per={5_000}
-            unit="£5bn"
             rows={[
               { id: "cash", label: "Cash borrowed", v: bridge.cash, kind: "total" as const },
               ...bridge.adjustments.map((a) => ({ ...a, kind: "step" as const })),
@@ -909,7 +990,7 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
     );
   } else if (view === "interest") {
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
+      <FigureRecord terms={["debt-interest"]}
         source={economySource(
           ECONOMY_SOURCE.debtInterest,
           "United Kingdom",
@@ -1001,12 +1082,24 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
             : ECONOMY_SOURCE.netDebt;
     const fmt =
       measure === "percent" ? fmtPctGdp : measure === "debt" ? fmtDebtBn : fmtFlowBn;
-    const unit =
-      measure === "percent"
-        ? "% of GDP"
-        : measure === "debt"
-          ? "£ billion"
-          : "£ billion";
+    const unit = measure === "percent" ? "% of GDP" : "£ billion";
+    // Stock measures read as one labelled column each March (+ the latest final month); flows stay lines.
+    const stockMeasure = measure === "debt" || measure === "percent";
+    const lastPt = activePts[activePts.length - 1];
+    const marchColumns = stockMeasure
+      ? activePts
+          .filter((p) => Math.round((p.t - Math.floor(p.t + 1e-6)) * 12) === 2 || p === lastPt)
+          .map((p) => {
+            const isMarch = Math.round((p.t - Math.floor(p.t + 1e-6)) * 12) === 2;
+            return {
+              id: String(p.t),
+              label: isMarch ? String(Math.floor(p.t + 1e-6)) : fmtT(p.t).replace(/^(\w{3}) \d{2}(\d{2})$/, "$1 $2"),
+              head: isMarch ? `March ${Math.floor(p.t + 1e-6)}` : fmtT(p.t),
+              v: p.v,
+              provisional: p.provisional,
+            };
+          })
+      : [];
     const latestIso =
       measure === "percent"
         ? latestPct?.period_start
@@ -1017,14 +1110,23 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
             : latestDebt?.period_start;
 
     foot = (
-      <FigureRecord terms={["psnb", "psnd", "gilt", "index-linked-gilt", "debt-interest"]}
+      <FigureRecord
+        terms={
+          measure === "percent"
+            ? ["psnd", "gdp"]
+            : measure === "borrowing"
+              ? ["psnb"]
+              : measure === "interest"
+                ? ["debt-interest"]
+                : ["psnd"]
+        }
         source={economySource(
           sourceLine,
           "United Kingdom",
           economyPeriod("monthly", latestIso ? labelMonth(latestIso) : null),
         )}
         definition={[
-          `${label}. Public-sector banks are left out.`,
+          measure === "interest" ? `${label}.` : `${label}. Public-sector banks are left out.`,
           measure === "interest"
             ? "Interest is what central government pays on its debt, net of interest it receives. It is not the whole public sector."
             : measure === "percent"
@@ -1034,10 +1136,13 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
         method={[
           measure === "borrowing" || measure === "interest"
             ? "The 12-month sum adds the last twelve months together. It is worked out here, not published."
-            : "Each measure is its own published series.",
-          measure === "percent"
-            ? "Recent months use forecast GDP and change as actual figures arrive."
-            : "Debt as a share of GDP is the published ratio, not worked out here.",
+            : "Each column is the published figure for the end of March (the end of the financial year); the last column is the latest month published.",
+          ...(measure === "percent"
+            ? [
+                "Debt as a share of GDP is the published ratio, not worked out here.",
+                "Recent months use forecast GDP and change as actual figures arrive.",
+              ]
+            : []),
           PSF_NOTE,
           "The latest month in each release is provisional and is left off the chart.",
         ]}
@@ -1052,35 +1157,47 @@ export function DebtCanvas({ pack }: { pack: DebtPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            {label} – {fmtT(activePts[0]!.t)}–
+            {label}
+            {stockMeasure ? " – each March" : ""} – {fmtT(activePts[0]!.t)}–
             {fmtT(activePts[activePts.length - 1]!.t)} – {unit}
           </h3>
+          {stockMeasure ? (
+            <LabelledColumns
+              key={`debt-columns-${measure}-${fromYear}`}
+              label={`${label}, each March`}
+              columns={marchColumns}
+              format={(v) => (measure === "percent" ? pct(v, 0) : fmtDebtBn(v))}
+              readoutLabel={measure === "percent" ? "Share of GDP" : "Net debt"}
+              height={280}
+            />
+          ) : (
           <TimeChart
-            key={`debt-dial-${measure}-${fromYear}`}
-            label={label}
-            series={
-              rollPts.length
-                ? [
-                    {
-                      id: `${indicatorId}-12m`,
-                      label: "12-month sum",
-                      points: rollPts,
-                    },
-                    {
-                      id: indicatorId,
-                      label,
-                      points: activePts,
-                      role: "reference",
-                    },
-                  ]
-                : [{ id: indicatorId, label, points: activePts }]
-            }
-            cadence="monthly"
-            kind="line"
-            zero={measure !== "percent"}
-            showTable={false}
-            format={fmt}
-          />
+              key={`debt-dial-${measure}-${fromYear}`}
+              label={label}
+              series={
+                rollPts.length
+                  ? [
+                      {
+                        id: `${indicatorId}-12m`,
+                        label: "12-month sum",
+                        points: rollPts,
+                      },
+                      {
+                        id: indicatorId,
+                        label,
+                        points: activePts,
+                        role: "reference",
+                      },
+                    ]
+                  : [{ id: indicatorId, label, points: activePts }]
+              }
+              cadence="monthly"
+              kind="line"
+              zero
+              showTable={false}
+              format={fmt}
+            />
+          )}
         </section>
       </div>
     );
@@ -1427,7 +1544,7 @@ function instrumentTables(pack: DebtPack): InstrumentTable[] {
   if (holdings.length) {
     out.push({
       id: "dmo-government-holdings",
-      title: "Gilts held by government bodies – £ billion nominal – the government's own holdings, not who owns the debt",
+      title: "Gilts held by government bodies – £ billion nominal – the government's own holdings, not who owns the debt – total worked out here",
       head: ["Month", "Conventional", "Index-linked", "All gilts"],
       rows: holdings.map((h) => [
         labelMonth(h.period),

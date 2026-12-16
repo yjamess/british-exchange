@@ -1,0 +1,41 @@
+pack_id: people.internal-migration-la-od-age-sex
+title: Internal migration LA origin–destination by sex and age (YE Jun 2025)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales
+series_id: IM2025 detailed on 2023 LAs (age and sex)
+geography: England and Wales local authorities (2023 boundaries); Scotland and Northern
+  Ireland as whole-country rows
+frequency: annual
+unit: persons (internal migration YE)
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.internal_migration_la_od_age_sex_pack
+curated_path: curated/la_od_age_sex.json
+update_cadence: annual
+definition: Directed moves between local authorities by sex and five-year age band
+  in the year ending June 2025. Storage pack for Journeys › Between places › By age.
+transformations: Read the detailed workbook; add single-year age columns into five-year
+  bands (90_plus = 90 and over); drop zero cells; index places, sexes and bands.
+caveats: Detailed single-year ages are added into the five-year bands Journeys uses;
+  90_plus is 90 and over.; Cell values are estimates with decimals from the scaling
+  steps; they are kept to 2 decimal places.; Within-LA moves are not in the source;
+  each origin–destination pair is one directed flow.; Scotland and Northern Ireland
+  are whole-country rows, not their local authorities.; Direct moves between Scotland
+  and Northern Ireland are not in the detailed file; the all-age summary (IM2025-T2)
+  has 1,880 Northern Ireland to Scotland and 1,495 Scotland to Northern Ireland.;
+  Internal migration is not LTIM international migration.
+revision_notes: Detailed workbook released 2026-07-29; pinned raw/2026-12-02/detailedestimates2025on2023las.xlsx.
+related_indicator_ids:
+- internal-migration-la-od
+- internal-migration-age-sex
+raw_evidence:
+- path: raw/2026-12-02/detailedestimates2025on2023las.xlsx
+  retrieved_at: '2026-12-02T15:33:59.963987+00:00'
+  checksum_sha256: 4376539cf159d3547bd2773d2c909133a4f04faab80f064373a5d7f031bfc0ef
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-07-29'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/detailedinternalmigrationestimates20252023localauthorities/detailedestimates2025on2023las.xlsx
+status_note: Pack people.internal-migration-la-od-age-sex; 791074 non-zero band-level
+  flows; 320 places.

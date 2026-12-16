@@ -15,6 +15,7 @@ Run:
 from __future__ import annotations
 
 import csv
+import gzip
 import io
 import json
 import logging
@@ -22,10 +23,11 @@ import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
-from typing import Any
+from functools import lru_cache
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from britain_exchange.aggregation import (
@@ -41,8 +43,15 @@ from britain_exchange.chart_contract import (
 )
 from britain_exchange.dimensions import merge_row_dimensions
 from britain_exchange.glossary import get_term, list_terms
+from britain_exchange.nationality_crosswalk import list_crosswalk
 from britain_exchange.relationships import get_relationship, list_relationships
 from britain_exchange.packs import PACK_REGISTRY, PackBlob, get_pack, get_pack_rel, list_packs
+from britain_exchange.storage_objects import (
+    SIGNED_URL_TTL_SECONDS,
+    StorageUnavailable,
+    create_signed_url,
+    describe_output_areas,
+)
 from britain_exchange.tiles import TILESETS, get_tiles
 from britain_exchange.db import close_pool
 from britain_exchange.runtime import postgres_required_but_missing, require_postgres
@@ -305,20 +314,38 @@ def packs_index() -> dict[str, Any]:
     return {"packs": list_packs()}
 
 
-def _pack_response(blob: PackBlob) -> Response:
-    return Response(
-        content=blob.body,
-        media_type=blob.media_type,
-        headers={
-            "X-BX-Pack-Source": blob.source,
-            "X-BX-Pack-Path": f"data/{blob.rel_path}",
-            "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
-        },
-    )
+# Pack JSON can be tens of MB and compresses several-fold. Tiny bodies are not worth the CPU.
+PACK_GZIP_MIN_BYTES = 64 * 1024
+
+
+@lru_cache(maxsize=4)
+def _gzip_pack(body: bytes) -> bytes:
+    """Compress a pack once. Keyed by the bytes themselves, so a changed file is never served stale."""
+    return gzip.compress(body, compresslevel=6)
+
+
+def _pack_response(blob: PackBlob, request: Request) -> Response:
+    """Send a pack body, gzipped when the client accepts it.
+
+    Browsers and Node's fetch decompress `Content-Encoding: gzip` on their own, so callers
+    read the same JSON either way. `Vary` tells caches the reply depends on Accept-Encoding.
+    """
+    body = blob.body
+    headers = {
+        "X-BX-Pack-Source": blob.source,
+        "X-BX-Pack-Path": f"data/{blob.rel_path}",
+        "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
+        "Vary": "Accept-Encoding",
+    }
+    accepts_gzip = "gzip" in request.headers.get("accept-encoding", "")
+    if accepts_gzip and len(body) >= PACK_GZIP_MIN_BYTES:
+        body = _gzip_pack(body)
+        headers["Content-Encoding"] = "gzip"
+    return Response(content=body, media_type=blob.media_type, headers=headers)
 
 
 @app.get("/packs/rel/{rel_path:path}")
-def pack_by_rel(rel_path: str) -> Response:
+def pack_by_rel(rel_path: str, request: Request) -> Response:
     """Allowlisted curated path under data/ (e.g. planning-layers district plates)."""
     try:
         blob = get_pack_rel(rel_path)
@@ -332,11 +359,11 @@ def pack_by_rel(rel_path: str) -> Response:
                 f"Push it with: uv run python -m britain_exchange.archive_data push data/{rel_path}"
             ),
         ) from None
-    return _pack_response(blob)
+    return _pack_response(blob, request)
 
 
 @app.get("/packs/{pack_id}")
-def pack_body(pack_id: str) -> Response:
+def pack_body(pack_id: str, request: Request) -> Response:
     try:
         blob = get_pack(pack_id)
     except KeyError:
@@ -350,7 +377,7 @@ def pack_body(pack_id: str) -> Response:
                 f"Push it with: uv run python -m britain_exchange.archive_data push data/{rel}"
             ),
         ) from None
-    return _pack_response(blob)
+    return _pack_response(blob, request)
 
 
 @app.get("/tiles/{name}.pmtiles")
@@ -383,6 +410,34 @@ def tiles(name: str, request: Request) -> Response:
     )
 
 
+@app.get("/storage/{indicator_id}/output-areas")
+def storage_output_areas(indicator_id: str) -> Response:
+    """A short-lived signed link to an indicator's output-area file in private Storage.
+
+    The file is too big to send inline and the browser must not hold the service key,
+    so the API signs a link and the browser downloads straight from Storage.
+    """
+    try:
+        stored = describe_output_areas(indicator_id)
+        url = create_signed_url(stored.storage_key, expires_in=SIGNED_URL_TTL_SECONDS)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"No output-area file for: {indicator_id}") from None
+    except StorageUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from None
+    # The URL carries a secret token: never let a browser or shared cache keep it.
+    return JSONResponse(
+        {
+            "url": url,
+            "expires_in": SIGNED_URL_TTL_SECONDS,
+            "sha256": stored.sha256,
+            "bytes": stored.bytes,
+            "compression": stored.compression,
+            "columns": list(stored.columns),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.get("/glossary")
 def glossary_index(
     sector: str | None = Query(default=None, description="Sector slug, e.g. housing-land; shared terms are always included."),
@@ -399,6 +454,22 @@ def glossary_term(slug: str) -> dict[str, Any]:
     if row is None:
         raise HTTPException(status_code=404, detail=f"Unknown term: {slug}")
     return row
+
+
+@app.get("/reference/nationality-crosswalk")
+def nationality_crosswalk_index(
+    source: Literal["ltim", "home_office"] | None = Query(
+        default=None,
+        description="Only rows for one publisher's nationality names.",
+    ),
+) -> list[dict[str, Any]]:
+    """Published nationality names with ISO3 codes (People & Society).
+
+    A nationality is the citizenship a person holds, not a place of origin. The
+    crosswalk only labels and joins series.
+    """
+    _refuse_files_store()
+    return list_crosswalk(source)
 
 
 @app.get("/relationships")
@@ -519,6 +590,7 @@ def get_indicator(indicator_id: str) -> dict[str, Any]:
         "caveats": m.caveats,
         "revision_notes": m.revision_notes,
         "notion_registry_url": m.notion_registry_url,
+        "status_note": m.status_note,
         "raw_evidence": [asdict(e) for e in m.raw_evidence],
         "chart": chart_meta_for_indicator(
             m.indicator_id,
@@ -590,6 +662,16 @@ def get_observations_csv(indicator_id: str) -> Response:
     )
 
 
+# One request never returns more than this many rows; callers page with `offset`.
+MAX_PAGE_SIZE = 10_000
+
+
+def _page(rows: list[dict[str, Any]], *, limit: int | None, offset: int) -> list[dict[str, Any]]:
+    """One page of an already-ordered list. No limit means "from offset to the end"."""
+    end = None if limit is None else offset + limit
+    return rows[offset:end]
+
+
 @app.get("/indicators/{indicator_id}/observations")
 def get_observations(
     indicator_id: str,
@@ -636,7 +718,25 @@ def get_observations(
             "stacked charts do not double-count. Set true for QA/totals."
         ),
     ),
-    limit: int | None = Query(default=None, ge=1, le=10_000),
+    # Default equals the cap so a caller that omits `limit` still gets one page, not every
+    # matching row (Households audit N-05, 2026-12-02). Page with offset for the rest.
+    limit: int = Query(
+        default=MAX_PAGE_SIZE,
+        ge=1,
+        le=MAX_PAGE_SIZE,
+        description=(
+            f"Maximum rows in this page (default and maximum {MAX_PAGE_SIZE}). "
+            "Page with offset=0, 10000, 20000, … until offset >= count."
+        ),
+    ),
+    offset: int = Query(
+        default=0,
+        ge=0,
+        description=(
+            "Rows to skip before this page. Page with limit=10000 and offset=0, 10000, 20000, "
+            "… until offset >= count."
+        ),
+    ),
 ) -> dict[str, Any]:
     _refuse_files_store()
     available_dimensions: dict[str, Any] = {}
@@ -744,9 +844,9 @@ def get_observations(
             "Company-level only — no industry aggregate is published in this extract."
         )
 
+    # `count` is the whole match, so a caller can tell when it has read every page.
     total = len(enriched)
-    if limit is not None:
-        enriched = enriched[:limit]
+    enriched = _page(enriched, limit=limit, offset=offset)
 
     chart = chart_meta_for_indicator(
         indicator_id,
@@ -770,6 +870,7 @@ def get_observations(
         "frequency": frequency,
         "store": "postgres" if using_postgres() else "files",
         "count": total,
+        "offset": offset,
         "returned": len(enriched),
         "excluded_aggregate_rows": excluded_aggregates,
         "aggregate_fuels": sorted(ENERGY_AGGREGATE_FUELS)
@@ -903,7 +1004,7 @@ def _district_code(code: str) -> bool:
 
 
 @app.get("/housing/land-layers/{code}")
-def housing_land_layers(code: str) -> Response:
+def housing_land_layers(code: str, request: Request) -> Response:
     """One English council's Land Explorer plate.
 
     Prefer a pinned or live-cache pack (disk / Storage). On a miss, build from
@@ -918,7 +1019,7 @@ def housing_land_layers(code: str) -> Response:
         f"housing/planning-layers/curated/live/{code}.json",
     ):
         try:
-            return _pack_response(get_pack_rel(rel))
+            return _pack_response(get_pack_rel(rel), request)
         except (FileNotFoundError, ValueError):
             pass
 

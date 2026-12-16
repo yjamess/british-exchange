@@ -1,0 +1,60 @@
+indicator_id: population-projections-by-uk-nation
+title: Population projections by UK nation
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections
+series_id: NPP 2024-based (Z3–Z6)
+geography: England, Wales, Scotland, Northern Ireland
+frequency: annual
+unit: persons (projected mid-year)
+definition: '2024-based national population projections for the four UK nations: principal
+  and selected variants from ONS Z3–Z6 machine-readable files. Conditional scenarios
+  — not forecasts. UK totals remain on national-population-projections (Z1).'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.population_projections_by_uk_nation
+curated_path: curated/observations.csv
+update_cadence: every ~2 years (NPP cycle)
+raw_evidence:
+- path: raw/2026-12-01/en1.zip
+  retrieved_at: '2026-12-01T15:49:36.991803+00:00'
+  checksum_sha256: 13637064194e0f0b94b1e4d2270ab32d84bda29442669799396802a313a26e19
+  content_type: application/zip
+  official_release_date: '2026-04-28'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z3zippedpopulationprojectionsdatafilesengland/2024based/en1.zip
+- path: raw/2026-12-01/wa2.zip
+  retrieved_at: '2026-12-01T15:49:37.005558+00:00'
+  checksum_sha256: f432a4e8c4a0397909b7dfa03460ad42a08f79b20ef372e42f6595d53808045a
+  content_type: application/zip
+  official_release_date: '2026-04-28'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z4zippedpopulationprojectionsdatafileswales/2024based/wa2.zip
+- path: raw/2026-12-01/sc1.zip
+  retrieved_at: '2026-12-01T15:49:37.020783+00:00'
+  checksum_sha256: 5519ad1080c06a3406655df9e08ee0aa3e23f17cdd65f192c76d7382ae6dfd9c
+  content_type: application/zip
+  official_release_date: '2026-04-28'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z5zippedpopulationprojectionsdatafilesscotland/2024based/sc1.zip
+- path: raw/2026-12-01/ni1.zip
+  retrieved_at: '2026-12-01T15:49:37.031473+00:00'
+  checksum_sha256: 0b70e0b8c717e8f86f0d55a4ed8a6d7353bb8d0cf29a07c9f81574b4d63164c0
+  content_type: application/zip
+  official_release_date: '2026-04-28'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z6zippedpopulationprojectionsdatafilesnorthernireland/2024based/ni1.zip
+transformations: 'For each nation zip and variant workbook: Population_in_age_groups
+  Persons rows summed across age bands → one nation total per mid-year.'
+revision_notes: Pinned Z3–Z6 2024-based release 2026-04-28.
+caveats: Projections are not forecasts. Never sum nations to invent a UK total (use
+  Z1). Never splice onto observed MYE history. Same seven scenarios as the UK Futures
+  pin. Wales zip filename is wa2.zip (ONS 2024-based).
+status_note: ''
+related_indicator_ids:
+- national-population-projections
+- population-by-uk-nation
+- uk-population-estimate
+open_questions: []
+notion_registry_url: https://app.notion.com/p/429654717685812fbb5eea66e45bd4d1
+schema_version: '1.0'

@@ -1,4 +1,4 @@
-/* TileBridge — the RankBars row grammar with a square track. One ink; tokens only. */
+/* TileBridge — the RankBars row grammar with a continuous bar track. One ink; tokens only. */
 
 .root {
   margin: 0;
@@ -68,7 +68,7 @@
 }
 
 .solid { fill: var(--bo-ink); }
-/* fill url is set inline (unique pattern id per chart). Stroke keeps the square edge. */
+/* Hatch fill url is set inline (unique pattern id per chart). Stroke keeps the bar edge. */
 .hatch { stroke: var(--bo-ink); stroke-width: 0.8; }
 .paper { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 0.9; }
 
@@ -120,7 +120,6 @@
   background-color: var(--bo-paper);
   background-image: repeating-linear-gradient(-45deg, var(--bo-ink) 0 1px, var(--bo-paper) 1px 3px);
 }
-.unit { margin-left: auto; }
 
 @media (max-width: 640px) {
   .row {

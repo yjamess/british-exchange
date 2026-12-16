@@ -6,6 +6,7 @@ small and explicit so Validation can re-run them.
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -25,6 +26,21 @@ class FetchResult:
 
     path: Path
     evidence: RawEvidence
+
+
+def importable_module_name(name: str) -> str:
+    """Turn ``"__main__"`` into the real dotted module name.
+
+    A connector run as ``python -m people.connectors.foo`` sees ``__name__ ==
+    "__main__"``, so a manifest written with ``connector_module=__name__`` would
+    not say which module to re-run. Python records the real name on the main
+    module's ``__spec__`` when it was started with ``-m``.
+    https://docs.python.org/3/reference/import.html#main-spec
+    """
+    if name != "__main__":
+        return name
+    spec = getattr(sys.modules.get("__main__"), "__spec__", None)
+    return spec.name if spec is not None else name
 
 
 class Connector(ABC):
@@ -95,6 +111,7 @@ class Connector(ABC):
         manifest = self.build_manifest(evidence)
         # Keep curated_path in sync with what we just wrote.
         manifest.curated_path = curated_name
+        manifest.connector_module = importable_module_name(manifest.connector_module)
         manifest.raw_evidence = list(evidence)
         manifest_path = save_manifest(self.data_root / manifest_name, manifest)
         return manifest_path, curated_path

@@ -1,0 +1,36 @@
+/* Round-2 replacements — lab only. Tokens only. */
+
+/* 02 pay curve */
+.curve { position: relative; width: 100%; min-width: 0; }
+.curve svg { display: block; overflow: visible; }
+.grid { stroke: var(--bo-ink-10); stroke-width: 1; }
+.zero { stroke: var(--bo-ink); stroke-width: 1; }
+.tick { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-text); }
+.tickOn { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-ink); }
+.guide { stroke: var(--bo-ink); stroke-width: 1; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.hit { fill: transparent; cursor: crosshair; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.rowOn th, .rowOn td { box-shadow: inset 0 -1px 0 var(--bo-ink); }
+
+/* 08 */
+.stack { display: grid; gap: var(--bo-s6); }
+
+/* 11 holder wall */
+.wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  border-top: 1px solid var(--bo-ink);
+}
+.tile { display: flex; flex-direction: column; gap: var(--bo-s2); padding: var(--bo-s4) var(--bo-s4) var(--bo-s4) 0; border-bottom: var(--bo-hair); min-width: 0; }
+.name { margin: 0; font: var(--bo-t-ui) / 1.25 var(--bo-f-body); color: var(--bo-text); min-height: 2.5em; }
+.per { margin: 0; font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.perOf { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+
+/* 12 product specimens as the column key */
+.specimens { list-style: none; margin: 0 0 var(--bo-s4); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--bo-s3); }
+.specimens li { display: grid; gap: var(--bo-s1); justify-items: center; text-align: center; }
+.trail { font: 300 var(--bo-t-fig-s) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }

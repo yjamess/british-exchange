@@ -21,7 +21,7 @@ from britain_exchange.manifest import Manifest, RawEvidence
 from britain_exchange.observation import Observation
 from britain_exchange.paths import PEOPLE_DATA
 
-PINNED_RAW = "raw/2026-11-03/nlt_uk.xlsx"
+PINNED_RAW = "raw/2026-12-15/nltuk198020233.xlsx"
 SOURCE_LANDING = (
     "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/"
     "lifeexpectancies/datasets/nationallifetablesunitedkingdomreferencetables"
@@ -29,10 +29,10 @@ SOURCE_LANDING = (
 PINNED_URL = (
     "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/"
     "birthsdeathsandmarriages/lifeexpectancies/datasets/"
-    "nationallifetablesunitedkingdomreferencetables/current/nltuk198020223.xlsx"
+    "nationallifetablesunitedkingdomreferencetables/current/nltuk198020233.xlsx"
 )
-OFFICIAL_RELEASE_DATE = "2025-12-10"
-SOURCE_VERSION = "National life tables UK 2022-2024 release"
+OFFICIAL_RELEASE_DATE = "2026-12-10"
+SOURCE_VERSION = "National life tables UK 2023-2025 release"
 UK_CODE = "K02000001"
 UK_LABEL = "United Kingdom"
 UNIT = "years (period life expectancy at birth)"
@@ -116,7 +116,10 @@ class LifeExpectancyAtBirthConnector(Connector):
                 "Period (not cohort) life expectancy based on three consecutive "
                 "years of mortality. UK aggregate; nation breakdowns in sibling datasets."
             ),
-            revision_notes="Pinned release 10 December 2025 (tables 2022-2024).",
+            revision_notes=(
+                "Re-pinned 15 December 2026 to the 10 December 2026 release "
+                "(tables 2023-2025). Previous pin was 10 December 2025 (2022-2024)."
+            ),
         )
 
     def evidence_from_pinned_raw(self) -> RawEvidence:

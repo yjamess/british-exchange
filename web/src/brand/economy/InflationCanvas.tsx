@@ -62,6 +62,7 @@ import {
   type InflationMeasure,
 } from "./inflation-model";
 import { coerceFromYear, fromYearOptions, pointsFrom } from "./series-window";
+import { pctSigned, signed } from "./format";
 import { BasketWall } from "./BasketWall";
 import { useBasket } from "./basket";
 import { BASKET_GROUPS } from "./basket-catalogue";
@@ -96,11 +97,11 @@ const CATEGORY_LENS_OPTIONS: PrintOption<CategoryLens>[] = [
 const DEFAULT_YEAR = 1990;
 
 /** Glossary for this domain — listed under Terms, not repeated in “What this shows”. */
-const INFLATION_TERMS = ["cpi", "inflation", "cpih", "core-inflation"] as const;
+const INFLATION_TERMS = ["cpi", "inflation", "cpih"] as const;
 const RATE_TERMS = [...INFLATION_TERMS] as const;
 const CATEGORY_TERMS = ["cpih", "inflation", "coicop", "percentage-point"] as const;
-const BASKET_TERMS = ["inflation", "cpi"] as const;
-const DATA_TERMS = ["cpi", "inflation", "cpih", "core-inflation", "percentage-point", "coicop"] as const;
+const BASKET_TERMS = ["inflation"] as const;
+const DATA_TERMS = ["cpi", "inflation", "cpih"] as const;
 
 function asView(raw: string | null): string {
   return VIEWS.some((v) => v.id === raw) ? (raw as string) : "rate";
@@ -214,8 +215,8 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
   }, [rateRows]);
   const yoyPp = rateYoYChangePp(rateRows);
   const peak = useMemo(
-    () => (ratePtsAll.length ? ratePtsAll.reduce((a, p) => (p.v > a.v ? p : a)) : null),
-    [ratePtsAll],
+    () => (ratePts.length ? ratePts.reduce((a, p) => (p.v > a.v ? p : a)) : null),
+    [ratePts],
   );
   /** Chart series key only — never put this on the source foot. */
   const seriesKey = measure === "cpih" ? "cpih-inflation" : "cpi-inflation";
@@ -339,7 +340,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
         },
         {
           label: "Prices a year",
-          value: `+${(worth.perYear * 100).toFixed(1)}%`,
+          value: pctSigned(worth.perYear * 100, 1),
           note: `Average rise since ${worth.year}`,
         },
       ];
@@ -353,11 +354,13 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
         },
         {
           label: "Change on a year",
-          value: yoyPp != null ? `${yoyPp >= 0 ? "+" : "−"}${Math.abs(yoyPp).toFixed(1)}` : "—",
-          note: "Percentage points, against the same month a year earlier",
+          value: yoyPp != null ? `${signed(yoyPp, 1)} pp` : "—",
+          note: latestRateLabel
+            ? `${latestRateLabel}, against the same month a year earlier`
+            : "Against the same month a year earlier",
         },
         {
-          label: "Highest",
+          label: `Highest since ${rateFromYear}`,
           value: peak ? fmtRate(peak.v) : "—",
           note: peak ? fmtT(peak.t) : "—",
         },
@@ -372,7 +375,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
             note: fastest ? fastest.label : "Contributions not available",
           },
           {
-            label: "Smallest / drag",
+            label: "Smallest push",
             value: slowest ? fmtPp(slowest.v) : "—",
             note: slowest ? slowest.label : "—",
           },
@@ -414,6 +417,7 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
     latestRateLabel,
     yoyPp,
     peak,
+    rateFromYear,
     catLens,
     fastest,
     slowest,
@@ -478,8 +482,8 @@ export function InflationCanvas({ pack }: { pack: InflationPack }) {
       <FigureRecord
         terms={[...DATA_TERMS]}
         source={economySource(ECONOMY_SOURCE.consumerPrices, "United Kingdom", economyPeriod("monthly"))}
-        definition="One Ready ONS consumer-price series at a time — pick it from the Series menu."
-        method="The Series menu shows one Ready table in full. Charts on the other tabs use final months only."
+        definition="Monthly ONS consumer-price figures for the UK: the CPI and CPIH annual rates and their all-items price indexes, one series at a time."
+        method="Charts on the other tabs use final months only."
       />
     );
     body = <InflationData pack={pack} seriesId={activeDataSeries} />;

@@ -1,0 +1,43 @@
+/* PlaceThreads — one ink on paper. Threads in a stepped solid tone (never opacity); type at full ink. Tokens only. */
+
+.root { position: relative; width: 100%; min-width: 0; }
+.heads {
+  display: grid;
+  padding-bottom: var(--bo-s2);
+  margin-bottom: var(--bo-s2);
+  border-bottom: var(--bo-hair);
+  font: 500 var(--bo-t-label) / 1 var(--bo-f-data);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bo-text);
+}
+.headLeft { text-align: right; padding-right: var(--bo-s4); }
+.svg { display: block; max-width: 100%; overflow: visible; }
+
+.web path { fill: none; stroke: var(--bo-tone-1); }
+.threads path { fill: none; stroke: var(--bo-tone-4); }
+/* Hover: the thread under the pointer prints in full ink; a wide invisible stroke catches the pointer. */
+.hot { fill: none; stroke: var(--bo-ink); pointer-events: none; }
+.hitLine { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; cursor: crosshair; }
+
+.row { cursor: pointer; outline: none; }
+.hit { fill: transparent; }
+/* Selection is one mark: the chosen row carries an ink rule; hover shows the same rule. */
+.rule { fill: transparent; }
+.row:hover .rule, .row[data-on] .rule { fill: var(--bo-ink); }
+.row:focus-visible .hit { stroke: var(--bo-signal); stroke-width: 2; }
+
+.name {
+  font: 500 var(--bo-t-label) var(--bo-f-data);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  fill: var(--bo-ink);
+  dominant-baseline: central;
+}
+.row[data-on] .name { font-weight: 700; }
+.fig {
+  font: 400 var(--bo-t-ui) var(--bo-f-fig);
+  font-variant-numeric: tabular-nums;
+  fill: var(--bo-text);
+  dominant-baseline: central;
+}

@@ -1,0 +1,102 @@
+indicator_id: census-household-composition-extended
+title: 'Census household composition: extended splits (England and Wales)'
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/datasets/TS003
+series_id: TS003 + RM006 + RM197 Census 2021
+geography: 'England and Wales: country, region and LTLA for TS003 rows; LTLA only
+  for RM006 and RM197 rows'
+frequency: census
+unit: households
+definition: Households on Census Day 2021 split by family type and children (TS003
+  15-category composition), by household type and the age of the youngest dependent
+  child (RM006), and the count of multi-generational households (RM197). Stocks of
+  households - not LFS survey estimates and not dwelling tenure.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_household_composition_extended
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-02/census2021-ts003.zip
+  retrieved_at: '2026-12-02T19:29:53.768039+00:00'
+  checksum_sha256: 86f1a4097a2e1cd69e162cd5d36f75ce2f23c05e5da70a81075e36fbde9c92f1
+  content_type: application/zip
+  official_release_date: '2022-12-13'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts003.zip
+- path: raw/2026-12-02/RM006-2021-1.csv
+  retrieved_at: '2026-12-02T19:29:53.770043+00:00'
+  checksum_sha256: cce89dde16be72683c0560ea4610071e06e1418fd0cf3842e6f6ed299f09a21c
+  content_type: text/csv
+  official_release_date: '2023-04-25'
+  http_status: null
+  source_url: https://download.ons.gov.uk/downloads/datasets/RM006/editions/2021/versions/1.csv
+- path: raw/2026-12-02/RM197-2021-1.csv
+  retrieved_at: '2026-12-02T19:29:53.770685+00:00'
+  checksum_sha256: 002f93374606741788866a2f29efc7935d1486b62edb3c78d91e333148e98fbe
+  content_type: text/csv
+  official_release_date: '2023-04-25'
+  http_status: null
+  source_url: https://download.ons.gov.uk/downloads/datasets/RM197/editions/2021/versions/1.csv
+transformations: 'TS003: parse extra columns of the country, region and LTLA CSVs
+  already pinned for release 362; derived kind=with_dependent_children is the sum
+  of four TS003 cells. RM006: skip ''Does not apply'' rows; hh_type= and age= note
+  keys; derived kind=total is the sum of the 25 cells. RM197: kind=multigenerational
+  is the sum of the four tenure cells, kind=total the sum of all eight. Cells marked
+  [x] or blank are skipped, never turned into zero. Release 362 is not changed.'
+revision_notes: TS003 version 1 (copied from the release 362 pin), RM006 version 1
+  and RM197 version 1 from the ONS file store.
+caveats: 'England and Wales only. Totals do not add up across geographies (ONS disclosure
+  control: record swapping and small count perturbation); use each place''s own total,
+  never sum or subtract across places or across tables (TS003, RM006 and RM197 totals
+  differ slightly for the same place). The one-person count in this file (RM006 household
+  type ''one person'') differs from TS017 at 111 of 331 LTLAs (by up to 4). The TS003
+  ''one person household'' count, which is in release 362 (census-household-composition)
+  and not in this file, differs from TS017 at 49 of 343 geography codes (by up to
+  3); that comparison applies to release 362 only. RM006 household type is NOT the
+  TS003 composition. For England and Wales, RM006 ''married or civil couple household''
+  is 10,296,799 and the TS003 married couple family count is 7,516,491. The main reason
+  is that TS003 puts 2,283,288 ''single family household: all aged 66 years and over''
+  households in a category of their own, while RM006 keeps them under couples. ONS
+  also classifies a multi-family household in RM006 by priority (married, civil partnership,
+  cohabiting, lone parent; a family with dependent children first). Never mix the
+  two. RM006 age is the youngest dependent child; the number of dependent children
+  (1, 2, 3 or more) is not in any of these tables (it is in the separate indicator
+  households-with-dependent-children-census-2021). People aged 66 and over in ''other''
+  households cannot be separated: TS003 merges them with full-time student households.
+  RM006 shows non-zero counts of one-person households with dependent children: 603
+  cells holding 3,597 households in total, up to 207 in West Suffolk (age 0 to 4),
+  with 111 in Tendring and 98 in South Cambridgeshire; these are counts as published,
+  not adjusted here. ONS documents a cluster of ''child-only households'' in ''Demography
+  and migration quality information for Census 2021'' (section ''Child-only households'',
+  last revised 6 September 2023): "Where needed, we have made national adjustments
+  for children aged 0 to 2 years. This is because people completing the census often
+  forget to add their babies. The estimates are still valid, however, in some instances
+  the data are showing a higher-than-expected number of child-only households. This
+  is clustered to the East of England and affects the household reference person,
+  sex and resident age. In some cases, this is correct for example where a child is
+  the usual resident born in the UK but has parents who are short-term residents."
+  That page does not name RM006 or any place, and this file does not test the explanation.
+  RM197 multi-generational means more than two generations of the same family in one
+  household; the ''does not apply'' cells are read as the other households (they sum
+  to the TS003 total within a few households). RM006 and RM197 have only local authority
+  rows; they are not in the Nomis bulk files and come from the ONS file store. TS003
+  ''other related household'' is filed under single family household in version 1
+  and under ''other household types'' in version 4 (same values). Versions: all pins
+  are ONS version 1. TS003 pin is release date 2022-12-13; latest is version 4 (2023-11-16).
+  RM006 pin is release date 2023-04-25 and version 1 is the latest. RM197 pin is release
+  date 2023-04-25; latest is version 2 (2023-04-28), whose CSV has the same SHA-256
+  as the version 1 download (identical numbers). ONS lists no alerts or changes for
+  any.'
+status_note: 'Validation passed 2026-12-02 (27 pass / 5 warn / 0 fail, no blocker).
+  Cloud load: release loaded from curated observations. The 1/2/3+ dependent-children
+  split is in households-with-dependent-children-census-2021.'
+related_indicator_ids:
+- census-household-composition
+- census-household-size
+- families-dependent-children
+- living-alone-by-age-sex
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a654717685815eb20be5f185ba7a33
+schema_version: '1.0'

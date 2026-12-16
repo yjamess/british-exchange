@@ -1,0 +1,35 @@
+/* Households plate round — specimens on paper, printed in the one ink. Tokens only. */
+.board { border-top: 1px solid var(--bo-ink); margin-bottom: 96px; }
+.section { font: 500 var(--bo-t-label) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.1em; color: var(--bo-ink); margin: 16px 0 8px; }
+.lede { max-width: 780px; font-size: var(--bo-t-body); line-height: 1.55; margin: 0 0 32px; }
+
+.direction { border-top: 1px solid var(--bo-ink-20); padding: 24px 0 32px; }
+.head { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 16px; max-width: 900px; margin-bottom: 16px; }
+.key { grid-row: span 2; font: 300 var(--bo-t-fig) / 1 var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); }
+.head h2 { font: 400 var(--bo-t-d3) / 1.1 var(--bo-f-head); color: var(--bo-ink); margin: 0 0 6px; }
+.head p { margin: 0; font-size: var(--bo-t-note); line-height: 1.5; }
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--bo-ink); }
+.cell { display: flex; flex-direction: column; gap: 4px; padding: 16px 16px 20px 0; border-bottom: 1px solid var(--bo-ink-20); min-width: 0; }
+.specimen,
+.small {
+  display: block;
+  background: var(--bo-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+}
+.specimen { width: 100%; aspect-ratio: 3 / 2; margin-bottom: 8px; }
+.label { font: var(--bo-t-ui) / 1.25 var(--bo-f-body); color: var(--bo-text); }
+.id { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+
+.row { display: flex; align-items: flex-end; gap: 12px; padding-top: 20px; flex-wrap: wrap; }
+.rowLabel { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 12px; align-self: center; }
+.small { width: 84px; height: 56px; }
+
+@media (max-width: 800px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

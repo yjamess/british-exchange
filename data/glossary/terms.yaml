@@ -370,7 +370,7 @@ terms:
     short: "Household"
     full_name: "Household"
     definition: "One person or a group living together at the same address; several households can share one dwelling."
-    sector: housing-land
+    sector: shared
     group: tenure
     seen_on: "Stock, Insecurity"
     related_indicator_ids: []
@@ -881,10 +881,10 @@ terms:
   - slug: lfs
     short: LFS
     full_name: Labour Force Survey
-    definition: The household survey used to estimate employment, unemployment and economic inactivity in the UK.
-    sector: economy-public-finance
+    definition: The UK's largest household survey, giving the official estimates of employment, unemployment and economic inactivity, and also covering education, health and the make-up of households and families.
+    sector: shared
     group: employment
-    source_url: https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment
+    source_url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/methodologies/labourforcesurveylfsqmi
   - slug: unemployment
     short: Unemployment
     full_name: Unemployment
@@ -1444,7 +1444,7 @@ terms:
     short: SIC
     full_name: Standard Industrial Classification
     definition: The classification used to group businesses by their main economic activity, such as food manufacturing or electricity supply.
-    sector: energy-industry
+    sector: shared
     group: industry
     source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
   - slug: iop
@@ -1458,14 +1458,14 @@ terms:
     short: GVA
     full_name: Gross value added
     definition: The value of output minus the goods and services used to produce it; it measures an industry’s contribution before taxes less subsidies on products.
-    sector: energy-industry
+    sector: shared
     group: industry
     source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
   - slug: workforce-jobs
     short: Workforce jobs
     full_name: Workforce jobs
     definition: A count of jobs, including employee jobs, self-employment and other components; one person holding two jobs is counted twice.
-    sector: energy-industry
+    sector: shared
     group: industry
     source_url: https://www.ons.gov.uk/businessindustryandtrade/manufacturingandproductionindustry
   - slug: bres
@@ -1489,3 +1489,537 @@ terms:
     sector: energy-industry
     group: policy
     source_url: https://www.gov.uk/government/collections/contracts-for-difference
+
+  # --- People & Society: Population and Migration (GLOSS-03-PEOPLE, 2026-12-02) ---
+  # Wording follows ONS (LTIM bulletin YE June 2026, methods pages) and Home Office
+  # immigration system statistics, or the page's own notes. See docs/glossary-seed-people.md.
+  - slug: mid-year-estimate
+    short: Mid-year estimate
+    full_name: Mid-year population estimate
+    definition: ONS's estimate of how many people usually live in an area on 30 June each year, rolled forward from the latest census.
+    sector: people-society
+    group: population
+    seen_on: "Population, Map"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates
+  - slug: usual-resident
+    short: Usual resident
+    full_name: Usual resident
+    definition: Someone who lives in an area for 12 months or more, or intends to, counted where they usually live; short-term visitors are not counted.
+    sector: people-society
+    group: population
+    seen_on: "Population, Residents"
+    source_url: https://www.ons.gov.uk/census
+  - slug: components-of-change
+    short: Components of change
+    full_name: Components of population change
+    definition: The parts that move a population between two mid-years - births, deaths, and people arriving from or leaving for abroad (and, for a nation, moves to or from the rest of the UK).
+    sector: people-society
+    group: population
+    seen_on: "Births, deaths and migration"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates
+  - slug: natural-change
+    short: Natural change
+    full_name: Natural change
+    definition: Births minus deaths over a period; positive when more people are born than die.
+    sector: people-society
+    group: population
+    seen_on: "Births, deaths and migration"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates
+  - slug: net-migration
+    short: Net migration
+    full_name: Net migration
+    definition: People moving in minus people moving out over a period; positive when more arrive than leave. Long-term net migration is long-term immigration minus long-term emigration.
+    sector: people-society
+    group: migration
+    seen_on: "Births, deaths and migration, Over time, Earlier records"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026
+  - slug: total-fertility-rate
+    short: Fertility rate
+    full_name: Total fertility rate
+    definition: The average number of children a woman would have if this year's birth rates at each age held for all her life.
+    sector: people-society
+    group: population
+    seen_on: "Fertility and ageing"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths
+  - slug: replacement-level
+    short: Replacement level
+    full_name: Replacement-level fertility
+    definition: The fertility rate at which each generation just replaces itself, about 2.1 children per woman.
+    sector: people-society
+    group: population
+    seen_on: "Fertility and ageing"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths
+  - slug: age-dependency-ratio
+    short: Age dependency
+    full_name: Age dependency ratio
+    definition: Children aged 0 to 15 plus people aged 65 and over, for each person aged 16 to 64; it counts ages, not who is in work.
+    sector: people-society
+    group: population
+    seen_on: "Fertility and ageing"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates
+  - slug: population-density
+    short: Population density
+    full_name: Population density
+    definition: People per square kilometre of land area, not counting lakes and rivers.
+    sector: people-society
+    group: population
+    seen_on: "Map"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates
+  - slug: population-projection
+    short: Projection
+    full_name: Population projection
+    definition: What the population could look like if stated assumptions about births, deaths and migration hold; a scenario, not a forecast.
+    sector: people-society
+    group: population
+    seen_on: "Projections"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections
+  - slug: principal-projection
+    short: Principal projection
+    full_name: Principal projection
+    definition: ONS's main population projection, built on its central assumptions about births, deaths and migration; the variants change one of them.
+    sector: people-society
+    group: population
+    seen_on: "Projections"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections
+  - slug: projection-variant
+    short: Variant
+    full_name: Projection variant
+    definition: A projection run with a different assumption, such as higher or lower fertility or migration, to show how much that one assumption matters.
+    sector: people-society
+    group: population
+    seen_on: "Projections"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections
+  - slug: ltim
+    short: LTIM
+    full_name: Long-term international migration
+    definition: Estimates of people who change their country of usual residence for 12 months or more, so that the destination becomes their new country of usual residence.
+    sector: people-society
+    group: migration
+    seen_on: "Over time, Nationalities, Earlier records"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/methodologies/understandinginternationalmigrationstatistics
+  - slug: immigration
+    short: Immigration
+    full_name: Long-term immigration
+    definition: People moving to the UK for 12 months or more.
+    sector: people-society
+    group: migration
+    seen_on: "Over time, Nationalities"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026
+  - slug: emigration
+    short: Emigration
+    full_name: Long-term emigration
+    definition: People leaving the UK for 12 months or more.
+    sector: people-society
+    group: migration
+    seen_on: "Over time, Nationalities"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026
+  - slug: year-ending
+    short: Year ending
+    full_name: Year ending (YE)
+    definition: A twelve-month period named by its last month, so YE June 2026 runs from July 2025 to June 2026; overlapping year-endings are not separate years.
+    sector: people-society
+    group: migration
+    seen_on: "Over time, Nationalities, Visas, Asylum"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026
+  - slug: eu-plus
+    short: EU+
+    full_name: European Union plus
+    definition: All EU countries plus Norway, Iceland, Liechtenstein and Switzerland, whose nationals face the same immigration controls; British nationals are not included.
+    sector: people-society
+    group: migration
+    seen_on: "Over time, Nationalities"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026
+  - slug: non-eu-plus
+    short: Non-EU+
+    full_name: Non-EU+ nationals
+    definition: People who hold neither British nor EU+ nationality.
+    sector: people-society
+    group: migration
+    seen_on: "Over time, Nationalities"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/methodologies/methodstoproduceprovisionallongterminternationalmigrationestimates
+  - slug: eu-settled-status
+    short: EU settled status
+    full_name: EU settled status
+    definition: A status for eligible EU+ citizens, available after freedom of movement ended, that lets them live and work in the UK for an indefinite period.
+    sector: people-society
+    group: migration
+    seen_on: "Nationalities"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026
+  - slug: nationality
+    short: Nationality
+    full_name: Nationality
+    definition: The citizenship a person holds; it is not where they travelled from or to, and not where they were born.
+    sector: people-society
+    group: migration
+    seen_on: "Nationalities, Visas, Asylum"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/methodologies/understandinginternationalmigrationstatistics
+  - slug: country-of-birth
+    short: Country of birth
+    full_name: Country of birth
+    definition: The country where a person was born, whatever their nationality or passport today.
+    sector: people-society
+    group: migration
+    seen_on: "Residents, Nationalities"
+    source_url: https://www.ons.gov.uk/census
+  - slug: census-2021
+    short: Census 2021
+    full_name: Census 2021
+    definition: The 2021 census counted usual residents on Census Day, 21 March 2021, for England and Wales (ONS) and Northern Ireland (NISRA); Scotland's census was held in 2022.
+    sector: people-society
+    group: population
+    seen_on: "Residents, Nationalities"
+    source_url: https://www.ons.gov.uk/census
+  - slug: ips
+    short: IPS
+    full_name: International Passenger Survey
+    definition: The ONS sample survey of travellers that underpinned migration estimates until 2020; it has since been replaced by administrative data.
+    sector: people-society
+    group: migration
+    seen_on: "Earlier records"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/methodologies/methodstoproduceprovisionallongterminternationalmigrationestimates
+  - slug: confidence-interval
+    short: 95% interval
+    full_name: 95% confidence interval
+    definition: A range around a survey estimate that is expected to contain the true figure in 95 samples out of 100; ONS publishes it as plus or minus a number.
+    sector: people-society
+    group: migration
+    seen_on: "Earlier records"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/methodologies/understandinginternationalmigrationstatistics
+  - slug: visa-grant
+    short: Visa grant
+    full_name: Entry clearance visa grant
+    definition: An entry clearance visa issued by the Home Office; a decision, not an arrival, and one person can hold several.
+    sector: people-society
+    group: immigration-system
+    seen_on: "Visas, Asylum"
+    source_url: https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables
+  - slug: asylum-claim
+    short: Asylum claim
+    full_name: Asylum claim
+    definition: An application for protection made in the UK; a claim is not a grant of protection.
+    sector: people-society
+    group: immigration-system
+    seen_on: "Visas, Asylum"
+    source_url: https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables
+  - slug: grant-rate
+    short: Grant rate
+    full_name: Asylum grant rate
+    definition: The share of initial asylum decisions on main applicants that granted protection or other leave, with withdrawals left out.
+    sector: people-society
+    group: immigration-system
+    seen_on: "Visas, Asylum"
+    source_url: https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables
+  - slug: settlement
+    short: Settlement
+    full_name: Settlement (indefinite leave)
+    definition: Permission to stay in the UK without a time limit; a change of status for someone already here, not an arrival.
+    sector: people-society
+    group: immigration-system
+    seen_on: "Visas, Asylum"
+    source_url: https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables
+  - slug: internal-migration
+    short: Internal migration
+    full_name: Internal migration
+    definition: People moving home between local authorities or regions within the UK; it is not international migration.
+    sector: people-society
+    group: migration
+    seen_on: "Moving within Britain"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/migrationwithintheuk
+
+  # People domain 03 (Households & family life). Wording checked against ONS Families and
+  # households (UK) glossary, the ONS marriage, divorce and marital-status guides, and the
+  # Divorce, Dissolution and Separation Act 2020 (2026-12-02).
+  - slug: family
+    short: Family
+    full_name: "Family"
+    definition: "A married, civil-partnered or cohabiting couple with or without children, or a lone parent with at least one child, living at the same address."
+    note: "A household can hold more than one family, or none (for example, unrelated flatmates). A family is not a household and not a dwelling."
+    sector: people-society
+    group: households
+    seen_on: "Households, Families"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/latest
+  - slug: dependent-children
+    short: Dependent children
+    full_name: "Dependent children"
+    definition: "Children living with a parent who are under 16, or aged 16 to 18 and in full-time education, and who do not have a partner or child of their own living with them."
+    note: "Children aged 19 or over, or 16 to 18 and not in full-time education, are non-dependent (often called adult children) even if they live with a parent."
+    sector: people-society
+    group: households
+    seen_on: "Families"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/latest
+  - slug: lone-parent-family
+    short: Lone-parent family
+    full_name: "Lone-parent family"
+    definition: "A family with one parent living with at least one child, who can be a dependent or an adult child. The other parent, if any, lives elsewhere."
+    note: "ONS counts only the parent the child lives with, so a child who spends part of the week with their other parent is still in a lone-parent family."
+    sector: people-society
+    group: households
+    seen_on: "Households, Families"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/latest
+  - slug: cohabiting-couple
+    short: Cohabiting couple
+    full_name: "Cohabiting couple"
+    definition: "Two people who live together as a couple at the same address without being married to each other or in a civil partnership."
+    note: "In ONS family statistics this is a type of family, with or without children. Either partner may have been married or in a civil partnership before."
+    sector: people-society
+    group: households
+    seen_on: "Families, Living arrangements"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/populationestimatesbymaritalstatusandlivingarrangementsqualityandmethodsguideenglandandwales
+  - slug: civil-partnership
+    short: Civil partnership
+    full_name: "Civil partnership"
+    definition: "A legal partnership between two people, set up by registration. Same-sex couples could form one from 2005, and opposite-sex couples from 31 December 2019, in England and Wales."
+    note: "Civil partnership is a legal status, separate from marriage. Ending one is called a dissolution rather than a divorce."
+    sector: people-society
+    group: partnerships
+    seen_on: "Partnerships"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/latest
+  - slug: no-fault-divorce
+    short: No-fault divorce
+    full_name: "No-fault divorce"
+    definition: "Divorce on the sole ground that the marriage has broken down, with no need to blame anyone. The law began on 6 April 2022 in England and Wales, with a minimum 20-week wait."
+    note: "Under the Divorce, Dissolution and Separation Act 2020, one or both partners can apply. The couple cannot confirm they want to go on until 20 weeks after proceedings start, and only then can the court make the first (conditional) order."
+    sector: people-society
+    group: partnerships
+    seen_on: "Partnerships"
+    source_url: https://www.legislation.gov.uk/ukpga/2020/11/section/1/enacted
+  - slug: marriage-rate
+    short: Marriage rate
+    full_name: "Marriage rate"
+    definition: "The number of people marrying in a year for every 1,000 unmarried people aged 16 and over; unmarried means never married, divorced or widowed."
+    note: "It is not marriages divided by the whole population. A figure labelled persons marrying per 1,000 population of all ages is a different, older measure and is not comparable."
+    sector: people-society
+    group: partnerships
+    seen_on: "Partnerships"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/marriagecohabitationandcivilpartnerships/methodologies/userguidetomarriagestatistics
+  - slug: divorce-rate
+    short: Divorce rate
+    full_name: "Divorce rate"
+    definition: "The number of divorces in a year for every 1,000 married people. It is not divorces divided by that year's marriages."
+    note: "ONS publishes it per 1,000 married people, shown separately for opposite-sex and same-sex couples."
+    sector: people-society
+    group: partnerships
+    seen_on: "Partnerships"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/divorce/bulletins/divorcesinenglandandwales/latest
+  - slug: living-arrangement
+    short: Living arrangement
+    full_name: "Living arrangement"
+    definition: "Whether someone lives with a partner as a couple, married or not. Not living in a couple is not the same as living alone: it includes people living with parents, flatmates or children."
+    note: "Living arrangement is different from legal marital status. A cohabiting person counts as living in a couple even if they have never married."
+    sector: people-society
+    group: households
+    seen_on: "Living arrangements"
+    source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/populationestimatesbymaritalstatusandlivingarrangementsqualityandmethodsguideenglandandwales
+  - slug: coefficient-of-variation
+    short: Quality class
+    full_name: "Coefficient of variation (quality class)"
+    definition: "A measure of how precise a survey estimate is: the standard error as a share of the estimate. Class a is 5% or less, b over 5% to 10%, c over 10% to 20%, d over 20%."
+    note: "A smaller figure means a more precise estimate; class d is considered unreliable for practical purposes. It sits beside the 95% interval."
+    sector: people-society
+    group: quality
+    seen_on: "Households, Data"
+    source_url: https://www.ons.gov.uk/file?uri=%2Fpeoplepopulationandcommunity%2Fbirthsdeathsandmarriages%2Ffamilies%2Fqmis%2Ffamiliesandhouseholdsqmi%2Fqmifamiliesandhouseholdsfinalforpub.pdf
+
+  - slug: period-life-expectancy
+    short: "Period life expectancy"
+    full_name: "Period life expectancy"
+    definition: "The average years a person of a given age would live if today's death rates stayed the same for life. It is not a forecast of how long people alive now will actually live."
+    note: "Different from cohort life expectancy, which follows a real birth year and uses projected future death rates. Never place the two on one line."
+    sector: people-society
+    group: health
+    seen_on: "Life and health"
+    related_indicator_ids: [life-expectancy-nations-ages, life-expectancy-at-birth]
+    source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies/datasets/periodexpectationoflifeexbysingleyearofage/current"
+
+  - slug: healthy-life-expectancy
+    short: "Healthy life expectancy"
+    full_name: "Healthy life expectancy (HLE)"
+    definition: "The average years a person would live in good health if current death rates and self-reported health stayed the same. It rests on survey answers, so it is an estimate."
+    note: "ONS label: Official statistics in development. The method changed in December 2024, so earlier releases and the Northern Ireland Department of Health series are not comparable."
+    sector: people-society
+    group: health
+    seen_on: "Life and health"
+    related_indicator_ids: [healthy-life-expectancy-uk, hle-by-deprivation-ew]
+    source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/healthstatelifeexpectancyallagesuk/current"
+
+  - slug: years-in-poor-health
+    short: "Years in poor health"
+    full_name: "Years in poor health (derived)"
+    definition: "Life expectancy minus healthy life expectancy, for the same group and period. Exchange works it out; ONS does not publish it."
+    note: "No interval is shown: subtracting two intervals would give a false range."
+    sector: people-society
+    group: health
+    seen_on: "Life and health"
+    related_indicator_ids: [life-expectancy-nations-ages, healthy-life-expectancy-uk]
+    source_url: ""
+
+  - slug: deprivation-decile
+    short: "Deprivation decile"
+    full_name: "Deprivation decile"
+    definition: "One of ten equal groups of small areas ranked by deprivation, decile 1 being the most deprived tenth of areas. On avoidable mortality both England and Wales are published in tenths."
+    note: "It ranks areas, not people: a person in a deprived area may not be deprived themselves."
+    sector: people-society
+    group: health
+    seen_on: "Avoidable deaths"
+    related_indicator_ids: [avoidable-mortality-by-deprivation-ew]
+    source_url: ""
+
+  - slug: imd
+    short: "IMD"
+    full_name: "Index of Multiple Deprivation"
+    definition: "England's official ranking of small areas by relative deprivation, combining income, work, health, education, crime, housing and living environment. It ranks areas; it measures no one person."
+    note: "Published for 2010, 2015, 2019 and 2025. The ONS series mixes vintages across periods, so the index year behind each period is stated."
+    sector: people-society
+    group: health
+    seen_on: "Avoidable deaths"
+    related_indicator_ids: [avoidable-mortality-by-deprivation-ew]
+    source_url: ""
+
+  - slug: wimd
+    short: "WIMD"
+    full_name: "Welsh Index of Multiple Deprivation"
+    definition: "Wales's own ranking of small areas by relative deprivation. It is built differently from England's IMD, so England and Wales deprivation groups cannot be compared."
+    sector: people-society
+    group: health
+    seen_on: "Avoidable deaths"
+    related_indicator_ids: [avoidable-mortality-by-deprivation-ew]
+    source_url: ""
+
+  - slug: slope-index-of-inequality
+    short: "SII"
+    full_name: "Slope index of inequality"
+    definition: "The modelled gap between the most and least deprived end of the population, fitted across every deprivation group rather than only the two ends."
+    note: "Life expectancy SII is in years; avoidable mortality SII is in deaths per 100,000. Published with a 95% interval. Exchange shows the published figure and does not recalculate it. The two slopes are different measures and are never compared."
+    sector: people-society
+    group: health
+    seen_on: "Data"
+    related_indicator_ids: [avoidable-mortality-by-deprivation-ew, health-inequalities-sii-rii-england]
+    source_url: ""
+
+  - slug: avoidable-mortality
+    short: "Avoidable mortality"
+    full_name: "Avoidable mortality"
+    definition: "Deaths under age 75 whose underlying cause is classified as avoidable, preventable or treatable in the ONS ICD-10 list. The label is a published classification, not a judgement on any one death."
+    note: "Rates are age-standardised (ESP 2013) per 100,000 people aged 0–74. England (IMD) and Wales (WIMD) are separate series."
+    sector: people-society
+    group: health
+    seen_on: "Avoidable deaths, Data"
+    related_indicator_ids: [avoidable-mortality-by-deprivation-ew]
+    source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/socioeconomicinequalitiesinavoidablemortalityinenglandandwales"
+
+  - slug: census-general-health
+    short: "General health"
+    full_name: "Census general health"
+    definition: "How usual residents rated their own health on Census Day 2021: very good, good, fair, bad or very bad. It is a self-report, not a clinical measure."
+    note: "Compare places with the age-standardised percentage (TS037ASP), not the raw count or a crude percentage."
+    sector: people-society
+    group: health
+    seen_on: "Data"
+    related_indicator_ids: [census-general-health-ew]
+    source_url: "https://www.ons.gov.uk/datasets/TS037/editions/2021/versions/1"
+
+  - slug: disability-equality-act
+    short: "Disability (Equality Act)"
+    full_name: "Disability under the Equality Act 2010"
+    definition: "Census 2021 counts someone as disabled when a physical or mental health condition lasting, or expected to last, 12 months or more reduces day-to-day activities a little or a lot. That is the two-stage Equality Act question."
+    note: "Scotland and Northern Ireland used a different 2011-style question, so their disability rates are not comparable with England and Wales. FRS uses a related Equality Act survey definition for the UK — do not plot the two against each other."
+    sector: people-society
+    group: health
+    seen_on: "Data"
+    related_indicator_ids: [census-disability-ew, disability-prevalence-uk]
+    source_url: "https://www.ons.gov.uk/datasets/TS038/editions/2021/versions/1"
+
+  - slug: qof-recorded-prevalence
+    short: "QOF prevalence"
+    full_name: "QOF recorded disease prevalence"
+    definition: "The share of a GP practice list on a Quality and Outcomes Framework clinical register for a named condition. It is diagnosed and recorded prevalence in participating English practices, not true population prevalence."
+    note: "Never sum conditions across registers: people can appear on more than one. Achievement scores are not prevalence."
+    sector: people-society
+    group: health
+    seen_on: "Data"
+    related_indicator_ids: [qof-disease-prevalence-england]
+    source_url: "https://digital.nhs.uk/data-and-information/publications/statistical/quality-and-outcomes-framework-achievement-prevalence-and-exceptions-data/2025-26"
+
+  - slug: frs-disability
+    short: "FRS disability"
+    full_name: "Family Resources Survey disability"
+    definition: "The Family Resources Survey counts someone as disabled when a long-standing illness, disability or impairment causes substantial difficulty with day-to-day activities (Equality Act core definition). UK private-household survey estimates."
+    note: "Not age-standardised. Not Census 2021 disability (TS038). Do not plot FRS rates against Census disability rates. Impairment types overlap — never sum them."
+    sector: people-society
+    group: health
+    seen_on: "Disability"
+    related_indicator_ids: [disability-prevalence-uk]
+    source_url: "https://www.gov.uk/government/statistics/family-resources-survey-financial-year-2024-to-2025"
+
+  - slug: ons-suicide
+    short: "ONS suicide"
+    full_name: "ONS National Statistics suicide definition"
+    definition: "Deaths registered as intentional self-harm (ICD-10 X60–X84, Y87.0) at ages 10 and over, plus injury or poisoning of undetermined intent (Y10–Y34, Y87.2) at ages 15 and over. Age-standardised rates use ESP 2013."
+    note: "Not a proxy for overall mental health. Method of death is never shown. Samaritans: 116 123. LC41 on deaths by cause is a different all-ages definition."
+    sector: people-society
+    group: health
+    seen_on: "Mental health"
+    related_indicator_ids: [suicides-uk]
+    source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/suicidesintheunitedkingdomreferencetables"
+
+  - slug: apms-cmhc
+    short: "APMS CMHC"
+    full_name: "Adult Psychiatric Morbidity Survey common mental health conditions"
+    definition: "Past-week prevalence of common mental health conditions among adults in England, assessed with the Clinical Interview Schedule – Revised (CIS-R) in the Adult Psychiatric Morbidity Survey."
+    note: "Named conditions can co-occur — do not add them. Use Any CMHC for overall prevalence. Survey assessment, not QOF registers and not suicide registrations."
+    sector: people-society
+    group: health
+    seen_on: "Mental health"
+    related_indicator_ids: [apms-common-mental-disorders-england]
+    source_url: "https://digital.nhs.uk/data-and-information/publications/statistical/adult-psychiatric-morbidity-survey/survey-of-mental-health-and-wellbeing-england-2023-24"
+
+  - slug: age-standardised-rate
+    short: "Age-standardised rate"
+    full_name: "Age-standardised mortality rate"
+    definition: "A death rate adjusted to one fixed age profile, so places and years with different ages can be compared fairly. It is not the share of people who die."
+    sector: people-society
+    group: health
+    seen_on: "Deaths"
+    related_indicator_ids: [deaths-registered-ew]
+    source_url: ""
+
+  - slug: esp-2013
+    short: "ESP 2013"
+    full_name: "European Standard Population 2013"
+    definition: "The fixed age profile used to standardise death rates here. Rates standardised to a different standard population cannot be compared with these."
+    sector: people-society
+    group: health
+    seen_on: "Deaths"
+    related_indicator_ids: [deaths-registered-ew]
+    source_url: ""
+
+  - slug: deaths-registered
+    short: "Deaths registered"
+    full_name: "Deaths registered (by registration date)"
+    definition: "Deaths counted in the year they were registered, not the year they happened. The two can differ, most around the turn of the year and after delays such as inquests."
+    note: "England and Wales combined include deaths of non-residents; England and Wales separately do not, so the parts do not add up to the total."
+    sector: people-society
+    group: health
+    seen_on: "Deaths"
+    related_indicator_ids: [deaths-registered-ew]
+    source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/deathsregisteredinenglandandwalesseriesdrreferencetables"
+
+  - slug: icd-10
+    short: "ICD-10"
+    full_name: "International Classification of Diseases, 10th revision"
+    definition: "The World Health Organisation's code list for recording causes of death. A change in how coders apply it can move counts between causes without any change in deaths."
+    sector: people-society
+    group: health
+    seen_on: "Deaths"
+    related_indicator_ids: [deaths-registered-ew]
+    source_url: ""
+
+  - slug: official-statistics-in-development
+    short: "In development"
+    full_name: "Official statistics in development"
+    definition: "A label for new or changing official statistics still being tested with users. They may be revised or stopped, so read them with care."
+    sector: people-society
+    group: health
+    seen_on: "Life and health, Gaps"
+    related_indicator_ids: [healthy-life-expectancy-uk, hle-by-deprivation-ew]
+    source_url: ""

@@ -27,7 +27,6 @@ import {
   type ExplorerView,
 } from "../template";
 import s from "../energy/generation.module.css";
-import tm from "./taxMachine.module.css";
 import { ECONOMY_SOURCE, economyPeriod, economySource } from "./citations";
 import { finalObs, fmtFlowBn, periodPoints, rolling12mSum } from "./debt-model";
 import type { TaxPack } from "./types";
@@ -57,18 +56,18 @@ import {
 } from "./tax-burden-model";
 import { BurdenRows } from "./BurdenRows";
 import {
-  GAP_HISTORY_OPTIONS,
   GAP_MODE_OPTIONS,
+  asGapMode,
   fmtGapBn,
   fmtGapPercent,
   gapByBehaviourRanks,
-  gapByTaxRanks,
   gapHeadline,
   gapHistoryPoints,
   gapPeriodLabel,
-  type GapHistoryMeasure,
+  gapTaxSeries,
   type GapMode,
 } from "./tax-gap-model";
+import { LabelledColumns } from "../instrument/LabelledColumns";
 import {
   TAX_MACHINE_INCOMES,
   TAX_MACHINE_JURISDICTIONS,
@@ -90,12 +89,15 @@ import {
   fmtPp,
   historyPeriodLabel,
   incomeTaxYearOptions,
+  NICS_INTRA_YEAR_GAPS,
   timeMachineFigures,
   yearRows,
   yearRulesFromArchive,
 } from "./tax-timemachine-model";
 import { TaxDragRows, TaxRuleStrips, TaxYearRows } from "./TaxMachine";
 import { Term } from "../term";
+import { num, pct, pctSigned, span as spanLabel } from "./format";
+import { TAX_DATA_OPTIONS, TaxDataTable, asTaxDataTable, buildTaxTable, type TaxDataTableId } from "./TaxData";
 
 /** Notion Domain 06 six experiences + Data (brief order). */
 const VIEWS: ExplorerView[] = [
@@ -147,16 +149,6 @@ function asGross(raw: string | null): string {
   return TAX_MACHINE_INCOMES.some((i) => i.value === raw) ? (raw as string) : DEFAULT_GROSS;
 }
 
-function asGapMode(raw: string | null): GapMode {
-  return GAP_MODE_OPTIONS.some((m) => m.value === raw) ? (raw as GapMode) : "by_tax";
-}
-
-function asGapHistory(raw: string | null): GapHistoryMeasure {
-  return GAP_HISTORY_OPTIONS.some((m) => m.value === raw)
-    ? (raw as GapHistoryMeasure)
-    : "gbp";
-}
-
 function asRevenueMeasure(raw: string | null, view: string | null): RevenueMeasure {
   if (REVENUE_MEASURE_OPTIONS.some((m) => m.value === raw)) return raw as RevenueMeasure;
   if (view === "anatomy") return "absolute";
@@ -187,13 +179,11 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     asBurdenView(searchParams.get("bm")),
   );
   const [gapMode, setGapMode] = useState<GapMode>(() => asGapMode(searchParams.get("gm")));
-  const [gapHistory, setGapHistory] = useState<GapHistoryMeasure>(() =>
-    asGapHistory(searchParams.get("gh")),
-  );
   const [focus, setFocus] = useState<MachineFocus>(() =>
     asFocus(searchParams.get("tf"), searchParams.get("view")),
   );
   const [dragProfileId, setDragProfileId] = useState(() => searchParams.get("dp") ?? "");
+  const [dataTable, setDataTable] = useState<TaxDataTableId>(() => asTaxDataTable(searchParams.get("series")));
 
   const yearRules = useMemo(
     () => rulesFromObservations(pack.taxMachineRules?.observations ?? []),
@@ -241,6 +231,17 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     return runTaxMachine(activeRules, juris, Number(gross));
   }, [activeRules, juris, gross]);
   const machineRows = useMemo(() => yearRows(historyArchive, juris), [historyArchive, juris]);
+  const placeLabel = TAX_MACHINE_JURISDICTIONS.find((j) => j.value === juris)?.label ?? "";
+  const dataTableBuilt = useMemo(
+    () =>
+      buildTaxTable(pack, dataTable, {
+        result,
+        title: result
+          ? `Worked steps – income tax and employee National Insurance – ${taxYearLabel(result.taxYear)} – ${placeLabel} – gross ${fmtGbpWhole(result.gross)} – £`
+          : "Worked steps – income tax and employee National Insurance",
+      }),
+    [pack, dataTable, result, placeLabel],
+  );
   const tmFigures = useMemo(
     () => timeMachineFigures(historyArchive, juris, "income-tax"),
     [historyArchive, juris],
@@ -264,9 +265,9 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       measure?: RevenueMeasure;
       bm?: BurdenView;
       gm?: GapMode;
-      gh?: GapHistoryMeasure;
       tf?: MachineFocus;
       dp?: string;
+      series?: TaxDataTableId;
     }) => {
       const v = next.view ?? view;
       const ty = next.ty ?? activeYearId;
@@ -276,13 +277,13 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       const m = next.measure ?? revenueMeasure;
       const bm = next.bm ?? burdenView;
       const gm = next.gm ?? gapMode;
-      const gh = next.gh ?? gapHistory;
       const tf = next.tf ?? focus;
       const dp = next.dp ?? activeDragProfileId;
+      const series = next.series ?? dataTable;
       const u = new URLSearchParams(window.location.search);
       u.set("domain", "tax");
       u.set("view", v);
-      for (const k of ["ty", "juris", "gross", "al", "measure", "bm", "gm", "gh", "ts", "tf", "dp", "hty"]) {
+      for (const k of ["ty", "juris", "gross", "al", "measure", "bm", "gm", "gh", "ts", "tf", "dp", "hty", "series"]) {
         u.delete(k);
       }
       if (v === "machine") {
@@ -301,7 +302,13 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         u.set("bm", bm);
       } else if (v === "gap") {
         u.set("gm", gm);
-        if (gm === "history") u.set("gh", gh);
+      } else if (v === "data") {
+        u.set("series", series);
+        if (series === "steps") {
+          u.set("juris", j);
+          u.set("gross", g);
+          if (ty) u.set("ty", ty);
+        }
       }
       window.history.replaceState(null, "", `${pathname}?${u}`);
       if (next.view != null) setView(next.view);
@@ -312,9 +319,9 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       if (next.measure != null) setRevenueMeasure(next.measure);
       if (next.bm != null) setBurdenView(next.bm);
       if (next.gm != null) setGapMode(next.gm);
-      if (next.gh != null) setGapHistory(next.gh);
       if (next.tf != null) setFocus(next.tf);
       if (next.dp != null) setDragProfileId(next.dp);
+      if (next.series != null) setDataTable(next.series);
     },
     [
       pathname,
@@ -326,9 +333,9 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       revenueMeasure,
       burdenView,
       gapMode,
-      gapHistory,
       focus,
       activeDragProfileId,
+      dataTable,
     ],
   );
 
@@ -358,14 +365,12 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
   );
   const gapRows = pack.taxGap?.observations ?? [];
   const gapHead = useMemo(() => gapHeadline(gapRows), [gapRows]);
-  const gapTaxSlice = useMemo(() => gapByTaxRanks(gapRows), [gapRows]);
   const gapBehSlice = useMemo(() => gapByBehaviourRanks(gapRows), [gapRows]);
-  const gapHistPts = useMemo(
-    () => gapHistoryPoints(gapRows, gapHistory),
-    [gapRows, gapHistory],
-  );
+  const gapTotalPts = useMemo(() => gapHistoryPoints(gapRows, "gbp"), [gapRows]);
+  const gapPctPts = useMemo(() => gapHistoryPoints(gapRows, "percent"), [gapRows]);
+  const gapTaxLines = useMemo(() => gapTaxSeries(gapRows), [gapRows]);
 
-  const rows = pack.taxReceipts?.observations ?? [];
+  const rows = useMemo(() => pack.taxReceipts?.observations ?? [], [pack.taxReceipts]);
   const monthPts = useMemo(() => periodPoints(rows), [rows]);
   const rollPts = useMemo(() => rolling12mSum(rows), [rows]);
   const latest = finalObs(rows).at(-1);
@@ -392,13 +397,12 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         {
           label: "12-month sum",
           value: latestRoll != null ? fmtFlowBn(latestRoll.v) : "—",
-          note: "Worked out here from monthly figures",
+          note: latestRoll ? `12 months to ${fmtT(latestRoll.t, "monthly")}` : "Not published",
         },
         {
           label: "Change on a year",
-          value:
-            yoy != null ? `${yoy >= 0 ? "+" : "−"}${Math.abs(yoy).toFixed(1)}%` : "—",
-          note: "Same month a year earlier",
+          value: yoy != null ? pctSigned(yoy, 1) : "—",
+          note: latest ? `${labelMonth(latest.period_start)} on the same month a year earlier` : "Not published",
         },
       ];
     }
@@ -419,14 +423,17 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
             anatomyMeasure === "share"
               ? fmtAnatomyShare(top?.v ?? 0)
               : fmtAnatomyBn(top?.v ?? 0),
-          note: anatomyMeasure === "share" ? "Share of that month’s total" : "Largest head that month",
+          note:
+            anatomyMeasure === "share"
+              ? `Share of the month’s total – ${labelMonth(anatomyLatest.period)}`
+              : `Largest head – ${labelMonth(anatomyLatest.period)}`,
         },
         {
           label: "Heads in the stack",
           value: String(anatomyLatest.ranks.length),
           note: cg
-            ? "Production – income and wealth – other CG"
-            : "Central government – NICs – council tax – other local",
+            ? "Production – income and wealth – other central government taxes"
+            : "Central government – National Insurance – council tax – other local",
         },
       ];
     }
@@ -441,8 +448,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
       const what = burdenView === "gross" ? "All taxes" : burdenView === "gbp" ? "Direct and indirect" : "Indirect taxes";
       return [
         { label: `Lowest-income fifth – ${what}`, value: val("bottom"), note: burdenSlice.periodLabel },
-        { label: `Highest-income fifth – ${what}`, value: val("top"), note: "Households ranked by income, in five equal groups" },
-        { label: `All households – ${what}`, value: val("all"), note: "Survey group average — not one household" },
+        { label: `Highest-income fifth – ${what}`, value: val("top"), note: `Households ranked by income – ${burdenSlice.periodLabel}` },
+        { label: `All households – ${what}`, value: val("all"), note: `Survey group average – ${burdenSlice.periodLabel}` },
       ];
     }
     if (view === "machine" && focus === "rules" && result) {
@@ -457,13 +464,13 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           value: result.employeeNics != null ? formatGbp(result.employeeNics) : "—",
           note:
             result.employeeNics != null
-              ? "Class 1 category A — separate stage"
-              : "Rates changed during this tax year",
+              ? `${taxYearLabel(result.taxYear)} – standard employee rates, worked out separately`
+              : `${taxYearLabel(result.taxYear)} – rates changed during the year`,
         },
         {
           label: "Sum of both stages",
           value: result.combined != null ? formatGbp(result.combined) : "—",
-          note: "Not a single blended tax rate",
+          note: `${taxYearLabel(result.taxYear)} – not a single blended tax rate`,
         },
       ];
     }
@@ -479,12 +486,12 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         {
           label: "Share of theoretical liabilities",
           value: fmtGapPercent(gapHead.gapPercent),
-          note: "HMRC estimate — not cash collected",
+          note: `${gapHead.taxYearLabel}${gapHead.provisional ? " – provisional" : ""} – HMRC estimate, not cash collected`,
         },
         {
           label: "Theoretical liabilities",
           value: fmtGapBn(gapHead.theoreticalBn),
-          note: "Tax year total HMRC estimates as due",
+          note: `${gapHead.taxYearLabel}${gapHead.provisional ? " – provisional" : ""} – total HMRC estimates as due`,
         },
       ];
     }
@@ -506,7 +513,9 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
             dragFigures.effectiveRateChangePp != null
               ? fmtPp(dragFigures.effectiveRateChangePp)
               : "—",
-          note: "Income tax only – National Insurance excluded",
+          note: dragFigures.spanLabel
+            ? `${dragFigures.spanLabel} – income tax only`
+            : "Income tax only – National Insurance excluded",
         },
         {
           label: fiscalDragHasCounterfactual(activeDragProfile)
@@ -518,7 +527,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               : "—"
             : dragFigures.spanLabel,
           note: fiscalDragHasCounterfactual(activeDragProfile)
-            ? "England, Wales & NI – end year"
+            ? `England, Wales & NI – end year of ${dragFigures.spanLabel}`
             : "Scotland – actual Scottish bands",
         },
       ];
@@ -532,23 +541,48 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               ? fmtGbpWhole(tmFigures.personalAllowance)
               : "—",
           note: tmFigures.yearLabel
-            ? `Latest pinned – ${tmFigures.yearLabel}`
-            : "Latest pinned year",
+            ? `${TAX_MACHINE_JURISDICTIONS.find((j) => j.value === juris)?.label ?? juris} – ${tmFigures.yearLabel}`
+            : "Latest available year",
         },
         {
           label: "Basic rate",
           value: tmFigures.basicRate != null ? fmtPercent(tmFigures.basicRate) : "—",
-          note: "Income-tax basic (or starter) rate",
+          note: tmFigures.yearLabel
+            ? `Basic (or starter) rate – ${tmFigures.yearLabel}`
+            : "Basic (or starter) rate – latest available year",
         },
         {
-          label: "Archive span",
+          label: "Years shown",
           value: tmFigures.spanLabel,
-          note: "Tax years in the pinned archive",
+          note: "Tax years with published rules",
+        },
+      ];
+    }
+    if (view === "data") {
+      const tb = dataTableBuilt;
+      return [
+        {
+          label: "Tables",
+          value: String(TAX_DATA_OPTIONS.length),
+          note: "Tax and National Insurance",
+        },
+        {
+          label: "Rows in this table",
+          value: tb ? num(tb.count, 0) : "—",
+          note: TAX_DATA_OPTIONS.find((o) => o.value === dataTable)?.label ?? "",
+        },
+        {
+          label: dataTable === "steps" ? "Gross income" : "Latest period",
+          value: dataTable === "steps" ? (result ? fmtGbpWhole(result.gross) : "—") : (tb?.latest ?? "—"),
+          note: dataTable === "steps" ? (result ? `${taxYearLabel(result.taxYear)} – ${placeLabel}` : "Not available") : "Latest available in this table",
         },
       ];
     }
     return [];
   }, [
+    dataTableBuilt,
+    dataTable,
+    placeLabel,
     view,
     revenueMeasure,
     latest,
@@ -563,6 +597,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     gapHead,
     historyArchive.incomeTaxYears.length,
     tmFigures,
+    juris,
     focus,
     showDrag,
     activeDragProfile,
@@ -577,7 +612,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
 
   if (view === "raises" && revenueMeasure === "total") {
     foot = (
-      <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+      <FigureRecord terms={["nics"]}
         source={economySource(
           ECONOMY_SOURCE.taxReceipts,
           "United Kingdom",
@@ -634,7 +669,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     const cg = anatomyLevel === "cg";
     const share = revenueMeasure === "share";
     foot = (
-      <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+      <FigureRecord terms={["nics"]}
         source={economySource(
           cg
             ? ECONOMY_SOURCE.taxReceiptsCgComposition
@@ -646,7 +681,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           cg
             ? [
                 "How central government tax receipts break down under the central-government taxes total — taxes on production, taxes on income and wealth, and other central government taxes.",
-                "These heads are the Office for National Statistics public-finances (accruals) drill. Their sum matches the central government taxes head (MF6P), not the full public-sector total.",
+                "These heads are the Office for National Statistics public-finances (accruals) drill. Their sum matches the central government taxes head, not the full public-sector total.",
               ]
             : [
                 "How public-sector tax and National Insurance receipts break down — central government taxes, social contributions, council tax, and other local government taxes.",
@@ -656,12 +691,12 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
         method={
           cg
             ? [
-                "Published identity: taxes on production + taxes on income and wealth + other central government taxes = central government taxes (MF6P).",
+                "Published identity: taxes on production + taxes on income and wealth + other central government taxes = central government taxes.",
                 "Accruals / National Accounts — not HMRC monthly cash receipts. Charts use final months only, and only months where all three heads are present. Deeper tax-type leaves are not shown here.",
                 "The rows take the latest complete month and the same calendar month every five years back, so the tax calendar does not distort the comparison. The chart sums each head over the latest 12 months, worked out here, and the share divides each head by that 12-month total.",
               ]
             : [
-                "Published identity: central government taxes + social contributions + council tax + other local government taxes = total public-sector taxes and National Insurance (AHHY).",
+                "Published identity: central government taxes + social contributions + council tax + other local government taxes = total public-sector taxes and National Insurance.",
                 "Accruals / National Accounts — not HMRC monthly cash receipts. Charts use final months only, and only months where all four heads are present. Other local government taxes can be a small negative and then take no length in the rows.",
                 "The rows take the latest complete month and the same calendar month every five years back, so the tax calendar does not distort the comparison. The chart sums each head over the latest 12 months, worked out here, and the share divides each head by that 12-month total.",
               ]
@@ -716,7 +751,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     const fromPin = activeRules?.basis === "pin";
     if (focus === "drag") {
       foot = (
-        <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+        <FigureRecord terms={["fiscal-drag", "effective-tax-rate"]}
           source={economySource(
             ECONOMY_SOURCE.taxFiscalDrag,
             "Great Britain (earnings path) – England, Wales & NI or Scotland (tax rules)",
@@ -724,51 +759,57 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           )}
           definition={[
             "Educational worked examples of how income-tax liability changes when personal allowance and basic-rate thresholds stay frozen while a labelled earnings path rises — not tax advice and not a personal tax calculation.",
-            "Profiles are hypothetical. The earnings growth path is observed average weekly earnings regular pay for Great Britain (ONS series KAI7), annualised by tax year. National Insurance is excluded from these examples.",
+            "Profiles are hypothetical. The earnings growth path is observed average weekly earnings, regular pay, for Great Britain, annualised by tax year. National Insurance is excluded from these examples.",
           ]}
           method={[
-            "England, Wales and Northern Ireland examples hold the pinned personal allowance and basic-rate upper limit across 2021–22…2025–26, and compare that freeze with a counterfactual where those two thresholds rise with the same KAI7 path (rates unchanged; additional-rate threshold follows actual statute).",
-            "The Scotland example uses the same earnings path but actual pinned Scottish bands each year — no invented Scotland freeze and no copy of England, Wales and Northern Ireland thresholds. Starting levels are labelled hypothetical; growth is not invented. Not ASHE; not Northern Ireland earnings; not take-home pay.",
+            `England, Wales and Northern Ireland examples hold the published personal allowance and basic-rate upper limit across ${dragFigures.spanLabel}, and compare that freeze with a case where those two thresholds rise with the same earnings path (rates unchanged; additional-rate threshold follows actual statute).`,
+            "The Scotland example uses the same earnings path but the actual Scottish bands each year — no invented Scotland freeze and no copy of England, Wales and Northern Ireland thresholds. Starting levels are labelled hypothetical; growth is not invented. Not the annual earnings survey; not Northern Ireland earnings; not take-home pay.",
             "The rule runs £0 to £140,000 in every drawing so bands can be compared across years and places on one scale.",
           ]}
         />
       );
     } else if (focus === "history") {
+      const firstYear = historyArchive.incomeTaxYears[0];
+      const mirrored = yearRows(historyArchive, "scotland").filter((r) => r.mirrored);
+      const mirroredSpan = mirrored.length
+        ? spanLabel(mirrored[0]!.taxYearLabel, mirrored[mirrored.length - 1]!.taxYearLabel)
+        : null;
+      const midYear = NICS_INTRA_YEAR_GAPS.map((y) => taxYearLabel(y)).join(" and ");
       foot = (
-        <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+        <FigureRecord terms={["nics"]}
           source={economySource(
             ECONOMY_SOURCE.taxTimeMachine,
             jurisLabel,
             economyPeriod("annual", historyArchive.spanLabel !== "—" ? historyArchive.spanLabel : null),
           )}
           definition={[
-            "How income-tax rates, allowances and thresholds have changed since 2010–11, drawn on one gross-income rule, one row per tax year. Employee Class 1 National Insurance thresholds are marked beneath each row as a separate stage.",
+            `How income-tax rates, allowances and thresholds have changed${firstYear ? ` since ${taxYearLabel(firstYear)}` : ""}, drawn on one gross-income rule, one row per tax year. Employee National Insurance thresholds are marked beneath each row as a separate stage.`,
             "Educational illustration of dated statutory rules — not tax advice and not a substitute for HMRC guidance or a personal tax calculation.",
           ]}
           method={[
-            "Pinned from HMRC Tables A.1 (allowances), A.2 (income-tax rates) and A.4 (National Insurance). Scotland 2010–11…2016–17 mirrors England, Wales and Northern Ireland (labelled on the row). Scotland 2017–18…2022–23 from gov.scot / HMRC Scottish Income Tax tables; 2023–24…2026–27 from GOV.UK.",
-            "Band edges are statute after-allowance figures placed on the gross rule by adding that year's personal allowance. National Insurance marks are the published weekly thresholds ×52 for education only. Tax years 2022–23 and 2023–24 changed National Insurance rates mid-year and carry no marks.",
+            `From HMRC tables of allowances, income-tax rates and National Insurance.${mirroredSpan ? ` Scotland ${mirroredSpan} mirrors England, Wales and Northern Ireland (labelled on the row).` : ""} Later Scottish years come from the Scottish Government, HMRC and GOV.UK Scottish Income Tax tables.`,
+            `Band edges are statute after-allowance figures placed on the gross rule by adding that year's personal allowance. National Insurance marks are the published weekly thresholds ×52 for education only. Tax years ${midYear} changed National Insurance rates mid-year and carry no marks.`,
             "The rule runs £0 to £140,000 in every drawing so bands can be compared across years and places on one scale. The chosen income fills each year's bands up to that point.",
           ]}
         />
       );
     } else {
       foot = (
-        <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+        <FigureRecord terms={["nics"]}
           source={economySource(
             fromPin ? ECONOMY_SOURCE.taxMachineRules : ECONOMY_SOURCE.taxTimeMachine,
             jurisLabel,
             economyPeriod("annual", activeYearId ? taxYearLabel(activeYearId) : null),
           )}
           definition={[
-            "How a taxable activity becomes a calculated liability — personal allowance, income-tax bands and employee Class 1 National Insurance as separate stages, drawn on one gross-income rule.",
+            "How a taxable activity becomes a calculated liability — personal allowance, income-tax bands and employee National Insurance as separate stages, drawn on one gross-income rule.",
             "Educational illustration of dated statutory rules — not tax advice and not a substitute for HMRC guidance or a personal tax calculation.",
           ]}
           method={[
-            "Hypothetical taxable employment income only. Presets stay at or below £100,000 so the personal-allowance taper is not used. Scotland uses a labelled alternate band table; National Insurance thresholds are UK-wide for Class 1 category A.",
+            "Hypothetical taxable employment income only. Presets stay at or below £100,000 so the personal-allowance taper is not used. Scotland uses a labelled alternate band table; National Insurance thresholds are UK-wide, at the standard employee rates.",
             fromPin
-              ? "Liabilities are modelled from Validated GOV.UK rate tables served by the Exchange API. The sum of income tax and National Insurance is not a single blended tax rate. Statutory incidence is not the same as economic incidence."
-              : "Liabilities for this tax year are modelled from the pinned HMRC archive. National Insurance thresholds are the published weekly figures ×52 for education only and may differ from the annual PAYE thresholds. Tax years 2022–23 and 2023–24 changed National Insurance rates mid-year, so no single National Insurance liability is drawn for them.",
+              ? "Liabilities are modelled from GOV.UK rate tables served by the Exchange API. The sum of income tax and National Insurance is not a single blended tax rate. Statutory incidence is not the same as economic incidence."
+              : `Liabilities for this tax year are modelled from HMRC's record of past rates and allowances. National Insurance thresholds are the published weekly figures ×52 for education only and may differ from the annual payroll thresholds. Tax years ${NICS_INTRA_YEAR_GAPS.map((y) => taxYearLabel(y)).join(" and ")} changed National Insurance rates mid-year, so no single National Insurance liability is drawn for them.`,
             "Band segments are the band's width in gross pounds; the block beneath each band is the tax it takes, on the same pounds scale. The rule runs £0 to £140,000 in every drawing.",
             "Out of scope here: pensions relief, marriage allowance, student loans, benefits in kind, savings and dividend income, employer National Insurance, and other taxes.",
           ]}
@@ -878,8 +919,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     } else if (!result) {
       body = (
         <EmptyStage label="Not available">
-          This combination of tax year, place and income is outside the pinned educational
-          scenarios.
+          This combination of tax year, place and income is outside the educational scenarios
+          drawn here.
         </EmptyStage>
       );
     } else {
@@ -894,47 +935,6 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               label="Rates and thresholds"
               nicsNote="Rates changed during this tax year – no single rule to draw"
             />
-            <details className={tm.exact}>
-              <summary className="bo-disclosure">Exact steps – income tax and National Insurance</summary>
-              <div className={t.tableWrap}>
-                <table className={t.table}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Income tax</th>
-                      <th scope="col">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.incomeTaxSteps.map((step) => (
-                      <tr key={step.step}>
-                        <td>{step.detail}</td>
-                        <td>{formatGbp(step.amount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {result.nicsSteps.length ? (
-                <div className={t.tableWrap}>
-                  <table className={t.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Employee National Insurance – Class 1 category A</th>
-                        <th scope="col">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.nicsSteps.map((step) => (
-                        <tr key={step.step}>
-                          <td>{step.detail}</td>
-                          <td>{formatGbp(step.amount)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : null}
-            </details>
           </section>
         </div>
       );
@@ -944,7 +944,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     const viewLabel =
       BURDEN_VIEW_OPTIONS.find((m) => m.value === burdenView)?.label ?? "Tax burden";
     foot = (
-      <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+      <FigureRecord terms={["income-fifths"]}
         source={economySource(
           ECONOMY_SOURCE.taxBurden,
           "United Kingdom",
@@ -955,8 +955,8 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           "These are survey group averages for private households, not what any one household pays, and not the public-finances receipt totals on What Britain raises.",
         ]}
         method={[
-          "ONS Effects of taxes and benefits, financial year ending 2024. Households are ranked by equivalised disposable income into fifths. Direct taxes as a share of disposable income or spending are not published, so those measures draw the indirect part only.",
-          "Share of gross income: direct and indirect are the published Table 8 shares and their join is the published all-taxes figure. Pounds a year: Table 2a average pounds per household; the row length is direct plus indirect.",
+          `Office for National Statistics Effects of taxes and benefits, ${burdenSlice?.periodLabel ?? "latest available year"}. Households are ranked by equivalised disposable income into fifths. Direct taxes as a share of disposable income or spending are not published, so those measures draw the indirect part only.`,
+          "Share of gross income: direct and indirect are the published shares and their join is the published all-taxes figure. Pounds a year: published average pounds per household; the row length is direct plus indirect.",
           "Legal liability is not the same as economic incidence. No fairness verdict is drawn here.",
         ]}
       />
@@ -991,17 +991,28 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
             : gapHead.taxYearLabel,
         )
       : economyPeriod("annual");
+    const gapYearsSpan = gapTotalPts.length
+      ? spanLabel(gapPeriodLabel(gapTotalPts[0]!.t), gapPeriodLabel(gapTotalPts[gapTotalPts.length - 1]!.t))
+      : null;
+    const gapProvLabels = gapTotalPts.filter((p) => p.provisional).map((p) => gapPeriodLabel(p.t));
+    const gapProvYears = gapProvLabels.length
+      ? gapProvLabels.length === 1
+        ? gapProvLabels[0]
+        : `${gapProvLabels.slice(0, -1).join(", ")} and ${gapProvLabels[gapProvLabels.length - 1]}`
+      : null;
+    const behDp = gapBehSlice?.ranks.every((r) => Number.isInteger(r.v)) ? 0 : 1;
     foot = (
-      <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+      <FigureRecord terms={["tax-gap"]}
         source={economySource(ECONOMY_SOURCE.taxGap, "United Kingdom", gapPeriod)}
         definition={[
           "HMRC’s estimate of the difference between tax theoretically due and tax actually collected — by tax type and published reason categories.",
           "This is an educational reading of HMRC’s published estimates, not a count of fraud cases.",
         ]}
         method={[
-          "Measuring tax gaps 2026 edition (tax years 2005–06 to 2024–25). Tax years 2023–24 and 2024–25 are provisional projections — shown dotted on History.",
-          "The tax gap is not the same as fraud. Evasion is one published behaviour category; the largest share in the latest year is failure to take reasonable care.",
-          "Corporation Tax methods step around 2019–20. Behaviour shares (Table 7.1) start in 2019–20. Only HMRC’s published categories are shown — no invented components.",
+          `Measuring tax gaps${gapYearsSpan ? `, tax years ${gapYearsSpan}` : ""}.${gapProvYears ? ` Tax years ${gapProvYears} are provisional projections — dotted on the lines, hatched on the share columns.` : ""}`,
+          "Share of tax due is the published tax gap as a percentage of theoretical liabilities (tax that should in theory be paid).",
+          `The tax gap is not the same as fraud. Evasion is one published behaviour category${gapBehSlice?.ranks[0] ? `; the largest share in ${gapBehSlice.taxYearLabel} is ${gapBehSlice.ranks[0].label.charAt(0).toLowerCase()}${gapBehSlice.ranks[0].label.slice(1)}` : ""}.`,
+          "Corporation Tax methods step around 2019–20. Behaviour shares are published for recent years only. Only HMRC’s published categories are shown — no invented components.",
         ]}
       />
     );
@@ -1011,21 +1022,58 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
           Measuring tax gaps figures are not loaded from the Exchange API right now.
         </EmptyStage>
       );
-    } else if (gapMode === "by_tax" && gapTaxSlice) {
+    } else if (gapMode === "over_time" && gapTotalPts.length) {
+      const span = spanLabel(gapPeriodLabel(gapTotalPts[0]!.t), gapPeriodLabel(gapTotalPts[gapTotalPts.length - 1]!.t));
       body = (
         <div className={s.stack}>
           <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Tax gap by tax type – {gapTaxSlice.taxYearLabel}
-              {gapTaxSlice.provisional ? " – provisional" : ""} – £bn
-            </h3>
-            <RankBars
-              key={`tax-gap-by-tax-${gapTaxSlice.taxYearLabel}`}
-              label="Tax gap by tax type"
-              rows={gapTaxSlice.ranks}
+            <h3 className={t.stageTitle}>Tax gap – all taxes – {span} – £bn</h3>
+            <TimeChart
+              key="tax-gap-total"
+              label="Total tax gap"
+              series={[{ id: "tax-gap-total", label: "All taxes", points: gapTotalPts }]}
+              cadence="annual"
+              kind="line"
+              zero
+              height={260}
               format={fmtGapBn}
+              periodLabel={gapPeriodLabel}
             />
           </section>
+          {gapTaxLines.length ? (
+            <section className={s.panel}>
+              <h3 className={t.stageTitle}>Tax gap by tax – {span} – £bn</h3>
+              <TimeChart
+                key="tax-gap-by-tax"
+                label="Tax gap by tax"
+                series={gapTaxLines}
+                cadence="annual"
+                kind="line"
+                zero
+                height={300}
+                format={fmtGapBn}
+                periodLabel={gapPeriodLabel}
+              />
+            </section>
+          ) : null}
+          {gapPctPts.length ? (
+            <section className={s.panel}>
+              <h3 className={t.stageTitle}>Share of tax due that was not collected – {span} – %</h3>
+              <LabelledColumns
+                label="Tax gap as a share of tax due, each tax year"
+                columns={gapPctPts.map((p) => ({
+                  id: String(p.t),
+                  label: gapPeriodLabel(p.t).slice(2),
+                  head: gapPeriodLabel(p.t),
+                  v: p.v,
+                  provisional: p.provisional,
+                }))}
+                format={(v) => v.toFixed(1)}
+                readoutLabel="Share of tax due"
+                height={140}
+              />
+            </section>
+          ) : null}
         </div>
       );
     } else if (gapMode === "by_behaviour" && gapBehSlice) {
@@ -1040,37 +1088,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               key={`tax-gap-by-behaviour-${gapBehSlice.taxYearLabel}`}
               label="Tax gap by behaviour"
               rows={gapBehSlice.ranks}
-              format={fmtGapPercent}
-            />
-          </section>
-        </div>
-      );
-    } else if (gapMode === "history" && gapHistPts.length) {
-      const histFmt = gapHistory === "percent" ? fmtGapPercent : fmtGapBn;
-      const histUnit = gapHistory === "percent" ? "% of theoretical liabilities" : "£bn";
-      body = (
-        <div className={s.stack}>
-          <section className={s.panel}>
-            <h3 className={t.stageTitle}>
-              Total tax gap – {gapPeriodLabel(gapHistPts[0]!.t)}–
-              {gapPeriodLabel(gapHistPts[gapHistPts.length - 1]!.t)} – {histUnit}
-            </h3>
-            <TimeChart
-              key={`tax-gap-history-${gapHistory}`}
-              label="Total tax gap"
-              series={[
-                {
-                  id: "tax-gap-total",
-                  label: gapHistory === "percent" ? "Share of theoretical liabilities" : "Tax gap",
-                  points: gapHistPts,
-                },
-              ]}
-              cadence="annual"
-              kind="line"
-              zero
-              showTable={false}
-              format={histFmt}
-              periodLabel={gapPeriodLabel}
+              format={(v) => pct(v, behDp)}
             />
           </section>
         </div>
@@ -1084,20 +1102,17 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
     }
   } else {
     foot = (
-      <FigureRecord terms={["fiscal-drag", "marginal-tax-rate", "effective-tax-rate", "tax-gap", "nics"]}
+      <FigureRecord terms={dataTable === "steps" || dataTable === "rates" ? ["marginal-tax-rate", "nics"] : dataTable === "gap" ? ["tax-gap"] : dataTable === "burden" ? ["income-fifths"] : ["nics"]}
         source={economySource(
-          ECONOMY_SOURCE.taxReceipts,
+          dataTableBuilt?.source ?? ECONOMY_SOURCE.taxReceipts,
           "United Kingdom",
-          economyPeriod("monthly", latest ? labelMonth(latest.period_start) : null),
+          economyPeriod(dataTable === "receipts" || dataTable === "composition" || dataTable === "cg-composition" ? "monthly" : "annual"),
         )}
-        definition={["Monthly observation table for public-sector taxes and National Insurance."]}
-        method={[
-          "Latest month is provisional. Charts on the other tabs use final months only.",
-          "Not HMRC cash receipts.",
-        ]}
+        definition={dataTableBuilt ? [dataTableBuilt.definition] : []}
+        method={dataTableBuilt?.method ?? []}
       />
     );
-    body = <TaxData pack={pack} />;
+    body = <TaxDataTable table={dataTableBuilt} />;
   }
 
   return (
@@ -1194,6 +1209,50 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
             />
           </>
         ) : null}
+        {view === "data" ? (
+          <>
+            <MenuControl
+              label="Table"
+              value={dataTable}
+              options={TAX_DATA_OPTIONS}
+              onChange={(id) => sync({ series: id as TaxDataTableId })}
+            />
+            {dataTable === "steps" ? (
+              <>
+                {yearOptions.length ? (
+                  <MenuControl
+                    label="Tax year"
+                    value={activeYearId}
+                    options={yearOptions}
+                    onChange={(id) => sync({ ty: id })}
+                  />
+                ) : null}
+                <MenuControl
+                  label="Place"
+                  value={juris}
+                  options={TAX_MACHINE_JURISDICTIONS.map((j) => ({ value: j.value, label: j.label }))}
+                  onChange={(id) => sync({ juris: id as TaxJurisdiction })}
+                />
+                <MenuControl
+                  label="Gross income"
+                  value={gross}
+                  options={TAX_MACHINE_INCOMES}
+                  onChange={(id) => sync({ gross: id })}
+                />
+              </>
+            ) : null}
+            <ResetButton
+              onClick={() =>
+                sync({
+                  series: "receipts",
+                  ty: yearOptions[yearOptions.length - 1]?.value ?? "",
+                  juris: DEFAULT_JURIS,
+                  gross: DEFAULT_GROSS,
+                })
+              }
+            />
+          </>
+        ) : null}
         {view === "gap" ? (
           <>
             <MenuControl
@@ -1202,17 +1261,7 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
               options={GAP_MODE_OPTIONS}
               onChange={(id) => sync({ gm: id as GapMode })}
             />
-            {gapMode === "history" ? (
-              <MenuControl
-                label="Measure"
-                value={gapHistory}
-                options={GAP_HISTORY_OPTIONS}
-                onChange={(id) => sync({ gh: id as GapHistoryMeasure })}
-              />
-            ) : null}
-            <ResetButton
-              onClick={() => sync({ gm: "by_tax", gh: "gbp" })}
-            />
+            <ResetButton onClick={() => sync({ gm: "over_time" })} />
           </>
         ) : null}
       </ControlRow>
@@ -1227,38 +1276,3 @@ export function TaxCanvas({ pack }: { pack: TaxPack }) {
   );
 }
 
-function TaxData({ pack }: { pack: TaxPack }) {
-  const rows = finalObs(pack.taxReceipts?.observations ?? []).slice().reverse().slice(0, 24);
-  if (!rows.length) {
-    return (
-      <EmptyStage label="In preparation">
-        Tax receipt series are not loaded yet. No estimated figures.
-      </EmptyStage>
-    );
-  }
-  return (
-    <div className={s.stack}>
-      <div className={t.tableGroup}>
-        <p className={t.stageTitle}>Taxes and National Insurance – £ billion</p>
-        <div className={t.tableWrap}>
-          <table className={t.table}>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.period_start}>
-                  <td>{labelMonth(r.period_start)}</td>
-                  <td>{fmtFlowBn(r.value as number)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}

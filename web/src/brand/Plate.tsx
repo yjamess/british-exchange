@@ -292,6 +292,46 @@ export const ENERGY_GLYPH_PLATES = {
 export type EnergyGlyphId = keyof typeof ENERGY_GLYPH_PLATES;
 
 /**
+ * People counting glyphs (people-glyphs.py): one figure per economic state, one camera, light,
+ * scale and ground line, isolated on paper. Isotype units for counting rows. Each state has its own
+ * outline (posture and mass) so a mixed crowd reads at ~40px; size is never a quantity.
+ */
+const person = (file: string, alt: string) => ({ src: `/brand/plates/f-${file}.png`, alt });
+export const PEOPLE_GLYPH_PLATES = {
+  work: person("work", "In work: a person in a hard hat striding along with a toolbox"),
+  unemployed: person("unemployed", "Looking for work: a person holding a big board up over their head"),
+  student: person("student", "Student: a person walking with a big backpack and a pile of books"),
+  family: person("family", "Looking after family or home: a person pushing a pram"),
+  longsick: person("longsick", "Long-term sick: a person sitting in a wheelchair"),
+  tempsick: person("tempsick", "Temporarily sick: a person on two crutches with one leg in a cast"),
+  retired: person("retired", "Retired: an older person in a flat cap sitting on a bench with a walking stick"),
+  discouraged: person("discouraged", "Gave up looking for work: a person sitting on the ground with their head on their knees"),
+  other: person("other", "Other: a person standing"),
+  resident: person("resident", "A person standing in a coat, round head (population map)"),
+  patient: person("patient", "A patient: a person standing in a coat holding a pharmacy bag"),
+} as const satisfies Record<string, { src: string; alt: string }>;
+export type PeopleGlyphId = keyof typeof PEOPLE_GLYPH_PLATES;
+
+/**
+ * Household groups (household-glyphs.py, approved 2026-12-09): one plate per household type, figures with
+ * round heads to match the population map's resident. One camera, light and scale; 480×320 masks, use with
+ * fit="contain". Families hold hands; sharers stand apart. Group size is the household, never a quantity.
+ */
+const household = (file: string, alt: string) => ({ src: `/brand/plates/f-household-${file}.png`, alt });
+export const HOUSEHOLD_PLATES = {
+  one: household("one", "One person in a coat, standing alone"),
+  couple: household("couple", "A couple holding hands"),
+  children: household("children", "Two parents and two young children holding hands"),
+  lone: household("lone", "A parent holding a young child's hand"),
+  grown: household("grown", "Two parents holding hands with their grown-up son"),
+  older: household("older", "An older couple holding hands, one with a cap and walking stick"),
+  sharers: household("sharers", "Three adults standing apart, each turned their own way"),
+  generations: household("generations", "A grandfather with a cap and walking stick holding hands with two parents and a child"),
+  related: household("related", "Two related adults standing side by side, turned towards each other"),
+} as const satisfies Record<string, { src: string; alt: string }>;
+export type HouseholdPlateId = keyof typeof HOUSEHOLD_PLATES;
+
+/**
  * Manufacturing branch specimens — one per SIC 2007 broad branch (subsections CA–CM),
  * keyed by SIC code. Matched set from manufacturing-types.py: same camera, floor and light.
  * Illustrative forms of what each branch makes; plate size is not output or share.
@@ -342,6 +382,54 @@ export const WORK_PLATES = {
   S: work("services", "a washing machine beside a laundry basket"),
   T: work("household", "a bucket with a mop and a broom"),
 } as const satisfies Record<string, { src: string; alt: string }>;
+
+/**
+ * Spending specimens, one per UN function of government (social: finance-holders.py; the rest:
+ * spend-functions.py → w-spend-<id>.png): same camera, floor and light as WORK_PLATES, no
+ * registration crosses. Illustrative only; plate size is never spending or share.
+ */
+export const SPENDING_PLATES = {
+  social: work("social", "a walking frame beside a pram, for state pensions and benefits"),
+  general: work("spend-general", "a filing cabinet with a despatch box on top, for running government"),
+  defence: work("spend-defence", "an army helmet beside a stack of ammunition boxes, for defence"),
+  order: work("spend-order", "a police box beside a traffic cone, for police, courts and prisons"),
+  economic: work("spend-economic", "an articulated lorry, for transport and support for business"),
+  environment: work("spend-environment", "a wheelie bin beside a recycling crate, for rubbish and the environment"),
+  housing: work("spend-housing", "two terraced houses with a street lamp, for housing and local services"),
+  health: work("spend-health", "a hospital bed with a drip stand, for the health service"),
+  recreation: work("spend-recreation", "a football goal with a ball, for sport, culture and leisure"),
+  education: work("spend-education", "a blackboard on an easel beside a stack of books, for schools and universities"),
+} as const satisfies Record<string, { src: string; alt: string }>;
+
+/**
+ * Gilt-holder specimens (finance-holders.py): who owns UK government bonds, one matched set in the
+ * work-sections camera, no registration crosses. Illustrative only; plate size is never holdings.
+ */
+const gilt = (file: string, alt: string) => ({ src: `/brand/plates/h-gilt-${file}.png`, alt: `Halftone specimen drawing of ${alt}` });
+export const GILT_HOLDER_PLATES = {
+  overseas: gilt("overseas", "a container ship loaded with boxes"),
+  "insurance-pension-funds": gilt("insurance-pension-funds", "a tall pile of ledgers under a parasol"),
+  "bank-of-england-apf": gilt("bank-of-england-apf", "a long bank building with columns and no windows"),
+  "monetary-financial-institutions": gilt("monetary-financial-institutions", "a high-street bank front with a cash machine in the wall"),
+  "other-financial-pnfc": gilt("other-financial-pnfc", "an office tower beside a factory"),
+  "households-npish": gilt("households-npish", "a terraced house front door with a letterbox"),
+  "local-authorities-public-corporations": gilt("local-authorities-public-corporations", "a town hall with a clock tower"),
+} as const satisfies Record<string, { src: string; alt: string }>;
+export type GiltHolderId = keyof typeof GILT_HOLDER_PLATES;
+
+/**
+ * Country-of-birth specimens (birth-countries.py): each country as a relief model on a light sea,
+ * the UK relief hero's treatment, from the site's 1:110m world map. One camera: every country is
+ * fitted to the same box, so plate size is never land area or residents. Relief is illustrative.
+ * Keyed by ISO3; 1000×1000 masks, use with fit="contain".
+ */
+const BIRTH_COUNTRY_ISO3 = [
+  "IND", "POL", "PAK", "ROU", "DEU", "BGD", "ZAF", "CHN", "ITA", "IRL",
+  "NGA", "USA", "LTU", "ESP", "FRA", "KEN", "PHL", "PRT", "JAM", "LKA",
+] as const;
+export const BIRTH_COUNTRY_PLATES: Record<string, { src: string }> = Object.fromEntries(
+  BIRTH_COUNTRY_ISO3.map((iso) => [iso, { src: `/brand/plates/c-birth-${iso.toLowerCase()}.png` }]),
+);
 
 /**
  * Trade-section specimens — one per SITC Rev.4 section (0–9), HMRC goods by product group,

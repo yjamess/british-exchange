@@ -1,6 +1,9 @@
 "use client";
 
 import { usePublishStageNotes, useStageRecordTarget } from "../reference/StageRecord";
+import { shortPublisher } from "./publisher";
+
+export { shortPublisher };
 import {
   createContext,
   useContext,
@@ -489,7 +492,8 @@ export function MultiMenuControl<T extends string>({
 }
 
 /** Free-text search in the control row; `note` sits beside the field (e.g. what the search covers).
- *  `wide` (or a note) gives the field room for a long hint; otherwise it stays in the strip. */
+ *  `wide` (or a note) gives the field room for a long hint; otherwise it stays in the strip.
+ *  Suggestions use the PrintSelect paper menu — never a native `<datalist>` (OS chrome). */
 export function SearchControl({
   label,
   value,
@@ -497,6 +501,7 @@ export function SearchControl({
   placeholder,
   note,
   suggestions,
+  onPick,
   wide = false,
 }: {
   label: string;
@@ -504,35 +509,95 @@ export function SearchControl({
   onChange: (v: string) => void;
   placeholder?: string;
   note?: ReactNode;
-  /** Optional datalist choices (e.g. local authorities). Keep the list short — filter before passing. */
+  /** Filtered matches (e.g. local authorities). Keep short — filter before passing. */
   suggestions?: { value: string; label: string }[];
+  /** Prefer this when a suggestion is chosen; falls back to `onChange(label)`. */
+  onPick?: (opt: { value: string; label: string }) => void;
   /** Widen the field so a long placeholder is readable (also true when `note` is set). */
   wide?: boolean;
 }) {
-  const listId = suggestions?.length ? `${label.replace(/\s+/g, "-").toLowerCase()}-suggestions` : undefined;
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
   const expand = wide || Boolean(note);
+  const showList = open && Boolean(suggestions?.length);
+  /** Id of option `i`, so the input can point at the highlighted one (aria-activedescendant). */
+  const optionId = (i: number) => `${listId}-opt-${i}`;
+  const pick = (opt: { value: string; label: string }) => {
+    if (onPick) onPick(opt);
+    else onChange(opt.label);
+    setOpen(false);
+  };
+
   return (
     // `wide` on Control takes the full strip so a long placeholder cannot be flex-shrunk.
     <Control label={label} wide={expand}>
       {(id) => (
         <div className={`${s.search}${expand ? ` ${s.searchWide}` : ""}`}>
-          <input
-            type="search"
-            aria-labelledby={id}
-            value={value}
-            placeholder={placeholder}
-            autoComplete="off"
-            list={listId}
-            size={Math.max(placeholder?.length ?? 0, 24)}
-            onChange={(e) => onChange(e.target.value)}
-          />
-          {listId && suggestions && (
-            <datalist id={listId}>
-              {suggestions.map((opt) => (
-                <option key={opt.value} value={opt.label} />
-              ))}
-            </datalist>
-          )}
+          <div className={s.searchField}>
+            <input
+              type="search"
+              aria-labelledby={id}
+              value={value}
+              placeholder={placeholder}
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={showList}
+              aria-controls={listId}
+              aria-autocomplete="list"
+              // Focus stays in the input; this tells a screen reader which option is highlighted.
+              aria-activedescendant={showList && suggestions?.[active] ? optionId(active) : undefined}
+              size={Math.max(placeholder?.length ?? 0, 24)}
+              onChange={(e) => {
+                onChange(e.target.value);
+                setActive(0);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onBlur={() => {
+                // Let suggestion mousedown fire before closing.
+                window.setTimeout(() => setOpen(false), 120);
+              }}
+              onKeyDown={(e) => {
+                if (!suggestions?.length) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setOpen(true);
+                  setActive((a) => Math.min(suggestions.length - 1, a + 1));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActive((a) => Math.max(0, a - 1));
+                } else if (e.key === "Enter" && suggestions[active]) {
+                  e.preventDefault();
+                  pick(suggestions[active]!);
+                } else if (e.key === "Escape") {
+                  setOpen(false);
+                }
+              }}
+            />
+            {showList ? (
+              <ul id={listId} className={s.searchSuggest} role="listbox">
+                {suggestions!.map((opt, i) => (
+                  <li key={opt.value} id={optionId(i)} role="option" aria-selected={i === active}>
+                    <button
+                      type="button"
+                      // The option is reached with the arrow keys from the input, so the button is not a tab stop.
+                      tabIndex={-1}
+                      className={s.searchSuggestItem}
+                      data-active={i === active ? "true" : undefined}
+                      onMouseEnter={() => setActive(i)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        pick(opt);
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
           {note && <p className={s.searchNote}>{note}</p>}
         </div>
       )}
@@ -610,6 +675,82 @@ export function PeriodControl({
             onChange={(v) => onChange(from, Number(v))}
             className={s.menuYear}
           />
+        </div>
+      )}
+    </Control>
+  );
+}
+
+/**
+ * Discrete year scrubber for Explorer ControlRow.
+ * Prefer this over a Year menu when the view redraws a single period (map, pyramid,
+ * equation year) so readers can scrub change over time. Steps only published years.
+ */
+export function YearSliderControl({
+  label = "Year",
+  years,
+  value,
+  onChange,
+}: {
+  label?: string;
+  /** Ascending list of published years (gaps allowed). */
+  years: number[];
+  value: number;
+  onChange: (year: number) => void;
+}) {
+  if (years.length === 0) return null;
+  const index = Math.max(0, years.indexOf(value));
+  const current = years[index] ?? years[years.length - 1]!;
+  const last = years.length - 1;
+  const setIndex = (i: number) => {
+    const next = years[Math.max(0, Math.min(last, i))];
+    if (next != null) onChange(next);
+  };
+  return (
+    <Control label={label} wide>
+      {(id) => (
+        <div className={s.yearSlider} role="group" aria-labelledby={id}>
+          <div className={s.yearSliderControls}>
+            <button
+              type="button"
+              className={s.textButton}
+              disabled={index <= 0}
+              onClick={() => setIndex(index - 1)}
+              aria-label="Previous year"
+            >
+              ←
+            </button>
+            <output className={s.yearSliderOut} htmlFor={`${id}-range`}>
+              {current}
+            </output>
+            <button
+              type="button"
+              className={s.textButton}
+              disabled={index >= last}
+              onClick={() => setIndex(index + 1)}
+              aria-label="Next year"
+            >
+              →
+            </button>
+          </div>
+          <input
+            id={`${id}-range`}
+            type="range"
+            min={0}
+            max={last}
+            step={1}
+            value={index}
+            aria-valuemin={years[0]}
+            aria-valuemax={years[last]}
+            aria-valuenow={current}
+            aria-valuetext={String(current)}
+            aria-label={label}
+            onChange={(e) => setIndex(Number(e.target.value))}
+          />
+          <div className={s.yearSliderEnds} aria-hidden="true">
+            <span>{years[0]}</span>
+            <span>{years[last]}</span>
+          </div>
         </div>
       )}
     </Control>
@@ -781,17 +922,6 @@ export function EmptyStage({ label, children }: { label: string; children: React
   );
 }
 
-const PUBLISHER_SHORT: Record<string, string> = {
-  "Office for National Statistics": "ONS",
-  "Ministry of Housing, Communities and Local Government": "MHCLG",
-  "Ministry of Housing, Communities & Local Government": "MHCLG",
-  "HM Land Registry": "HM Land Registry",
-};
-
-/** A long official name, shortened the same way on every foot. */
-export function shortPublisher(publisher: string): string {
-  return PUBLISHER_SHORT[publisher] ?? publisher;
-}
 
 /**
  * Notes source row grammar (every sector).

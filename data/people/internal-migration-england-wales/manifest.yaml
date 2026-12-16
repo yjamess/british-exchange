@@ -1,0 +1,40 @@
+indicator_id: internal-migration-england-wales
+title: Internal migration England and Wales
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales
+series_id: IM2025-T1 + IM2025-T5 (LAD23)
+geography: England and Wales local authorities and English regions (LAD23)
+frequency: annual
+unit: persons (internal migration YE)
+definition: Internal migration moves into, out of and net for local authorities in
+  England and Wales, and for English regions and Wales, year ending June 2025. Persons
+  of all ages and sexes. Not UK; not international.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.internal_migration_england_wales
+curated_path: curated/observations.csv
+update_cadence: annual (mid-year internal migration)
+raw_evidence:
+- path: raw/2026-12-01/internalmigration2025tables.xlsx
+  retrieved_at: '2026-12-01T17:43:24.035621+00:00'
+  checksum_sha256: f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8
+  official_release_date: '2026-07-29'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx
+transformations: IM2025-T1 LA Inflow/Outflow/Net → kind= dims; IM2025-T5 region/country
+  rows; boundary_version=LAD23; skip T1 England & Wales aggregate (use T5).
+revision_notes: Pinned YE June 2025 tables released 2026-07-29.
+caveats: England and Wales only. 2023 local authority boundaries (LAD23) — Barnsley/Sheffield
+  LAD25 codes unavailable. Detailed LA×LA origin–destination matrix (T2 / 60 MB pack)
+  not in this pin. Cross-border moves to Scotland/NI affect England & Wales net but
+  are not a full UK internal series.
+status_note: ''
+related_indicator_ids:
+- long-term-international-net-migration
+- population-components-of-change
+- subnational-population-estimate
+open_questions: []
+notion_registry_url: https://app.notion.com/4296547176858190b62cda36e579c7e1
+schema_version: '1.0'

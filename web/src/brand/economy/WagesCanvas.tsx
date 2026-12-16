@@ -6,7 +6,8 @@
  * – Geography of Pay (ASHE Table 7 workplace).
  * 01 Pay cheque vs prices: GB cash AWE against UK CPIH (index from a chosen year,
  *    then 12-month growth against inflation); real pay figures alongside.
- * Pay spread (view id "ladder"): UK ASHE weekly gross percentiles as RankBars — not AWE.
+ * Pay spread (view id "ladder"): UK ASHE weekly gross percentiles as a pay curve (PayCurve) — not AWE.
+ * Value of work: lost-years calendar (RealPayCalendar) then ChangeRows for the chosen years.
  * Geography: map-first (Energy Prices / Manufacturing shape) — wide choropleth, ranks below.
  * Never geoSplit map+bars side by side (that squashes the plot to ~26rem).
  */
@@ -38,7 +39,8 @@ import {
 } from "../template";
 import s from "../energy/generation.module.css";
 import { ECONOMY_SOURCE, economyPeriod, economySource } from "./citations";
-import { PayStrip } from "./PayStrip";
+import { PayCurve } from "./PayCurve";
+import { RealPayCalendar } from "./RealPayCalendar";
 import {
   annualAverages,
   asAsheSheet,
@@ -54,7 +56,6 @@ import {
   asheRegionalValue,
   asheStatistic,
   compareWork,
-  drawdownPoints,
   finalObs,
   fmtGbpWeek,
   longestSpellBelowHigh,
@@ -70,6 +71,7 @@ import {
   type AsheSheet,
 } from "./wages-model";
 import type { WagesPack } from "./types";
+import { num, pct } from "./format";
 import type { Observation } from "@/lib/api";
 
 const ASHE_SHEET_OPTIONS: PrintOption<AsheSheet>[] = [
@@ -366,21 +368,11 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
     () => compareWork(realRows, compareYear, toYear),
     [realRows, compareYear, toYear],
   );
-  const drawdown = useMemo(() => drawdownPoints(realPts), [realPts]);
-  const spell = useMemo(
-    () => (worth ? longestSpellBelowHigh(realPts, worth.fromYear, worth.toT) : null),
-    [realPts, worth],
+  /* Longest run below an earlier high across the whole published series (lead calendar headline). */
+  const longestSpell = useMemo(
+    () => (realPts.length ? longestSpellBelowHigh(realPts, realPts[0]!.t, realPts.at(-1)!.t) : null),
+    [realPts],
   );
-  const realRange = useMemo(() => {
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (const p of realPts) {
-      if (p.v < lo) lo = p.v;
-      if (p.v > hi) hi = p.v;
-    }
-    return { lo, hi };
-  }, [realPts]);
-
   const dataSeriesOptions = useMemo(() => wagesDataSeriesOptions(pack), [pack]);
   const activeDataSeries =
     dataSeriesOptions.find((o) => o.value === dataSeries)?.value ??
@@ -410,11 +402,17 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
               ? `Against ${worth.fromYear} – ${fmtPct1(worth.changePct)}`
               : `${fmtT(worth.toT)} – against ${worth.fromYear} – ${fmtPct1(worth.changePct)}`,
         },
-        {
-          label: "Verdict",
-          value: fmtPct1(worth.changePct),
-          note: `${verdict} in ${worth.fromYear}`,
-        },
+        longestSpell
+          ? {
+              label: "Longest below an earlier high",
+              value: `${Math.floor(longestSpell.months / 12)} years${longestSpell.months % 12 ? ` ${longestSpell.months % 12} months` : ""}`,
+              note: `${fmtT(longestSpell.peakT)} to ${longestSpell.regainedT != null ? fmtT(longestSpell.regainedT) : "now"}`,
+            }
+          : {
+              label: "Verdict",
+              value: fmtPct1(worth.changePct),
+              note: `${verdict} in ${worth.fromYear}`,
+            },
       ];
     }
     if (view === "ladder") {
@@ -440,8 +438,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         },
         {
           label: "Top against bottom",
-          value: asheP10 != null && asheP90 != null && asheP10 > 0 ? `${(asheP90 / asheP10).toFixed(1)}×` : "—",
-          note: "The 90th percentile as a multiple of the 10th – cash £",
+          value: asheP10 != null && asheP90 != null && asheP10 > 0 ? `${num(asheP90 / asheP10, 1)}×` : "—",
+          note: `The 90th percentile as a multiple of the 10th – ${latestEditionLabel}`,
         },
       ];
     }
@@ -486,7 +484,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
               ? prior
                 ? `${fmtGbpWeek(prior.v)} in ${geoPriorLabel}`
                 : "Not published in the earlier edition"
-              : "Great Britain local authorities – Northern Ireland not in Table 7",
+              : `Great Britain local authorities – Northern Ireland not published – ${geoLatestLabel}`,
           },
         ];
       }
@@ -588,6 +586,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
     ];
   }, [
     view,
+    longestSpell,
     worth,
     latestReal,
     latestCash,
@@ -640,7 +639,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
 
   if (view === "value") {
     foot = (
-      <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
+      <FigureRecord terms={["awe", "real-pay", "cpih"]}
         source={economySource(
           ECONOMY_SOURCE.realEarnings,
           "Great Britain",
@@ -651,13 +650,21 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
           "This is whole-economy average weekly earnings (regular pay) after prices, not an individual's take-home pay, household income or median salary.",
         ]}
         method={[
-          "ONS real average weekly earnings as published (CPIH, 2015 prices), seasonally adjusted, Great Britain. Final months only.",
+          "ONS real average weekly earnings as published (CPIH, 2015 prices), seasonally adjusted, Great Britain. The figures and change row use final months only.",
           "A year is the average of its twelve months. 'Now' is the latest final month.",
-          "Below the previous high is an Exchange calculation from the published series: each month against the highest month before it. Zero means a new high. The peak is the highest month in this series since 2000, not a claim about all time.",
-          "The measured strip reads the difference in pounds a week and, times 52, an approximate yearly figure. The spell is the longest run of months below an earlier high that overlaps the chosen interval, from the month the high was set to the month it was regained.",
+          "The calendar shades every month by how far real pay stood below its highest month so far (each month against the highest up to then), in seven steps; paper is a new high. The peak is the highest month in this series since 2000, not a claim about all time. The latest month is provisional and hatched. Months not yet published are left blank.",
+          "The change row is the chosen year average against the other year or the latest month, in pounds a week (open ring to ink). The three figures name the longest spell below an earlier high across the published series.",
         ]}
       />
     );
+    const calendarLast = realRows
+      .filter((r) => r.value != null && Number.isFinite(r.value))
+      .reduce<Observation | null>((a, r) => (!a || r.period_start > a.period_start ? r : a), null);
+    const calendarEnd = calendarLast
+      ? `${fmtT(Number(calendarLast.period_start.slice(0, 4)) + (Number(calendarLast.period_start.slice(5, 7)) - 1) / 12, "monthly")}${calendarLast.observation_status === "provisional" ? " (provisional)" : ""}`
+      : worth
+        ? fmtT(worth.latestT)
+        : "";
     body = !worth ? (
       <EmptyStage label="Not available">
         Real earnings are not available for this comparison right now.
@@ -666,63 +673,29 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Real weekly pay – Great Britain – {fmtT(realPts[0]!.t)}–{fmtT(worth.latestT)} – £ –
-            2015 prices
+            Real weekly pay below its earlier high – every month – Great Britain – {fmtT(realPts[0]!.t)}–{calendarEnd} – %
           </h3>
-          <TimeChart
-            key={`value-${worth.fromYear}-${worth.toYear ?? "now"}`}
-            label="Real average weekly earnings with the compared years and the observed peak"
-            series={[{ id: "real-earnings", label: "Real pay – Great Britain", points: realPts }]}
-            cadence="monthly"
-            kind="line"
-            zero={false}
-            showTable={false}
-            format={fmtGbpWeek}
-            rules={[
-              { id: "from", t: worth.fromYear + 0.5, label: String(worth.fromYear), active: true },
-              ...(worth.toYear != null
-                ? [{ id: "to", t: worth.toYear + 0.5, label: String(worth.toYear), active: true }]
-                : []),
-              { id: "peak", t: worth.peak.t, label: "Peak" },
-            ]}
-          />
+          <RealPayCalendar rows={realRows} />
         </section>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Below the previous high – derived from real pay – {fmtT(drawdown[0]!.t)}–{fmtT(worth.latestT)} – %
+            Lost and gained – {worth.fromYear} average to{" "}
+            {worth.toYear != null ? `${worth.toYear} average` : fmtT(worth.toT)} – £ a week – 2015 prices
           </h3>
-          <TimeChart
-            key="value-drawdown"
-            label="Real pay as a percentage below its highest earlier month"
-            series={[{ id: "real-earnings-drawdown", label: "Below the previous high", points: drawdown }]}
-            cadence="monthly"
-            kind="line"
-            zero
-            showTable={false}
-            format={fmtPct1}
-            axisFormat={(v) => `${v.toFixed(0)}%`}
-            rules={[
-              { id: "from", t: worth.fromYear + 0.5, label: String(worth.fromYear), active: true },
-              ...(worth.toYear != null
-                ? [{ id: "to", t: worth.toYear + 0.5, label: String(worth.toYear), active: true }]
-                : []),
+          <ChangeRows
+            key={`value-change-${worth.fromYear}-${worth.toYear ?? "now"}`}
+            label="Real weekly pay at the two chosen dates"
+            rows={[
+              {
+                id: "real-weekly-pay",
+                label: "Real weekly pay",
+                from: worth.fromAvg,
+                to: worth.toValue,
+              },
             ]}
-          />
-        </section>
-        <section className={s.panel}>
-          <h3 className={t.stageTitle}>
-            Lost and gained – {worth.fromYear} average to {worth.toYear != null ? `${worth.toYear} average` : fmtT(worth.toT)} – £ a week – 2015 prices
-          </h3>
-          <PayStrip
             fromLabel={`${worth.fromYear} average`}
-            fromValue={worth.fromAvg}
             toLabel={worth.toYear != null ? `${worth.toYear} average` : fmtT(worth.toT)}
-            toValue={worth.toValue}
-            seriesMin={realRange.lo}
-            seriesMax={realRange.hi}
-            spell={spell}
-            windowEndT={worth.toT}
-            label="Real weekly pay at the two chosen dates, the difference between them, and the longest spell below a previous high"
+            format={fmtGbpWeek}
           />
         </section>
       </div>
@@ -730,7 +703,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
   } else if (view === "ladder") {
     const sheetWord = asheSheetLabel(asheSheet);
     foot = (
-      <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
+      <FigureRecord terms={["ashe", "percentile", "gross-pay", "awe"]}
         source={economySource(
           ECONOMY_SOURCE.asheNational,
           "United Kingdom",
@@ -741,9 +714,9 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
           "This is pay per job before tax, not take-home pay, household income or self-employed earnings. It is a different survey from the average weekly earnings on the other tabs.",
         ]}
         method={[
-          "Every bar is a published figure: the pay at the 10th, 20th, 25th, 30th, 40th, 50th, 60th, 70th, 75th, 80th and 90th percentiles. At the 10th percentile, a tenth of jobs pay less; at the 90th, a tenth pay more. Nothing between them is estimated.",
-          "ONS does not publish pay below the 10th or above the 90th percentile in this table.",
-          `Coverage sheets: all employee jobs, full-time and part-time. Median is ONS's preferred average; the mean is higher because of high earners (${
+          "Every point on the lines is a published figure: the pay at the 10th, 20th, 25th, 30th, 40th, 50th, 60th, 70th, 75th, 80th and 90th percentiles. At the 10th percentile, a tenth of jobs pay less; at the 90th, a tenth pay more. Nothing between them is estimated.",
+          "ONS does not publish pay below the 10th or above the 90th percentile in this table. The lines join the published percentiles; the pay between them is not estimated.",
+          `Three kinds of job: all employee jobs, full-time and part-time. Median is ONS's preferred average; the mean is higher because of high earners (${
             asheMean != null ? fmtGbpWeek(asheMean) : "—"
           } for ${sheetWord} jobs in ${latestEditionLabel.replace(" provisional", "")}).`,
           "Cash pounds, not real terms. The latest April is provisional and will be revised; the earlier April is the revised edition.",
@@ -752,23 +725,23 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
     );
     body = !ladderRanks.length ? (
       <EmptyStage label="Not available">
-        National ASHE percentiles are not loaded from the Exchange API right now.
+        National pay percentiles are not available right now.
       </EmptyStage>
     ) : (
       <div className={s.stack}>
         <section className={s.panel}>
           <h3 className={t.stageTitle}>
-            Pay from lowest to highest – {sheetWord} employee jobs – UK – {latestEditionLabel} – £ a week
+            Pay from lowest to highest – all, full-time and part-time employee jobs – UK – {latestEditionLabel} – £ a week
           </h3>
-          <RankBars
-            key={`ashe-spread-${asheSheet}`}
-            label="Weekly gross pay at each published percentile, highest first"
-            rows={ladderRanks
-              .slice()
-              .reverse()
-              .map((r) => ({ id: r.id, label: r.label, v: r.v, active: r.id === "median" }))}
-            reference={asheMean != null ? { label: "Mean", v: asheMean } : undefined}
-            format={fmtGbpWeek}
+          <PayCurve
+            label="Weekly gross pay at each published percentile, for all, full-time and part-time employee jobs"
+            period={latestEditionLabel}
+            lines={ASHE_SHEET_OPTIONS.map((o, k) => ({
+              id: o.value,
+              label: o.label,
+              tone: `var(--bo-chart-${k + 1})`,
+              points: asheLadderRanks(asheRows, o.value, false, latestEdition),
+            }))}
           />
         </section>
         {priorRanks.length ? (
@@ -821,7 +794,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         ...changeFor(localPoints.slice(-5)).filter((r) => r.id !== placeRaw),
       ];
       foot = (
-        <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
+        <FigureRecord terms={["ashe", "gross-pay"]}
           source={economySource(
             ECONOMY_SOURCE.asheRegional,
             "Great Britain local authorities – workplace",
@@ -832,15 +805,15 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             "This is pay per job before tax, not household income or take-home pay. A high-paying area is often one that people travel into.",
           ]}
           method={[
-            "Table 7, weekly pay gross, local-authority rows. Sheets: all employee jobs and full-time. Cash pounds, not real terms.",
-            "Boundaries are ONS December 2025 local authorities. Northern Ireland is not in Table 7 and is left unshaded, as is any area ONS does not publish.",
+            "Weekly gross pay for local authorities, for all employee jobs and full-time jobs. Cash pounds, not real terms.",
+            "Boundaries are ONS December 2025 local authorities. ONS does not publish Northern Ireland areas in this table, so they are left unshaded, as is any area ONS does not publish.",
             "The latest April is provisional; the earlier April is the revised edition. Small areas carry wider sampling error than regions.",
           ]}
         />
       );
       body = !localPoints.length ? (
         <EmptyStage label="Not available">
-          Local-authority pay is not loaded from the Exchange API right now.
+          Local-authority pay is not available right now.
         </EmptyStage>
       ) : (
         <div className={s.stack}>
@@ -930,9 +903,9 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
         ? (industryPlaces.find((r) => r.code === selectedRegion)?.label ?? regionalRegions.find((r) => r.code === selectedRegion)?.label ?? "Selected place")
         : "United Kingdom";
       foot = (
-        <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
+        <FigureRecord terms={["ashe", "gross-pay", "awe"]}
           source={economySource(
-            `${ECONOMY_SOURCE.asheRegional} and industry`,
+            `${ECONOMY_SOURCE.asheNational} by place of work and industry`,
             "United Kingdom – workplace",
             `Annual – ${industryLabel}`,
           )}
@@ -941,15 +914,15 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             "This is pay per job before tax at the workplace, not where people live, and not average weekly earnings, household income or take-home pay.",
           ]}
           method={[
-            "Places by industry use Table 5 (English regions, Wales and Scotland). The UK figure for an industry uses Table 4. England and Northern Ireland are not published by industry in Table 5.",
-            "Sheets: all employee jobs and full-time. Cash pounds, not real terms. The latest April is provisional. Some small industries are not published for some places and are left out rather than estimated.",
+            "Pay by industry is published for English regions, Wales and Scotland, and for the UK as a whole. ONS does not publish England or Northern Ireland by industry in this table.",
+            "All employee jobs and full-time jobs. Cash pounds, not real terms. The latest April is provisional. Some small industries are not published for some places and are left out rather than estimated.",
             "Manufacturing pay in more detail is on Energy › Jobs › Pay.",
           ]}
         />
       );
       body = !industryPlaces.length && !ukIndustries.length ? (
         <EmptyStage label="Not available">
-          Industry pay by place is not loaded from the Exchange API right now.
+          Industry pay by place is not available right now.
         </EmptyStage>
       ) : (
         <div className={s.stack}>
@@ -1047,7 +1020,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
       );
     } else {
       foot = (
-        <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
+        <FigureRecord terms={["ashe", "gross-pay", "awe"]}
           source={economySource(
             ECONOMY_SOURCE.asheRegional,
             "United Kingdom – workplace",
@@ -1058,9 +1031,8 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
             "This is pay per job before tax, not average weekly earnings, household income or take-home pay.",
           ]}
           method={[
-            "Table 7, weekly pay gross. Sheets: all employee jobs and full-time. The map draws English regions; nations sit in the ranked list.",
+            "Weekly gross pay for all employee jobs and full-time jobs. The map draws English regions; nations sit in the ranked list.",
             "Cash pounds, not real terms. The latest April is provisional; the earlier April is the revised edition.",
-            "Local-authority rows are loaded for later maps; this view shows regions and nations.",
           ]}
         />
       );
@@ -1074,7 +1046,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
       body =
         !regionalRegions.length && !regionalNations.length ? (
           <EmptyStage label="Not available">
-            Regional ASHE workplace medians are not loaded from the Exchange API right now.
+            Regional pay by place of work is not available right now.
           </EmptyStage>
         ) : (
           <div className={s.stack}>
@@ -1187,7 +1159,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
     }
   } else if (view === "vs-prices") {
     foot = (
-      <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
+      <FigureRecord terms={["awe", "cpih", "real-pay", "inflation"]}
         source={economySource(
           ECONOMY_SOURCE.payVsPrices,
           "Great Britain / United Kingdom",
@@ -1211,7 +1183,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
     if (!pair.a.length || !pair.b.length) {
       body = (
         <EmptyStage label="Not available">
-          Need Great Britain cash earnings and UK CPIH from the Exchange API for this comparison.
+          Cash earnings or CPIH prices are not available right now.
         </EmptyStage>
       );
     } else {
@@ -1267,7 +1239,7 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
                 zero
                 showTable={false}
                 format={fmtPct1}
-                axisFormat={(v) => `${v.toFixed(0)}%`}
+                axisFormat={(v) => pct(v, 0)}
               />
             </section>
           ) : null}
@@ -1277,11 +1249,15 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
   } else if (view === "data") {
     foot = (
       <FigureRecord terms={["awe", "ashe", "real-pay", "percentile", "gross-pay"]}
-        source={economySource(ECONOMY_SOURCE.earnings, "Great Britain", economyPeriod("monthly"))}
-        definition="Observation tables for Ready earnings series on this domain."
+        source={
+          activeDataSeries === "real-earnings" || activeDataSeries === "nominal-earnings"
+            ? economySource(ECONOMY_SOURCE.earnings, "Great Britain", economyPeriod("monthly"))
+            : economySource(ECONOMY_SOURCE.asheNational, "United Kingdom", "Annual")
+        }
+        definition="Average weekly earnings for Great Britain, month by month, and weekly gross pay for the United Kingdom from the Annual Survey of Hours and Earnings, one table at a time."
         method={[
-          "The Series menu shows one Ready table in full. Real and cash average weekly earnings use final months only.",
-          "Annual Survey of Hours and Earnings, weekly gross pay: ladder percentiles (UK), nations and regions by place of work, industries (UK) and industry by place. The latest April is provisional; the earlier April is revised.",
+          "Real and cash average weekly earnings use final months only.",
+          "Annual Survey of Hours and Earnings, weekly gross pay: pay spread percentiles (UK), nations and regions by place of work, industries (UK) and industry by place. The latest April is provisional; the earlier April is revised.",
           "Local-authority rows are on the Map tab under Local areas.",
         ]}
       />
@@ -1418,10 +1394,10 @@ export function WagesCanvas({ pack }: { pack: WagesPack }) {
 function wagesDataSeriesOptions(pack: WagesPack): PrintOption<string>[] {
   const opts: PrintOption<string>[] = [];
   if (finalObs(pack.real?.observations ?? []).length) {
-    opts.push({ value: "real-earnings", label: "Real AWE" });
+    opts.push({ value: "real-earnings", label: "Real weekly pay" });
   }
   if (finalObs(pack.nominal?.observations ?? []).length) {
-    opts.push({ value: "nominal-earnings", label: "Cash AWE" });
+    opts.push({ value: "nominal-earnings", label: "Cash weekly pay" });
   }
   const asheRows = pack.ashe?.observations ?? [];
   for (const sheet of ALL_SHEETS) {
@@ -1429,7 +1405,7 @@ function wagesDataSeriesOptions(pack: WagesPack): PrintOption<string>[] {
     if (eds.some((ed) => asheLadderRanks(asheRows, sheet, true, ed).length)) {
       opts.push({
         value: `ladder-${sheet}`,
-        label: `Pay ladder – ${asheSheetLabel(sheet)}`,
+        label: `Pay spread – ${asheSheetLabel(sheet)}`,
       });
     }
   }
@@ -1455,8 +1431,8 @@ function wagesDataSeriesOptions(pack: WagesPack): PrintOption<string>[] {
 
 function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
   const aweTables = [
-    { id: "real-earnings", title: "Real AWE – £ per week – 2015 prices – Great Britain", pack: pack.real },
-    { id: "nominal-earnings", title: "Cash AWE – £ per week – Great Britain", pack: pack.nominal },
+    { id: "real-earnings", title: "Real weekly pay – 2015 prices – Great Britain – £ a week", pack: pack.real },
+    { id: "nominal-earnings", title: "Cash weekly pay – Great Britain – £ a week", pack: pack.nominal },
   ];
   const asheRows = pack.ashe?.observations ?? [];
   const geoRows = pack.asheRegional?.observations ?? [];
@@ -1532,7 +1508,7 @@ function WagesData({ pack, seriesId }: { pack: WagesPack; seriesId: string }) {
       <div className={s.stack}>
         <div className={t.tableGroup}>
           <p className={t.stageTitle}>
-            Pay ladder – weekly gross – {asheSheetLabel(sheet)} employee jobs – UK – £ a week
+            Pay spread – weekly gross – {asheSheetLabel(sheet)} employee jobs – UK – £ a week
           </p>
           <div className={t.tableWrap}>
             <table className={t.table}>

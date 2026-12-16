@@ -1,0 +1,39 @@
+indicator_id: ni-census-country-of-birth
+title: Census country of birth (Northern Ireland)
+sector: people-society
+publisher: Northern Ireland Statistics and Research Agency
+source_url: https://www.nisra.gov.uk/publications/census-2021-main-statistics-demography-tables-country-birth
+series_id: MS-A16 Census 2021
+geography: Northern Ireland (country + 11 LGDs)
+frequency: census
+unit: persons (usual residents)
+definition: Usual residents of Northern Ireland on Census Day 2021 by country of birth
+  (MS-A16 basic detail). Includes derived uk_born and non_uk_born. Stocks, not LTIM
+  flows. Separate from England & Wales TS004 and Scotland Census 2022.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.ni_census_country_of_birth
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-01/census-2021-ms-a16.xlsx
+  retrieved_at: '2026-12-01T20:55:45.095247+00:00'
+  checksum_sha256: 5da7d30e1f8ca8c3580e49fb285ee28b6531bf4515701541b06d2098d4d30945
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2022-09-22'
+  http_status: null
+  source_url: https://www.nisra.gov.uk/system/files/statistics/census-2021-ms-a16.xlsx
+transformations: Parse MS-A16a count tables on NI and LGD sheets. uk_born = NI+England+Scotland+Wales;
+  non_uk_born = total − uk_born. nation=northern_ireland in notes.
+revision_notes: Pinned MS-A16 xlsx; phase 1 demography release 2022-09-22 (tables
+  later updated for settlement/ward).
+caveats: Northern Ireland only — do not add to E&W or Scotland stocks for a UK total
+  without labelling separate census years and producers. Country of birth ≠ nationality
+  ≠ passport.
+status_note: 'Landing: https://www.nisra.gov.uk/publications/census-2021-main-statistics-demography-tables-country-birth'
+related_indicator_ids:
+- census-country-of-birth
+- scotland-census-country-of-birth
+open_questions: []
+notion_registry_url: https://app.notion.com/42965471768581adb72af951fcd89ac2
+schema_version: '1.0'

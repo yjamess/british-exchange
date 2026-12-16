@@ -76,6 +76,28 @@
 }
 
 /*
+ * Still maps (a picture with figures on the tabs): a fixed height, not a share of the window, so the
+ * map never shrinks under its fixed-size name tabs on a short screen. Tall enough that the twelve UK
+ * regions' tabs clear each other.
+ */
+.mapSurfaceRegion.mapSurfaceStill .mapSvg {
+  height: 62rem;
+  min-height: 0;
+}
+
+/* Shetland inset on a still UK map: a box in the North Sea corner, framed in ink like the name tabs.
+   Doubled class so it beats .inkWell's position, which is declared later in this file. */
+.inkWell.mapInset {
+  position: absolute;
+  top: var(--bo-s3, 12px);
+  right: var(--bo-s3, 12px);
+  z-index: 1;
+  width: 7rem;
+  height: 9rem;
+  border: 1px solid var(--bo-ink);
+}
+
+/*
  * World viewBox is 960×480 (2:1). The frame must keep that ratio — forcing RegionMap's
  * tall well letterboxes the SVG (meet), so the engraved sea stops mid-frame and the
  * continents look stretched in the empty box.

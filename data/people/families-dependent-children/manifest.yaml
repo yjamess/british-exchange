@@ -1,0 +1,43 @@
+indicator_id: families-dependent-children
+title: Families with dependent children (UK LFS)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/familiesandhouseholdsfamiliesandhouseholds/current
+series_id: Families and households UK 2025, Tables 3 and 4
+geography: United Kingdom (LFS household dataset)
+frequency: annual
+unit: families / dependent children
+definition: Labour Force Survey estimates of families with dependent children (Table
+  3) and of the dependent children in them (Table 4), by family type (married couple,
+  civil partner couple, cohabiting, lone parent) and number of dependent children
+  (one, two, three or more), 1996–2025 (Q2 reference).
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.families_dependent_children
+curated_path: curated/observations.csv
+update_cadence: annual (Families and households bulletin)
+raw_evidence:
+- path: raw/2026-12-01/familiesandhouseholdsuk2025.xlsx
+  retrieved_at: '2026-12-02T17:23:55.711019+00:00'
+  checksum_sha256: a89eaa3d7f519bfa949c7cfa12f531b8c7a86c704adcb70e81f49567ae724a91
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-04-17'
+  http_status: null
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/families/datasets/familiesandhouseholdsfamiliesandhouseholds/current/familiesandhouseholdsuk2025.xlsx
+transformations: 'Parse Tables 3 and 4: top-level rows are family types, indented
+  rows are number of dependent children. Thousands scaled ×1000. kind=families_with_children
+  (unit families) or dependent_children (unit children) — never summed together. [x]/[z]
+  cells (e.g. civil partner families before 2005) are skipped; [u] cells are kept
+  as missing. cv= holds only the CV class a–d.'
+revision_notes: Same pinned workbook as families-and-households (SHA-256 identical).
+caveats: Families, not households (a household can hold several families). Dependent
+  children only — adult children living at home are 'non-dependent' and sit in the
+  young-adults indicator. Survey estimate with sampling error; same-sex cohabiting
+  and civil partner rows are often CV class d (unreliable).
+status_note: Fertility and births Follow People 01; family structure ≠ birth rates.
+related_indicator_ids:
+- families-and-households
+- total-fertility-rate-england-wales
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a6547176858189af06ebbe5777fe5e
+schema_version: '1.0'

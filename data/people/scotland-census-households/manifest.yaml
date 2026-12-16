@@ -1,0 +1,77 @@
+indicator_id: scotland-census-households
+title: Census households by size and composition (Scotland)
+sector: people-society
+publisher: National Records of Scotland (Scotland's Census)
+source_url: https://www.scotlandscensus.gov.uk/documents/2022-output-area-data/
+series_id: UV406 household size; UV113 household composition - households (Census
+  2022)
+geography: 'Scotland (derived: sum of output areas) and 46,363 output areas (2022
+  boundaries); no council-area rows in the pinned file'
+frequency: census
+unit: households
+definition: 'Households with at least one usual resident in Scotland on Census Day
+  2022 (20 March 2022), by number of people (UV406: 1 to 7 and 8 or more) and by household
+  composition (UV113: one person, one family and other households, by age and dependent
+  children). Counts of households, not dwellings, rooms or bedrooms.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.scotland_census_households
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-02/Census-2022-Output-Area-v1.zip
+  retrieved_at: '2026-12-02T19:29:43.742655+00:00'
+  checksum_sha256: 6e1673bafa2d31a4342a767bb96872639697232706c0fa4cde5250da71afc58f
+  content_type: application/x-zip-compressed
+  official_release_date: '2024-08-01'
+  http_status: null
+  source_url: https://www.scotlandscensus.gov.uk/media/zz85kfinmf97whklasd98gfkadft5hj4f_Topic2H_20241120_1747/Census-2022-Output-Area-v1.zip
+transformations: 'Read UV406 and UV113 from the NRS output-area zip; every column
+  heading maps to a kind (UV406: total|size_1…size_8_plus; UV113: total|one_person*|one_family*|married_couple*|cohabiting_couple*|lone_parent*|other*).
+  A dash in the source becomes 0 with zero_symbol=dash. geo_level=oa rows are as published
+  (label = the output area code, NRS gives no name). The geo_level=country Scotland
+  row is derived (derived=sum_of_output_areas) because the zip has no nation row;
+  it is the sum of perturbed cells. nation=scotland; boundary_version=oa2022. Two
+  curated files, same columns: curated/observations.csv holds only the 35 derived
+  Scotland rows (Postgres); curated/output_areas.csv holds the 1,622,705 output-area
+  rows (Supabase Storage).'
+revision_notes: 'Pinned zip ''Census-2022-Output-Area-v1.zip'' (73,578,316 bytes,
+  HTTP Last-Modified 21 Jul 2026; the CSVs inside are dated 16 May 2024 for UV406
+  and 30 Jul 2024 for UV113). UV406 first published 21 May 2024; UV113 published with
+  Demography and migration on 1 Aug 2024. official_release_date is the later of the
+  two (2024-08-01). Blocked route: statistics.ukdataservice.ac.uk returned HTTP 403
+  Forbidden on 2 Dec 2026 for the dataset page, its CKAN API and the ''All of Scotland''
+  resource.'
+caveats: 'Scotland Census 2022 (Census Day 20 March 2022, National Records of Scotland).
+  Not comparable with the England and Wales Census 2021 tables (ONS TS017 and TS003,
+  Census Day 21 March 2021) or the Northern Ireland Census 2021 tables (NISRA MS-E02
+  and MS-A26) except where the definition is the same: household sizes 1 to 5 line
+  up with Northern Ireland, sizes 1 to 7 and 8 or more with England and Wales, while
+  composition groups differ (here lone parents are one group, other households split
+  out all full-time students; Northern Ireland splits lone parents by sex). Do not
+  add the nations into a UK total without labelling the census years and producers.
+  Dash treated as zero (zero_symbol=dash): NRS prints ''-'' for zero. No NRS document
+  defines the dash; the owner decided on 2 Dec 2026 to load it as zero, pending written
+  confirmation from NRS. The data support this (the number 0 never appears; with dash
+  = 0 the output areas add up to within 0.03% of NRS''s total). The Scotland row is derived by
+  summing output areas (derived=sum_of_output_areas): 2,508,542 households, against
+  NRS''s unrounded 2,509,269 (727 lower, -0.03%; NRS''s rounded headline is 2,509,300).
+  Treat the derived total as approximate and prefer the NRS published Scotland and
+  council-area figures once the UK Data Service file is reachable. Output-area figures
+  are perturbed by cell-key rounding and do not always add to their totals (an output
+  area''s size bands can differ from its total by several households); use the published
+  total cell. Output areas hold about 50 households each, so single cells are noisy.
+  The output-area file (curated/output_areas.csv, 1,622,705 rows) is not in Postgres.
+  Output-area rows are held in Supabase Storage, bucket bx-data-archive, key people/scotland-census-households/curated/output_areas.csv.gz
+  (sha256 c417fbdd517daae3e1d8d6299f5d0f9e7cd30445b38281f3d0984807e639eba0; checked
+  by download 2 Dec 2026). Household size is not overcrowding or occupancy (Housing & Land owns those).'
+status_note: Totals (35 derived rows) loaded to Postgres as release 391 after Validation
+  re-check 2026-12-02. Output-area rows are held in Storage (bx-data-archive), not in
+  Postgres.
+related_indicator_ids:
+- census-household-size
+- census-household-composition
+- ni-census-households
+open_questions: []
+notion_registry_url: https://app.notion.com/p/42a6547176858183a199feae42037f82
+schema_version: '1.0'

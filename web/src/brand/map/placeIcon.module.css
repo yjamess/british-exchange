@@ -1,0 +1,5 @@
+/* PlaceIcon — one ink: paper ground, ink outline, solid ink rising for a share. Tokens only. */
+
+.ground { fill: var(--bo-paper); stroke: none; }
+.ink { fill: var(--bo-ink); }
+.line { fill: none; stroke: var(--bo-ink); stroke-width: 1; stroke-linejoin: round; }

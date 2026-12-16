@@ -11,6 +11,7 @@
 import type { IndicatorListItem } from "@/lib/api";
 import type { ReferenceBandProps } from "./ReferenceBand";
 import { REFERENCE_COPY } from "./copy";
+import { shortPublisher } from "../template/publisher";
 
 export type ReferenceDomain = { id: string; title: string; series: readonly string[] };
 
@@ -45,12 +46,12 @@ export function buildReferences({
     const items = [...new Set(d.series)].map((id) => byId.get(id)).filter((i): i is IndicatorListItem => !!i);
     const sources = items.map((i) => ({
       id: i.indicator_id,
-      publisher: i.publisher,
+      publisher: shortPublisher(i.publisher),
       title: i.title,
       release: i.release_date ? `released ${fmt(i.release_date, MONTH)}` : undefined,
       href: i.source_url || undefined,
     }));
-    const publishers = [...new Set(items.map((i) => i.publisher).filter(Boolean))];
+    const publishers = [...new Set(items.map((i) => shortPublisher(i.publisher)).filter(Boolean))];
     const retrieved = items.map((i) => i.retrieved_at).filter(Boolean).sort().at(-1) ?? "";
     const citation =
       items.length > 0

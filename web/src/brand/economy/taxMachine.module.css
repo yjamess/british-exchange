@@ -17,10 +17,11 @@
   gap: var(--bo-s2);
   min-width: 0;
 }
-/* Hover readout for a row — the same card as TimeChart's inspect readout. */
+/* Hover readout hit target — same card as TimeChart's inspect readout. */
 .rowHit {
   fill: transparent;
   stroke: none;
+  cursor: pointer;
 }
 .stripHead {
   display: flex;
@@ -201,14 +202,3 @@
   margin-left: auto;
 }
 
-/* Exact steps — closed disclosure, as TimeChart's Exact values. */
-.exact {
-  display: grid;
-  gap: var(--bo-s3);
-  border-top: var(--bo-hair);
-  padding-top: var(--bo-s3);
-  min-width: 0;
-}
-.exact > :global(summary) {
-  cursor: pointer;
-}

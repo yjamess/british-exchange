@@ -1,0 +1,27 @@
+/* Signed columns — labelled columns either side of a zero rule. Tokens only. */
+.wrap { position: relative; width: 100%; min-width: 0; }
+.svg { display: block; overflow: visible; }
+.zero { stroke: var(--bo-ink); stroke-width: 1; }
+.solid { fill: var(--bo-ink); }
+.open { fill: var(--bo-paper); stroke: var(--bo-ink); stroke-width: 1; }
+.hatch { stroke: var(--bo-ink); stroke-width: 1; }
+.paper { fill: var(--bo-paper); }
+.hatchLine { stroke: var(--bo-ink); stroke-width: 1; }
+.solid[data-prov],
+.open[data-prov],
+.hatch[data-prov] { stroke: var(--bo-ink); stroke-width: 1; stroke-dasharray: 1 2; }
+.solid[data-prov] { fill: var(--bo-paper); }
+.net { stroke: var(--bo-ink); stroke-width: 2; }
+.hit { fill: transparent; }
+.col { cursor: crosshair; outline: none; }
+.col:focus-visible .hit { stroke: var(--bo-signal); stroke-width: 2; }
+.fig { font: 400 var(--bo-t-note) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); fill: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.figNet { font: 500 var(--bo-t-note) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); fill: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.lab { font: 500 var(--bo-t-micro) var(--bo-f-data); fill: var(--bo-text); letter-spacing: 0.04em; }
+.key { list-style: none; margin: var(--bo-s3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--bo-s2) var(--bo-s4); font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); }
+.key li { display: inline-flex; align-items: center; gap: var(--bo-s2); }
+.key i { display: inline-block; width: 0.625rem; height: 0.625rem; box-sizing: border-box; border: 1px solid var(--bo-ink); background: var(--bo-paper); }
+.key i[data-print="solid"] { background: var(--bo-ink); }
+.key i[data-print="hatch"] { background-image: repeating-linear-gradient(45deg, var(--bo-ink) 0 1px, var(--bo-paper) 1px 4px); }
+.key i[data-print="rule"] { width: 1.25rem; height: 0; border: 0; border-top: 2px solid var(--bo-ink); }
+.key i[data-print="dotted"] { border-style: dotted; }

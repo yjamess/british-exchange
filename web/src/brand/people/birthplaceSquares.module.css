@@ -1,0 +1,16 @@
+/* Residents › Birthplace that stands out. One ink, tokens only. */
+.root { width: 100%; min-width: 0; }
+.blocks { display: flex; flex-wrap: wrap; gap: var(--bo-s4) var(--bo-s5); align-items: flex-start; }
+.block { flex: none; max-width: 100%; }
+.blockName { margin: 0 0 var(--bo-s1); font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-ink); }
+.grid { display: grid; gap: 2px; justify-content: start; }
+.sq {
+  aspect-ratio: 1; min-width: 0; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font: 500 0.5rem var(--bo-f-data); color: var(--bo-text); outline: 0.5px solid var(--bo-ink-10);
+}
+.sq[data-dark] { color: var(--bo-paper); }
+.sq:hover { outline: 2px solid var(--bo-ink); z-index: 1; }
+.sq[aria-pressed="true"] { outline: 3px solid var(--bo-ink); outline-offset: 1px; z-index: 1; }
+.sq:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 1px; z-index: 2; }
+.slot { min-height: 6rem; margin-top: var(--bo-s3); }
+

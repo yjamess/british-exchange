@@ -8,6 +8,7 @@
 
 import type { Observation } from "@/lib/api";
 import { toT, type Pt } from "../data";
+import { gbp, pct, pctSigned, signed } from "./format";
 
 /** Live UKEA chained-volume reference year (DG2R / CRXX titles). */
 export const REF_YEAR = 2024;
@@ -97,25 +98,22 @@ export function troughSince(
 }
 
 export function fmtRhdiM(v: number): string {
-  if (Math.abs(v) >= 1000) return `£${(v / 1000).toFixed(0)}bn`;
-  return `£${v.toFixed(0)}m`;
+  if (Math.abs(v) >= 1000) return gbp(v / 1000, 0, "bn");
+  return gbp(v, 0, "m");
 }
 
 export function fmtPerHead(v: number): string {
-  const n = Math.round(v);
-  const sign = n < 0 ? "−" : "";
-  const digits = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `£${sign}${digits}`;
+  return gbp(v, 0);
 }
 
 export function fmtPct1(v: number): string {
-  return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
+  return pctSigned(v, 1);
 }
 
 export function fmtRatio(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 export function fmtPoints(v: number): string {
-  return `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)} points`;
+  return `${signed(v, 1)} points`;
 }

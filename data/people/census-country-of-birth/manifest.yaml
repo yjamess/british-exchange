@@ -1,0 +1,45 @@
+indicator_id: census-country-of-birth
+title: Census country of birth (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/datasets/TS004
+series_id: TS004 Census 2021
+geography: England and Wales (country, region, LTLA)
+frequency: census
+unit: persons (usual residents)
+definition: Usual residents of England and Wales on Census Day 2021 by country / continent
+  of birth. Includes derived non-UK-born (total minus UK-born). Stocks, not migration
+  flows.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_country_of_birth
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-01/census2021-ts004.zip
+  retrieved_at: '2026-12-02T18:30:27.143054+00:00'
+  checksum_sha256: 03d7a27b31672a47827779ba5d35aa8727734fd24946fbc2e2d4eeb0e378b50f
+  content_type: application/zip
+  official_release_date: '2022-12-13'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts004.zip
+transformations: Parse Nomis TS004 country, region and LTLA CSVs. kind= dims for published
+  groups; non_uk_born = total − uk_born. boundary_version=census2021.
+revision_notes: Pinned Nomis bulk zip (ONS TS004 version 1); ONS table release date
+  2022-12-13.
+caveats: 'England and Wales only — not a UK stock. Scotland Census 2022 and NISRA
+  2021 are separate. Country of birth ≠ nationality ≠ passport. Foreign-born stock
+  ≠ arrivals that year. Census 2021 LA boundaries may differ from LAD23 used in internal
+  migration. Version: this file is pinned to ONS version 1 (release date 2022-12-13).
+  Later versions exist; the latest is version 3 (release date 2023-02-16). Checked
+  on 2 Dec 2026 against the ONS version 3 CSV (local authority level only): all 331
+  local authority totals and all 3,641 local authority cells that map to a version
+  1 column are identical (0 cells differ; England, Wales and England-and-Wales sums
+  of local authority totals are also identical). ONS lists no alerts or changes.'
+status_note: 'Bulletin: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/internationalmigrationenglandandwales/census2021'
+related_indicator_ids:
+- long-term-international-net-migration
+- internal-migration-england-wales
+open_questions: []
+notion_registry_url: https://app.notion.com/42965471768581998a4fe4da8f540c6b
+schema_version: '1.0'

@@ -1,0 +1,102 @@
+indicator_id: deaths-registered-ew
+title: Deaths registered, England and Wales (rates, areas and leading causes)
+sector: people-society
+publisher: Office for National Statistics (ONS)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/deathsregisteredinenglandandwalesseriesdrreferencetables
+series_id: 'Deaths registered in England and Wales (Series DR), 2025: Tables 1, 2,
+  4, 10'
+geography: England and Wales combined (K04000001, includes deaths of non-residents),
+  England (E92000001) and Wales (W92000004), both excluding non-residents; Table_2
+  adds regions, counties, metropolitan counties, districts, unitary authorities, London
+  boroughs and Welsh local health boards by area of usual residence, on postcode boundaries
+  as at February 2026. Scotland and Northern Ireland are not here (Wave B, different
+  registrars).
+frequency: annual
+unit: deaths / per 1,000 / per 100,000 (ESP2013) / % — see each row's unit
+definition: 'Deaths registered in England and Wales in the calendar year of registration:
+  age-standardised mortality rates per 100,000 (standardised to the 2013 European
+  Standard Population) with ONS lower and upper limits, crude and age-specific rates
+  per 1,000, counts and percentages for the leading causes of death by sex and age
+  group (ICD-10, underlying cause).'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.deaths_registered_ew
+curated_path: curated/observations.csv
+update_cadence: annual (September); next release to be confirmed
+raw_evidence:
+- path: raw/2026-12-02/annualdeathregistrations2025.xlsx
+  retrieved_at: '2026-12-02T18:47:08+00:00'
+  checksum_sha256: 37f23e41db68f6754b7d98b664482e630443460862a3ff327a03bdb5946899ee
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-09-25'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/deathsregisteredinenglandandwalesseriesdrreferencetables/2025/annualdeathregistrations2025.xlsx
+transformations: 'Table_1 (1838-2025): crude rate and ASMR (+ published lower/upper
+  limits in notes). Table_2 (2016-2025): deaths and ASMR (+ limits) by area and sex;
+  the 90 country rows only checked against Table_1. Table_4 (2016-2025): deaths and
+  percentage of all deaths by leading cause, sex and age group. Table_10 (2016-2025):
+  age-specific rate with limits. Registration year -> 1 Jan to 31 Dec. [x] and [z]
+  skipped; [u] kept and flagged flag_u=u. NOT STORED: national all-cause death counts
+  (Table_1 column D, 1838-2025; Table_2 country rows) because People 01 owns total
+  deaths (switch STORE_NATIONAL_TOTAL_COUNTS in the connector). NOT READ: Table_1
+  infant and neonatal columns (infant-health domain), Table_3 marital status, Table_5
+  place of death x ICD-10 chapter, Table_6 ICB/LHB x place of death, Table_7 years
+  of life lost, Table_8 deaths by IMD decile/WIMD quintile, Table_9 infant deaths
+  by area, Table_11 monthly excess deaths (modelled), Table_12 external causes as
+  secondary cause. Overlap with People 01 population-components-of-change: only the
+  national all-cause death counts (Table_1 column D and the Table_2 country rows for
+  K04000001, E92000001, W92000004). People 01 counts deaths in the year to mid-year
+  (July-June), this file in the calendar year of registration, so they are different
+  series even before the population base differs. No derivation.'
+revision_notes: 'Pinned the 2025 edition (25 Sep 2026), retrieved 2026-12-02. Earlier
+  editions (2024: annualdeaths2024.xlsx) are listed on the release page and are not
+  pinned. Rates are recalculated each year on the latest population estimates, so
+  an older edition''s ASMR for the same year can differ.'
+caveats: 'REGISTRATIONS, not occurrences: a death counts in the year it was registered;
+  registration delays (coroner referral) move deaths between years. 2025 deaths that
+  occurred in 2025 but were registered in 2026 are not here. Never join to a death-occurrence
+  series. ONS publishes death OCCURRENCES separately (567,608 occurred in 2024 and
+  were registered by end of March 2026). England and Wales combined (K04000001) INCLUDES
+  deaths of non-residents; England and Wales separately EXCLUDE them, so England +
+  Wales does not equal England and Wales (2025: 534,020 + 35,767 = 569,787 against
+  570,988, a difference of 1,201 deaths of non-residents, ONS note 5). All other areas
+  exclude non-residents. Isles of Scilly is grouped with Cornwall (note 9). Overlapping
+  area levels (county contains districts; metropolitan county contains metropolitan
+  districts; Inner/Outer London contain boroughs; regions contain everything): never
+  add areas across levels. Rates use population estimates current at release (note
+  3); the population base changed with the 2021 Census revisions, so older ASMRs differ
+  from older editions. ASMR is standardised to the ESP2013 and expressed per 100,000;
+  crude and age-specific rates are per 1,000. ONS does not calculate ASMRs for fewer
+  than 10 deaths ([x]) or crude rates for fewer than 3; rates based on fewer than
+  20 deaths carry [u]. Cause: ICD-10 underlying cause; the coding software changed
+  (IRIS 4.2.3 to MUSE 5.5 in 2020 and MUSE 5.8 from 1 January 2022); codes U07.1,
+  U07.2 and U10.9 (COVID-19) sit in ICD-10 chapter XXII from 2020; cause breakdowns
+  exclude deaths under 28 days (note 18) and infants (note 12), so they do not sum
+  to all deaths; the leading-cause lists differ by sex, age group and country, so
+  a cause missing from a row means ''not in the leading causes'', not zero. The Table_4
+  intentional self-harm group (X60-X84, Y10-Y34) is NOT the National Statistics definition
+  of suicide (note 16). Death Certification Reform: medical examiners from 9 September
+  2024 (statutory system); do not read trend breaks as causes. Table_10 (age-specific
+  rates) is England and Wales combined (K04000001): its title (row 1) and the Contents
+  sheet say ''England and Wales'', and it links [note 5], which says K04000001 includes
+  deaths of non-residents. Checked against the raw workbook: its Under 1 rate equals
+  Table_1''s ''England, Wales and Non-residents'' infant rate for all 30 year x sex
+  rows (2025 all people 4.2, against England 4.1 and Wales 4.4). It is labelled ''England
+  and Wales (includes non-residents)'', the same as Table_1 and Table_4. Cornwall
+  and Isles of Scilly (Table_2) is one combined area: ONS publishes a single row under
+  the code ''E06000052, E06000053'' (note 9) and no separate values for the two, so
+  it is stored as published, with that compound code (9-character-code joins must
+  treat it specially) and is not split. Observations are ''final'': ONS marks none
+  provisional in these four tables (the ''[p]'' symbol is defined in the cover sheet
+  but not used here). Percentages in Table_4 are shares of all deaths in the same
+  sex, age group and country (all ages exclude under 1).'
+status_note: ''
+related_indicator_ids:
+- population-components-of-change
+- life-expectancy-nations-ages
+- hle-by-deprivation-ew
+open_questions: []
+decisions:
+- 2026-12-02 (orchestrator): national all-cause registered death counts stay out of this series. The Health explorer does not show them. If a page needs a national total, it links to People 01 population-components-of-change and labels that the total is on a mid-year basis. Registration counts and mid-year counts are never placed on one chart. STORE_NATIONAL_TOTAL_COUNTS stays False. Full rule in docs/handover-people-04-health.md section 8.
+notion_registry_url: https://app.notion.com/p/41c65471768581c49890d9a82c7b74c3
+schema_version: '1.0'

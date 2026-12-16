@@ -37,6 +37,16 @@ REFS: dict[str, tuple[str, str, str]] = {
         "CC BY 2.0",
         "ePassport gates, Heathrow Terminal 5, Home Office (Flickr, Wikimedia Commons)",
     ),
+    "moving": (
+        "Removal van in Christchurch Road - geograph.org.uk - 1714425.jpg",
+        "CC BY-SA 2.0",
+        "Removal van in Christchurch Road, Basher Eyre (Geograph, Wikimedia Commons)",
+    ),
+    "born-abroad": (
+        "Brick Lane street signs.JPG",
+        "CC BY 2.0",
+        "Brick Lane street signs, James Cridland (Flickr, Wikimedia Commons)",
+    ),
     "households": (
         "Washing lines, Bourne Estate - geograph.org.uk - 3915236.jpg",
         "CC BY-SA 2.0",
@@ -83,6 +93,8 @@ REFS: dict[str, tuple[str, str, str]] = {
 CROPS: dict[str, tuple[float, float, float, float]] = {
     "population": (0.25, 0.15, 1.0, 1.0),  # the crowded pavement and buses, clear of the bus livery
     "migration": (0.08, 0.08, 0.75, 0.95),  # the row of gates
+    "moving": (0.1, 0.2, 0.7, 0.85),  # the open removal van on a terraced street
+    "born-abroad": (0.02, 0.0, 0.64, 1.0),  # the street name in English and Bengali on old brick
     "households": (0.08, 0.0, 0.92, 0.92),  # balconies hung with washing
     "health": (0.0, 0.08, 0.72, 0.58),  # the defibrillator cabinet in the kiosk
     "nhs": (0.35, 0.08, 0.98, 0.9),  # the Accident Centre entrance and ambulance

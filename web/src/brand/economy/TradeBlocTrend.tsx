@@ -48,7 +48,7 @@ export function TradeBlocTrend({
     <section className={s.panel}>
       <h3 className={t.stageTitle}>
         {trade === "goods" ? "Goods" : "Services"} {flow} – European Union and rest of the world –
-        calendar years – £m
+        calendar years – £
       </h3>
       {series.every((l) => l.points.length < 2) ? (
         <EmptyStage label="No history">No EU and non-EU totals for this selection.</EmptyStage>

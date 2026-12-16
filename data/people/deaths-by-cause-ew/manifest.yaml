@@ -1,0 +1,230 @@
+indicator_id: deaths-by-cause-ew
+title: Deaths by cause, England and Wales
+sector: people-society
+publisher: Office for National Statistics (ONS), published through Nomis
+source_url: https://www.nomisweb.co.uk/datasets/mortality
+series_id: Nomis NM_161_1 Mortality statistics - underlying cause, ICD-10 (deaths
+  registered in England and Wales by cause, sex and age), 2013-2025
+geography: England and Wales combined (K04000001, includes deaths of non-residents;
+  Nomis name 'Total mortality'), England (E92000001) and Wales (W92000004), both by
+  area of usual residence. Nomis also has 'England and Wales' as residents only (it
+  equals England + Wales) and 'Resident outside England and Wales' (J99000001); both
+  were read and checked but are not stored. Scotland and Northern Ireland are separate
+  indicators and are not here.
+frequency: annual
+unit: deaths (registered) / per 100,000 population (ESP2013 age-standardised) - see
+  each row's unit
+definition: 'Deaths registered in England and Wales in each calendar year 2013-2025
+  by ICD-10 underlying cause, sex, all ages: counts and the age-standardised mortality
+  rate (ASMR) that Nomis publishes. Causes: all causes, deaths under 28 days (no cause
+  given), all causes aged 28 days and over, the 20 ICD-10 chapters that carry deaths,
+  and the 71 groups of the ONS ''leading causes of death in England and Wales (revised
+  2016)'' list as published on Nomis (LC01 to LC47, with lettered sub-groups for accidents
+  and cancers). Each row''s notes give cause_code, ICD-10 range, sex, band, basis,
+  geo_level and quality flags.'
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.deaths_by_cause_ew
+curated_path: curated/observations.csv
+update_cadence: annual (ONS mortality statistics, autumn; Nomis NM_161_1 last updated
+  2025-10-09 per its own metadata); next release to be confirmed
+raw_evidence:
+- path: raw/2026-12-02/nm_161_1_2013.csv
+  retrieved_at: '2026-12-02T21:08:15.593902+00:00'
+  checksum_sha256: af27e8a14a987352084e45b6c57686e8a94446ee5d0f5dd0236cc465bff63f2c
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2013&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2014.csv
+  retrieved_at: '2026-12-02T21:08:21.371242+00:00'
+  checksum_sha256: 5f4629c276b33779fbe00d86d297d02be9a026e97eb3fae079b3184e45591e0d
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2014&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2015.csv
+  retrieved_at: '2026-12-02T21:08:26.988481+00:00'
+  checksum_sha256: bb5b15b8a67ed30c6f24ae3189840c99dd74a65418b3b0263596a2ad2f1b1d87
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2015&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2016.csv
+  retrieved_at: '2026-12-02T21:08:32.723004+00:00'
+  checksum_sha256: 36bc90ed0ad59d2abbe379ea8978d0b94fc7bebdaca0664b6a5742258bc57940
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2016&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2017.csv
+  retrieved_at: '2026-12-02T21:08:38.598543+00:00'
+  checksum_sha256: de3a2e0ac878e9d0eb6f7d6da09991b898203741af151d82606a1c3957baec5f
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2017&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2018.csv
+  retrieved_at: '2026-12-02T21:08:44.263865+00:00'
+  checksum_sha256: 4469d03d297434f01b6a5b18fd167aaaf4d466ba74f03ad9ceb4b062408ce082
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2018&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2019.csv
+  retrieved_at: '2026-12-02T21:08:50.220053+00:00'
+  checksum_sha256: b41312de61fc9a95c105656d4cf52bec568a082638bf34ca0c70b090a85059fb
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2019&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2020.csv
+  retrieved_at: '2026-12-02T21:08:56.670453+00:00'
+  checksum_sha256: 51339ec932873293ac92a74ec435f53309b6bf3fffa570287dc298cd85f6544c
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2020&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2021.csv
+  retrieved_at: '2026-12-02T21:09:02.579846+00:00'
+  checksum_sha256: cf967302e4317a76c04416c6969dfc953341e5b02dbb62dba667aa09ff259833
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2021&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2022.csv
+  retrieved_at: '2026-12-02T21:09:08.424823+00:00'
+  checksum_sha256: 6ee5b818522b1637d7d67fbb04052627b6f9fe5f0f73dce0571c1d9b2499da27
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2022&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2023.csv
+  retrieved_at: '2026-12-02T21:09:14.411036+00:00'
+  checksum_sha256: c9438f960aa7ca700780d8259c1fcc6a0241aeddbfc1dfb67e047d4ff57af3c4
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2023&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2024.csv
+  retrieved_at: '2026-12-02T21:09:20.337520+00:00'
+  checksum_sha256: 926124340980046ba28ef0581944ac36e11eedca32cb804aaeb5a343a4012f5b
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2024&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/nm_161_1_2025.csv
+  retrieved_at: '2026-12-02T21:09:26.143244+00:00'
+  checksum_sha256: 8741081fd4cd700f92aeb0edd3b8c8c02ee94f95e580765046662c8652723d8b
+  content_type: text/csv
+  official_release_date: ''
+  http_status: 200
+  source_url: https://www.nomisweb.co.uk/api/v01/dataset/NM_161_1.data.csv?geography=2092957715,2092957699,2092957700,2092957703,2092957716&cause_of_death=0,98,99,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,22,999100,999101,999102,999103,999104,999105,999106,999200,999201,999202,999203,999204,999205,999206,999207,999208,999209,999210,999211,999212,999213,999214,999215,999216,999217,999218,999301,999302,999303,999304,999305,999306,999307,999308,999309,999310,999311,999312,999313,999314,999315,999316,999317,999318,999319,999320,999321,999322,999323,999324,999325,999326,999327,999328,999329,999330,999331,999332,999333,999334,999335,999336,999337,999338,999339,999340,999341,999342,999343,999344,999345&gender=0,1,2&age=0&measure=1,2&measures=20100&time=2025&select=date_name,geography,geography_name,geography_code,cause_of_death,cause_of_death_name,gender,gender_name,measure,measure_name,obs_value,obs_status,obs_status_name,obs_conf,obs_conf_name
+- path: raw/2026-12-02/ons_leading_causes_revised2016.html
+  retrieved_at: '2026-12-02T21:08:10.381278+00:00'
+  checksum_sha256: 0c8a2e8cbdc8d030c82d235c31bddc1fac673756545709dd9118f77068bdad11
+  content_type: text/html
+  official_release_date: '2017-10-12'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/methodologies/userguidetomortalitystatistics/leadingcausesofdeathinenglandandwalesrevised2016
+transformations: 'Nomis API query, one CSV per registration year (2013-2025), dataset
+  NM_161_1: geography = Total mortality (2092957715), England (2092957699), Wales
+  (2092957700), England and Wales residents (2092957703), Resident outside England
+  and Wales (2092957716); cause_of_death = 0, 98, 99, chapters 1-18, 20, 22, and the
+  Leading Causes list 999100-999106, 999200-999218, 999301-999345; gender = 0, 1,
+  2; age = 0 (all ages); measure = 1 (Deaths) and 2 (Age-standardised mortality rate);
+  measures = 20100 (value). The exact URL of each file is in raw_evidence. Every published
+  value becomes one observation as published; nothing is calculated (no age standardisation,
+  no totals). Registration year -> 1 Jan to 31 Dec. Stored: Total mortality (as K04000001)
+  deaths only, because Nomis publishes no ASMR for it; England and Wales deaths and
+  ASMR. ASMR cells that Nomis marks ''Q'' (missing) are kept as empty values with
+  observation_status ''missing'' and gap=publisher_status=Q. For cause 98 (under 28
+  days) Nomis DOES publish MEASURE=2 (OBS_STATUS=A, England and Wales), but it is
+  the neonatal mortality rate per 1,000 live births, not an ESP2013 age-standardised
+  rate; it is excluded on purpose to prevent mixing units, so no ASMR rows exist for
+  cause 98. ASMR with fewer than 20 deaths carries flag_u=u (the ONS [u] convention
+  used by deaths-registered-ew). ASMR for LC41 (suicide and undetermined intent) with
+  fewer than 20 deaths would be suppressed (ONS rule); no cell hit it. NOT STORED:
+  Nomis ''England and Wales'' (residents only) and ''Resident outside England and
+  Wales''; percentage measures 5-8 (shares, derived); age bands (all ages only); ICD-10
+  blocks, 3-character and 4-character codes (about 10,000 codes), including every
+  method-of-death code under X60-X84 and Y10-Y34. No pooled three-year averages: Nomis
+  does not publish any for this dataset.'
+revision_notes: 'Retrieved 2026-12-02. Nomis revises a year when ONS reissues it (its
+  time metadata records the release of each year: 2013-14 on 2016-06-09, 2015 on 2016-11-14,
+  2016 on 2017-12-10, 2017 on 2018-10-23, 2018 on 2019-08-06, 2019 on 2020-07-24,
+  2020 on 2021-07-08, 2021 on 2022-07-01, 2022 on 2023-12-15, 2023 on 2024-10-10,
+  2024 on 2025-10-09; 2025 has no release stamp in the Nomis metadata but its totals
+  equal ONS Series DR 2025, published 25 Sep 2026). ASMRs are recalculated by ONS
+  on the population estimates current at each release, so an older edition of the
+  same year can differ. Data at national level use the final underlying cause (Nomis
+  note).'
+caveats: 'REGISTRATIONS, not occurrences: a death counts in the year it was registered;
+  registration delays (coroner referral) move deaths between years, so the latest
+  year is not a complete count of deaths that occurred. Calendar-year registration
+  basis, the same as deaths-registered-ew. Never join to a death-occurrence series.
+  England and Wales combined (K04000001) INCLUDES deaths of non-residents; England
+  and Wales separately EXCLUDE them, so England + Wales is less than England and Wales
+  (2025: 534,020 + 35,767 + 1,201 non-residents = 570,988). Nomis also publishes an
+  ''England and Wales'' geography with the SAME code K04000001 that is residents only
+  (569,787 in 2025); it is not stored here so that K04000001 means the same as in
+  deaths-registered-ew. Never add England and Wales into a total; never mix with Scotland
+  or Northern Ireland (separate registrars). Causes: ICD-10 underlying cause; coding
+  software changed (IRIS to MUSE in 2020, MUSE 5.8 from 1 Jan 2022); COVID-19 codes
+  sit in chapter XXII from 2020, so chapter XXII is zero before 2020. Chapters add
+  exactly to ''all causes aged 28 days and over'' (checked every year, geography and
+  sex); deaths under 28 days are not given a cause (cause_code under28d) and must
+  be added back for the all-causes total. The Leading Causes list does NOT cover all
+  deaths and its groups are not additive; lettered sub-groups (LC01a-f, LC02a-r) sit
+  inside LC01 and LC02 and must never be added to them. Chapters, leading causes and
+  sub-groups overlap (a death is in one chapter and may be in one leading cause):
+  never add across levels. A cause with no row means ''not published'', not zero;
+  a zero count is a published zero. Rates: Nomis publishes ASMR for England and Wales
+  only, not for E&W combined; ESP2013 per 100,000 (checked against ONS Series DR);
+  the neonatal rate that Nomis publishes for cause 98 (per 1,000 live births) is not
+  stored; ASMR for fewer than 20 deaths is flagged flag_u=u and is unreliable; Nomis
+  leaves some cells with fewer than 10 deaths without a rate (status Q) and publishes
+  others, so it applies no single threshold. SUICIDE: LC41 ''Suicide and injury/poisoning
+  of undetermined intent'' is ICD-10 X60-X84 plus Y10-Y34, all ages, combined. It
+  is NOT the ONS National Statistics suicide definition (X60-X84, Y87.0 age 10+; undetermined
+  Y10-Y34, Y87.2 age 15+), which Nomis NM_161_1 does not publish; do not label it
+  ''suicides'' and do not compare it with the ONS suicide bulletin. No method-of-death
+  rows are stored. No rate under 20 deaths is shown for LC41 (ONS rule; none was hit
+  at national level). COVID-19 (LC47): the ICD-10 range is the one Nomis publishes,
+  U07.1, U07.2, U10.9, U12.9. ONS Series DR 2025 Table_4 uses U07.1, U07.2, U10.9,
+  so U12.9 (COVID-19 vaccine adverse effects) is the one difference: LC47 values here
+  can differ from Series DR on that code (for example 2021: 67,369 against 67,348;
+  2022: 22,484 against 22,445, the rest being deaths under 1 year that Table_4 leaves
+  out). No causes are stated: the rows are classifications of the underlying cause
+  on the death certificate. Provisional: Nomis marks no value provisional (observation
+  status A for every published cell); the 2025 totals equal the final ONS Series DR
+  2025 and the Nomis cause-of-death code list says national figures for the latest
+  year use the final underlying cause (confirmed by Validation, DBC-8), so all published
+  rows are ''final''. Support: Samaritans 116 123.'
+status_note: ''
+related_indicator_ids:
+- deaths-registered-ew
+- population-components-of-change
+- life-expectancy-nations-ages
+open_questions:
+- Nomis LC03 and LC38 labels differ slightly from the ONS list ('diseases' vs 'infections';
+  'intestinal' vs 'interstitial pulmonary diseases'). Stored titles are Nomis's as
+  published; the ICD-10 range comes from the ONS list by matching code.
+decisions:
+- '2026-12-02 (orchestrator): Depth — only all causes, chapters and the Nomis ''Leading
+  Causes'' list are stored, all ages. ICD-10 blocks, 3/4-character codes (about 10,000)
+  and age bands are out of scope for this wave; revisit in a later wave if the Deaths
+  tab needs them (a follow-up query is small for counts but needs a size decision).'
+- '2026-12-02 (orchestrator): Suicide — the ONS National Statistics definition (X60-X84,
+  Y87.0 age 10+; undetermined Y10-Y34, Y87.2 age 15+) is NOT in NM_161_1. LC41 is
+  X60-X84 + Y10-Y34 all ages combined and must be labelled ''suicide and injury/poisoning
+  of undetermined intent'', not ''suicides''. The separate ONS suicides series (indicator
+  suicides-uk, with its own no-rate-under-20 and three-year pooling rules) is out
+  of scope here and is left to a later wave.'
+- '2026-12-02 (orchestrator): England and Wales rate — Nomis ''England and Wales''
+  (K04000001, residents only, equals England + Wales) stays excluded because the same
+  code means ''includes non-residents'' in deaths-registered-ew. It is the only place
+  Nomis gives an ASMR for England and Wales combined by cause, so there is none here.
+  Reopen only if the owner wants a residents-only series under a distinct label.'
+notion_registry_url: https://app.notion.com/p/42a65471768581919276fcc81725524d
+schema_version: '1.0'

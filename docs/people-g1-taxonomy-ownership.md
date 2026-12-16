@@ -29,6 +29,8 @@ Who makes up Britain, how do people live, and how have their opportunities, heal
 | 09 | Wellbeing & Quality of Life | How do people experience life in Britain? |
 | 10 | Social Change & Life Stages | How has growing up and growing older in Britain changed? |
 
+**Note (owner, 2026-12-02):** Moving within Britain and Born abroad were tried as an eleventh and twelfth domain for an afternoon, then folded back into 02 as tabs. The ten-domain rail stands.
+
 **Boundaries kept from the Notion proposal**
 
 - Core crime, policing, justice and courts → Government & Politics (or a future Crime & Justice home). People may Follow victimisation or safety measures only.

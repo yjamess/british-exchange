@@ -1,0 +1,86 @@
+indicator_id: census-disability-ew
+title: Census disability (England and Wales)
+sector: people-society
+publisher: Office for National Statistics
+source_url: https://www.ons.gov.uk/datasets/TS038/editions/2021/versions/1
+series_id: TS038 and TS038ASP Census 2021
+geography: 'England and Wales: country (England, Wales, England and Wales), nine English
+  regions, 331 lower-tier local authorities, 24 English counties (E10). Census 2021
+  boundaries.'
+frequency: census
+unit: persons (usual residents); percent (age-standardised, ESP2013) — see each row's
+  unit
+definition: Usual residents of England and Wales on Census Day 2021 by disability
+  under the Equality Act 2010. Someone is disabled if a physical or mental health
+  condition, lasting or expected to last 12 months or more, reduces their ability
+  to carry out day-to-day activities a little or a lot. This is the two-stage Census
+  2021 question. TS038 is the count, including the published 'disabled' and 'not disabled'
+  totals. TS038ASP is the age-standardised percentage (2013 European Standard Population)
+  for limited a lot, limited a little, and not disabled.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.census_disability_ew
+curated_path: curated/observations.csv
+update_cadence: decennial (Census)
+raw_evidence:
+- path: raw/2026-12-15/census2021-ts038.zip
+  retrieved_at: '2026-12-15T18:17:56.804242+00:00'
+  checksum_sha256: 74d42a2b4138d3182a17e99eba1140d571ee2a48edf4a0210ab525e1aca8bff6
+  content_type: application/zip
+  official_release_date: '2023-01-19'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts038.zip
+- path: raw/2026-12-15/census2021-ts038asp.zip
+  retrieved_at: '2026-12-15T18:17:56.804363+00:00'
+  checksum_sha256: e48c98bfff81109018caa32e93b1eec143d7f05956e82d74053a57d48a979e7f
+  content_type: application/zip
+  official_release_date: '2023-01-19'
+  http_status: null
+  source_url: https://www.nomisweb.co.uk/output/census/2021/census2021-ts038asp.zip
+transformations: Read Nomis TS038 and TS038ASP country, region, upper-tier and lower-tier
+  CSVs. Store every published count column and every published age-standardised percentage.
+  series=TS038 is a count; series=TS038ASP is an ESP2013 percentage. role=parent marks
+  the published 'disabled' and 'not disabled' totals (they already include their categories).
+  wording=equality_act_two_stage on every row. No disabled percentage is derived by
+  adding the two age-standardised limitation categories. Wales is kept from the country
+  file only. Upper-tier rows that repeat a lower-tier code are not stored again. OA,
+  LSOA and MSOA stay in the raw count zip.
+revision_notes: 'Pinned Nomis bulk zips whose metadata says ONS version 1, issued
+  2023-01-19. Bulletin: https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandwellbeing/bulletins/disabilityenglandandwales/census2021'
+caveats: 'England and Wales only, Equality Act two-stage wording. Do not join to Scotland
+  Census 2022 or Northern Ireland Census 2021: those kept the 2011 single-stage question,
+  so a disabled rate is not comparable. The 2011 to 2021 change of question also means
+  the 2011 figures in the bulletin are not a clean time series; they are not stored
+  here. Census Day was during the coronavirus pandemic; ONS says that may have affected
+  how people answered. This is a self-report, not a benefit claim and not a GP register.
+  Do not add role=parent to its categories. Do not plot a count against an age-standardised
+  percentage. The bulletin''s 17.7% (England), 21.1% (Wales) and 17.8% (England and
+  Wales) are age-standardised: they equal limited-a-lot plus limited-a-little in TS038ASP
+  at those three places. The 9.8 million, 670,000 and 10.4 million beside them are
+  the TS038 counts. A crude percentage is different (England 9,774,510 / 56,490,048
+  is 17.3%, not 17.7%). TS038ASP does not publish a single ''disabled'' percentage,
+  so none is derived. Disclosure control: places do not add up, and the usual-resident
+  total is not the same number as in TS037 (England differs by 2 people, Wales by
+  1). Use each table''s own total. Inside one place, the published parts do add to
+  the published parents. Nomis metadata says ONS version 1 (issued 2023-01-19). Checked
+  2026-12-15 against the latest ONS lower-tier CSV (TS038 version 3, TS038ASP version
+  2): all 1,324 leaf counts and all 993 age-standardised cells match. ''Does not apply''
+  is 0 everywhere in the ONS file and is not stored. The ONS file hyphenates ''long-term'';
+  Nomis does not; the counts still match.'
+status_note: Usual residents on Census Day, 21 March 2021, England and Wales only,
+  Equality Act two-stage question. The next census is due in 2031. Built for Validation;
+  not Ready and not loaded to the cloud.
+related_indicator_ids:
+- census-general-health-ew
+open_questions: []
+decisions:
+- Equality Act two-stage, England and Wales only. Scotland and Northern Ireland are
+  out of this indicator.
+- Keep country, English regions, lower-tier authorities and English counties (E10).
+  Do not store a second copy where the upper-tier code is the same authority as the
+  lower-tier code.
+- Leave output areas, LSOAs and MSOAs in the raw count zip.
+- Store the published disabled and not-disabled totals as role=parent. Do not derive
+  an age-standardised disabled percentage.
+notion_registry_url: https://app.notion.com/p/4376547176858183b883f542273c164a
+schema_version: '1.0'

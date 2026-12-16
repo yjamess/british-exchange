@@ -1,0 +1,105 @@
+indicator_id: life-expectancy-local-areas
+title: Life expectancy for local areas of the UK (abridged, three-year periods)
+sector: people-society
+publisher: Office for National Statistics (ONS)
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/lifeexpectancyforlocalareasoftheuk
+series_id: Life expectancy for local areas of the UK, between 2001 to 2003 and 2022
+  to 2024 (sheet 1)
+geography: '359 local areas (294 English lower-tier local authorities: 62 unitary,
+  164 district, 36 metropolitan, 32 London boroughs; 22 Welsh unitary authorities,
+  32 Scottish council areas, 11 Northern Ireland local government districts), 21 English
+  county councils (GSS E10, upper tier; geo_level=county; ONS lists them under ''Local
+  Areas'', 315 English areas in all), 9 English regions, 15 combined authorities,
+  42 English Integrated Care Boards (from 2011-13), 14 Scottish and 7 Welsh health
+  boards, plus England, Wales, Scotland, Northern Ireland and the UK as comparators
+  only (ONS cover sheet). Boundaries as at August 2025 (ONS note 4). City of London
+  and Isles of Scilly are not published (ONS note 2). Levels overlap (a region contains
+  local authorities; a combined authority and an ICB contain local authorities; a
+  county council contains its district authorities): never add across levels, and
+  never add or map counties together with districts as one layer.'
+frequency: annual
+unit: years (period life expectancy, abridged life table)
+definition: Period life expectancy at the start of each five-year age group (<1, 1-4,
+  5-9 ... 85-89, 90+) for males and females, estimated from an abridged life table
+  on three consecutive calendar years of death registrations and mid-year population
+  estimates (2001-03 to 2022-24), with ONS lower and upper confidence intervals.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: people.connectors.life_expectancy_local_areas
+curated_path: curated/observations.csv
+update_cadence: annual (December, after National life tables); next release to be
+  announced
+raw_evidence:
+- path: raw/2026-12-09/lifeexpectancylocalareas.xlsx
+  retrieved_at: '2026-12-09T19:16:02.320815+00:00'
+  checksum_sha256: 2788875eefa4f6a8288900afbbda2eb76da0b3c340ab3bff34b70681d42dcd08
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2025-12-10'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/lifeexpectancyforlocalareasoftheuk/between2001to2003and2022to2024/lifeexpectancylocalareas.xlsx
+transformations: 'Sheet 1 (398,560 rows, one per period x area x sex x age group)
+  -> one observation each. period_start / period_end = 1 January of the first year
+  / 31 December of the last year of the three-year period. value = published ''Life
+  expectancy''; lower and upper confidence intervals -> notes ci95_lower / ci95_upper
+  (unchanged). notes also carry sex, age_group (the publisher''s label), age_from
+  (first age of the band, parsed from the label), geo_level (derived from the publisher''s
+  Area type, country and, for England, the GSS code prefix: E10 = county; otherwise
+  local authority / unitary authority / council area / local government district /
+  region / combined authority / integrated care board / health board / country / uk),
+  country, and comparator_only=yes on the five country rows and the UK. NOT STORED:
+  sheet 2 (the same data as a pivot table); sheet 3 (ONS change between 2013-15 and
+  2022-24, a derived difference: read only to cross-check sheet 1; 200 sheet-3 rows
+  x 2 periods = all 400 values agree). No rounding, summing, interpolation or re-aggregation;
+  no area code or name was altered. All 398,560 cells are numbers; nothing is suppressed.'
+revision_notes: 'Pinned the 10 Dec 2025 edition (2001-03 to 2022-24), retrieved 2026-12-09.
+  The ONS landing page lists no other edition and ''Next release: To be announced''.
+  National life tables 2023-25 are due 10 Dec 2026, but this local-areas release follows
+  on a separate date, so the pin is the newest that exists. Earlier releases of this
+  dataset are not pinned. 2026-12-09 fix after Validation 04E-13: the 21 English county
+  councils (E10) were labelled local_authority; they are now geo_level=county. Label
+  only: values, intervals, codes and area names are unchanged.'
+caveats: 'ABRIDGED life tables (five-year age groups) estimated for small areas. The
+  complete national life tables held in life-expectancy-nations-ages and life-expectancy-at-birth
+  differ by about 0.1 year at the same age and period (2022-24 UK age 0: 79.1 male
+  / 83.0 female complete against 79.2 / 83.0 abridged here). Measured for the four
+  nations in 2022-24 at the start of every age band: the largest difference is 0.11
+  below age 90 and 0.19 at age 90+, in either direction. NEVER splice the two into
+  one series and never read this file''s England, Wales, Scotland, Northern Ireland
+  or UK rows as country figures: ONS says they are comparators only and points to
+  the national life tables. Period, not cohort, life expectancy: it assumes the mortality
+  of the three years continues for life, so 2018-20 to 2022-24 include pandemic years
+  and do not forecast a baby''s lifespan. Three-year periods overlap (2020-22, 2021-23
+  and 2022-24 share years): ONS compares non-overlapping periods and applied no formal
+  significance testing, so differences between areas or periods are not necessarily
+  significant; the 95% intervals are wide for small areas and old ages (age group
+  90+ is the least certain). Figures rest on deaths registered in the three years
+  and mid-year population estimates (ONS note 1); the estimates in older periods follow
+  ONS''s latest population revisions, so older editions are not comparable. Areas
+  are on August 2025 boundaries (note 4) for all periods; ONS does not say how areas
+  that merged before 2025 are rebuilt for early periods. City of London and Isles
+  of Scilly are excluded for small numbers (note 2): they have no row, not a zero.
+  Integrated Care Boards start in 2011-13. ONS ''Local Areas'' in England hold 315
+  areas: 294 lower-tier local authorities (geo_level=local_authority) AND 21 county
+  councils (E10, geo_level=county, upper tier). Counties contain the districts, so
+  counties overlap districts: never add, rank or map counties together with districts
+  as one layer. Other nations: Wales unitary authorities; Scotland council areas;
+  Northern Ireland local government districts (note 3). Scotland and Wales also publish
+  health-board areas, England ICBs, regions and combined authorities; these overlap
+  the local areas. Accredited official statistics (OSR review June 2013). All rows
+  are ''final'': ONS marks none provisional. The ONS single-year dataset (single-year
+  periods, official statistics in development) is a different series and is not stored
+  here.'
+status_note: ''
+related_indicator_ids:
+- life-expectancy-nations-ages
+- life-expectancy-at-birth
+- healthy-life-expectancy-uk
+- hle-by-deprivation-ew
+open_questions:
+- 'ONS publishes a single-year companion (official statistics in development). Not
+  ingested (owner: prefer the three-year rolling dataset).'
+- Sheet 3 (change 2013-15 to 2022-24 for the four nations and UK) is not stored. The
+  UI can derive changes from stored values.
+decisions: []
+notion_registry_url: https://app.notion.com/p/42a654717685810eb482dece3e677ff2
+schema_version: '1.0'

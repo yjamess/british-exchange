@@ -8,6 +8,7 @@
 import type { Observation } from "@/lib/api";
 import { toT, type Pt } from "../data";
 import { finiteObs } from "./household-model";
+import { gbp, pct } from "./format";
 
 export const LCF_FYE_2025_START = "2024-04-01";
 export const WAS_ROUND8_START = "2020-04-01";
@@ -189,6 +190,21 @@ export function labelSpendT(t: number): string {
   return String(y);
 }
 
+/** Price base from the published notes ("fye_2025_prices" → "year to March 2025 prices"), or null. */
+export function spendPriceBase(rows: Observation[]): string | null {
+  for (const r of spendCategoryRows(rows)) {
+    const m = /^fye_(\d{4})_prices$/.exec(note(r).price_basis ?? "");
+    if (m) return `year to March ${m[1]} prices`;
+  }
+  return null;
+}
+
+/** First and last calendar-year points in a Family spending history (the rest are years to March). */
+export function spendCalendarSpan(points: Pt[]): [string, string] | null {
+  const cal = points.map((p) => labelSpendT(p.t)).filter((l) => /^\d{4}$/.test(l));
+  return cal.length ? [cal[0]!, cal[cal.length - 1]!] : null;
+}
+
 /** ASCII thousands separators — `toLocaleString` can hydrate with NBSP. */
 function groupInt(n: number): string {
   const sign = n < 0 ? "−" : "";
@@ -202,20 +218,17 @@ export function fmtWeekGbp(v: number): string {
 }
 
 export function fmtShare1(v: number): string {
-  return `${v.toFixed(1)}%`;
+  return pct(v, 1);
 }
 
 export function fmtWealthGbp(v: number): string {
   return `£${groupInt(Math.round(v))}`;
 }
 
+/** One rule for every credit figure: £ billion to 1 dp (stored in £ million). */
 export function fmtCreditM(v: number): string {
-  if (Math.abs(v) >= 1000) {
-    const bn = v / 1000;
-    const dp = Math.abs(bn) >= 100 ? 0 : 1;
-    return `£${bn.toFixed(dp)}bn`;
-  }
-  return `£${v.toFixed(0)}m`;
+  if (Math.abs(v) >= 1000) return gbp(v / 1000, 1, "bn");
+  return gbp(v, 0, "m");
 }
 
 export type SpendHit = {

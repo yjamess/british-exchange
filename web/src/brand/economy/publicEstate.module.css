@@ -1,0 +1,57 @@
+/* The public estate — treemap tiles with specimen plates and paper tabs. Tokens only. */
+.estate { position: relative; width: 100%; min-width: 0; }
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  background: var(--bo-paper);
+  border: 1px solid var(--bo-ink);
+  outline: 2px solid var(--bo-paper);
+  outline-offset: -3px;
+  overflow: hidden;
+  cursor: crosshair;
+  transition:
+    transform 650ms cubic-bezier(0.65, 0, 0.35, 1),
+    width 650ms cubic-bezier(0.65, 0, 0.35, 1),
+    height 650ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.tile[data-on] { border-width: 2px; }
+.tile:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 1px; z-index: 2; }
+.plate {
+  position: absolute;
+  background: var(--bo-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+}
+.tab {
+  position: absolute;
+  left: var(--bo-s2);
+  top: var(--bo-s2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--bo-s2);
+  padding: var(--bo-s1) var(--bo-s2);
+  background: var(--bo-paper);
+  border: 1px solid var(--bo-ink);
+  width: max-content;
+  max-width: calc(100% - var(--bo-s4));
+  box-sizing: border-box;
+}
+.tile[data-on] .tab { background: var(--bo-ink); }
+.tile[data-on] .tab span { color: var(--bo-paper); }
+.name { font: 500 var(--bo-t-micro) var(--bo-f-data); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bo-text); width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fig { font: 300 var(--bo-t-fig-s) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.tab[data-layout="compact"] { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 0; left: var(--bo-s1); top: var(--bo-s1); max-width: calc(100% - var(--bo-s2)); }
+.tab[data-layout="compact"] .name { white-space: normal; overflow-wrap: break-word; }
+.tab[data-layout="upright"] { writing-mode: vertical-rl; flex-wrap: nowrap; left: var(--bo-s1); top: var(--bo-s1); max-width: none; max-height: calc(100% - var(--bo-s2)); padding: var(--bo-s1) 0; }
+.tab[data-layout="upright"] .name { width: auto; }
+.tab[data-layout="row"] { flex-wrap: nowrap; left: var(--bo-s1); top: 50%; transform: translateY(-50%); max-width: 62%; }
+.tab[data-layout="row"] .name { width: auto; min-width: 0; }
+.share { font: 500 var(--bo-t-micro) var(--bo-f-data); color: var(--bo-text); }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }

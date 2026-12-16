@@ -202,6 +202,34 @@ export async function fetchPackRelJson<T>(relPath: string): Promise<T> {
   return JSON.parse(await fetchPackRelText(relPath)) as T;
 }
 
+/**
+ * Short-lived signed download for a private Storage output-area file
+ * (`GET /storage/{indicator_id}/output-areas`). Too big for Postgres / the CSV proxy.
+ */
+export type OutputAreasLink = {
+  url: string;
+  expires_in: number;
+  sha256: string;
+  bytes: number;
+  compression: string;
+  columns: string[];
+};
+
+export async function fetchOutputAreasLink(indicatorId: string): Promise<OutputAreasLink> {
+  const res = await fetch(`${apiBase()}/storage/${encodeURIComponent(indicatorId)}/output-areas`, apiInit());
+  if (!res.ok) {
+    let message = `Download link failed (${res.status}).`;
+    try {
+      const body = (await res.json()) as { detail?: string };
+      if (typeof body.detail === "string" && body.detail) message = body.detail;
+    } catch {
+      /* keep status message */
+    }
+    throw new Error(message);
+  }
+  return res.json() as Promise<OutputAreasLink>;
+}
+
 /* ——— Shared terms registry (the Term marker reads this) ——— */
 export type GlossaryTerm = {
   slug: string;

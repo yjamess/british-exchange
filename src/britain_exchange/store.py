@@ -93,7 +93,7 @@ def get_indicator_db(indicator_id: str) -> dict[str, Any] | None:
             """
             SELECT indicator_id, title, sector, publisher, source_url, series_id,
                    geography, frequency, unit, definition, licence, caveats,
-                   revision_notes, notion_registry_url, agent_owner
+                   revision_notes, notion_registry_url, agent_owner, status_note
             FROM indicator
             WHERE indicator_id = %s
             """,
@@ -193,7 +193,10 @@ def list_observations_db(
             LEFT JOIN observation_note n ON n.note_id = o.note_id
             WHERE {" AND ".join(where)}
             ORDER BY o.period_start, o.dim_fuel, o.dim_water_company,
-                     o.dim_demographic, o.dim_category, o.geography_code
+                     o.dim_demographic, o.dim_category, o.geography_code,
+                     -- final tie-break: without it rows with equal keys can swap places
+                     -- between requests, so `offset` pages would repeat or skip rows
+                     o.observation_id
         """
         rows = conn.execute(sql, params).fetchall()
 

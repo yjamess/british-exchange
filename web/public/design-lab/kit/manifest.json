@@ -1,0 +1,170 @@
+[
+  {
+    "id": "supply-machine",
+    "url": "/housing?domain=supply&view=machine",
+    "file": "supply-machine.png",
+    "ok": true
+  },
+  {
+    "id": "mortgage-machine",
+    "url": "/housing?domain=ownership&view=mortgages",
+    "file": "mortgage-machine.png",
+    "ok": true
+  },
+  {
+    "id": "planning-decision",
+    "url": "/housing?domain=land&view=decisions",
+    "file": "planning-decision.png",
+    "ok": true
+  },
+  {
+    "id": "letting-squares",
+    "url": "/housing?domain=renting&view=tenancies",
+    "file": "letting-squares.png",
+    "ok": true
+  },
+  {
+    "id": "affordability",
+    "url": "/housing?domain=affordability&view=experiment",
+    "file": "affordability.png",
+    "ok": true
+  },
+  {
+    "id": "area-map",
+    "url": "/housing?domain=prices&view=map",
+    "ok": false,
+    "error": "TimeoutError: locator.boundingBox: Timeout 90000ms exceeded.\nCall log:\n  - waiting for locator('main')\n"
+  },
+  {
+    "id": "compare-flow",
+    "url": "/energy?domain=generation&view=compare",
+    "file": "compare-flow.png",
+    "ok": true
+  },
+  {
+    "id": "changing-current",
+    "url": "/energy?domain=generation&view=current",
+    "file": "changing-current.png",
+    "ok": true
+  },
+  {
+    "id": "split-flow",
+    "url": "/energy?domain=consumption&view=useful",
+    "file": "split-flow.png",
+    "ok": true
+  },
+  {
+    "id": "renewables-guide",
+    "url": "/energy?domain=low-carbon&view=guide",
+    "file": "renewables-guide.png",
+    "ok": true
+  },
+  {
+    "id": "bill-receipt",
+    "url": "/energy?domain=prices&view=bill",
+    "file": "bill-receipt.png",
+    "ok": true
+  },
+  {
+    "id": "station-map",
+    "url": "/energy?domain=generation&view=atlas",
+    "file": "station-map.png",
+    "ok": true
+  },
+  {
+    "id": "tax-machine",
+    "url": "/economy?domain=tax&view=machine",
+    "file": "tax-machine.png",
+    "ok": true
+  },
+  {
+    "id": "revenue-rows",
+    "url": "/economy?domain=tax&view=raises",
+    "file": "revenue-rows.png",
+    "ok": true
+  },
+  {
+    "id": "burden-rows",
+    "url": "/economy?domain=tax&view=burden",
+    "file": "burden-rows.png",
+    "ok": true
+  },
+  {
+    "id": "public-estate",
+    "url": "/economy?domain=spending&view=function",
+    "file": "public-estate.png",
+    "ok": true
+  },
+  {
+    "id": "receipt-rolls",
+    "url": "/economy?domain=household&view=ledger",
+    "file": "receipt-rolls.png",
+    "ok": true
+  },
+  {
+    "id": "household-shelf",
+    "url": "/economy?domain=household&view=cost",
+    "file": "household-shelf.png",
+    "ok": true
+  },
+  {
+    "id": "gilt-wall",
+    "url": "/economy?domain=debt&view=ownership",
+    "file": "gilt-wall.png",
+    "ok": true
+  },
+  {
+    "id": "pay-curve",
+    "url": "/economy?domain=wages&view=ladder",
+    "file": "pay-curve.png",
+    "ok": true
+  },
+  {
+    "id": "real-pay-calendar",
+    "url": "/economy?domain=wages&view=value",
+    "file": "real-pay-calendar.png",
+    "ok": true
+  },
+  {
+    "id": "basket-wall",
+    "url": "/economy?domain=inflation&view=basket",
+    "file": "basket-wall.png",
+    "ok": true
+  },
+  {
+    "id": "pound-buys",
+    "url": "/economy?domain=inflation&view=index",
+    "file": "pound-buys.png",
+    "ok": true
+  },
+  {
+    "id": "people-hundred",
+    "url": "/economy?domain=employment&view=workforce",
+    "file": "people-hundred.png",
+    "ok": true
+  },
+  {
+    "id": "hours-week",
+    "url": "/economy?domain=employment&view=hours",
+    "file": "hours-week.png",
+    "ok": true
+  },
+  {
+    "id": "signed-columns",
+    "url": "/economy?domain=investment&view=trade",
+    "file": "signed-columns.png",
+    "ok": true
+  },
+  {
+    "id": "who-buys-what",
+    "url": "/economy?domain=investment&view=products",
+    "file": "who-buys-what.png",
+    "ok": true
+  },
+  {
+    "id": "trade-bloc",
+    "url": "/economy?domain=investment&view=world",
+    "file": "trade-bloc.png",
+    "ok": true
+  }
+]

@@ -1,0 +1,17 @@
+/* Residents › Year of arrival as layers. One ink, tokens only. */
+.root { width: 100%; min-width: 0; }
+.cores { display: grid; gap: var(--bo-s2); align-items: end; }
+.core { display: flex; flex-direction: column; gap: var(--bo-s1); min-width: 0; border: 0; padding: 0; background: none; cursor: pointer; text-align: center; }
+.bar { display: flex; flex-direction: column-reverse; height: 15rem; outline: 0.5px solid var(--bo-ink-20); }
+.bar > i { display: block; border-top: 1px solid var(--bo-paper); }
+.core[aria-pressed="true"] .bar { outline: 2px solid var(--bo-ink); outline-offset: 1px; }
+.core:focus-visible { outline: 2px solid var(--bo-signal); outline-offset: 3px; }
+.name { font: 500 var(--bo-t-micro) / 1.25 var(--bo-f-data); letter-spacing: 0.04em; color: var(--bo-text); text-transform: uppercase; overflow-wrap: anywhere; min-height: 2.5em; }
+.fig { font: 300 var(--bo-t-ui) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.title { margin: var(--bo-s5) 0 var(--bo-s2); font: var(--bo-t-small) / 1.35 var(--bo-f-body); color: var(--bo-ink); }
+.strata { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; }
+.strata li { display: grid; grid-template-columns: 0.875rem minmax(0, 1fr) auto 4rem; gap: var(--bo-s2); align-items: center; padding: 3px 0; border-bottom: var(--bo-hair); font: var(--bo-t-ui) var(--bo-f-body); color: var(--bo-text); }
+.strata li i { width: 0.875rem; height: 0.875rem; outline: 0.5px solid var(--bo-ink-20); }
+.strata li b { font: 300 var(--bo-t-fig-s) var(--bo-f-fig); font-stretch: var(--bo-fig-wdth); color: var(--bo-ink); font-variant-numeric: tabular-nums; }
+.strata li span:last-child { font: 500 var(--bo-t-micro) var(--bo-f-data); color: var(--bo-text); text-align: right; }
+@media (max-width: 860px) { .bar { height: 10rem; } }

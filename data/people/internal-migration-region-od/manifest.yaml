@@ -1,0 +1,40 @@
+indicator_id: internal-migration-region-od
+title: Internal migration region origin–destination
+sector: people-society
+publisher: ONS
+source_url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales
+series_id: IM2025-T6 region OD
+geography: English regions, Wales, Scotland, Northern Ireland
+frequency: annual
+unit: persons (internal migration YE)
+definition: Published moves between English regions, Wales, Scotland and Northern
+  Ireland in the year ending June 2025 (square matrix). Each value is people moving
+  from an origin region into a destination region.
+licence: Open Government Licence v3.0
+agent_owner: people
+connector_module: __main__
+curated_path: curated/observations.csv
+update_cadence: annual
+raw_evidence:
+- path: raw/2026-12-01/internalmigration2025tables.xlsx
+  retrieved_at: '2026-12-01T17:43:24.035621+00:00'
+  checksum_sha256: f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698
+  content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  official_release_date: '2026-07-29'
+  http_status: 200
+  source_url: https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx
+transformations: Read IM2025-T6. Emit one observation per origin→destination cell;
+  skip diagonal blanks. origin_code and destination_code in notes; geography_code
+  is the destination.
+revision_notes: Same pin as internal-migration-england-wales (raw/2026-12-01/internalmigration2025tables.xlsx),
+  released 2026-07-29.
+caveats: Region matrix only — not LA×LA OD. Diagonal cells are blank in the source
+  (within-region moves are not shown here). Scotland and Northern Ireland appear as
+  origins/destinations but this is not a full UK LA series.
+status_note: Year ending June 2025 internal migration (July 2026 release).
+related_indicator_ids:
+- internal-migration-england-wales
+- internal-migration-age-sex
+open_questions: []
+notion_registry_url: https://app.notion.com/429654717685818a9ae4d55f23eb4945
+schema_version: '1.0'
