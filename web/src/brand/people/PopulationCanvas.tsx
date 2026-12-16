@@ -245,7 +245,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
         u.set("geo", g);
         if (v === "equation" && yr) u.set("year", yr);
         else u.delete("year");
-        if (v !== "shape") u.delete("sex");
+        u.delete("sex");
       } else {
         u.delete("geo");
         u.delete("sex");
@@ -1185,7 +1185,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
               cadence="annual"
               format={fmtPeopleCompact}
               showTable={false}
-              ariaLabel={`${chartTitle} over time`}
+              label={`${chartTitle} over time`}
             />
           ) : (
             <EmptyStage label="Not available">
@@ -1225,7 +1225,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
               cadence="annual"
               format={fmtPeopleCompact}
               showTable={false}
-              ariaLabel="Age band population over time"
+              label="Age band population over time"
             />
           </section>
         </div>
@@ -1344,6 +1344,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
               format={fmtPeopleCompact}
               showTable={false}
               zero
+              label={`Natural change and net international migration – ${geoLabel}`}
             />
           </section>
         </div>
@@ -1383,6 +1384,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 cadence="annual"
                 format={(v) => v.toFixed(2)}
                 showTable={false}
+                label="Period fertility rate – England and Wales"
               />
             </section>
           ) : null}
@@ -1396,6 +1398,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 cadence="annual"
                 format={(v) => v.toFixed(2)}
                 showTable={false}
+                label={`Age dependency – ${geoLabel}`}
               />
             </section>
           ) : null}
@@ -1409,6 +1412,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
                 cadence="annual"
                 format={fmtPeopleCompact}
                 showTable={false}
+                label={`Births and deaths – ${geoLabel}`}
               />
             </section>
           ) : null}
@@ -1481,6 +1485,7 @@ export function PopulationCanvas({ pack }: { pack: PopulationPack }) {
               cadence="annual"
               format={fmtPeopleCompact}
               showTable={false}
+              label={`Projected population – ${futuresGeoLabel}`}
             />
           </section>
         </div>

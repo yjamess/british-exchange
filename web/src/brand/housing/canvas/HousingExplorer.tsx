@@ -939,8 +939,8 @@ export function HousingExplorer({
     [active, view, data.ownership, wealthAgeId],
   );
   const ownershipDataNotes = useMemo(
-    () => (active === "ownership" && view === "table" ? ownershipDataFoot(data.ownership.titles.period) : null),
-    [active, view, data.ownership.titles.period],
+    () => (active === "ownership" && view === "table" ? ownershipDataFoot() : null),
+    [active, view],
   );
   const pricesFoot = useMemo(() => {
     if (active !== "prices") return null;
