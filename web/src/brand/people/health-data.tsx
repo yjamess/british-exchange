@@ -137,7 +137,7 @@ const INFO: Record<
     name: "Quality and Outcomes Framework disease prevalence, England",
     citation: PEOPLE_SOURCE.healthQof,
     publisher: "NHS England",
-    note: "Recorded prevalence from QOF clinical registers in participating English GP practices: register size divided by the published list-size denominator. England and seven NHS commissioning regions for 2018–19 to 2025–26. Achievement scores and PCA are not stored."
+    note: "Recorded prevalence from QOF clinical registers in participating English GP practices: register size divided by the published list-size denominator. England and seven NHS commissioning regions for 2018–19 to 2025–26. Achievement scores and PCA are not stored.",
     terms: "data-qof",
     more: [
       "Recorded prevalence is not true prevalence: people undiagnosed or not on a register are missing. Never sum conditions across registers (people have comorbidities).",

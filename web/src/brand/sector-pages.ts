@@ -468,7 +468,16 @@ export const SECTOR_PAGES: Record<string, SectorConfig> = {
         title: "Education and skills",
         short: "Education",
         question: "What is Britain learning, and how widely are opportunities shared?",
-        series: ["gcse-grade-4-english-maths"],
+        series: [
+          "school-pupils-headcount-england",
+          "school-fsm-eligibility-england",
+          "pupil-absence-overall-england",
+          "pupil-persistent-absence-england",
+          "ks2-expected-standard-rwm-england",
+          "gcse-grade-4-english-maths",
+          "ks4-attainment-8-england",
+          "ks4-sustained-destinations-england",
+        ],
         plate: "peopleEducation",
       },
       {

@@ -2023,3 +2023,63 @@ terms:
     seen_on: "Life and health, Gaps"
     related_indicator_ids: [healthy-life-expectancy-uk, hle-by-deprivation-ew]
     source_url: ""
+
+  - slug: fsm
+    short: "Free school meals"
+    full_name: "Free school meal eligibility"
+    definition: "Pupils known to be eligible for free school meals at the school census. The published share excludes independent schools, so its Total is not the same universe as the all-schools pupil headcount."
+    sector: people-society
+    group: education
+    seen_on: "Pupils"
+    related_indicator_ids: [school-fsm-eligibility-england]
+    source_url: "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics"
+
+  - slug: persistent-absence
+    short: "Persistent absence"
+    full_name: "Persistent pupil absence"
+    definition: "An enrolment that missed 10% or more of possible sessions in the period. Published as a share of enrolments, not of pupil headcount, and here for autumn and spring terms combined."
+    sector: people-society
+    group: education
+    seen_on: "Attendance"
+    related_indicator_ids: [pupil-persistent-absence-england]
+    source_url: "https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england"
+
+  - slug: key-stage-2
+    short: "Key stage 2"
+    full_name: "Key stage 2"
+    definition: "The end of primary school in England (usually Year 6). Attainment here is the share reaching the expected standard in reading, writing and maths combined."
+    sector: people-society
+    group: education
+    seen_on: "Attainment"
+    related_indicator_ids: [ks2-expected-standard-rwm-england]
+    source_url: "https://explore-education-statistics.service.gov.uk/find-statistics/key-stage-2-attainment"
+
+  - slug: key-stage-4
+    short: "Key stage 4"
+    full_name: "Key stage 4"
+    definition: "The end of compulsory secondary schooling in England (usually Year 11), when GCSEs and equivalent qualifications are taken."
+    sector: people-society
+    group: education
+    seen_on: "Attainment, Destinations"
+    related_indicator_ids: [gcse-grade-4-english-maths, ks4-attainment-8-england, ks4-sustained-destinations-england]
+    source_url: "https://explore-education-statistics.service.gov.uk/find-statistics/key-stage-4-performance"
+
+  - slug: attainment-8
+    short: "Attainment 8"
+    full_name: "Attainment 8"
+    definition: "A score that averages a pupil's best eight GCSE-level qualifications under DfE rules. Progress 8, which compares to prior attainment, is not shown for recent years."
+    sector: people-society
+    group: education
+    seen_on: "Attainment"
+    related_indicator_ids: [ks4-attainment-8-england]
+    source_url: "https://explore-education-statistics.service.gov.uk/find-statistics/key-stage-4-performance"
+
+  - slug: sustained-destination
+    short: "Sustained destination"
+    full_name: "Sustained education, employment or apprenticeship destination"
+    definition: "A recorded education, employment or apprenticeship destination lasting long enough under DfE rules after leaving key stage 4. Taken from the official linked cohort only."
+    sector: people-society
+    group: education
+    seen_on: "Destinations"
+    related_indicator_ids: [ks4-sustained-destinations-england]
+    source_url: "https://explore-education-statistics.service.gov.uk/find-statistics/key-stage-4-destination-measures"

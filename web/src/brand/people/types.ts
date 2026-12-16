@@ -278,12 +278,25 @@ export type HealthPack = {
   geometry: Geometry | null;
 };
 
+/** Domain 06 — Education Wave A England series that arrive with the page (small national extracts). */
+export type EducationPack = {
+  pupils: SeriesPack | null;
+  fsm: SeriesPack | null;
+  absence: SeriesPack | null;
+  persistentAbsence: SeriesPack | null;
+  ks2: SeriesPack | null;
+  gcse: SeriesPack | null;
+  attainment8: SeriesPack | null;
+  destinations: SeriesPack | null;
+};
+
 /** Domains with a drawn canvas and cloud-loaded Ready series. */
 export const PEOPLE_READY_DOMAINS: ReadonlySet<PeopleDomainId> = new Set<PeopleDomainId>([
   "population",
   "migration",
   "households",
   "health",
+  "education",
 ]);
 
 export const PEOPLE_STAGE_EMPTY = {

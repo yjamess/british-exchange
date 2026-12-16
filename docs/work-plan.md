@@ -15,7 +15,7 @@
 | Housing & Land | Complete (Gate 4: [housing-gate4-audit-2026-11-26.md](housing-gate4-audit-2026-11-26.md)) |
 | Economy & Public Finance | Complete (Gate 4: [gate4-audit-economy-sector-2026-11-17.md](gate4-audit-economy-sector-2026-11-17.md)) |
 | Energy & Industry | Complete (domain Gate 4 audits `gate4-audit-*.md`; close audit 2026-11-26) |
-| People & Society | In progress — 01–02 built; 03–04 deep; **05 Claude design**; **06 Education G1 done → Wave A** |
+| People & Society | In progress — 01–02 built; 03–04 deep; **05 Claude design**; **06 Education Wave A Ready + G3 shell** |
 | Government, Infrastructure, Regions, History | Seed configuration only; start after People closes |
 
 **People runs two orchestrators in parallel** (Economy 09 / 10 precedent):
@@ -479,7 +479,7 @@ Do not open a Households Wave C/D/E. Close waits on these four (marriages may re
 | 03 Households | Depth + cloud Ready; **close leftovers** | PE-G2-03J (blocked) · PE-G1-03N (waiting) · PE-G3-03D (todo); PE-G3-03C done |
 | 04 Health | Wave A–D Ready; deepen shipped | Wave E / MBRRACE HQIP-blocked; owner+Claude redesign after exit |
 | **05 Healthcare** | Seed `nhs-elective-waiting-list` only | **Parked — owner + Claude design** (Cursor G1 deferred) |
-| **06 Education** | Wave A **cloud Ready** (releases 425–432) | Functional Education shell (G3); Registry Ready clerk |
+| **06 Education** | Wave A **cloud Ready** + **G3 shell** (releases 425–432) | Registry Ready clerk; structural audit optional |
 | 07–10 | Notion briefs complete | After 06 Wave A / owner assign |
 
 ---
@@ -579,6 +579,16 @@ Validation closed Wave A sample QA in `data/qa/people-06-education-wave-a.md`: s
 
 - **Blocked:** Notion Registry Ready clerk still to do (Scoping → Ready + Evidence). Railway `/indicators` serve depends on deploy reading this Postgres.
 - **Next:** PE-G3-06 Education functional shell (Pupils · Attendance · Attainment · Destinations · Data); Registry clerk.
+
+### PE-G3-06 — Education functional shell
+- Owner: Orchestrator (UI) · Status: **done** (2026-12-16)
+- Scope: Tabs Pupils · Attendance · Attainment · Destinations · Data; brand kit only; England Wave A series from cloud; no Map (national only); no Progress 8; contested-file exact-string adds.
+- Output: `EducationCanvas` + model/slice/stages; `PEOPLE_READY_DOMAINS` includes education; glossary/citations/sector-pages/`reference/copy.ts` wired.
+
+### Review — PE-G3-06 (2026-12-16)
+- **Shipped:** Functional Education explorer (Pupils · Attendance · Attainment · Destinations · Data). Eight cloud series declared in `sector-pages.ts` and loaded via `loadEducation()`. Honesty notes: England only; FSM universe ≠ headcount Total; absence autumn+spring; no Progress 8; provisional dotted; destinations linked cohort. Glossary slugs: `fsm`, `persistent-absence`, `key-stage-2`, `key-stage-4`, `attainment-8`, `sustained-destination`. `node --test scripts/education-model.test.mjs`; `tsc` clean for education files.
+- **Blocked / remaining:** Notion Registry Ready clerk; Railway `/indicators` serve depends on deploy; Wave B SEN/workforce not opened; Claude creative redesign after domain exit; Domain 05 still owner+Claude.
+- **Next:** Registry clerk; optional structural audit before close; then Domain 07+ when owner opens Wave D.
 
 ---
 

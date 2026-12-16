@@ -8,7 +8,7 @@ import { PEOPLE_DOMAIN_IDS, type PeopleDomainId } from "./types";
 export type { PeopleDomainId };
 
 /** Named server loaders in `load.ts` that feed PeopleSector props. */
-export type PeoplePackKey = "population" | "migration" | "households" | "health";
+export type PeoplePackKey = "population" | "migration" | "households" | "health" | "education";
 
 /**
  * Packs required to render each domain canvas.
@@ -20,7 +20,7 @@ export const DOMAIN_PACKS = {
   households: ["households"],
   health: ["health"],
   nhs: [],
-  education: [],
+  education: ["education"],
   inequality: [],
   communities: [],
   wellbeing: [],
@@ -40,7 +40,7 @@ export function resolvePeopleDomain(raw: string | string[] | undefined): PeopleD
 }
 
 export function packsFor(scope: PeopleScope): readonly PeoplePackKey[] {
-  if (scope === "all") return ["population", "migration", "households", "health"];
+  if (scope === "all") return ["population", "migration", "households", "health", "education"];
   return DOMAIN_PACKS[scope];
 }
 

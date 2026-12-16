@@ -113,6 +113,25 @@ export const PEOPLE_TERMS: Record<string, Record<string, string[]>> = {
     "gaps-avoidable": ["avoidable-mortality", "imd", "slope-index-of-inequality", "age-standardised-rate"],
     "gaps-avoidable-wales": ["avoidable-mortality", "wimd", "slope-index-of-inequality", "age-standardised-rate"],
   },
+  // Education (Domain 06 Wave A). Slugs from data/glossary/terms.yaml; three or four per Notes list.
+  education: {
+    pupils: ["provisional"],
+    fsm: ["fsm", "provisional"],
+    attendance: ["provisional"],
+    persistent: ["persistent-absence", "provisional"],
+    "attainment-ks2": ["key-stage-2", "provisional"],
+    "attainment-gcse": ["key-stage-4", "provisional"],
+    "attainment-a8": ["attainment-8", "key-stage-4", "provisional"],
+    destinations: ["sustained-destination", "key-stage-4", "provisional"],
+    "data-pupils": ["provisional"],
+    "data-fsm": ["fsm"],
+    "data-absence": ["provisional"],
+    "data-persistent": ["persistent-absence"],
+    "data-ks2": ["key-stage-2"],
+    "data-gcse": ["key-stage-4", "provisional"],
+    "data-a8": ["attainment-8", "key-stage-4", "provisional"],
+    "data-destinations": ["sustained-destination", "key-stage-4", "provisional"],
+  },
 };
 
 export function peopleTerms(domain: string, view: string): string[] {

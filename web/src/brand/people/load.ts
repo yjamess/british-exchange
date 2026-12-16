@@ -19,6 +19,7 @@ import { loadNationalityCounts } from "./nationality-counts";
 import { loadBirthDetailed, loadNameMatches } from "./data-tables";
 import { LIFE_PLACES } from "./health-model";
 import type {
+  EducationPack,
   HealthPack,
   HouseholdsPack,
   InternalLaOdPack,
@@ -167,6 +168,7 @@ export type PeopleData = {
   migration: MigrationPack;
   households: HouseholdsPack;
   health: HealthPack;
+  education: EducationPack;
 };
 
 const EMPTY_POPULATION: PopulationPack = {
@@ -228,11 +230,23 @@ const EMPTY_HEALTH: HealthPack = {
   geometry: null,
 };
 
+const EMPTY_EDUCATION: EducationPack = {
+  pupils: null,
+  fsm: null,
+  absence: null,
+  persistentAbsence: null,
+  ks2: null,
+  gcse: null,
+  attainment8: null,
+  destinations: null,
+};
+
 const EMPTY: PeopleData = {
   population: EMPTY_POPULATION,
   migration: EMPTY_MIGRATION,
   households: EMPTY_HOUSEHOLDS,
   health: EMPTY_HEALTH,
+  education: EMPTY_EDUCATION,
 };
 
 export async function loadMigration(): Promise<MigrationPack> {
@@ -415,6 +429,25 @@ export async function loadHealth(): Promise<HealthPack> {
 }
 
 /**
+ * Education Wave A: eight England national series (under 400 rows together). Loaded with the
+ * page; tabs can also refetch via `useEducationRows` if a pack field is empty.
+ */
+export async function loadEducation(): Promise<EducationPack> {
+  const [pupils, fsm, absence, persistentAbsence, ks2, gcse, attainment8, destinations] =
+    await Promise.all([
+      loadSeriesPack("school-pupils-headcount-england"),
+      loadSeriesPack("school-fsm-eligibility-england"),
+      loadSeriesPack("pupil-absence-overall-england"),
+      loadSeriesPack("pupil-persistent-absence-england"),
+      loadSeriesPack("ks2-expected-standard-rwm-england"),
+      loadSeriesPack("gcse-grade-4-english-maths"),
+      loadSeriesPack("ks4-attainment-8-england"),
+      loadSeriesPack("ks4-sustained-destinations-england"),
+    ]);
+  return { pupils, fsm, absence, persistentAbsence, ks2, gcse, attainment8, destinations };
+}
+
+/**
  * Migration › Within Britain: internal-migration series and LA geometry, in the Migration pack
  * shape (merged into the Migration pack by buildPeople).
  */
@@ -484,6 +517,19 @@ export const peopleDomainCache = createDomainCache<PeopleDomainId, PeopleData>(a
       if (key === "health") {
         return Boolean(data.health.lifeAtBirth || data.health.nations || data.health.hle);
       }
+      if (key === "education") {
+        const e = data.education;
+        return Boolean(
+          e.pupils ||
+            e.fsm ||
+            e.absence ||
+            e.persistentAbsence ||
+            e.ks2 ||
+            e.gcse ||
+            e.attainment8 ||
+            e.destinations,
+        );
+      }
       return false;
     });
   return { data, complete };
@@ -520,6 +566,7 @@ async function buildPeople(domain: PeopleDomainId): Promise<PeopleData> {
   }
   if (needed.has("households")) return { ...EMPTY, households: await loadHouseholds() };
   if (needed.has("health")) return { ...EMPTY, health: await loadHealth() };
+  if (needed.has("education")) return { ...EMPTY, education: await loadEducation() };
   return EMPTY;
 }
 
