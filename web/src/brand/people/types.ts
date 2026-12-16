@@ -266,7 +266,7 @@ export type HouseholdsPack = {
   places: Record<string, Place> | null;
 };
 
-/** Domain 04 — life expectancy packs that arrive with the page. Heavier series load in the browser per tab. */
+/** Domain 04 — life expectancy packs that arrive with the page. Deaths and deprivation load in the browser per tab. */
 export type HealthPack = {
   /** UK period life expectancy at birth. */
   lifeAtBirth: SeriesPack | null;
@@ -274,8 +274,20 @@ export type HealthPack = {
   nations: SeriesPack | null;
   /** Healthy life expectancy, UK and nations, at birth and at 65. */
   hle: SeriesPack | null;
-  /** Kept null — Health Map (Rich and poor areas) was removed 2026-12-16. */
+  /** LAD boundaries for AreaMap — loaded with the domain pack. */
   geometry: Geometry | null;
+};
+
+/** Domain 06 — Education Wave A England series that arrive with the page (small national extracts). */
+export type EducationPack = {
+  pupils: SeriesPack | null;
+  fsm: SeriesPack | null;
+  absence: SeriesPack | null;
+  persistentAbsence: SeriesPack | null;
+  ks2: SeriesPack | null;
+  gcse: SeriesPack | null;
+  attainment8: SeriesPack | null;
+  destinations: SeriesPack | null;
 };
 
 /** Domains with a drawn canvas and cloud-loaded Ready series. */
@@ -284,6 +296,7 @@ export const PEOPLE_READY_DOMAINS: ReadonlySet<PeopleDomainId> = new Set<PeopleD
   "migration",
   "households",
   "health",
+  "education",
 ]);
 
 export const PEOPLE_STAGE_EMPTY = {

@@ -43,4 +43,15 @@ Health census (PE-G2-04J / 04K):
 
 - ``census_general_health_ew`` — TS037 + TS037ASP, England and Wales
 - ``census_disability_ew`` — TS038 + TS038ASP, Equality Act two-stage, England and Wales
+
+Education Wave A (PE-G2-06A):
+
+- ``school_pupils_headcount_england`` — January census headcount by phase
+- ``school_fsm_eligibility_england`` — FSM eligible share, All pupils breakdown
+- ``pupil_absence_overall_england`` — autumn and spring session absence rate
+- ``pupil_persistent_absence_england`` — autumn and spring 10% persistent absence
+- ``ks2_expected_standard_rwm_england`` — revised KS2 reading, writing and maths
+- ``gcse_grade_4_english_maths`` — re-pin; provisional stays provisional
+- ``ks4_attainment_8_england`` — same KS4 characteristics file
+- ``ks4_sustained_destinations_england`` — national mainstream sustained destinations
 """

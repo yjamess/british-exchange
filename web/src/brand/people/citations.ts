@@ -111,4 +111,21 @@ export const PEOPLE_SOURCE = {
     "NHS England – Adult Psychiatric Morbidity Survey 2023/4 common mental health conditions (Table 1.3 past-week CIS-R; released 27 November 2025; apms-common-mental-disorders-england)",
   healthBoundaries:
     "ONS – Local authority districts, December 2025 boundaries (ultra-generalised, UK; source updated 29 April 2026; regions.gb-boundaries-source)",
+  // Education (Domain 06 Wave A). Each line: publisher – series (edition; release; indicator id).
+  educationPupils:
+    "DfE – School pupils and their characteristics, pupil headcount (2025/26; released 4 June 2026; school-pupils-headcount-england)",
+  educationFsm:
+    "DfE – School pupils and their characteristics, free school meal eligibility (2025/26; released 4 June 2026; school-fsm-eligibility-england)",
+  educationAbsence:
+    "DfE – Pupil absence in schools in England, overall absence rate, autumn and spring (2025/26; released 15 October 2026; pupil-absence-overall-england)",
+  educationPersistent:
+    "DfE – Pupil absence in schools in England, persistent absence, autumn and spring (2025/26; released 15 October 2026; pupil-persistent-absence-england)",
+  educationKs2:
+    "DfE – Key stage 2 attainment, expected standard in reading, writing and maths (2025/26 revised; released 10 December 2026; ks2-expected-standard-rwm-england)",
+  educationGcse:
+    "DfE – Key stage 4 performance, grade 4 or above in English and maths (2025/26 provisional; released 15 October 2026; gcse-grade-4-english-maths)",
+  educationA8:
+    "DfE – Key stage 4 performance, Attainment 8 (2025/26 provisional; released 15 October 2026; ks4-attainment-8-england)",
+  educationDestinations:
+    "DfE – Key stage 4 destination measures, sustained destinations (2024/25 release; 2023/24 leavers provisional; released 15 October 2026; ks4-sustained-destinations-england)",
 } as const;
