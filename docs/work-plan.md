@@ -588,6 +588,7 @@ Validation closed Wave A sample QA in `data/qa/people-06-education-wave-a.md`: s
 ### Review — PE-G3-06 (2026-12-16)
 - **Shipped:** Functional Education explorer (Pupils · Attendance · Attainment · Destinations · Data). Eight cloud series declared in `sector-pages.ts` and loaded via `loadEducation()`. Honesty notes: England only; FSM universe ≠ headcount Total; absence autumn+spring; no Progress 8; provisional dotted; destinations linked cohort. Glossary slugs: `fsm`, `persistent-absence`, `key-stage-2`, `key-stage-4`, `attainment-8`, `sustained-destination`. `node --test scripts/education-model.test.mjs`; `tsc` clean for education files.
 - **Blocked / remaining:** Notion Registry Ready clerk; Railway `/indicators` serve depends on deploy; Wave B SEN/workforce not opened; Claude creative redesign after domain exit; Domain 05 still owner+Claude.
+- **Glossary:** six Education slugs upserted to Postgres `glossary_term` (2026-12-16).
 - **Next:** Registry clerk; optional structural audit before close; then Domain 07+ when owner opens Wave D.
 
 ---
